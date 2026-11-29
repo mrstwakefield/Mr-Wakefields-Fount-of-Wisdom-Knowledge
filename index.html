@@ -67,6 +67,8 @@ h1 span b{font-weight:500}
 /* topics fold into one line so the flashcard sits near the top */
 .topics.shut{padding:8px 12px;margin-bottom:14px}
 .petstrip-low{margin-top:22px}
+.acc-pick small{font-size:11px;color:var(--muted)}
+.pet-acc{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .topics.shut #topicsBody{display:none}
 .topics:not(.shut) .topics-sum{display:none}
 .topics-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;padding:2px 0;cursor:pointer}
@@ -2589,7 +2591,7 @@ function answer({ok, el, mode, gold, boost, self}){
   if(!ok) floater("+"+xp+" XP for honesty", el, "meh");
   bumpCombo(ok);
   if(G.hist[t]>=G.goal && G.last!==t) goalMet();
-  checkBadges(); save(); renderHud();
+  checkBadges(); accCheck(); save(); renderHud();
   return xp;
 }
 const XP_FULL_DAY=60;
@@ -4175,7 +4177,25 @@ const PET_MSG = {
   sleepy:"is getting sleepy… 😴 He misses you. Revise today to perk him up.",
   asleep:"has fallen fast asleep 💤 Answer some questions to wake him up!",
 };
-function petSVG(stage, mood, px){
+/* ---- pet accessories: earned through goals (or early from the mystery box); the pet holds/wears the chosen one ---- */
+const ACCS=[
+  ["goggles","🥽","Safety goggles","Answer 100 questions",()=>G.st.cards>=100],
+  ["coat","🥼","Lab coat","Finish 5 Daily 10s",()=>Object.values(G.daily||{}).filter(d=>d.done).length>=5],
+  ["tube","🧪","Test tube","Get 20 right in a row",()=>(G.st.combo||0)>=20||(G.hsBest||0)>=20],
+  ["micro","🔬","Microscope","Know 100 cards",()=>knownTotal()>=100],
+  ["dna","🧬","DNA helix","Reach a 7-day streak",()=>(G.best||0)>=7],
+  ["brain","🧠","Brain badge","Reach level 10",()=>lvlFor(G.xp)>=10],
+  ["flask","⚗️","Chemistry flask","Beat a boss",()=>Object.keys(G.st.bosses||{}).length>=1],
+  ["steth","🩺","Stethoscope","Complete Today's plan 5 times",()=>(G.st.plans||0)>=5],
+  ["magnet","🧲","Magnet (for fMRI!)","Reach level 25",()=>lvlFor(G.xp)>=25],
+  ["clip","📋","Clipboard of results","Answer 1,000 questions",()=>G.st.cards>=1000]
+];
+const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
+const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
+function accCheck(){ G.accSeen=G.accSeen||{}; ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
+function petSVG(stage, mood, px){ return accAdd(petSVGraw(stage,mood,px)); }
+const accAdd=svg=>{ const a=accOn(); return a ? svg.replace(/<\/svg>\s*$/,`<text class="pet-acc" x="150" y="114" text-anchor="end" font-size="30">${a[1]}</text></svg>`) : svg; };
+function petSVGraw(stage, mood, px){
   const pt=petType(); if(pt!=="rat") return PET_ART[pt](stage, mood, px);
   const sc=.62+stage*.076, sleepy=mood==="sleepy"||mood==="asleep", happy=mood==="ecstatic"||mood==="happy"||mood==="new";
   const eye = x => sleepy ? `<path d="M${x-5} 50 q5 ${mood==="asleep"?4:3} 10 0" stroke="#2A2230" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
@@ -4393,6 +4413,7 @@ function petBoxHTML(){
       <p class="pet-msg">${petLine(mood)}</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       ${P.fact?`<p class="muted" style="margin:6px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}
+      <div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><span class="muted">Accessory:</span><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${ACCS.map(a=>{ const ok=accOwned(a); return `<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" ${ok?"":"disabled"} title="${esc(ok?a[2]:"Unlock: "+a[3])}">${a[1]} ${esc(a[2])}${ok?"":` 🔒 <small>${esc(a[3])}</small>`}</button>`; }).join("")}</div>
       <div class="pet-pick" role="group" aria-label="Choose your pet"><span class="muted">Pet:</span>
         ${Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k); return `<button class="petbtn" data-pet="${k}" aria-pressed="${cur===k}" ${ok?"":"disabled"}>${p.emo} ${esc(p.label)}${ok?"":` 🔒 ${p.bonus?"bonus":p.lvl}`}</button>`; }).join("")}</div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">A new pet from a famous study unlocks every 20 levels. Swap back any time.</p>
@@ -4448,6 +4469,7 @@ function petDance(){ const a=$("#petArt"); if(!a) return;
 }
 function wirePet(){
   const pa=$("#petArt"); if(pa) pa.onclick=petDance;
+  document.querySelectorAll("[data-acc]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petAcc=c.dataset.acc; save(); track("Pet accessory",c.dataset.acc||"none"); renderTrophies(); petHud(); });
   document.querySelectorAll("[data-pet]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petType=c.dataset.pet; save(); track("Pet picked",(PETS[G.petType]||{}).def||G.petType); renderTrophies(); petHud(); });
   const b=$("#petRename"); if(b) b.onclick=()=>{
   const pt=petType();
@@ -4495,6 +4517,7 @@ function openBox(){ if(!boxReady()) return; G.box=today(); const r=Math.random()
   const locked=SKINS.filter(k=>!k.hidden && lvlFor(G.xp)<k.lvl);
   if(r<0.18 && G.freeze<2){ G.freeze++; icon="🧊"; title="A streak freeze!"; sub="It saves your streak if you miss a day."; }
   else if(r<0.38 && locked.length){ const k=locked[Math.floor(Math.random()*locked.length)]; G.trial={id:k.id, until:Date.now()+24*3600e3}; icon="🎨"; title=`24 hours of the ${k.name} theme!`; sub=`It normally unlocks at level ${k.lvl}. Try it now in the Themes tab.`; }
+  else if(r<0.55 && ACCS.some(a=>!accOwned(a))){ const lock=ACCS.filter(a=>!accOwned(a)), a=lock[Math.floor(Math.random()*lock.length)]; G.petAccs=G.petAccs||{}; G.petAccs[a[0]]=1; G.accSeen=G.accSeen||{}; G.accSeen[a[0]]=1; icon=a[1]; title=`A pet accessory: ${a[2]}!`; sub="Put it on your pet in Progress."; }
   else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); icon="✨"; title=`+${xp} bonus XP!`; sub="Come back tomorrow for another box."; }
   save(); confetti(120); sfx("badge"); toast(icon,"🎁 "+title,sub); track("Mystery box",title.replace(/\d+/g,"#")); }
 const trialOk=id=>!!(G.trial && G.trial.id===id && Date.now()<G.trial.until);
