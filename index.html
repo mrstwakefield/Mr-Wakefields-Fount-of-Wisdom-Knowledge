@@ -1186,6 +1186,17 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes shoot{0%{left:-20%;opacity:0}5%{opacity:1}30%{left:110%;opacity:0}100%{left:110%;opacity:0}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="storm500"] body,:root[data-skin="storm500"] body::after,:root[data-skin="storm500"] .h1t,:root[data-skin="storm500"] .startbtn,:root[data-skin="storm500"] .xpbar i,:root[data-skin="galaxy1000"] body::before,:root[data-skin="galaxy1000"] body::after,:root[data-skin="galaxy1000"] .h1t,:root[data-skin="galaxy1000"] .top h1::before,:root[data-skin="galaxy1000"] .box,:root[data-skin="galaxy1000"] .plan-card,:root[data-skin="galaxy1000"] .hud,:root[data-skin="galaxy1000"] .petstrip,:root[data-skin="galaxy1000"] .tabs,:root[data-skin="galaxy1000"] .startbtn,:root[data-skin="galaxy1000"] .xpbar i{animation:none}}
 @media (prefers-reduced-motion:reduce){.skinfx *{animation:none!important}}
+/* 🎆 A Year at the Fount: fireworks bursting behind the page */
+:root[data-skin="sd365"] #tfx-sd365{display:block}
+#tfx-sd365 .fw{position:absolute;width:0;height:0}
+#tfx-sd365 .fw span{position:absolute;left:0;top:0;width:0;height:0}
+#tfx-sd365 .fw i{position:absolute;left:-2px;top:-2px;width:4px;height:14px;border-radius:3px;background:var(--fc);box-shadow:0 0 8px var(--fc);opacity:0;animation:fwSpark 3.2s ease-out infinite;animation-delay:inherit}
+#tfx-sd365 .fw b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff,var(--fc) 40%,transparent 70%);opacity:0;animation:fwFlash 3.2s ease-out infinite;animation-delay:inherit}
+#tfx-sd365 .fw s{position:absolute;left:-1.5px;top:0;width:3px;height:40px;border-radius:2px;background:linear-gradient(transparent,var(--fc));opacity:0;animation:fwRise 3.2s ease-in infinite;animation-delay:inherit;text-decoration:none}
+@keyframes fwRise{0%{opacity:0;transform:translateY(260px)}4%{opacity:.9}18%{opacity:.9;transform:translateY(0)}22%,100%{opacity:0;transform:translateY(0)}}
+@keyframes fwFlash{0%,18%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.2)}34%,100%{opacity:0;transform:scale(1.6)}}
+@keyframes fwSpark{0%,19%{opacity:0;transform:translateY(0)}24%{opacity:1}60%{opacity:.8}80%,100%{opacity:0;transform:translateY(-90px)}}
+@media (prefers-reduced-motion:reduce){#tfx-sd365{display:none!important}}
 /* 🎅 Santa on Skis (December): snowy hills, falling snow and Santa skiing round the background */
 :root[data-skin="santa"]{--paper:#EAF3F8;--card:#FFFFFF;--ink:#3A0E0E;--muted:#6B4A4A;--line:#E3C6C6;--soft:#F8EAEA;--good:#1B7A3E;--good-bg:#DDF1E3;--warn:#B71C1C;--warn-bg:#FBE1E1;color-scheme:light;background:linear-gradient(180deg,#BFD9EE 0%,#EAF3F8 60%,#FFFFFF 100%) fixed #EAF3F8}
 :root[data-skin="santa"] body{background:transparent}
@@ -1674,7 +1685,8 @@ let DEMO_ASK=false;
 const DEMO_HASH="r1gxcg";
 const demoHash=x=>{ let a=5381; for(const c of String(x).trim().toLowerCase()) a=((a*33)^c.charCodeAt(0))>>>0; return a.toString(36); };
 const DEMO=(()=>{ if(!/[?&]demo\b/i.test(location.search)) return false;
-  try{ if(sessionStorage.getItem("fountDemoOk")==="1") return true; }catch(e){}
+  // the passcode lasts 30 minutes (and only in this tab), then it asks again
+  try{ const t=Number(sessionStorage.getItem("fountDemoOk")); if(t>1 && Date.now()-t<30*60000) return true; sessionStorage.removeItem("fountDemoOk"); }catch(e){}
   DEMO_ASK=true; return false; })();
 const KEY = DEMO ? "rr-psych-demo" : "rr-psych-v1";
 if(DEMO) try{ localStorage.removeItem(KEY); }catch(e){}
@@ -1881,6 +1893,7 @@ const THEME_OV={
   blues:()=>`<div class="a bt"></div>`,
   grape:()=>[["RED","#3B7DD8"],["GREEN","#C084FC"],["BLUE","#F59E0B"],["YELLOW","#22C55E"],["PURPLE","#FACC15"],["ORANGE","#38BDF8"]].map(([w,c],i)=>`<span class="a sw2" style="left:${4+i*16}%;color:${c};animation-delay:${(-i*3.3).toFixed(1)}s;animation-duration:${18+i%3*4}s">${w}</span>`).join(""),
   terminal:()=>Array.from({length:16},(_,i)=>`<span class="a cr" style="left:${2+i*6.2}%;animation-delay:${(-Math.random()*9).toFixed(1)}s;animation-duration:${(7+Math.random()*6).toFixed(1)}s">${Array.from({length:40},()=>Math.random()<.5?"0":"1").join("")}</span>`).join(""),
+  sd365:()=>[[16,22,"#FF5FD2",0],[78,16,"#FFE38A",0.9],[46,34,"#22D3EE",1.7],[86,48,"#A3E635",2.4],[24,52,"#FFB86B",1.3],[60,12,"#7C5CFF",2.9]].map(([l,t,c,d])=>`<div class="fw" style="left:${l}%;top:${t}%;--fc:${c};animation-delay:${d}s"><s style="animation-delay:${d}s"></s><b style="animation-delay:${d}s"></b>${Array.from({length:12},(_,k)=>`<span style="transform:rotate(${k*30}deg)"><i style="animation-delay:${d}s"></i></span>`).join("")}</div>`).join(""),
   chalk:()=>`<div class="a du"></div>`,
   santa:()=>`<div class="a hill"></div><div class="a snow"></div><span class="a tr">❄️</span><div class="a sk"><svg viewBox="0 0 96 80"><g stroke="#5A3A20" stroke-width="2.5" stroke-linecap="round"><line x1="20" y1="44" x2="12" y2="74"/><line x1="70" y1="44" x2="80" y2="74"/></g><path d="M6 76 q36 -6 84 -2 l4 -4" stroke="#2E5BD6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 72 q30 -4 70 0" stroke="#2E5BD6" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="34" y="56" width="8" height="15" rx="3" fill="#2A1A10"/><rect x="50" y="56" width="8" height="15" rx="3" fill="#2A1A10"/><path d="M28 60 q-2 -26 18 -28 q22 2 20 28z" fill="#C62828"/><rect x="28" y="52" width="38" height="6" fill="#2A1A10"/><rect x="43" y="51" width="8" height="8" rx="1" fill="#F2C14E"/><path d="M24 44 l-6 6 M70 44 l6 6" stroke="#C62828" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="50" r="4" fill="#fff"/><circle cx="76" cy="50" r="4" fill="#fff"/><circle cx="47" cy="22" r="11" fill="#F6D2B8"/><path d="M34 26 q13 20 26 0 q-2 12 -13 14 q-11 -2 -13 -14z" fill="#fff"/><circle cx="43" cy="20" r="1.6" fill="#2A1A10"/><circle cx="51" cy="20" r="1.6" fill="#2A1A10"/><circle cx="47" cy="24" r="2.2" fill="#E57373"/><path d="M35 15 q12 -16 26 -2 l8 -8" stroke="none" fill="#C62828"/><path d="M34 16 q13 -18 28 -3 l-28 3z" fill="#C62828"/><rect x="33" y="14" width="30" height="5" rx="2.5" fill="#fff"/><circle cx="70" cy="5" r="4" fill="#fff"/><path d="M60 12 q6 -6 10 -7" stroke="#C62828" stroke-width="6" stroke-linecap="round"/></svg></div>`,
   brainscan:()=>`<span class="a sl"></span>`,
@@ -6008,7 +6021,7 @@ if(DEMO_ASK){
   document.body.appendChild(o);
   const leave=()=>{ o.remove(); try{ history.replaceState(null,"",location.pathname+location.hash); }catch(e){} };
   o.querySelector("form").onsubmit=e=>{ e.preventDefault(); const v=$("#dpIn").value;
-    if(demoHash(v)===DEMO_HASH){ try{ sessionStorage.setItem("fountDemoOk","1"); }catch(e){} location.reload(); }
+    if(demoHash(v)===DEMO_HASH){ try{ sessionStorage.setItem("fountDemoOk",String(Date.now())); }catch(e){} location.reload(); }
     else { $("#dpErr").textContent="That passcode isn't right."; $("#dpIn").select(); } };
   $("#dpNo").onclick=leave;
   o.addEventListener("keydown",e=>{ e.stopPropagation(); if(e.key==="Escape") leave(); });
