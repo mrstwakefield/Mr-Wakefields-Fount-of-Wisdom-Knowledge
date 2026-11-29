@@ -1186,6 +1186,30 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes shoot{0%{left:-20%;opacity:0}5%{opacity:1}30%{left:110%;opacity:0}100%{left:110%;opacity:0}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="storm500"] body,:root[data-skin="storm500"] body::after,:root[data-skin="storm500"] .h1t,:root[data-skin="storm500"] .startbtn,:root[data-skin="storm500"] .xpbar i,:root[data-skin="galaxy1000"] body::before,:root[data-skin="galaxy1000"] body::after,:root[data-skin="galaxy1000"] .h1t,:root[data-skin="galaxy1000"] .top h1::before,:root[data-skin="galaxy1000"] .box,:root[data-skin="galaxy1000"] .plan-card,:root[data-skin="galaxy1000"] .hud,:root[data-skin="galaxy1000"] .petstrip,:root[data-skin="galaxy1000"] .tabs,:root[data-skin="galaxy1000"] .startbtn,:root[data-skin="galaxy1000"] .xpbar i{animation:none}}
 @media (prefers-reduced-motion:reduce){.skinfx *{animation:none!important}}
+/* Herman's dolphin and the giant squid (bonus pets for 500 and 1,000 in a row) */
+:root[data-skin="petdolphin"]{--paper:#D6F0FB;--card:#FFFFFF;--ink:#0E2E4A;--muted:#3C6380;--line:#A6D6EE;--soft:#E8F7FD;--good:#0F7A5A;--good-bg:#D5F3E8;--warn:#B4531B;--warn-bg:#FDE6D2;color-scheme:light}
+:root[data-skin="petdolphin"] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27140%27%20height%3D%27140%27%20opacity%3D%27.35%27%3E%3Ctext%20x%3D%2710%27%20y%3D%2744%27%20font-size%3D%2726%27%3E%F0%9F%90%AC%3C/text%3E%3Ctext%20x%3D%2780%27%20y%3D%27110%27%20font-size%3D%2722%27%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E")}
+:root[data-skin="petdolphin"] .xpbar i{background:linear-gradient(90deg,#7FC4EA,#2F7FC1,#7FC4EA)}
+:root[data-skin="petsquid"]{--paper:#0A1430;--card:#121E44;--ink:#F2F5FF;--muted:#AFC0EA;--line:#26387A;--soft:#18275A;--good:#5FE0B0;--good-bg:#123F37;--warn:#FF8FB0;--warn-bg:#3E1630;color-scheme:dark}
+:root[data-skin="petsquid"] body{background-image:radial-gradient(circle,rgba(255,92,138,.5) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(110,220,255,.45) 0 1.2px,transparent 2px);background-size:120px 140px,180px 110px}
+:root[data-skin="petsquid"] .xpbar i{background:linear-gradient(90deg,#FF5C8A,#7FDBFF,#FF5C8A);background-size:200% 100%;animation:fountShine 4s linear infinite}
+:root[data-skin="petdolphin"] #fx-petdolphin,:root[data-skin="petsquid"] #fx-petsquid{display:block}
+#fx-petdolphin{background:linear-gradient(180deg,#BFE6F8 0 55%,#2F7FC1 55% 100%)}
+#fx-petdolphin .dl{left:40px;top:40px;width:76px;height:76px;animation:dolLeap 3.6s ease-in-out infinite}
+#fx-petdolphin .wv2{left:0;right:0;top:63px;height:10px;background:radial-gradient(circle at 10px -4px,transparent 12px,#2F7FC1 13px) 0 0/24px 10px repeat-x;animation:waveSlide 2s linear infinite}
+#fx-petdolphin .sp{left:150px;top:58px;font-size:20px;opacity:0;animation:dolSplash 3.6s ease-out infinite}
+#fx-petdolphin .hp{left:170px;top:16px;width:46px;height:46px;border:5px solid #F2C14E;border-radius:50%}
+@keyframes dolLeap{0%,10%{transform:translate(0,40px) rotate(-30deg);opacity:0}18%{opacity:1}45%{transform:translate(120px,-26px) rotate(10deg)}75%{transform:translate(220px,30px) rotate(50deg);opacity:1}82%,100%{transform:translate(240px,60px) rotate(60deg);opacity:0}}
+@keyframes dolSplash{0%,72%{opacity:0;transform:translateX(80px) scale(.5)}78%{opacity:1;transform:translateX(80px) scale(1.2)}95%,100%{opacity:0;transform:translateX(80px) scale(1.4)}}
+#fx-petsquid{background:radial-gradient(circle at 30% 40%,#1B2A66,#0A1430 70%)}
+#fx-petsquid .sq{left:18px;top:8px;width:110px;height:110px;animation:squidBob 4s ease-in-out infinite}
+#fx-petsquid .scope{right:12px;top:22px;width:170px;height:84px;background:#06110C;border:3px solid #3A4A6A;border-radius:8px;overflow:hidden}
+#fx-petsquid .scope svg{width:100%;height:100%}
+#fx-petsquid .tr{stroke-dasharray:420;stroke-dashoffset:420;animation:apTrace 3s linear infinite}
+#fx-petsquid .fl{left:auto;right:12px;top:6px;color:#AFC0EA}
+@keyframes squidBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes apTrace{0%{stroke-dashoffset:420}70%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#fx-petdolphin *,#fx-petsquid *{animation:none!important}#fx-petdolphin .dl{transform:translate(110px,-10px)}#fx-petsquid .tr{stroke-dashoffset:0}}
 /* background scenes: behind everything, fixed in the top right of the screen (stays put while scrolling), edges faded out */
 .tbg{display:none;position:fixed;top:6px;right:10px;width:340px;height:124px;z-index:-1;pointer-events:none;overflow:hidden;transform:scale(1.25);transform-origin:top right;
   -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);border:0!important;box-shadow:none!important}
@@ -1676,6 +1700,8 @@ const SKINS=[
   {id:"fount", name:"The Fount", lvl:120, sw:["#05201D","#F2C14E"], desc:"The very top: you've drunk from the Fount of Knowledge and Wisdom. Level 120: the showiest theme of all ⛲👑"},
   {id:"petcat", name:"Thorndike's Cat", lvl:120, sw:["#FBE7D3","#E9954B"], desc:"Unlocks with Thorndike's cat: escape the puzzle box 🐈"},
   {id:"petpeacock", name:"Darwin's Peacock", lvl:100, sw:["#0B2A3A","#2E8B57"], desc:"Unlocks with Darwin's peacock: the most impressive tail wins 🦚"},
+  {id:"petdolphin", name:"Herman's Dolphin", lvl:999, hidden:true, unlock:()=>petOpen("dolphin"), sw:["#D6F0FB","#2F7FC1"], desc:"Bonus: 500 right answers in a row. Splash! 🐬"},
+  {id:"petsquid", name:"The Giant Squid", lvl:999, hidden:true, unlock:()=>petOpen("squid"), sw:["#0A1430","#FF5C8A"], desc:"Bonus: 1,000 right answers in a row. The rarest pet of all 🦑"},
   {id:"pethans", name:"Clever Hans", lvl:999, hidden:true, unlock:()=>petOpen("hans"), sw:["#EFE2C4","#A0673A"], desc:"Bonus: 100 right answers in a row, no mistakes 🐴"},
   {id:"petbobo", name:"Bobo Doll", lvl:999, hidden:true, unlock:()=>petOpen("bobo"), sw:["#FDE2E2","#E53935"], desc:"Bonus: bounce back from a wrong answer with 50 right in a row 🎈"},
   {id:"storm500", name:"Synapse Storm", lvl:999, hidden:true, streak:500, sw:["#0A0420","#22D3EE"], desc:"500 right in a row: every neuron firing at once ⚡🧠"},
@@ -1739,6 +1765,8 @@ const SKIN_FX={
   petdog:()=>`<span class="fl">Bell → drool, before any food 🔔</span><span class="fa db">🔔</span><span class="fa dd">ding!</span><div class="fa dg">${PET_ART.dog(3,"happy",96)}</div><span class="fa dr"></span><span class="fa dr"></span><span class="fa bw">🍖</span>`,
   petcat:()=>`<span class="fl" style="left:auto;right:10px">Trial and error 🐟</span><div class="fa cb"><div class="cs"></div></div><div class="fa lv"></div><div class="fa ct">${PET_ART.cat(3,"happy",66)}</div><div class="fa cd"></div><span class="fa fs">🐟</span>`,
   petpeacock:()=>`<span class="fl">Darwin: the showiest tail wins</span><div class="fa pk">${PET_ART.peacock(2,"happy",112)}</div><span class="fa sp" style="left:24px;top:30px">✨</span><span class="fa sp" style="left:118px;top:44px;animation-delay:.6s">✨</span><span class="fa sp" style="left:70px;top:22px;animation-delay:1.2s">✨</span><div class="fa ph">${PET_ART.peacock(1,"happy",84)}</div><span class="fa hz">💛</span><span class="fa hz">💛</span><span class="fa hz">💛</span>`,
+  petdolphin:()=>`<span class="fl">Herman's dolphins: word order matters 🐬</span><div class="fa hp"></div><div class="fa wv2"></div><div class="fa dl">${PET_ART.dolphin(3,"happy",76)}</div><span class="fa sp">💦</span>`,
+  petsquid:()=>`<span class="fl">The giant axon fires ⚡</span><div class="fa sq">${PET_ART.squid(3,"happy",110)}</div><div class="fa scope"><svg viewBox="0 0 170 84"><path d="M0 42H170M0 21H170M0 63H170M42 0V84M85 0V84M128 0V84" stroke="#123322" stroke-width="1"/><path class="tr" d="M0 60H50L56 60L62 10L70 70L78 64H170" stroke="#39FF6A" stroke-width="2.5" fill="none" style="filter:drop-shadow(0 0 4px #39FF6A)"/></svg></div>`,
   pethans:()=>`<span class="fl">Clever Hans counts (or does he?) 🐴</span><div class="fa hb">2 + 3 = <span class="hq">?</span><span class="ha">5</span></div>${[1,2,3,4,5].map(n=>`<span class="fa hn" style="animation-delay:${(n*0.56).toFixed(2)}s">${n}</span>`).join("")}<span class="fa cl">👏</span><div class="fa hh">${PET_ART.hans(3,"happy",100)}</div>`,
   petbobo:()=>`<span class="fl">Bandura's Bobo doll always bounces back 🎈</span><div class="fa ml">${MALLET}</div><div class="fa bd">${PET_ART.bobo(3,"happy",92)}</div><span class="fa bg">BOING!</span>`,
   storm500:()=>`<span class="fl" style="color:#C4B5FD">Action potential → synapse ⚡</span><svg viewBox="0 0 320 124" preserveAspectRatio="xMidYMid meet"><g stroke="#A78BFA" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M30 62L10 44M30 62L8 70M34 50L22 30M34 74L24 96"/><path d="M58 62H206"/><path d="M206 62L220 46M206 62L224 62M206 62L220 78"/><path d="M252 50L242 40M252 74L242 86M250 62H240"/><path d="M290 62L312 46M290 62L314 76"/></g><g fill="#5B21B6" stroke="#C4B5FD" stroke-width="1"><rect x="72" y="56" width="26" height="12" rx="6"/><rect x="108" y="56" width="26" height="12" rx="6"/><rect x="144" y="56" width="26" height="12" rx="6"/><rect x="180" y="56" width="20" height="12" rx="6"/></g><circle cx="42" cy="62" r="16" fill="#2E1065" stroke="#C4B5FD" stroke-width="2"/><g fill="#C4B5FD"><circle cx="222" cy="45" r="4"/><circle cx="226" cy="62" r="4"/><circle cx="222" cy="79" r="4"/></g><circle class="sb" cx="270" cy="62" r="16" fill="#2E1065" stroke="#C4B5FD" stroke-width="2"/><circle class="ap" cx="58" cy="62" r="6" fill="#67E8F9" style="filter:drop-shadow(0 0 6px #22D3EE)"/><g fill="#F472B6"><circle class="nt" cx="230" cy="54" r="2.6"/><circle class="nt nt2" cx="230" cy="62" r="2.6"/><circle class="nt nt3" cx="230" cy="70" r="2.6"/></g></svg>`,
@@ -1761,7 +1789,7 @@ const SKIN_FX={
   squeaks:()=>`<div class="mz">${MAZE}<span class="ch">🧀</span><div class="rt">${petSVG(5,"happy",40)}</div></div><span class="fl">Professor Squeaks runs the maze 🎓</span>`
 };
 /* the animal themes get a little scene under the title; every other theme's scene sits in the page background, top right */
-const FX_PANEL=new Set(["petgoose","petdog","petcat","petpeacock","pethans","petbobo","squeaks"]);
+const FX_PANEL=new Set(["petgoose","petdog","petcat","petpeacock","pethans","petbobo","squeaks","petdolphin","petsquid"]);
 function skinFxMake(id){ const f=SKIN_FX[id]; if(!f || document.getElementById("fx-"+id)) return; const top=document.querySelector(".top"); if(!top) return;
   const d=document.createElement("div"); d.id="fx-"+id; d.setAttribute("aria-hidden","true"); d.innerHTML=f();
   if(FX_PANEL.has(id)){ d.className="skinfx"; const h=top.querySelector("h1"); h?h.after(d):top.appendChild(d); }
@@ -3998,10 +4026,14 @@ const PETS={
   bobo:{lvl:0,bonus:true,emo:"🎈",noun:"Bobo doll",label:"Bandura's Bobo doll",def:"Bandura's Bobo",treat:"🎈",treatName:"Balloons",stages:["Mini Bobo","Young Bobo","Lab Bobo","Research Bobo","Wise Bobo","Professor Bobo"],
     fact:"In Bandura's Bobo doll study, children who watched an adult model hit the doll were more likely to copy them: learning by observing a model."},
   hans:{lvl:0,bonus:true,emo:"🐴",noun:"horse",label:"Clever Hans",def:"Clever Hans",treat:"🥕",treatName:"Carrots",stages:["Foal","Young horse","Lab horse","Research horse","Wise horse","Professor horse"],
-    fact:"Clever Hans seemed to tap out the answers to sums with his hoof, but Pfungst showed he was reading tiny cues from his owner: a famous example of investigator effects."}
+    fact:"Clever Hans seemed to tap out the answers to sums with his hoof, but Pfungst showed he was reading tiny cues from his owner: a famous example of investigator effects."},
+  dolphin:{lvl:0,bonus:true,emo:"🐬",noun:"dolphin",label:"Herman's dolphin",def:"Herman's Dolphin",treat:"🐟",treatName:"Fish",stages:["Dolphin calf","Young dolphin","Lab dolphin","Research dolphin","Wise dolphin","Professor dolphin"],
+    fact:"Louis Herman taught dolphins an artificial sign language. They understood that word order changes meaning, e.g. 'hoop fetch surfboard' versus 'surfboard fetch hoop': evidence about language and cognition in animals."},
+  squid:{lvl:0,bonus:true,emo:"🦑",noun:"giant squid",label:"The giant squid",def:"The Giant Squid",treat:"🦐",treatName:"Shrimp",stages:["Squid hatchling","Young squid","Lab squid","Research squid","Wise squid","Professor squid"],
+    fact:"Squid have a giant axon up to 1 mm wide. Hodgkin and Huxley used it to record the action potential for the first time, showing how neurons fire (Nobel Prize, 1963)."}
 };
 const BOBO_N=50; /* bonus pet: after a wrong answer, get the next BOBO_N right in a row */
-const petOpen=k=>!!PETS[k] && (PETS[k].bonus ? !!(k==="hans"?G.hans:G.bobo) : lvlFor(G.xp)>=PETS[k].lvl) || (!!PETS[k] && (isTeacher()||DEMO));
+const petOpen=k=>!!PETS[k] && (PETS[k].bonus ? !!G[k] : lvlFor(G.xp)>=PETS[k].lvl) || (!!PETS[k] && (isTeacher()||DEMO));
 const HANS_N=100; /* bonus pet: 100 right in a row, no mistakes */
 const streakOk=k=>(G.hsBest||0)>=k.streak || isTeacher() || DEMO || store.theme===k.id;
 const STREAK_THEMES=[[500,"Synapse Storm","⚡"],[1000,"Galaxy Brain","🌌"]];
@@ -4009,6 +4041,7 @@ function hansTrack(ok){
   if(!ok){ G.hs=0; return; }
   G.hs=(G.hs||0)+1; if(G.hs>(G.hsBest||0)) G.hsBest=G.hs;
   STREAK_THEMES.forEach(([n,name,emo])=>{ G.strk=G.strk||{}; if(G.hs===n && !G.strk[n]){ G.strk[n]=1; save(); setTimeout(()=>{ confetti(400); sfx("badge"); toast(emo,`${n.toLocaleString()} in a row! ${name} theme unlocked`,"Find it in the Themes tab. That's an incredible run."); },1300); } });
+  [[500,"dolphin","🐬","Herman's dolphin"],[1000,"squid","🦑","The giant squid"]].forEach(([n,k,emo,nm])=>{ if(G.hs>=n && !G[k]){ G[k]=1; G[k+"Lvl"]=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast(emo,`Bonus pet unlocked: ${nm}!`,`${n.toLocaleString()} right in a row. Its theme is yours too. Pick it in Progress.`); },3200); } });
   if(G.hs>=HANS_N && !G.hans){ G.hans=1; G.hansLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(240); sfx("badge"); toast("🐴","Bonus pet unlocked: Clever Hans!",`${HANS_N} right in a row with no mistakes. Clever indeed. The Clever Hans theme is yours too.`); },900); }
 }
 function boboTrack(ok){
@@ -4025,7 +4058,7 @@ function petName(){ const t=petType(); return t==="rat" ? (G.petName||"Professor
 const RAT_AT=[0,25,100,250,450,750], PET_AT=[0,50,200,500,1000,1500], LVLS_PER_STAGE=4;
 const petAt=t=>t==="rat"?RAT_AT:PET_AT;
 const petCount=t=>t==="rat"?(G.st.right||0):((G.pg||{})[t]||0);
-const petFrom=t=>t==="bobo"?(G.boboLvl||lvlFor(G.xp)):t==="hans"?(G.hansLvl||lvlFor(G.xp)):PETS[t].lvl||0;
+const petFrom=t=>PETS[t].bonus?(G[t+"Lvl"]||lvlFor(G.xp)):PETS[t].lvl||0;
 function petStageOf(t){ const n=petCount(t), at=petAt(t); let s=0; at.forEach((v,i)=>{ if(n>=v) s=i; });
   const byLvl=Math.floor(Math.max(0,lvlFor(G.xp)-Math.max(1,petFrom(t)))/LVLS_PER_STAGE); return Math.min(5,Math.max(s,t==="rat"?Math.floor(lvlFor(G.xp)/LVLS_PER_STAGE):byLvl)); }
 function petStage(){ return petStageOf(petType()); }
@@ -4176,6 +4209,29 @@ const PET_ART={
       <circle cx="80" cy="51" r="5.5" fill="${R}"/>
       ${petMoodFlags(mood).happy?`<path d="M70 58 q10 9 20 0" stroke="${R}" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M73 60 h14" stroke="${R}" stroke-width="2.6" stroke-linecap="round"/>`}
       ${petCap(stage,80,26)}${petTag(stage,80,68)}</g></g>`,[108,28]); },
+  dolphin:(stage,mood,px)=>{ const B="#4F86B8", D="#2F5F8F", L="#CFE6F7";
+    return petWrap("dolphin",stage,mood,px,`
+      <path d="M28 104 q14 -8 28 0 t28 0 t28 0 t28 0" stroke="#7FC4EA" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path class="pet-tail" d="M126 70 q14 -2 22 -14 q-4 14 2 26 q-12 -6 -24 -4z" fill="${D}"/>
+      <path d="M40 74 q10 -26 48 -28 q30 -1 44 18 q6 8 -2 14 q-20 16 -56 12 q-26 -2 -36 -10 l-14 -2 q-2 -4 16 -4z" fill="${B}"/>
+      <path d="M44 80 q20 12 56 10 q20 -2 30 -10 q-10 14 -34 16 q-30 2 -52 -10z" fill="${L}"/>
+      <path d="M86 48 q4 -16 18 -22 q-4 12 -2 24z" fill="${D}"/>
+      <path d="M78 82 q-2 10 -12 14 q2 -10 2 -16z" fill="${D}"/>
+      ${petEye(58,64,mood)}
+      ${petMoodFlags(mood).happy?`<path d="M30 76 q10 6 22 2" stroke="#2A2230" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M32 76 h18" stroke="#2A2230" stroke-width="2.2" stroke-linecap="round"/>`}
+      ${petGlasses(stage,[[58,64],[58,64]],true)}${petCap(stage,64,46)}${petTag(stage,92,72)}`,[104,30]); },
+  squid:(stage,mood,px)=>{ const B="#D9506A", D="#A8324B", L="#F6A9B6";
+    return petWrap("squid",stage,mood,px,`
+      <g class="pet-tail" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M62 82 q-10 14 -4 26"/><path d="M70 84 q-4 14 2 24"/><path d="M80 85 q0 14 0 24"/><path d="M90 84 q4 14 -2 24"/><path d="M98 82 q10 14 4 26"/>
+        <path d="M66 84 q-22 10 -26 28" stroke-width="3.5"/><path d="M94 84 q22 10 26 28" stroke-width="3.5"/></g>
+      <g fill="${L}"><circle cx="58" cy="107" r="2.2"/><circle cx="102" cy="107" r="2.2"/><circle cx="80" cy="108" r="2.2"/></g>
+      <path d="M80 10 q30 30 26 62 q-2 14 -26 14 q-24 0 -26 -14 q-4 -32 26 -62z" fill="${B}"/>
+      <path d="M58 30 q-12 4 -14 16 q10 0 18 -6z M102 30 q12 4 14 16 q-10 0 -18 -6z" fill="${D}"/>
+      <g fill="${L}" opacity=".8"><circle cx="72" cy="40" r="3"/><circle cx="88" cy="34" r="2.4"/><circle cx="84" cy="50" r="2"/></g>
+      ${petEye(70,66,mood,"#FFE08A")}${petEye(90,66,mood,"#FFE08A")}
+      ${petMouth(80,78,mood)}
+      ${petGlasses(stage,[[70,66],[90,66]])}${petCap(stage,80,14)}${petTag(stage,80,86)}`,[110,26]); },
   hans:(stage,mood,px)=>{ const B="#A0673A", D="#4A2E1A", M="#C98E5A", H="#2E1F12";
     return petWrap("hans",stage,mood,px,`
       <path class="pet-tail" d="M130 70 q16 6 12 30" stroke="${D}" stroke-width="8" fill="none" stroke-linecap="round"/>
@@ -4245,6 +4301,8 @@ function petBoxHTML(){
         ${Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k); return `<button class="petbtn" data-pet="${k}" aria-pressed="${cur===k}" ${ok?"":"disabled"}>${p.emo} ${esc(p.label)}${ok?"":` 🔒 ${p.bonus?"bonus":p.lvl}`}</button>`; }).join("")}</div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">A new pet from a famous study unlocks every 20 levels. Swap back any time.</p>
       ${petOpen("bobo")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🎈 <b>Bonus pet challenge: Bounce back.</b> Like a Bobo doll, after you get a question wrong, get the next ${BOBO_N} right in a row. Best so far: ${Math.min(G.bbBest||0,BOBO_N)}/${BOBO_N}</p>`}
+      ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 in a row.</b> Get 500 answers right in a row for Herman's dolphin. Best so far: ${Math.min(G.hsBest||0,500)}/500</p>`}
+      ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 in a row.</b> The rarest pet of all: the giant squid. Best so far: ${Math.min(G.hsBest||0,1000)}/1,000</p>`}
       ${petOpen("hans")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐴 <b>Bonus pet challenge: 100 in a row.</b> Get ${HANS_N} answers right in a row without a single mistake. Best so far: ${Math.min(G.hsBest||0,HANS_N)}/${HANS_N}</p>`}
     </div></div>`;
 }
@@ -4269,6 +4327,8 @@ const PET_SAYS={
   dog:["Woof! Ding! That's my conditioned stimulus.","Extinction? Not on my watch. Keep revising!","Pavlov would be proud of us both.","Woof woof! Classical conditioning!"],
   cat:["Meow! Right answer, fish please. That's the law of effect.","I escaped the puzzle box faster every single time.","Trial and error. Mostly error. Then success!","Reward me and I'll do it again. Stamped in!"],
   peacock:["Look at all these eyespots!","Darwin was fascinated by peacocks.","Strutting into revision.","Fully fanned and ready to revise."],
+  dolphin:["Click click! That's dolphin for 'well done'.","Herman's dolphins knew word order matters. So do you.","Five hundred in a row. Fin-tastic.","Another one right! Time for a celebration leap."],
+  squid:["A thousand in a row! My giant axon is buzzing.","Hodgkin and Huxley studied my axons. Action potentials, go!","All or nothing, just like a neuron firing.","Eight arms, two tentacles, one brilliant revision partner."],
   hans:["Neigh! Two plus two? Tap, tap, tap, tap.","I'm not reading your face. Honest.","Investigator effects? Never heard of them.","A hundred in a row. Clever, eh?"],
   bobo:["Boing! I always bounce back. So can you.","Watch a model, copy the model. Social learning!","See someone rewarded? Copy them! Vicarious reinforcement.","Knocked down? Bounce back up. That's the rule."]
 };
@@ -5756,7 +5816,7 @@ if(DEMO){ const t=today();
   SECRET_SCROLLS.forEach(x=>{ G.scrolls[x.id]=t; G.chal[x.id]=t; });
   G.st.bossesHard=G.st.bossesHard||{}; G.rec=G.rec||{};
   TOPICS.forEach(tp=>{ G.st.bosses[tp.key]=t; G.st.bossesHard[tp.key]=t; G.rec[tp.key]="1".repeat(30); G.acc.t[tp.key]=[90,100]; });
-  G.st.right=15000; G.st.cards=16000; G.petName="Professor Squeaks"; G.petS={stage:5, mood:"ecstatic", by:{rat:5,pigeon:5,monkey:5,goose:5,dog:5,peacock:5,bobo:5,hans:5,cat:5}}; G.pg={pigeon:2000,monkey:2000,goose:2000,dog:2000,peacock:2000,bobo:2000,hans:2000,cat:2000};
+  G.st.right=15000; G.st.cards=16000; G.petName="Professor Squeaks"; G.petS={stage:5, mood:"ecstatic", by:{rat:5,pigeon:5,monkey:5,goose:5,dog:5,peacock:5,bobo:5,hans:5,cat:5,dolphin:5,squid:5}}; G.pg={pigeon:2000,monkey:2000,goose:2000,dog:2000,peacock:2000,bobo:2000,hans:2000,cat:2000,dolphin:2000,squid:2000};
   BADGES.forEach(b=>{ G.badges[b[0]]=t; });
   store.seenNew=WHATS_NEW_ID; G.lastBackup=t; save();
   const bar=document.createElement("div"); bar.className="demobar"; bar.innerHTML=`🎓 <b>Demo mode</b>: everything is unlocked. Nothing here affects anyone's real progress. <a href="${location.pathname}">Leave demo</a>`; document.body.appendChild(bar);
