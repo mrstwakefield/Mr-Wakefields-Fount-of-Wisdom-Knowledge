@@ -1186,6 +1186,19 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes shoot{0%{left:-20%;opacity:0}5%{opacity:1}30%{left:110%;opacity:0}100%{left:110%;opacity:0}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="storm500"] body,:root[data-skin="storm500"] body::after,:root[data-skin="storm500"] .h1t,:root[data-skin="storm500"] .startbtn,:root[data-skin="storm500"] .xpbar i,:root[data-skin="galaxy1000"] body::before,:root[data-skin="galaxy1000"] body::after,:root[data-skin="galaxy1000"] .h1t,:root[data-skin="galaxy1000"] .top h1::before,:root[data-skin="galaxy1000"] .box,:root[data-skin="galaxy1000"] .plan-card,:root[data-skin="galaxy1000"] .hud,:root[data-skin="galaxy1000"] .petstrip,:root[data-skin="galaxy1000"] .tabs,:root[data-skin="galaxy1000"] .startbtn,:root[data-skin="galaxy1000"] .xpbar i{animation:none}}
 @media (prefers-reduced-motion:reduce){.skinfx *{animation:none!important}}
+/* daily habit: calendar, plan nudges, mystery box */
+.cal{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:start}
+.cal>b{grid-column:1;font-size:11px;line-height:14px;color:var(--muted);font-weight:700}
+.cal>b:nth-child(1){grid-row:1}.cal>b:nth-child(2){grid-row:2}.cal>b:nth-child(3){grid-row:3}.cal>b:nth-child(4){grid-row:4}.cal>b:nth-child(5){grid-row:5}.cal>b:nth-child(6){grid-row:6}.cal>b:nth-child(7){grid-row:7}
+.cal-g{grid-column:2;grid-row:1/8;display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;overflow-x:auto}
+.cal-c{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--soft);border:1px solid var(--line);box-sizing:border-box}
+.cal-c.l-1{opacity:.25;border-style:dashed}.cal-c.l1{background:color-mix(in srgb,var(--good) 30%,var(--card));border-color:transparent}.cal-c.l2{background:color-mix(in srgb,var(--good) 55%,var(--card));border-color:transparent}.cal-c.l3{background:color-mix(in srgb,var(--good) 80%,var(--card));border-color:transparent}.cal-c.l4{background:var(--good);border-color:transparent}
+.cal-key{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;margin:8px 0 0}
+.plan-nudge{margin:10px 0 0;font-size:14px;line-height:1.35}
+.ptask.boxbtn{grid-column:1/-1;justify-content:center;font-weight:800;background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08;border-color:#E2B53E;animation:boxWiggle 2.4s ease-in-out infinite}
+.btn.boxbig{background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08;border-color:#E2B53E;margin-bottom:12px;animation:boxWiggle 2.4s ease-in-out infinite}
+@keyframes boxWiggle{0%,80%,100%{transform:none}85%{transform:rotate(-2deg)}90%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.ptask.boxbtn,.btn.boxbig{animation:none}}
 /* Herman's dolphin and the giant squid (bonus pets for 500 and 1,000 in a row) */
 :root[data-skin="petdolphin"]{--paper:#D6F0FB;--card:#FFFFFF;--ink:#0E2E4A;--muted:#3C6380;--line:#A6D6EE;--soft:#E8F7FD;--good:#0F7A5A;--good-bg:#D5F3E8;--warn:#B4531B;--warn-bg:#FDE6D2;color-scheme:light}
 :root[data-skin="petdolphin"] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27140%27%20height%3D%27140%27%20opacity%3D%27.35%27%3E%3Ctext%20x%3D%2710%27%20y%3D%2744%27%20font-size%3D%2726%27%3E%F0%9F%90%AC%3C/text%3E%3Ctext%20x%3D%2780%27%20y%3D%27110%27%20font-size%3D%2722%27%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E")}
@@ -2491,8 +2504,10 @@ function answer({ok, el, mode, gold, boost, self}){
   if(boost && ok) mult*=boost;
   if(ok){ const em=eventMult(tab==="arcade"&&arc.mode==="boss"&&arc.phase==="play"?"boss":"all"); if(em>1) mult*=em; }
   if(ok && tab==="arcade" && (arc.phase==="play"||arc.phase==="mini") && arc.mode===gotd()) mult*=2;
-  const xp=Math.round(base*mult);
-  G.hist[t]=(G.hist[t]||0)+1;
+  const already=G.hist[t]||0; if(already>=XP_FULL_DAY) mult*=0.5;   // spacing beats cramming: full XP for the first 60 answers a day
+  const xp=Math.max(1,Math.round(base*mult));
+  G.hist[t]=already+1;
+  if(G.hist[t]===XP_FULL_DAY) setTimeout(()=>toast("🌙","That's today's full XP","You've answered 60 today, so XP is halved for the rest of the day. Little and often beats cramming: come back tomorrow for full XP!"),900);
   secretOnAnswer(t);
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:""));
@@ -2502,6 +2517,7 @@ function answer({ok, el, mode, gold, boost, self}){
   checkBadges(); save(); renderHud();
   return xp;
 }
+const XP_FULL_DAY=60;
 function resetCombo(){ combo=0; bumpCombo(false); }
 function bumpCombo(ok){
   const c=$("#combo"); if(!c) return;
@@ -3285,7 +3301,7 @@ function renderArcade(){
   if(k==="daily"){
     const dd=G.daily[today()];
     head=`<p class="score">${dd.score}/10</p><p class="muted">Daily 10 #${dailyNo()} · ${fmtTime(dd.time)}</p>`;
-    extra=`<div class="share" id="shareTxt">${esc(shareText())}</div><br>${navigator.share?'<button class="btn" id="nativeShare">📤 Share</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> `;
+    extra=`${boxReady()?'<button class="btn boxbig" id="boxRes">🎁 Open today\'s mystery box</button><br>':""}<div class="share" id="shareTxt">${esc(shareText())}</div><br>${navigator.share?'<button class="btn" id="nativeShare">📤 Share</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> `;
   }
   area.innerHTML=`<div class="empty">${arc.best&&k!=="boss"?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>${k==="boss"?(arc.won?"🏆 Boss defeated":"👹 The boss wins this time"):m.icon+" "+m.name+" over"}</h3>${head}
     <p style="margin-top:10px">+${arc.xp} XP earned${m.boost?" (double XP)":""}${k==="daily"?". Next Daily 10 in "+untilMidnight()+".":k==="weekly"?". A new topic starts on Monday.":""}</p>${extra}
@@ -3295,6 +3311,7 @@ function renderArcade(){
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   const bp=$("#bossPick"); if(bp) bp.onclick=()=>{ arc.phase="bossmenu"; renderArcade(); };
   const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(k==="weekly"?weeklyShare():shareText()).then(()=>{ c.textContent="Copied ✓"; track("Result shared","Copied"); }).catch(()=>{}); };
+  const bxr=$("#boxRes"); if(bxr) bxr.onclick=()=>{ openBox(); bxr.remove(); };
   const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:k==="weekly"?weeklyShare():shareText()}).then(()=>track("Result shared",k==="weekly"?"Weekly 10":"Daily 10")).catch(()=>{}); };
 }
 function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
@@ -4063,9 +4080,11 @@ function petStageOf(t){ const n=petCount(t), at=petAt(t); let s=0; at.forEach((v
   const byLvl=Math.floor(Math.max(0,lvlFor(G.xp)-Math.max(1,petFrom(t)))/LVLS_PER_STAGE); return Math.min(5,Math.max(s,t==="rat"?Math.floor(lvlFor(G.xp)/LVLS_PER_STAGE):byLvl)); }
 function petStage(){ return petStageOf(petType()); }
 function petDaysAway(){ const days=Object.keys(G.hist||{}).filter(d=>G.hist[d]>0).sort(); if(!days.length) return -1; return dayNum(today())-dayNum(days[days.length-1]); }
+function petGapBeforeToday(){ const days=Object.keys(G.hist||{}).filter(d=>G.hist[d]>0 && d<today()).sort(); return days.length ? dayNum(today())-dayNum(days[days.length-1]) : 0; }
 function petMood(){
   const away=petDaysAway(), td=(G.hist||{})[today()]||0;
   if(away<0) return "new";
+  if(away===0 && td<10 && petGapBeforeToday()>=2) return "missed";   // came back after a gap: 10 answers cheer them up
   if(away===0) return td>=G.goal ? "ecstatic" : "happy";
   if(away===1) return "waiting";
   if(away===2) return "sleepy";
@@ -4076,6 +4095,7 @@ const PET_MSG = {
   ecstatic:"is dancing! 🎉 You smashed your daily goal.",
   happy:"is happy you're revising today. Hit your goal to make him dance!",
   waiting:"is waiting for you. Answer a few questions to keep him happy.",
+  missed:"missed you! 🥺 Answer 10 questions to cheer him up.",
   sleepy:"is getting sleepy… 😴 He misses you. Revise today to perk him up.",
   asleep:"has fallen fast asleep 💤 Answer some questions to wake him up!",
 };
@@ -4376,6 +4396,32 @@ function petCheck(){
   if(p.mood!==m){ p.mood=m; save(); }
   petHud();
 }
+/* ---- daily-habit helpers ---- */
+function streakCalHTML(){ const weeks=12, cells=[], end=new Date(); end.setHours(12,0,0,0); const start=new Date(end); start.setDate(start.getDate()-((end.getDay()+6)%7)-7*(weeks-1));
+  let active=0; for(let i=0;i<weeks*7;i++){ const d=new Date(start); d.setDate(start.getDate()+i); const k=ymd(d), n=(G.hist||{})[k]||0, fut=d>end; if(n>0) active++;
+    const lv=fut?-1:n===0?0:n<10?1:n<30?2:n<60?3:4; cells.push(`<i class="cal-c l${lv}" title="${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}: ${n} answered"></i>`); }
+  return `<div class="box"><h3 style="margin:0 0 4px">🗓️ Your revision calendar</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Every square is a day. Little and often beats cramming: try not to leave gaps. ${active} day${active===1?"":"s"} revised in the last ${weeks} weeks.</p>
+    <div class="cal">${["M","T","W","T","F","S","S"].map(x=>`<b>${x}</b>`).join("")}<div class="cal-g">${cells.join("")}</div></div>
+    <p class="muted cal-key">Less <i class="cal-c l0"></i><i class="cal-c l1"></i><i class="cal-c l2"></i><i class="cal-c l3"></i><i class="cal-c l4"></i> More</p></div>`; }
+function examNudge(){ const nx=typeof nextExam==="function"&&nextExam(); if(!nx || store.year==="12") return ""; const d=daysUntil(nx[1]);
+  const msg=d>120?"10 minutes a day now beats 10 hours in May.":d>60?"Keep the daily habit: spaced practice is what sticks.":d>30?"Mock season: mix past-paper questions into your daily revision.":d>7?"Final weeks: little and often still wins over all-nighters.":"Nearly there: a short daily review, then rest.";
+  return `<p class="plan-nudge">⏳ <b>${d} day${d===1?"":"s"} to ${esc(nx[0])}.</b> ${esc(msg)}</p>`; }
+/* class challenge: the whole year group's anonymous total this week, from the stats sheet */
+let classWeek=null; try{ classWeek=JSON.parse(localStorage.getItem("fount-classweek")||"null"); }catch(e){}
+function classFetch(){ if(!ANALYTICS_URL || DEMO || !navigator.onLine) return; if(classWeek && classWeek.day===today() && Date.now()-classWeek.at<3*3600e3) return;
+  fetch(ANALYTICS_URL+"?week=1").then(r=>r.json()).then(j=>{ if(!j||!j.y12) return; classWeek={day:today(), at:Date.now(), ...j}; try{ localStorage.setItem("fount-classweek",JSON.stringify(classWeek)); }catch(e){} renderPlan(); }).catch(()=>{}); }
+function classLine(){ const y=store.year==="12"?"y12":store.year==="13"?"y13":""; if(!y || !classWeek || !classWeek[y]) return ""; const c=classWeek[y], now=c.this||0, last=c.last||0;
+  const goal=Math.max(500, Math.ceil(Math.max(last*1.1, now+100)/100)*100);
+  return `<p class="plan-nudge">👥 <b>This week Year ${y.slice(1)} has answered ${now.toLocaleString()} questions together.</b> ${now>=goal?"Target smashed!":`Can we reach ${goal.toLocaleString()}?`}${last?` <span class="muted">(Last week: ${last.toLocaleString()})</span>`:""}</p>`; }
+/* 🎁 mystery box: once a day, after finishing the Daily 10 */
+function boxReady(){ const dd=G.daily[today()]; return !!(dd&&dd.done&&(dd.n==null||dd.n>=5)) && G.box!==today(); }
+function openBox(){ if(!boxReady()) return; G.box=today(); const r=Math.random(); let icon, title, sub;
+  const locked=SKINS.filter(k=>!k.hidden && lvlFor(G.xp)<k.lvl);
+  if(r<0.18 && G.freeze<2){ G.freeze++; icon="🧊"; title="A streak freeze!"; sub="It saves your streak if you miss a day."; }
+  else if(r<0.38 && locked.length){ const k=locked[Math.floor(Math.random()*locked.length)]; G.trial={id:k.id, until:Date.now()+24*3600e3}; icon="🎨"; title=`24 hours of the ${k.name} theme!`; sub=`It normally unlocks at level ${k.lvl}. Try it now in the Themes tab.`; }
+  else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); icon="✨"; title=`+${xp} bonus XP!`; sub="Come back tomorrow for another box."; }
+  save(); confetti(120); sfx("badge"); toast(icon,"🎁 "+title,sub); track("Mystery box",title.replace(/\d+/g,"#")); }
+const trialOk=id=>!!(G.trial && G.trial.id===id && Date.now()<G.trial.until);
 function renderPlan(){
   const el=$("#plan"); if(!el) return;
   const tasks=planTasks(), n=tasks.filter(x=>x.done).length, pl=G.plan;
@@ -4384,7 +4430,8 @@ function renderPlan(){
   el.innerHTML=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
-    <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div></div>`;
+    <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${classLine()}${examNudge()}</div>`;
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.plan;
@@ -4394,6 +4441,7 @@ function renderPlan(){
     $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
   });
   $("#focusBtn").onclick=()=>focusS.end?stopFocus(false):startFocus();
+  const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
   $("#startBtn").onclick=()=>{ smartNext().run(); go(); };
   const cb=$("#contBtn"); if(cb) cb.onclick=()=>{ const a=G.lastAct; if(a.k==="arc"){ goTab("arcade"); startArc(a.mode); } else goTab(a.tab); go(); };
@@ -4419,7 +4467,7 @@ function openFlag(id){
 /* ---- ▶ Start revising: one tap picks the most useful next thing ---- */
 function smartNext(){
   const due=dueCount(true), dd=G.daily[today()], pl=ensurePlan();
-  if(due>0) return {icon:"📅", label:`Review ${due} card${due===1?"":"s"} due today`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
+  if(due>0) return {icon:"📅", label:`${due} card${due===1?"":"s"} due today · about ${Math.max(1,Math.round(due/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
   if(!(dd&&dd.done)) return {icon:"📰", label:"Play today's Daily 10", run:()=>{ goTab("arcade"); startArc("daily"); }};
   if(pl.weakN<10) return {icon:"🎯", label:`10 cards on ${TMAP[pl.weak].name}, your weakest topic`, run:()=>{ store.sel=[pl.weak]; save(); renderChips(); goTab("cards"); setFilter("all"); }};
   return {icon:"⚡", label:"A 60-second Blitz on your topics", run:()=>{ goTab("arcade"); startArc("blitz"); }};
@@ -4454,7 +4502,7 @@ function anFlush(beacon){
   try{ if(beacon && navigator.sendBeacon) navigator.sendBeacon(ANALYTICS_URL, new Blob([body],{type:"text/plain"}));
        else fetch(ANALYTICS_URL,{method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body, keepalive:true}).catch(()=>{}); }catch(e){}
 }
-if(ANALYTICS_URL){ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") anFlush(true); }); setInterval(()=>anFlush(false), 5*60*1000);
+if(ANALYTICS_URL){ setTimeout(classFetch,2500); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") anFlush(true); }); setInterval(()=>anFlush(false), 5*60*1000);
   // time on the site: counts 15-second blocks while the page is open and on screen
   setInterval(()=>{ if(anOn() && document.visibilityState==="visible"){ AN.sec+=15; anSave(); } }, 15000);
   setTimeout(()=>track("Site opened", matchMedia("(pointer:coarse)").matches?"Phone/tablet":"Computer"), 2000); }
@@ -5689,6 +5737,7 @@ function renderTrophies(){
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
     </section>
 <section data-sec="progress" class="ts-pet">${petBoxHTML()}</section>
+<section data-sec="progress" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
       <div class="tile"><b>🔥 ${G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak:0}</b><span>Day streak (best ${G.best})</span></div>
@@ -5724,7 +5773,7 @@ function renderTrophies(){
       return `<div class="box" id="weakBox"><h3>Weak spots <small>How often you get each topic right</small></h3>${ts.length?ts.map(x=>bar(x.name,x.acc,x.n,x.c)).join("")+(ys.length?`<h4 class="wh">By type of question</h4>`+ys.map(([k,v])=>bar(k,v[0]/v[1],v[1],"var(--ink)")).join(""):"")+(weakest(1).length?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="weakGo">🎯 Fix my weak spots</button></div>`:`<p class="muted" style="margin:10px 0 0;font-size:14px">Answer at least ${WEAK_MIN} questions in a topic to unlock Fix my weak spots.</p>`):`<p class="muted" style="margin:0">Answer some flashcards, quizzes or Arcade questions and your strongest and weakest topics will appear here.</p>`}</div>`; })()}
     </section>
 <section data-sec="themes" class="ts-themes">
-    <div class="box"><h3>Themes <small>A new one every 4 levels, bonus themes hidden in the secret scrolls, and three for your year group</small></h3>${(()=>{ const vis=SKINS.filter(k=>!k.hidden||k.streak||(k.unlock?k.unlock():allScrolls())), isOk=k=>k.streak?streakOk(k):k.hidden?true:(n>=k.lvl||store.theme===k.id);
+    <div class="box"><h3>Themes <small>A new one every 4 levels, bonus themes hidden in the secret scrolls, and three for your year group</small></h3>${(()=>{ const vis=SKINS.filter(k=>!k.hidden||k.streak||(k.unlock?k.unlock():allScrolls())), isOk=k=>k.streak?streakOk(k):k.hidden?true:(n>=k.lvl||store.theme===k.id||trialOk(k.id));
       const card=k=>{ const ok=isOk(k), on=(store.theme||"auto")===k.id; return `<button class="skin ${on?"on":""}" data-skin="${k.id}" ${ok?"":"disabled"} aria-pressed="${on}"><span class="sw" style="background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)"></span><b>${esc(k.name)}</b><span>${ok?esc(k.desc):k.streak?`🔒 ${k.streak.toLocaleString()} right in a row (best so far: ${Math.min(G.hsBest||0,k.streak)})`:"🔒 Level "+k.lvl}</span></button>`; };
       const okL=vis.filter(isOk), lockL=vis.filter(k=>!isOk(k)).sort((a,b)=>(a.streak||0)-(b.streak||0)||a.lvl-b.lvl);
       return `<h4 class="skin-h">Unlocked <small>${okL.length}</small></h4><div class="skins">${okL.map(card).join("")}</div>${lockL.length?`<h4 class="skin-h">Still to unlock <small>${lockL.length}</small></h4><div class="skins">${lockL.map(card).join("")}</div>`:""}`; })()}</div>
