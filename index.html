@@ -3062,21 +3062,29 @@ function mcAKind(a){
   const parts=a.split(/,|;/).map(x=>x.trim()).filter(Boolean);
   if(!/\.\s/.test(a) && parts.length>=3 && parts.every(x=>x.split(/\s+/).length<=7) && parts.filter(x=>/^[A-Z0-9]/.test(x)).length>=parts.length-1) return "list";
   return a.length<45 ? "short" : "long"; }
-let MC_INFO=null;
-function mcInfo(){ if(MC_INFO) return MC_INFO; MC_INFO=new Map(); DATA.forEach(x=>MC_INFO.set(x.id,{qt:mcQType(x.q), ak:mcAKind(x.a), qw:mcTok(x.q), aw:mcTok(x.a)})); return MC_INFO; }
+let MC_INFO=null, MC_NAMES=null;
+/* researcher surnames (anything cited with a year), so a card about Walster (1966) never borrows a "wrong" answer from another Walster card */
+function mcNames(t){ if(!MC_NAMES){ MC_NAMES=new Set(); const re=/\b([A-Z][a-z’'\-]{2,})(?:’s|'s)?(?:\s+(?:et al\.?|and [A-Z][a-z]+|& [A-Z][a-z]+))?\s*\(?((?:19|20)\d\d)\)?/g;
+    DATA.forEach(d=>{ const s=d.q+" "+d.a; let x; re.lastIndex=0; while((x=re.exec(s))) MC_NAMES.add(x[1].replace(/(’s|'s)$/,"")); });
+    ["The","This","That","These","Those","In","At","On","By","From","For","With","After","Before","Since","During","Paper","Year","Edition","Specification","Study","Research"].forEach(n=>MC_NAMES.delete(n)); }
+  const out=new Set(); (String(t).match(/\b[A-Z][a-z’'\-]{2,}/g)||[]).forEach(w=>{ w=w.replace(/(’s|'s)$/,""); if(MC_NAMES.has(w)) out.add(w); }); return out; }
+function mcInfo(){ if(MC_INFO) return MC_INFO; MC_INFO=new Map(); DATA.forEach(x=>MC_INFO.set(x.id,{qt:mcQType(x.q), ak:mcAKind(x.a), qw:mcTok(x.q), aw:mcTok(x.a), nm:mcNames(x.q+" "+x.a)})); return MC_INFO; }
 const mcOv=(a,b)=>{ if(!a.size||!b.size) return 0; let n=0; a.forEach(w=>{ if(b.has(w)) n++; }); return n/Math.min(a.size,b.size); };
 const mcJac=(a,b)=>{ if(!a.size||!b.size) return 0; let n=0; a.forEach(w=>{ if(b.has(w)) n++; }); return n/(a.size+b.size-n); };
 function mcFor(d, rng=Math.random, jit=12){
-  const info=mcInfo(), me=info.get(d.id)||{qt:mcQType(d.q), ak:mcAKind(d.a), qw:mcTok(d.q), aw:mcTok(d.a)}, L=d.a.length;
+  const info=mcInfo(), me=info.get(d.id)||{qt:mcQType(d.q), ak:mcAKind(d.a), qw:mcTok(d.q), aw:mcTok(d.a), nm:mcNames(d.q+" "+d.a)}, L=d.a.length, ev=me.qt==="str"||me.qt==="lim", opp=me.qt==="str"?"lim":"str";
   const seen=new Set([d.a.trim().toLowerCase()]), picks=[];
   (d.w||[]).forEach(w=>{ const k=w.trim().toLowerCase(); if(!seen.has(k) && picks.length<3){ seen.add(k); picks.push(w); } });
   if(picks.length<3 && !d.wOnly){   // wOnly: the card's own wrong answers are the only sensible ones (e.g. the three levels of measurement)
     const score=(x,other)=>{ const o=info.get(x.id); if(!o) return null;
       const qj=mcJac(me.qw,o.qw), aj=mcJac(me.aw,o.aw); if(aj>=0.5 || mcOv(me.aw,o.aw)>=0.8 || (qj>=0.75 && aj>=0.2)) return null;   // too close: could also be right
-      const qtPen = me.qt==="other" ? 0 : (o.qt===me.qt?0:30);
+      if(o.qt===me.qt && [...o.nm].some(n=>me.nm.has(n))) return null;          // same researcher, same kind of question: could also be right
+      if(ev && o.qt===me.qt && x.t===d.t) return null;                           // another strength (or limitation) from the same topic is often true here too
+      const qtPen = ev ? (o.qt===opp ? -mcOv(me.qw,o.qw)*20 : o.qt===me.qt ? 25 : 45)   // strengths get limitations as wrong answers (and vice versa), ideally of the same thing
+                  : me.qt==="other" ? 0 : (o.qt===me.qt?0:30);
       return qtPen + (o.ak===me.ak?0:25) + ((o.ak==="name")!==(me.ak==="name")?20:0) + Math.min(25,Math.abs(x.a.length-L)/Math.max(L,20)*22) - mcJac(me.qw,o.qw)*40 + Math.min(22,Math.abs(x.id-d.id)/6) + (other?18:0) + rng()*jit; };
     let pool=DATA.filter(x=>x.t===d.t && x.id!==d.id && mcOK(x)).map(x=>[score(x,false),x.a]).filter(z=>z[0]!==null);
-    if(pool.filter(z=>z[0]<40).length<3 && (me.ak==="num"||me.ak==="name"))
+    if(pool.filter(z=>z[0]<40).length<3 && (me.ak==="num"||me.ak==="name"||ev))
       pool=pool.concat(DATA.filter(x=>x.t!==d.t && x.t!=="Exam skills" && mcOK(x) && (info.get(x.id)||{}).ak===me.ak).map(x=>[score(x,true),x.a]).filter(z=>z[0]!==null));
     pool.sort((a,b)=>a[0]-b[0]);
     const pt=picks.map(mcTok);
