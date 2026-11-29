@@ -4221,14 +4221,15 @@ nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
 function accCheck(){ G.accSeen=G.accSeen||{}; if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
-function petSVG(stage, mood, px){ return accAdd(petSVGraw(stage,mood,px), stage, petType()); }
+let ACC_HIDE={glasses:false,cap:false};
+function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; return accAdd(raw, stage, petType()); }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
   hans:{f:[45,37,1],h:[45,26],c:[60,66]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
 const ACC_SPOT={nyglasses:"ny", goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
 const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg;
-  const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, spot=ACC_SPOT[a[0]]||"badge", em=a[1], capUp=stage>=5?10:0;
+  const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, spot=ACC_SPOT[a[0]]||"badge", em=a[1], capUp=0;
   const t=(x,y,size,extra="")=>`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}"${extra}>${em}</text>`;
   let out;
   if(spot==="ny"){ const fx=X(A.f[0]), fy=Y(A.f[1]), side=!!A.f[2], g=`<defs><linearGradient id="nyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>`, w=2.6*sc;
@@ -4244,7 +4245,7 @@ const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A)
   else if(spot==="body") out=t(X(A.c[0]), Y(A.c[1]+6), 32*sc, ' opacity=".96"');
   else if(spot==="hold") out=t(X(A.c[0]+30), Y(A.c[1]+14), 24*sc);
   else { const bx=X(A.c[0]-9), by=Y(A.c[1]-2), r=8.5*sc; out=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" stroke="#E2B53E" stroke-width="${(1.6*sc).toFixed(2)}"/>`+t(bx, by+0.5, 11*sc); }
-  return svg.replace(/<\/svg>\s*$/, out+"</svg>"); };
+  return svg.includes("<!--acc-->") ? svg.replace("<!--acc-->", out) : svg.replace(/<\/svg>\s*$/, out+"</svg>"); };
 function petSVGraw(stage, mood, px){
   const pt=petType(); if(pt!=="rat") return PET_ART[pt](stage, mood, px);
   const sc=.62+stage*.076, sleepy=mood==="sleepy"||mood==="asleep", happy=mood==="ecstatic"||mood==="happy"||mood==="new";
@@ -4260,14 +4261,14 @@ function petSVGraw(stage, mood, px){
       <circle cx="82" cy="28" r="13" fill="#C9CCD6"/><circle cx="82" cy="28" r="8" fill="#F2B8C6"/>
       <ellipse cx="60" cy="56" rx="30" ry="26" fill="#D7DAE2"/>
       ${eye(50)}${eye(70)}
-      ${stage>=4?`<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="50" cy="49" r="8"/><circle cx="70" cy="49" r="8"/><path d="M58 49 h4"/></g>`:""}
+      ${stage>=4&&!ACC_HIDE.glasses?`<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="50" cy="49" r="8"/><circle cx="70" cy="49" r="8"/><path d="M58 49 h4"/></g>`:""}
       <ellipse cx="44" cy="60" rx="5" ry="3" fill="#F2B8C6" opacity=".8"/><ellipse cx="76" cy="60" rx="5" ry="3" fill="#F2B8C6" opacity=".8"/>
       <circle cx="60" cy="62" r="4" fill="#E88AA2"/>
       ${happy?`<path d="M54 67 q6 6 12 0" stroke="#2A2230" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:`<path d="M55 69 h10" stroke="#2A2230" stroke-width="2" stroke-linecap="round"/>`}
       <g stroke="#9AA0AE" stroke-width="1.4"><path d="M46 63 l-20 -3"/><path d="M46 66 l-20 3"/><path d="M74 63 l20 -3"/><path d="M74 66 l20 3"/></g>
-      ${stage>=5?`<g><path d="M36 22 l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="48" y="22" width="24" height="9" fill="#1E2233"/><path d="M84 22 v12" stroke="#E2B53E" stroke-width="2"/><circle cx="84" cy="35" r="2.5" fill="#E2B53E"/></g>`:""}
+      ${stage>=5&&!ACC_HIDE.cap?`<g><path d="M36 22 l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="48" y="22" width="24" height="9" fill="#1E2233"/><path d="M84 22 v12" stroke="#E2B53E" stroke-width="2"/><circle cx="84" cy="35" r="2.5" fill="#E2B53E"/></g>`:""}
       ${stage===2?`<path d="M52 84 l8 -5 l8 5 l-8 5z" fill="#E11D74"/>`:""}
-    </g></g>
+    </g><!--acc--></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="102" y="42" font-size="15">z</text><text x="114" y="31" font-size="19">Z</text>${mood==="asleep"?'<text x="128" y="22" font-size="22">Z</text>':""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
   </svg>`;
@@ -4287,13 +4288,13 @@ function pigeonSVG(stage, mood, px){
       <ellipse cx="62" cy="68" rx="17" ry="19" fill="#5E9C8A"/><ellipse cx="66" cy="74" rx="12" ry="11" fill="#8A6FB0" opacity=".75"/>
       <circle cx="56" cy="48" r="18" fill="#B9C3D5"/>
       ${eye}
-      ${stage>=4?`<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="50" cy="46" r="8.5"/><path d="M58.5 45 h14"/></g>`:""}
+      ${stage>=4&&!ACC_HIDE.glasses?`<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="50" cy="46" r="8.5"/><path d="M58.5 45 h14"/></g>`:""}
       <ellipse cx="57" cy="56" rx="5" ry="3" fill="#F2B8C6" opacity=".8"/>
       <ellipse cx="40" cy="48" rx="4" ry="2.6" fill="#F3F1EA"/>
       ${happy?`<path d="M39 49 l-13 3 l13 2z" fill="#3A3A44"/><path d="M38 54 l-10 1.5 l10 2z" fill="#3A3A44"/>`:`<path d="M39 49 l-13 4 l13 3z" fill="#3A3A44"/>`}
-      ${stage>=5?`<g><path d="M32 26 l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="44" y="26" width="24" height="8" fill="#1E2233"/><path d="M80 26 v12" stroke="#E2B53E" stroke-width="2"/><circle cx="80" cy="39" r="2.5" fill="#E2B53E"/></g>`:""}
+      ${stage>=5&&!ACC_HIDE.cap?`<g><path d="M32 26 l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="44" y="26" width="24" height="8" fill="#1E2233"/><path d="M80 26 v12" stroke="#E2B53E" stroke-width="2"/><circle cx="80" cy="39" r="2.5" fill="#E2B53E"/></g>`:""}
       ${stage===2?`<path d="M58 84 l8 -5 l8 5 l-8 5z" fill="#E11D74"/>`:""}
-    </g></g>
+    </g><!--acc--></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="88" y="34" font-size="15">z</text><text x="100" y="23" font-size="19">Z</text>${mood==="asleep"?'<text x="114" y="14" font-size="22">Z</text>':""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
   </svg>`;
@@ -4302,7 +4303,7 @@ function pigeonSVG(stage, mood, px){
 function petWrap(kind, stage, mood, px, inner, zx){
   const sleepy=mood==="sleepy"||mood==="asleep", sc=.62+stage*.076; zx=zx||[102,42];
   return `<svg class="pet-svg ${mood}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${PETS[kind].noun}, ${esc(PETS[kind].stages[stage])}, ${mood}">
-    <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">${inner}</g></g>
+    <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">${inner}</g><!--acc--></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="${zx[0]}" y="${zx[1]}" font-size="15">z</text><text x="${zx[0]+12}" y="${zx[1]-11}" font-size="19">Z</text>${mood==="asleep"?`<text x="${zx[0]+26}" y="${zx[1]-20}" font-size="22">Z</text>`:""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
   </svg>`;
@@ -4312,10 +4313,10 @@ function petEye(x,y,mood,iris){ const {sleepy}=petMoodFlags(mood);
   if(sleepy) return `<path d="M${x-5} ${y+1} q5 ${mood==="asleep"?4:3} 10 0" stroke="#2A2230" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
   return (iris?`<circle cx="${x}" cy="${y}" r="5.4" fill="${iris}"/>`:"")+`<circle cx="${x}" cy="${y}" r="${iris?3:4.4}" fill="#2A2230"/><circle cx="${x+1.4}" cy="${y-1.5}" r="1.3" fill="#fff"/>`; }
 function petMouth(x,y,mood){ return petMoodFlags(mood).happy?`<path d="M${x-6} ${y} q6 6 12 0" stroke="#2A2230" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:`<path d="M${x-5} ${y+2} h10" stroke="#2A2230" stroke-width="2" stroke-linecap="round"/>`; }
-function petGlasses(stage,eyes,side){ if(stage<4) return ""; const [a,b]=eyes;
+function petGlasses(stage,eyes,side){ if(stage<4 || ACC_HIDE.glasses) return ""; const [a,b]=eyes;
   return side?`<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${a[0]}" cy="${a[1]}" r="8.5"/><path d="M${a[0]+8.5} ${a[1]-1} h14"/></g>`
              :`<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${a[0]}" cy="${a[1]}" r="8"/><circle cx="${b[0]}" cy="${b[1]}" r="8"/><path d="M${a[0]+8} ${a[1]} H${b[0]-8}"/></g>`; }
-function petCap(stage,x,top){ if(stage<5) return ""; const y=top-4;
+function petCap(stage,x,top){ if(stage<5 || ACC_HIDE.cap) return ""; const y=top-4;
   return `<g><path d="M${x-24} ${y} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${x-12}" y="${y}" width="24" height="9" fill="#1E2233"/><path d="M${x+24} ${y} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${x+24}" cy="${y+13}" r="2.5" fill="#E2B53E"/></g>`; }
 const petTag=(stage,x,y)=>stage===2?`<path d="M${x-8} ${y} l8 -5 l8 5 l-8 5z" fill="#E11D74"/>`:"";
 const petCoat=(stage,d,seam)=>stage>=3?`<path d="${d}" fill="#FFFFFF" opacity=".95"/>${seam?`<path d="${seam}" stroke="#D6DAE2" stroke-width="2"/>`:""}`:"";
