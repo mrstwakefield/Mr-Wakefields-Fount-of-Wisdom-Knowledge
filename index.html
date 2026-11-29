@@ -4209,27 +4209,31 @@ const ACCS=[
   ["star","⭐","Gold star","Score 10/10 on a Daily 10",()=>Object.values(G.daily||{}).some(v=>v&&v.done&&v.score===10)],
   ["trophy","🏆","Trophy","Beat every boss",()=>Object.keys(BOSSES).every(k=>(G.st.bosses||{})[k])],
   ["key","🗝️","Key","Find all the secret scrolls",()=>allScrolls()],
-  ["ny2027","🥳","2027 glasses","Revise between 31 Dec and 7 Jan",()=>!!(G.petAccs||{}).ny2027]
+  ["nyglasses","🥳","New Year glasses","Revise between 31 Dec and 7 Jan (a new pair every year)",()=>(G.nyYears||[]).length>0]
 ];
-/* New Year: answering a question between 31 Dec and 7 Jan earns the 2027 glasses for good */
+/* New Year: answering a question between 31 Dec and 7 Jan earns that year's glasses (2027, 2028, …) for good */
 const nyWindow=()=>{ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day===31)||(m===0&&day<=7); };
+const nyYearNow=()=>{ const d=new Date(); return d.getMonth()===11 ? d.getFullYear()+1 : d.getFullYear(); };   // the year being welcomed in
+const nyShowYear=()=>{ const ys=G.nyYears||[]; if(nyWindow()) return nyYearNow(); if(ys.length) return Math.max(...ys); const d=new Date(); return d.getMonth()===0&&d.getDate()<=7 ? d.getFullYear() : d.getFullYear()+1; };
+function nyLabel(){ const a=ACCS.find(x=>x[0]==="nyglasses"); if(a) a[2]=nyShowYear()+" glasses"; }
 const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]==="k") n++; return n; };
+nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ G.accSeen=G.accSeen||{}; if(nyWindow() && !(G.petAccs||{}).ny2027){ G.petAccs=G.petAccs||{}; G.petAccs.ny2027=1; } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
+function accCheck(){ G.accSeen=G.accSeen||{}; if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
 function petSVG(stage, mood, px){ return accAdd(petSVGraw(stage,mood,px), stage, petType()); }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
   hans:{f:[45,37,1],h:[45,26],c:[60,66]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
-const ACC_SPOT={ny2027:"ny", goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
+const ACC_SPOT={nyglasses:"ny", goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
 const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg;
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, spot=ACC_SPOT[a[0]]||"badge", em=a[1], capUp=stage>=5?10:0;
   const t=(x,y,size,extra="")=>`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}"${extra}>${em}</text>`;
   let out;
   if(spot==="ny"){ const fx=X(A.f[0]), fy=Y(A.f[1]), side=!!A.f[2], g=`<defs><linearGradient id="nyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>`, w=2.6*sc;
     const lens=(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(8.5*sc).toFixed(1)}" fill="rgba(255,255,255,.28)" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`;
-    const txt=(x,y,size)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="var(--display),sans-serif" font-weight="900" font-size="${size.toFixed(1)}" fill="url(#nyG)" stroke="#5A3A00" stroke-width="${(0.6*sc).toFixed(2)}">2027</text>`;
+    const txt=(x,y,size)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="var(--display),sans-serif" font-weight="900" font-size="${size.toFixed(1)}" fill="url(#nyG)" stroke="#5A3A00" stroke-width="${(0.6*sc).toFixed(2)}">${nyShowYear()}</text>`;
     out=g+(side ? lens(fx,fy)+`<path d="M${(fx+8.5*sc).toFixed(1)} ${fy.toFixed(1)} h${(12*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(fx+2*sc, fy-11*sc, 10*sc)
                  : lens(fx-10*sc,fy)+lens(fx+10*sc,fy)+`<path d="M${(fx-1.5*sc).toFixed(1)} ${fy.toFixed(1)} h${(3*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(fx, fy-12*sc, 13*sc))
       +`<text x="${(fx+(side?14:20)*sc).toFixed(1)}" y="${(fy-16*sc).toFixed(1)}" font-size="${(9*sc).toFixed(1)}">✨</text>`; }
