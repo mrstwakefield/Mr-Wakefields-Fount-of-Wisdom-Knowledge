@@ -68,6 +68,8 @@ h1 span b{font-weight:500}
 .topics.shut{padding:8px 12px;margin-bottom:14px}
 .petstrip-low{margin-top:22px}
 .acc-pick small{font-size:11px;color:var(--muted)}
+.acc-more{margin:6px 0 2px;font-size:14px}.acc-more summary{cursor:pointer;color:var(--muted);font-weight:700}.acc-more ul{margin:6px 0 0;padding-left:18px;columns:2;column-gap:18px}.acc-more li{break-inside:avoid;margin:0 0 3px}
+@media (max-width:560px){.acc-more ul{columns:1}}
 .pet-acc{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .topics.shut #topicsBody{display:none}
 .topics:not(.shut) .topics-sum{display:none}
@@ -4188,8 +4190,27 @@ const ACCS=[
   ["flask","⚗️","Chemistry flask","Beat a boss",()=>Object.keys(G.st.bosses||{}).length>=1],
   ["steth","🩺","Stethoscope","Complete Today's plan 5 times",()=>(G.st.plans||0)>=5],
   ["magnet","🧲","Magnet (for fMRI!)","Reach level 25",()=>lvlFor(G.xp)>=25],
-  ["clip","📋","Clipboard of results","Answer 1,000 questions",()=>G.st.cards>=1000]
+  ["clip","📋","Clipboard of results","Answer 1,000 questions",()=>G.st.cards>=1000],
+  ["teddy","🧸","Teddy bear","Know 25 Attachment cards",()=>accKnownIn("Attachment")>=25],
+  ["bottle","🍼","Baby bottle","Reach level 40 (Harlow's monkey)",()=>lvlFor(G.xp)>=40],
+  ["bell","🔔","Pavlov's bell","Answer 300 questions",()=>G.st.cards>=300],
+  ["cheese","🧀","Cheese","Hit your daily goal",()=>(G.best||0)>=1],
+  ["phones","🎧","Headphones","Know 25 Memory cards",()=>accKnownIn("Memory")>=25],
+  ["watch","⏱️","Stopwatch","Finish 3 Quick quizzes",()=>(G.st.quizzes||0)>=3],
+  ["puzzle","🧩","Puzzle piece","Win a game of Connections",()=>(G.st.connWins||0)>=1],
+  ["bulb","💡","Light bulb","Solve a Psychle",()=>Object.values(G.psychle||{}).some(x=>x&&x.won)],
+  ["books","📚","Pile of books","Revise on 30 different days",()=>Object.keys(G.hist||{}).filter(k=>G.hist[k]>0).length>=30],
+  ["coffee","☕","Coffee cup","Answer 500 questions",()=>G.st.cards>=500],
+  ["couch","🛋️","Freud's couch","Know 25 Approaches cards",()=>accKnownIn("Approaches")>=25],
+  ["scroll","🎓","Graduation scroll","Master a topic (3 stars)",()=>TOPICS.some(t=>mastery(t.key).s>=3)],
+  ["crown","👑","Crown","Reach level 100",()=>lvlFor(G.xp)>=100],
+  ["shades","🕶️","Sunglasses","Reach a 30-day streak",()=>(G.best||0)>=30],
+  ["bow","🎀","Bow","Mystery box exclusive",()=>false],
+  ["star","⭐","Gold star","Score 10/10 on a Daily 10",()=>Object.values(G.daily||{}).some(v=>v&&v.done&&v.score===10)],
+  ["trophy","🏆","Trophy","Beat every boss",()=>Object.keys(BOSSES).every(k=>(G.st.bosses||{})[k])],
+  ["key","🗝️","Key","Find all the secret scrolls",()=>allScrolls()]
 ];
+const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]==="k") n++; return n; };
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
 function accCheck(){ G.accSeen=G.accSeen||{}; ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
@@ -4413,7 +4434,8 @@ function petBoxHTML(){
       <p class="pet-msg">${petLine(mood)}</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       ${P.fact?`<p class="muted" style="margin:6px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}
-      <div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><span class="muted">Accessory:</span><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${ACCS.map(a=>{ const ok=accOwned(a); return `<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" ${ok?"":"disabled"} title="${esc(ok?a[2]:"Unlock: "+a[3])}">${a[1]} ${esc(a[2])}${ok?"":` 🔒 <small>${esc(a[3])}</small>`}</button>`; }).join("")}</div>
+      ${(()=>{ const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x)); return `<div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><span class="muted">Accessory:</span><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${own.map(a=>`<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" title="${esc(a[2])}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>
+      ${lock.length?`<details class="acc-more"><summary>🔒 ${lock.length} more accessor${lock.length===1?"y":"ies"} to unlock</summary><ul>${lock.map(a=>`<li>${a[1]} <b>${esc(a[2])}</b>: ${esc(a[3])}</li>`).join("")}</ul></details>`:""}`; })()}
       <div class="pet-pick" role="group" aria-label="Choose your pet"><span class="muted">Pet:</span>
         ${Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k); return `<button class="petbtn" data-pet="${k}" aria-pressed="${cur===k}" ${ok?"":"disabled"}>${p.emo} ${esc(p.label)}${ok?"":` 🔒 ${p.bonus?"bonus":p.lvl}`}</button>`; }).join("")}</div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">A new pet from a famous study unlocks every 20 levels. Swap back any time.</p>
