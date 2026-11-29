@@ -4214,8 +4214,24 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
 function accCheck(){ G.accSeen=G.accSeen||{}; ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
-function petSVG(stage, mood, px){ return accAdd(petSVGraw(stage,mood,px)); }
-const accAdd=svg=>{ const a=accOn(); return a ? svg.replace(/<\/svg>\s*$/,`<text class="pet-acc" x="150" y="114" text-anchor="end" font-size="30">${a[1]}</text></svg>`) : svg; };
+function petSVG(stage, mood, px){ return accAdd(petSVGraw(stage,mood,px), stage, petType()); }
+/* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
+const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
+  dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
+  hans:{f:[45,37,1],h:[45,26],c:[60,66]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
+const ACC_SPOT={goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
+const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg;
+  const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, spot=ACC_SPOT[a[0]]||"badge", em=a[1], capUp=stage>=5?10:0;
+  const t=(x,y,size,extra="")=>`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}"${extra}>${em}</text>`;
+  let out;
+  if(spot==="face") out=t(X(A.f[0]+(A.f[2]?-1:0)), Y(A.f[1]+1), (A.f[2]?17:27)*sc);
+  else if(spot==="head") out=t(X(A.h[0]), Y(A.h[1]-8-capUp), 22*sc);
+  else if(spot==="bow") out=t(X(A.h[0]+12), Y(A.h[1]-2-capUp), 16*sc);
+  else if(spot==="ears") out=t(X(A.h[0]), Y(A.h[1]+10), 34*sc);
+  else if(spot==="body") out=t(X(A.c[0]), Y(A.c[1]+6), 32*sc, ' opacity=".96"');
+  else if(spot==="hold") out=t(X(A.c[0]+30), Y(A.c[1]+14), 24*sc);
+  else { const bx=X(A.c[0]-9), by=Y(A.c[1]-2), r=8.5*sc; out=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" stroke="#E2B53E" stroke-width="${(1.6*sc).toFixed(2)}"/>`+t(bx, by+0.5, 11*sc); }
+  return svg.replace(/<\/svg>\s*$/, out+"</svg>"); };
 function petSVGraw(stage, mood, px){
   const pt=petType(); if(pt!=="rat") return PET_ART[pt](stage, mood, px);
   const sc=.62+stage*.076, sleepy=mood==="sleepy"||mood==="asleep", happy=mood==="ecstatic"||mood==="happy"||mood==="new";
