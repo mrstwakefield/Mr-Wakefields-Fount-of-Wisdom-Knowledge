@@ -1212,6 +1212,24 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.den-row>b{min-width:110px;font-size:14px}
 .den-sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.den-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .den-buy{border-style:dashed}
+/* underwater den for the dolphin and the giant squid */
+.den-water .den-wall{background:linear-gradient(180deg,#5EC8F2 0%,#2A8BC4 55%,#1B6FA3 100%);background-image:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.12) 30%,transparent 40%,transparent 55%,rgba(255,255,255,.1) 63%,transparent 72%),linear-gradient(180deg,#5EC8F2 0%,#2A8BC4 55%,#1B6FA3 100%)}
+.den-water .den-floor{background:radial-gradient(circle at 20% 30%,#E9D29A 0 2px,transparent 3px) 0 0/22px 18px,linear-gradient(180deg,#E3C98A,#D2B271);box-shadow:inset 0 10px 14px rgba(27,111,163,.45)}
+.den-water .den-win{border-radius:50%;border-color:#B0BEC5;background:radial-gradient(circle,#0D3B66,#062541);box-shadow:0 0 0 4px #78909C,0 2px 6px rgba(0,0,0,.3)}
+.den-water .den-win::before,.den-water .den-win::after{display:none}
+.den-water .den-win .den-wv,.den-water .den-win .den-snow{display:none}
+.den-water .den-win::selection{background:none}
+.den-water .den-poster{transform:rotate(-3deg);opacity:.9}
+.den-water .den-pet{animation:denSwim 7s ease-in-out infinite;bottom:22%}
+.den-water .den-pet.napping{animation:denFloat 4s ease-in-out infinite;bottom:14%}
+.den-weed{position:absolute;bottom:20%;font-size:44px;line-height:1;transform-origin:50% 100%;animation:weedSway 3s ease-in-out infinite alternate;z-index:1}
+.den-shell{position:absolute;left:44%;bottom:5%;font-size:22px}
+.den-bubbles{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 2.5px,rgba(255,255,255,.2) 3px,transparent 4px),radial-gradient(circle,rgba(255,255,255,.6) 0 1.6px,transparent 2.6px);background-size:70px 90px,46px 70px;animation:denBubbles 5s linear infinite}
+@keyframes denBubbles{from{background-position:10px 250px,30px 250px}to{background-position:20px 0,22px -40px}}
+@keyframes weedSway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes denSwim{0%,100%{transform:translate(0,0)}25%{transform:translate(-80px,-14px)}50%{transform:translate(-30px,6px)}75%{transform:translate(60px,-10px)}}
+@keyframes denFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.den-water .den-pet,.den-weed,.den-bubbles{animation:none}}
 @media (max-width:560px){.den{height:220px}.den-big{font-size:46px}.den-bed{font-size:40px}.den-poster{width:60px;height:70px;font-size:10px}.den-row>b{min-width:100%}}
 @media (prefers-reduced-motion:reduce){.den-pet,.den-snow{animation:none}}
 /* 🔐 escape room */
@@ -5470,8 +5488,8 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
   const rugBg=rug ? (rug[2]==="rainbow" ? "linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#43A047,#1E88E5,#8E24AA)" : rug[2]) : "";
   return `<div class="box den-box"><button class="linkbtn" id="denBack" style="font-size:14px">← Back to ${esc(petName())}</button><h3 style="margin:4px 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
     <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate your pet's room.</p>
-    <div class="den" style="--wall:${d.wall}">
-      <div class="den-wall"></div><div class="den-floor"></div>
+    <div class="den ${["dolphin","squid"].includes(petType())?"den-water":""}" style="--wall:${d.wall}">
+      <div class="den-wall"></div><div class="den-floor"></div>${["dolphin","squid"].includes(petType())?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
       <div class="den-win">${denWindow()}</div>
       ${poster?`<div class="den-poster">${esc(poster[2]).replace(/\n/g,"<br>")}</div>`:`<div class="den-poster empty">poster</div>`}
       <div class="den-shelf"><i></i>${shelf?`<span>${shelf[2]}</span>`:""}</div>
