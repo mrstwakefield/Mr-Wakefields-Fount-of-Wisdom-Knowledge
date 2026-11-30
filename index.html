@@ -4626,6 +4626,7 @@ function petBoxHTML(){
       <p class="muted" style="margin:2px 0 8px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or reach level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
+      <p style="margin:4px 0 8px"><button class="btn ghost" id="denBtn" style="padding:7px 14px">🏠 Visit ${esc(petName())}'s den · 🪙 ${G.coins||0}</button></p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       ${P.fact?`<p class="muted" style="margin:6px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}
       ${(()=>{ const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x)); return `<div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><span class="muted">Accessory:</span><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${own.map(a=>`<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" title="${esc(a[2])}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>
@@ -5460,13 +5461,14 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40]];
 const DEN_SLOTS=[["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
+let denOpen=false;
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO);
 function denLook(slot){ const d=denData(), it=DEN_ITEMS.find(x=>x[0]===d.slots[slot]); return it && denOwned(it) ? it : null; }
 function denWindow(){ const m=new Date().getMonth(); return m===11||m<=1 ? `<i class="den-snow"></i>` : m===9 ? `<span class="den-wv">🎃</span>` : m>=2&&m<=4 ? `<span class="den-wv">🌸</span>` : `<span class="den-wv">☀️</span>`; }
 function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"), shelf=denLook("shelf"), big=denLook("big"), bed=denLook("bed"), rug=denLook("rug"), corner=denLook("corner"), coins=G.coins||0;
   const rugBg=rug ? (rug[2]==="rainbow" ? "linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#43A047,#1E88E5,#8E24AA)" : rug[2]) : "";
-  return `<div class="box den-box"><h3 style="margin:0 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
+  return `<div class="box den-box"><button class="linkbtn" id="denBack" style="font-size:14px">← Back to ${esc(petName())}</button><h3 style="margin:4px 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
     <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate your pet's room.</p>
     <div class="den" style="--wall:${d.wall}">
       <div class="den-wall"></div><div class="den-floor"></div>
@@ -5484,7 +5486,7 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
           : it[4] ? `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`
           : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
     </details></div>`; }
-function wireDen(){ document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); renderTrophies(); });
+function wireDen(){ const db=$("#denBtn"); if(db) db.onclick=()=>{ denOpen=true; renderTrophies(); const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({block:"nearest"}); }; const bk=$("#denBack"); if(bk) bk.onclick=()=>{ denOpen=false; renderTrophies(); }; document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); renderTrophies(); });
   document.querySelectorAll("[data-denput]").forEach(b=>b.onclick=()=>{ const [sl,id]=b.dataset.denput.split("|"); denData().slots[sl]=id; save(); renderTrophies(); setTimeout(()=>{ const d=document.querySelector(".den-shop"); if(d) d.open=true; },0); });
   document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it || (G.coins||0)<it[4]) return; G.coins-=it[4]; const d=denData(); d.own[it[0]]=1; d.slots[it[1]]=it[0]; save(); sfx("badge"); toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🟫":it[2],`New for the den: ${it[3]}!`,`${petName()} loves it.`); track("Den item",it[3]); renderTrophies(); setTimeout(()=>{ const s=document.querySelector(".den-shop"); if(s) s.open=true; },0); }); }
 
@@ -6168,8 +6170,8 @@ function renderTrophies(){
       <div><h2>${esc(rankFor(n))}</h2><p>Level ${n} · ${G.xp.toLocaleString()} XP total · ${e-G.xp} XP to level ${n+1}</p>
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
     </section>
-<section data-sec="progress" class="ts-pet">${petBoxHTML()}</section>
-<section data-sec="progress" class="ts-den">${denHTML()}</section>
+<section data-sec="progress" class="ts-pet">${denOpen?"":petBoxHTML()}</section>
+<section data-sec="progress" class="ts-den">${denOpen?denHTML():""}</section>
 <section data-sec="progress" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
