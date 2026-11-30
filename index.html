@@ -4332,26 +4332,39 @@ function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
   hans:{f:[45,37,1],h:[45,26],c:[60,66]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
-const ACC_SPOT={santahat:"santahat", fest_eidadha:"hold", fest_diwali:"hold", fest_hanukkah:"hold", fest_christmas:"body", fest_lunarny:"hold", fest_easter:"hold", fest_vaisakhi:"hold", fest_halloween:"hold", nyglasses:"ny", goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
-const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg;
-  const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, spot=ACC_SPOT[a[0]]||"badge", em=a[1], capUp=0;
-  const t=(x,y,size,extra="")=>`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}"${extra}>${em}</text>`;
+/* where each accessory goes (like the GCSE site): [spot, dx, dy, size, rotation] in the pet's own drawing coordinates */
+const ACC_POS={goggles:["eyes",0,0,32,0], shades:["eyes",0,1,30,0], crown:["head",0,-9,24,0], bow:["head",17,2,18,20], phones:["phones",0,0,0,0], scroll:["head",0,-8,28,-8],
+  steth:["neck",0,3,24,0], bell:["neck",0,5,15,0], fest_christmas:["neck",0,2,28,0],
+  brain:["chest",0,0,16,0], star:["chest",0,0,16,0], fest_eidfitr:["float",0,0,22,0],
+  coat:["body",0,0,38,0], tube:["paw",0,-4,22,-25], magnet:["paw",0,-2,22,-35], clip:["paw",-2,0,24,-10], teddy:["paw",0,-2,24,-10], bottle:["paw",0,-2,22,-20],
+  cheese:["paw",0,0,20,-10], watch:["paw",0,0,20,0], coffee:["paw",0,0,22,0], key:["paw",0,0,20,-30], fest_eidadha:["paw",0,0,22,0], fest_hanukkah:["paw",0,0,22,0],
+  fest_lunarny:["paw",0,-2,22,-10], fest_vaisakhi:["paw",0,-6,26,-15],
+  micro:["front",0,0,30,0], fest_diwali:["front",0,0,30,0], fest_easter:["front",0,0,28,0],
+  flask:["side",0,0,26,0], books:["side",0,0,28,0], couch:["side",0,4,34,0], trophy:["side",0,0,28,0], fest_halloween:["side",0,0,28,0],
+  dna:["float",0,0,22,15], puzzle:["float",0,0,20,10], bulb:["float",0,-4,22,0], fest_ramadan:["float",0,0,24,-15],
+  santahat:["santahat",0,0,0,0], nyglasses:["ny",0,0,0,0]};
+const ACC_SPOT=Object.fromEntries(Object.entries(ACC_POS).map(([k,v])=>[k, v[0]==="eyes"?"face":v[0]==="head"&&k!=="phones"?"head":k==="phones"?"ears":v[0]]));
+const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg; const P=ACC_POS[a[0]]||["chest",0,0,16,0];
+  const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, em=a[1], side=!!A.f[2];
+  const [nx,ny]=A.c, [hx,hy]=A.h, [fx,fy]=A.f;   // the name-tag point is the pet's neck
+  const at={head:[hx,hy], eyes:[fx,fy], neck:[nx,ny], chest:[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-22,100], side:[nx+50,104], float:[hx+38,hy+6]};
   let out;
-  if(spot==="santahat"){ const hx=X(A.h[0]), hy=Y(A.h[1]+4), w=26*sc, h=26*sc;
-    out=`<g transform="rotate(-14 ${hx.toFixed(1)} ${hy.toFixed(1)})"><path d="M${(hx-w/2).toFixed(1)} ${hy.toFixed(1)} Q${(hx-w*0.1).toFixed(1)} ${(hy-h*1.15).toFixed(1)} ${(hx+w*0.62).toFixed(1)} ${(hy-h*0.78).toFixed(1)} Q${(hx+w*0.28).toFixed(1)} ${(hy-h*0.45).toFixed(1)} ${(hx+w/2).toFixed(1)} ${hy.toFixed(1)}Z" fill="#D32F2F"/><path d="M${(hx-w*0.1).toFixed(1)} ${(hy-h*0.85).toFixed(1)} Q${(hx+w*0.2).toFixed(1)} ${(hy-h*0.95).toFixed(1)} ${(hx+w*0.5).toFixed(1)} ${(hy-h*0.74).toFixed(1)}" stroke="#B71C1C" stroke-width="${(2*sc).toFixed(2)}" fill="none" opacity=".5"/><rect x="${(hx-w*0.6).toFixed(1)}" y="${(hy-4*sc).toFixed(1)}" width="${(w*1.2).toFixed(1)}" height="${(8*sc).toFixed(1)}" rx="${(4*sc).toFixed(1)}" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="${(0.8*sc).toFixed(2)}"/><circle cx="${(hx+w*0.64).toFixed(1)}" cy="${(hy-h*0.78).toFixed(1)}" r="${(4.5*sc).toFixed(1)}" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="${(0.8*sc).toFixed(2)}"/></g>`; }
-  else if(spot==="ny"){ const fx=X(A.f[0]), fy=Y(A.f[1]), side=!!A.f[2], g=`<defs><linearGradient id="nyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>`, w=2.6*sc;
+  if(P[0]==="santahat"){ const cx=X(hx), cy=Y(hy+4), w=26*sc, h=26*sc;
+    out=`<g transform="rotate(-14 ${cx.toFixed(1)} ${cy.toFixed(1)})"><path d="M${(cx-w/2).toFixed(1)} ${cy.toFixed(1)} Q${(cx-w*0.1).toFixed(1)} ${(cy-h*1.15).toFixed(1)} ${(cx+w*0.62).toFixed(1)} ${(cy-h*0.78).toFixed(1)} Q${(cx+w*0.28).toFixed(1)} ${(cy-h*0.45).toFixed(1)} ${(cx+w/2).toFixed(1)} ${cy.toFixed(1)}Z" fill="#D32F2F"/><path d="M${(cx-w*0.1).toFixed(1)} ${(cy-h*0.85).toFixed(1)} Q${(cx+w*0.2).toFixed(1)} ${(cy-h*0.95).toFixed(1)} ${(cx+w*0.5).toFixed(1)} ${(cy-h*0.74).toFixed(1)}" stroke="#B71C1C" stroke-width="${(2*sc).toFixed(2)}" fill="none" opacity=".5"/><rect x="${(cx-w*0.6).toFixed(1)}" y="${(cy-4*sc).toFixed(1)}" width="${(w*1.2).toFixed(1)}" height="${(8*sc).toFixed(1)}" rx="${(4*sc).toFixed(1)}" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="${(0.8*sc).toFixed(2)}"/><circle cx="${(cx+w*0.64).toFixed(1)}" cy="${(cy-h*0.78).toFixed(1)}" r="${(4.5*sc).toFixed(1)}" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="${(0.8*sc).toFixed(2)}"/></g>`; }
+  else if(P[0]==="phones"){ const L=v=>v.toFixed(1), band="#2A2A3A", cup="#E53935";
+    if(!side){ const x1=X(fx-21), x2=X(fx+21), yc=Y(fy-3), top=Y(hy-6), cw=8*sc, ch=13*sc;
+      out=`<path d="M${L(x1)} ${L(yc)} Q${L(X(hx))} ${L(top-12*sc)} ${L(x2)} ${L(yc)}" stroke="${band}" stroke-width="${L(3.6*sc)}" fill="none" stroke-linecap="round"/>`
+        +[x1,x2].map(x=>`<rect x="${L(x-cw/2)}" y="${L(yc-ch/2)}" width="${L(cw)}" height="${L(ch)}" rx="${L(3.5*sc)}" fill="${cup}" stroke="${band}" stroke-width="${L(1.6*sc)}"/>`).join(""); }
+    else { const cx=X(fx+11), cy=Y(fy-2), top=Y(hy-4), cw=9*sc, ch=13*sc;
+      out=`<path d="M${L(X(fx-6))} ${L(cy)} Q${L(X(fx+2))} ${L(top-10*sc)} ${L(cx)} ${L(cy)}" stroke="${band}" stroke-width="${L(3.4*sc)}" fill="none" stroke-linecap="round"/><rect x="${L(cx-cw/2)}" y="${L(cy-ch/2)}" width="${L(cw)}" height="${L(ch)}" rx="${L(3.5*sc)}" fill="${cup}" stroke="${band}" stroke-width="${L(1.6*sc)}"/>`; } }
+  else if(P[0]==="ny"){ const gx=X(fx), gy=Y(fy), g=`<defs><linearGradient id="nyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>`, w=2.6*sc;
     const lens=(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(8.5*sc).toFixed(1)}" fill="rgba(255,255,255,.28)" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`;
     const txt=(x,y,size)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="var(--display),sans-serif" font-weight="900" font-size="${size.toFixed(1)}" fill="url(#nyG)" stroke="#5A3A00" stroke-width="${(0.6*sc).toFixed(2)}">${nyShowYear()}</text>`;
-    out=g+(side ? lens(fx,fy)+`<path d="M${(fx+8.5*sc).toFixed(1)} ${fy.toFixed(1)} h${(12*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(fx+2*sc, fy-11*sc, 10*sc)
-                 : lens(fx-10*sc,fy)+lens(fx+10*sc,fy)+`<path d="M${(fx-1.5*sc).toFixed(1)} ${fy.toFixed(1)} h${(3*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(fx, fy-12*sc, 13*sc))
-      +`<text x="${(fx+(side?14:20)*sc).toFixed(1)}" y="${(fy-16*sc).toFixed(1)}" font-size="${(9*sc).toFixed(1)}">✨</text>`; }
-  else if(spot==="face") out=t(X(A.f[0]+(A.f[2]?-1:0)), Y(A.f[1]+1), (A.f[2]?17:27)*sc);
-  else if(spot==="head") out=t(X(A.h[0]), Y(A.h[1]-8-capUp), 22*sc);
-  else if(spot==="bow") out=t(X(A.h[0]+12), Y(A.h[1]-2-capUp), 16*sc);
-  else if(spot==="ears") out=t(X(A.h[0]), Y(A.h[1]+10), 34*sc);
-  else if(spot==="body") out=t(X(A.c[0]), Y(A.c[1]+6), 32*sc, ' opacity=".96"');
-  else if(spot==="hold") out=t(X(A.c[0]+30), Y(A.c[1]+14), 24*sc);
-  else { const bx=X(A.c[0]-9), by=Y(A.c[1]-2), r=8.5*sc; out=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" stroke="#E2B53E" stroke-width="${(1.6*sc).toFixed(2)}"/>`+t(bx, by+0.5, 11*sc); }
+    out=g+(side ? lens(gx,gy)+`<path d="M${(gx+8.5*sc).toFixed(1)} ${gy.toFixed(1)} h${(12*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(gx+2*sc, gy-11*sc, 10*sc)
+                 : lens(gx-10*sc,gy)+lens(gx+10*sc,gy)+`<path d="M${(gx-1.5*sc).toFixed(1)} ${gy.toFixed(1)} h${(3*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(gx, gy-12*sc, 13*sc))
+      +`<text x="${(gx+(side?14:20)*sc).toFixed(1)}" y="${(gy-16*sc).toFixed(1)}" font-size="${(9*sc).toFixed(1)}">✨</text>`; }
+  else { const base=at[P[0]]||at.chest, x=X(base[0]+P[1]), y=Y(base[1]+P[2]), size=P[3]*sc*(P[0]==="eyes"&&side?0.62:1);
+    out=`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" text-anchor="middle" dominant-baseline="central"${P[4]?` transform="rotate(${P[4]} ${x.toFixed(1)} ${y.toFixed(1)})"`:""}>${em}</text>`; }
   return svg.includes("<!--acc-->") ? svg.replace("<!--acc-->", out) : svg.replace(/<\/svg>\s*$/, out+"</svg>"); };
 function petSVGraw(stage, mood, px){
   const pt=petType(); if(pt!=="rat") return PET_ART[pt](stage, mood, px);
