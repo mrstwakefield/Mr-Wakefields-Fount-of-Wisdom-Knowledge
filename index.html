@@ -1190,6 +1190,45 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes shoot{0%{left:-20%;opacity:0}5%{opacity:1}30%{left:110%;opacity:0}100%{left:110%;opacity:0}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="storm500"] body,:root[data-skin="storm500"] body::after,:root[data-skin="storm500"] .h1t,:root[data-skin="storm500"] .startbtn,:root[data-skin="storm500"] .xpbar i,:root[data-skin="galaxy1000"] body::before,:root[data-skin="galaxy1000"] body::after,:root[data-skin="galaxy1000"] .h1t,:root[data-skin="galaxy1000"] .top h1::before,:root[data-skin="galaxy1000"] .box,:root[data-skin="galaxy1000"] .plan-card,:root[data-skin="galaxy1000"] .hud,:root[data-skin="galaxy1000"] .petstrip,:root[data-skin="galaxy1000"] .tabs,:root[data-skin="galaxy1000"] .startbtn,:root[data-skin="galaxy1000"] .xpbar i{animation:none}}
 @media (prefers-reduced-motion:reduce){.skinfx *{animation:none!important}}
+/* 🏠 pet's den */
+.den-coins{float:right;font-size:16px;font-weight:800;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.den{position:relative;height:250px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.den-wall{position:absolute;left:0;right:0;top:0;height:62%;background:var(--wall);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.035) 0 2px,transparent 2px 28px)}
+.den-floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#B98552 0 46px,#A87545 46px 48px,#C08E5C 48px 94px,#A87545 94px 96px);box-shadow:inset 0 6px 8px rgba(0,0,0,.18)}
+.den-win{position:absolute;right:7%;top:12%;width:78px;height:62px;border:6px solid #fff;border-radius:6px;background:linear-gradient(#8FD3F4,#D6F0FB);box-shadow:0 2px 6px rgba(0,0,0,.2);overflow:hidden;text-align:center;line-height:50px;font-size:24px}
+.den-win::before,.den-win::after{content:"";position:absolute;background:#fff}.den-win::before{left:50%;top:0;bottom:0;width:4px;margin-left:-2px}.den-win::after{top:50%;left:0;right:0;height:4px;margin-top:-2px}
+.den-snow{position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px);background-size:14px 14px;animation:denSnow 4s linear infinite}
+@keyframes denSnow{to{background-position:6px 28px}}
+.den-poster{position:absolute;left:7%;top:10%;width:74px;height:86px;background:#FFFDF6;border:4px solid #6D4C41;box-shadow:0 2px 6px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;text-align:center;font:900 12px/1.15 var(--display),sans-serif;color:#3A2410;transform:rotate(-3deg)}
+.den-poster.empty{border-style:dashed;opacity:.35;font-weight:600}
+.den-shelf{position:absolute;left:36%;top:30%;width:96px;height:40px}.den-shelf i{position:absolute;left:0;right:0;bottom:0;height:7px;background:#8D6E63;border-radius:2px;box-shadow:0 3px 4px rgba(0,0,0,.2)}.den-shelf span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:28px;line-height:1}
+.den-rug{position:absolute;left:30%;right:30%;bottom:6%;height:16%;border-radius:50%;opacity:.9;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.den-big{position:absolute;left:5%;bottom:12%;font-size:58px;line-height:1}.den-bed{position:absolute;right:16%;bottom:9%;font-size:50px;line-height:1}.den-corner{position:absolute;right:2%;bottom:24%;font-size:40px;line-height:1}
+.den-pet{position:absolute;left:50%;bottom:6%;width:120px;margin-left:-60px;animation:denWander 9s ease-in-out infinite}
+.den-pet.napping{animation:none;left:auto;right:12%;margin-left:0}
+.den-pet svg{display:block}
+@keyframes denWander{0%,100%{transform:translateX(0)}30%{transform:translateX(-70px)}55%{transform:translateX(-70px)}80%{transform:translateX(50px)}}
+.den-shop{margin-top:10px}.den-shop summary{cursor:pointer;font-weight:800}
+.den-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.den-row>b{min-width:110px;font-size:14px}
+.den-sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.den-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.den-buy{border-style:dashed}
+@media (max-width:560px){.den{height:220px}.den-big{font-size:46px}.den-bed{font-size:40px}.den-poster{width:60px;height:70px;font-size:10px}.den-row>b{min-width:100%}}
+@media (prefers-reduced-motion:reduce){.den-pet,.den-snow{animation:none}}
+/* 🔐 escape room */
+.esc-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.esc-room{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.esc-room:disabled{opacity:.55;cursor:default}.esc-ri{font-size:30px}.esc-room b{font-size:17px}.esc-room span{font-size:13px;color:var(--muted)}.esc-best{font-weight:700}
+.esc-scene{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:14px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card));border:1px solid var(--line);margin-bottom:12px}
+.esc-obj{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.esc-obj .esc-oe{font-size:34px;line-height:1.1}.esc-obj .esc-lk{font-size:11px;color:var(--muted);font-weight:600;text-align:center}
+.esc-obj.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}.esc-obj.solved{opacity:.6;cursor:default;background:var(--good-bg)}.esc-obj:disabled{opacity:.5;cursor:default}
+.esc-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.esc-lock.shake{animation:escShake .4s}
+@keyframes escShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.esc-win{text-align:center;padding:20px}.esc-door{font-size:80px;animation:doorOpen 1s ease-out}
+@keyframes doorOpen{from{transform:scale(.6) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:560px){.esc-scene{grid-template-columns:repeat(3,1fr)}.esc-opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.esc-lock.shake,.esc-door{animation:none}}
 :root[data-skin="santa"] .hud,:root[data-skin="santa"] .tabs,:root[data-skin="santa"] .topics{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
 /* 🎄 Christmas Lights (December) */
 :root[data-skin="xmas"]{--paper:#0F3B25;--card:#174D31;--ink:#FFF8EC;--muted:#CFE3D4;--line:#2E6B47;--soft:#1E5A3A;--good:#F2C14E;--good-bg:#3A3315;--warn:#FF8A80;--warn-bg:#4A1E1E;color-scheme:dark}
@@ -2661,13 +2700,14 @@ function answer({ok, el, mode, gold, boost, self}){
   const already=G.hist[t]||0; if(already>=XP_FULL_DAY) mult*=0.5;   // spacing beats cramming: full XP for the first 60 answers a day
   const xp=Math.max(1,Math.round(base*mult));
   G.hist[t]=already+1;
+  if(ok && already<XP_FULL_DAY) G.coins=(G.coins||0)+1;   // 🪙 one coin per right answer (first 60 a day)
   if(G.hist[t]===XP_FULL_DAY) setTimeout(()=>toast("🌙","That's today's full XP","You've answered 60 today, so XP is halved for the rest of the day. Little and often beats cramming: come back tomorrow for full XP!"),900);
   secretOnAnswer(t);
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:""));
   if(!ok) floater("+"+xp+" XP for honesty", el, "meh");
   bumpCombo(ok);
-  if(G.hist[t]>=G.goal && G.last!==t) goalMet();
+  if(G.hist[t]>=G.goal && G.last!==t){ G.coins=(G.coins||0)+5; goalMet(); }
   checkBadges(); accCheck(); save(); renderHud();
   return xp;
 }
@@ -2692,6 +2732,8 @@ function onKnown(id, prevPct){
 /* ---- badges ---- */
 const BADGES = [
   ["first","🌱","First steps","Answer your first question",()=>G.st.cards>=1],
+  ["escape1","🔐","Escape artist","Escape any escape room",()=>Object.keys(G.esc||{}).length>=1],
+  ["escape5","🗝️","Master of locks","Escape all five escape rooms",()=>Object.keys(G.esc||{}).length>=5],
   ["deep5k","🐋","Abyssal diver","Dive 5,000 m in one Rare Recall",()=>(G.st.deepBest||0)>=5000],
   ["c100","📚","Century","Answer 100 questions",()=>G.st.cards>=100],
   ["c1000","🏛️","Thousand club","Answer 1,000 questions",()=>G.st.cards>=1000],
@@ -3313,6 +3355,7 @@ const MODES = {
   match:{icon:"🔗", name:"Study Matcher", c:"#D6478F", kind:"mini", src:"match", desc:"Match the researcher to what they found. Three rounds of five, from the topics you've selected."},
   detective:{icon:"🕵️", name:"Study Detective", c:"#52525B", kind:"round", n:8, src:"detective", desc:"A case file describes a study. Work out who did it, what they found, the method and a criticism that fits. Explanations after every answer."},
   whoami:{icon:"🎭", name:"Who Am I?", c:"#9A7440", kind:"round", n:6, src:"whoami", desc:"Clues about a famous study appear one at a time. Guess the researcher early for up to triple XP, or reveal more clues to play it safe."},
+  escape:{icon:"🔐", name:"Escape Room", c:"#6D4C41", kind:"mini", src:"escape", desc:"Five locks, one door. Crack codes and passwords with your psychology to escape the room. Win coins and a poster for your pet's den."},
   deep:{icon:"🤿", name:"Rare Recall", c:"#0E5A7A", kind:"mini", src:"deep", desc:"Seven \"name a…\" questions with lots of right answers. Obvious answers are a short dive; rarer ones take you further down. A new dive every Monday and Thursday."},
   psychle:{icon:"🟩", name:"Psychle", c:"#2E8B57", kind:"mini", src:"psychle", desc:"Guess today's psychology key term in six tries. Green = right letter, right place; yellow = in the word, wrong place. A new word every day."},
   connections:{icon:"🔗", name:"Connections", c:"#8B5CF6", kind:"mini", src:"connections", desc:"Sixteen terms, four hidden groups of four. Find the links before you run out of mistakes."},
@@ -3335,7 +3378,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["📰","Daily and weekly",["daily","psychle","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["📰","Daily and weekly",["daily","psychle","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length];
 /* weekly challenge: rotates through the content topics every Monday */
@@ -3352,6 +3395,7 @@ function weeklyShare(){ const w=G.weekly[weekStart()], t=weekTopic(); return `�
 function bestLabel(k){
   if(k==="weekly"){ const w=(G.weekly||{})[weekStart()]; return w&&w.done?`Done this week: ${w.score}/15 ✓`:`This week: ${weekTopic().name}`; }
   const st=G.st;
+  if(k==="escape"){ const n=Object.keys(G.esc||{}).length; return n?`Escaped ${n} of ${ESC_ROOMS.length} rooms`:"Five rooms to escape"; }
   if(k==="deep"){ const dg=G.deep; return dg&&dg.key===deepKey()&&dg.done?`This dive: ${dg.res.reduce((a,r)=>a+r.depth,0).toLocaleString()} m ✓ · next ${deepNext()}`:"A new dive is waiting"; }
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
@@ -3390,7 +3434,7 @@ function renderArcade(){
           || ((k==="detective"||k==="whoami") && !STUDIES.some(x=>topicOpen(x.t))) || (k==="sort" && !SORT_SETS.some(x=>topicOpen(x.t))) || (k==="timeline" && !TIMELINES.some(x=>topicOpen(x.t)))
           || (k==="order" && !SEQUENCES.some(x=>topicOpen(x.t))) || (k==="match" && matchPairs().length<5)
           || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t)))
-          || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="connections" && connGroups(Math.random).length<4);
+          || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="connections" && connGroups(Math.random).length<4);
         const tag = k===gotd() ? `<span class="new gotd">🎲 Today 2×</span>` : m.featured ? `<span class="new">2× XP</span>` : (k==="daily"&&!(dd&&dd.done)) ? '<span class="new">NEW</span>' : "";
         return `<button class="mode ${m.featured?"featured":""} ${k===gotd()?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}${m.featured?' <small>Featured</small>':""}</h3><p>${m.desc}</p><span class="best">${bestLabel(k)}</span></button>`; };
         const used=new Set(ARC_GROUPS.flatMap(g=>g[2])), rest=Object.keys(MODES).filter(k=>!used.has(k));
@@ -3402,7 +3446,7 @@ function renderArcade(){
     $("#weekBan").onclick=()=>startArc("weekly");
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
     return;
   }
   if(arc.phase==="bossmenu"){
@@ -4641,6 +4685,7 @@ function petDance(){ const a=$("#petArt"); if(!a) return;
 }
 function wirePet(){
   const pa=$("#petArt"); if(pa) pa.onclick=petDance;
+  wireDen();
   document.querySelectorAll("[data-acc]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petAcc=c.dataset.acc; save(); track("Pet accessory",c.dataset.acc||"none"); renderTrophies(); petHud(); });
   document.querySelectorAll("[data-pet]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petType=c.dataset.pet; save(); track("Pet picked",(PETS[G.petType]||{}).def||G.petType); renderTrophies(); petHud(); });
   const b=$("#petRename"); if(b) b.onclick=()=>{
@@ -4693,7 +4738,7 @@ function openBox(){ if(!boxReady()) return; G.box=today(); const r=Math.random()
   if(r<0.18 && G.freeze<2){ G.freeze++; icon="🧊"; title="A streak freeze!"; sub="It saves your streak if you miss a day."; }
   else if(r<0.38 && locked.length){ const k=locked[Math.floor(Math.random()*locked.length)]; G.trial={id:k.id, until:Date.now()+24*3600e3}; icon="🎨"; title=`24 hours of the ${k.name} theme!`; sub=`It normally unlocks at level ${k.lvl}. Try it now in the Themes tab.`; }
   else if(r<0.55 && ACCS.some(a=>!accOwned(a))){ const lock=ACCS.filter(a=>!accOwned(a)), a=lock[Math.floor(Math.random()*lock.length)]; G.petAccs=G.petAccs||{}; G.petAccs[a[0]]=1; G.accSeen=G.accSeen||{}; G.accSeen[a[0]]=1; icon=a[1]; title=`A pet accessory: ${a[2]}!`; sub="Put it on your pet in Progress."; }
-  else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); icon="✨"; title=`+${xp} bonus XP!`; sub="Come back tomorrow for another box."; }
+  else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); G.coins=(G.coins||0)+10; icon="✨"; title=`+${xp} bonus XP and 🪙10!`; sub="Come back tomorrow for another box."; }
   save(); confetti(120); sfx("badge"); toast(icon,"🎁 "+title,sub); track("Mystery box",title.replace(/\d+/g,"#")); }
 const trialOk=id=>!!(G.trial && G.trial.id===id && Date.now()<G.trial.until);
 function renderPlan(){
@@ -4790,6 +4835,7 @@ const LAST_TABS={cards:"Flashcards", quiz:"Quiz", writing:"Writing practice"};
   startTimeline=(f=>function(){ anGame("timeline"); return f.apply(this,arguments); })(startTimeline);
   startSort=(f=>function(){ anGame("sort"); return f.apply(this,arguments); })(startSort);
   startOrder=(f=>function(){ anGame("order"); return f.apply(this,arguments); })(startOrder);
+  startEscape=(f=>function(){ anGame("escape"); return f.apply(this,arguments); })(startEscape);
   startDeep=(f=>function(){ anGame("deep"); return f.apply(this,arguments); })(startDeep);
   startPsychle=(f=>function(){ anGame("psychle"); return f.apply(this,arguments); })(startPsychle);
   startConnections=(f=>function(){ anGame("connections"); return f.apply(this,arguments); })(startConnections);
@@ -5402,6 +5448,117 @@ function renderDeep(area){ const dg=G.deep, bank=deepBuild(), tot=dg.res.reduce(
   }
   $("#deepBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
 }
+/* ===== 🏠 Pet's den: decorate your pet's room with coins (🪙 1 per right answer, 5 for the daily goal, 20 for each escape room) ===== */
+const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), room
+  ["p_fount","poster","FOUNT OF\nWISDOM","Fount poster",20],
+  ["p_milgram","poster","MILGRAM\n1963","Milgram poster",0,"si"],["p_hm","poster","H.M.\nMEMORY","H.M. poster",0,"mem"],["p_harlow","poster","HARLOW\n1958","Harlow poster",0,"att"],
+  ["p_sperry","poster","SPERRY\n1968","Sperry poster",0,"bio"],["p_stats","poster","p ≤ 0.05","Stats poster",0,"rm"],
+  ["s_books","shelf","📚","Books",10],["s_bell","shelf","🔔","Pavlov's bell",10],["s_hour","shelf","⏳","Hourglass",10],["s_brain","shelf","🧠","Brain model",15],["s_lab","shelf","🧪","Lab set",15],
+  ["b_cab","big","🗄️","Filing cabinet",25],["b_tv","big","📺","TV",30],["b_guitar","big","🎸","Guitar",30],["b_desk","big","🖥️","Computer desk",35],["b_couch","big","🛋️","Freud's couch",40],
+  ["d_chair","bed","🪑","Chair",15],["d_bobo","bed","🎈","Bobo doll",20],["d_bed","bed","🛏️","Cosy bed",30],
+  ["r_red","rug","#C0392B","Red rug",10],["r_blue","rug","#2E5BD6","Blue rug",10],["r_green","rug","#2E7D32","Green rug",10],["r_rainbow","rug","rainbow","Rainbow rug",30],
+  ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40]];
+const DEN_SLOTS=[["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
+const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
+function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
+const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO);
+function denLook(slot){ const d=denData(), it=DEN_ITEMS.find(x=>x[0]===d.slots[slot]); return it && denOwned(it) ? it : null; }
+function denWindow(){ const m=new Date().getMonth(); return m===11||m<=1 ? `<i class="den-snow"></i>` : m===9 ? `<span class="den-wv">🎃</span>` : m>=2&&m<=4 ? `<span class="den-wv">🌸</span>` : `<span class="den-wv">☀️</span>`; }
+function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"), shelf=denLook("shelf"), big=denLook("big"), bed=denLook("bed"), rug=denLook("rug"), corner=denLook("corner"), coins=G.coins||0;
+  const rugBg=rug ? (rug[2]==="rainbow" ? "linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#43A047,#1E88E5,#8E24AA)" : rug[2]) : "";
+  return `<div class="box den-box"><h3 style="margin:0 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate your pet's room.</p>
+    <div class="den" style="--wall:${d.wall}">
+      <div class="den-wall"></div><div class="den-floor"></div>
+      <div class="den-win">${denWindow()}</div>
+      ${poster?`<div class="den-poster">${esc(poster[2]).replace(/\n/g,"<br>")}</div>`:`<div class="den-poster empty">poster</div>`}
+      <div class="den-shelf"><i></i>${shelf?`<span>${shelf[2]}</span>`:""}</div>
+      ${rug?`<div class="den-rug" style="background:${rugBg}"></div>`:""}
+      ${big?`<span class="den-big">${big[2]}</span>`:""}${bed?`<span class="den-bed">${bed[2]}</span>`:""}${corner?`<span class="den-corner">${corner[2]}</span>`:""}
+      <div class="den-pet ${mood==="sleepy"||mood==="asleep"?"napping":""}">${petSVG(petStage(),mood,120)}</div>
+    </div>
+    <details class="den-shop"><summary>🛠️ Decorate</summary>
+      <div class="den-row"><b>🎨 Wall</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
+      ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2];
+        return own ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${on}">${icon} ${esc(it[3])}</button>`
+          : it[4] ? `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`
+          : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
+    </details></div>`; }
+function wireDen(){ document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); renderTrophies(); });
+  document.querySelectorAll("[data-denput]").forEach(b=>b.onclick=()=>{ const [sl,id]=b.dataset.denput.split("|"); denData().slots[sl]=id; save(); renderTrophies(); setTimeout(()=>{ const d=document.querySelector(".den-shop"); if(d) d.open=true; },0); });
+  document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it || (G.coins||0)<it[4]) return; G.coins-=it[4]; const d=denData(); d.own[it[0]]=1; d.slots[it[1]]=it[0]; save(); sfx("badge"); toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🟫":it[2],`New for the den: ${it[3]}!`,`${petName()} loves it.`); track("Den item",it[3]); renderTrophies(); setTimeout(()=>{ const s=document.querySelector(".den-shop"); if(s) s.open=true; },0); }); }
+
+/* ===== 🔐 Escape Room: five locks, each opened with psychology. Escape to win coins and a poster for the den ===== */
+const ESC_ROOMS=[
+ {id:"si", t:"Social Influence", name:"Milgram's Lab", icon:"⚡", story:"Professor Squeaks is locked in Milgram's lab. Open all five locks to escape!", locks:[
+  {o:"🗄️",n:"Filing cabinet", k:"code", q:"The code is the % who went to 450V in Milgram's baseline study, then the % of conforming answers on the critical trials in Asch's study.", a:"6537", h:"Milgram: about two-thirds. Asch: just over a third."},
+  {o:"📋",n:"Clipboard", k:"pick", q:"Which type of conformity changes both public behaviour AND private beliefs?", opts:["Internalisation","Compliance","Identification","Normative social influence"], a:0, h:"It's the deepest level of conformity."},
+  {o:"💻",n:"Computer", k:"word", q:"Password: the state where someone sees themselves as acting for an authority figure, not responsible for their actions (_____ state).", a:["agentic","agentic state"], h:"Milgram's agency theory."},
+  {o:"🥼",n:"Lab coat", k:"pick", q:"In Milgram's variation where the experimenter was replaced by an 'ordinary member of the public', obedience fell to…", opts:["20%","47.5%","65%","92.5%"], a:0, h:"It shows the power of uniform and legitimate authority."},
+  {o:"🚪",n:"Door", k:"word", q:"Final lock: who studied minority influence using blue slides that a consistent minority called 'green'?", a:["moscovici"], h:"Moscovici et al. (1969)."}]},
+ {id:"mem", t:"Memory", name:"H.M.'s Memory Clinic", icon:"🧠", story:"The clinic's doors have locked. Remember your way out!", locks:[
+  {o:"🔢",n:"Keypad", k:"code", q:"The code is Miller's 'magic number' for STM capacity, then the approximate duration of STM in seconds without rehearsal (Peterson and Peterson).", a:"718", h:"7 ± 2, and under 20 seconds."},
+  {o:"🗃️",n:"Archive box", k:"pick", q:"According to the multi-store model, information in LTM is mainly coded…", opts:["Semantically","Acoustically","Visually","Randomly"], a:0, h:"Baddeley (1966): meaning."},
+  {o:"🖥️",n:"Monitor", k:"word", q:"Password: the working memory component that directs attention and controls the slave systems.", a:["central executive","the central executive"], h:"It's in charge."},
+  {o:"🚗",n:"Toy car", k:"pick", q:"In Loftus and Palmer (1974), which verb gave the highest speed estimates?", opts:["Smashed","Contacted","Hit","Bumped"], a:0, h:"About 40.5 mph."},
+  {o:"🚪",n:"Door", k:"word", q:"Final lock: forgetting when NEW learning disrupts OLD memories is called _____ interference.", a:["retroactive","retroactive interference"], h:"Retro = backwards."}]},
+ {id:"att", t:"Attachment", name:"Harlow's Nursery", icon:"🐒", story:"Find the keys hidden around the nursery to get out.", locks:[
+  {o:"🧸",n:"Toy box", k:"code", q:"The code is the number of babies in Schaffer and Emerson's study, then the age in months when most formed a specific attachment.", a:"607", h:"60 Glasgow babies; around 7 months."},
+  {o:"🍼",n:"Bottle shelf", k:"pick", q:"Which attachment type was most common in Ainsworth's Strange Situation?", opts:["Secure","Insecure-avoidant","Insecure-resistant","Disorganised"], a:0, h:"About two-thirds of babies."},
+  {o:"📖",n:"Bowlby's book", k:"word", q:"Password: Bowlby's idea that a baby has one special, primary attachment.", a:["monotropy","monotropic"], h:"Mono = one."},
+  {o:"🐒",n:"Monkey cage", k:"pick", q:"Harlow's baby monkeys spent most of their time with…", opts:["The cloth mother","The wire mother with milk","Other monkeys","Their keeper"], a:0, h:"Contact comfort."},
+  {o:"🚪",n:"Door", k:"word", q:"Final lock: Lorenz's goslings followed the first moving thing they saw. What's this called?", a:["imprinting"], h:"It happens in a critical period."}]},
+ {id:"bio", t:"Biopsychology", name:"The Brain Lab", icon:"🧬", story:"The scanner has locked the lab. Use your brain to escape!", locks:[
+  {o:"🔢",n:"Keypad", k:"code", q:"The code is the number of lobes in each hemisphere, then the number of split-brain patients in Sperry's study.", a:"411", h:"Frontal, parietal, temporal, occipital; Sperry studied 11."},
+  {o:"🗺️",n:"Brain map", k:"pick", q:"Broca's area is found in the…", opts:["Left frontal lobe","Left temporal lobe","Right parietal lobe","Occipital lobe"], a:0, h:"Speech production, near the front."},
+  {o:"🔬",n:"Microscope", k:"word", q:"Password: the tiny gap between two neurons.", a:["synapse","synaptic gap","synaptic cleft"], h:"Neurotransmitters cross it."},
+  {o:"📈",n:"Scanner screen", k:"pick", q:"Which method has the best temporal resolution?", opts:["EEG","fMRI","Post-mortem","MRI"], a:0, h:"It measures in milliseconds."},
+  {o:"🚪",n:"Door", k:"word", q:"Final lock: the brain's ability to change and adapt through experience.", a:["plasticity","neuroplasticity","brain plasticity"], h:"Taxi drivers' hippocampi."}]},
+ {id:"rm", t:"RM", name:"The Stats Vault", icon:"🔬", story:"The vault is sealed. Only a researcher can crack it.", locks:[
+  {o:"🔢",n:"Keypad", k:"code", q:"The code is the mean of 4, 6 and 8, then the median of 3, 9 and 5.", a:"65", h:"Add and divide; then put them in order."},
+  {o:"📊",n:"Results table", k:"pick", q:"A test of difference, related design, ordinal data:", opts:["Wilcoxon","Mann-Whitney","Chi-squared","Spearman's rho"], a:0, h:"Related + difference + ordinal."},
+  {o:"🧪",n:"Test tube rack", k:"word", q:"Password: the variable the researcher changes or manipulates.", a:["independent variable","iv","the independent variable"], h:"Not the one you measure."},
+  {o:"🎲",n:"Dice", k:"pick", q:"p ≤ 0.05 means…", opts:["A 5% or lower probability the results are due to chance","A 95% chance the hypothesis is wrong","The results are 5% accurate","5 participants dropped out"], a:0, h:"The usual significance level."},
+  {o:"🚪",n:"Door", k:"word", q:"Final lock: choosing every nth person from a list is _____ sampling.", a:["systematic","systematic sampling"], h:"It follows a system."}]}];
+function escRooms(){ return ESC_ROOMS.filter(r=>topicOpen(r.t)); }
+function startEscape(){ mg.phase="escape"; mg.esc={room:null}; arc.phase="mini"; arc.mode="escape"; renderArcade(); }
+function escSecs(){ const e=mg.esc; return e&&e.t0 ? Math.floor((Date.now()-e.t0)/1000)+(e.pen||0) : 0; }
+const escFmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+setInterval(()=>{ if(arc.phase==="mini" && mg.phase==="escape" && mg.esc && mg.esc.t0 && !mg.esc.done){ const el=document.getElementById("escTime"); if(el) el.textContent=escFmt(escSecs()); } },1000);
+function renderEscape(area){ const e=mg.esc;
+  const back=`<button class="linkbtn" id="escBack">← ${e.room?"Rooms":"Arcade menu"}</button>`;
+  if(!e.room){ area.innerHTML=`<div class="arc-top"><span class="big">🔐 Escape Room</span><span class="spacer"></span>${back}</div>
+      <p class="arc-note" style="margin:0 0 12px">Each room has five locks. Open them with your psychology knowledge to escape. Wrong answers add 10 seconds; hints add 30. Escape to win 🪙20 and a poster for your pet's den.</p>
+      <div class="esc-rooms">${ESC_ROOMS.map(r=>{ const open=topicOpen(r.t), best=(G.esc||{})[r.id], t=TMAP[r.t]; return `<button class="esc-room" data-escroom="${r.id}" ${open?"":"disabled"} style="--c:${t.c}"><span class="esc-ri">${r.icon}</span><b>${esc(r.name)}</b><span>${esc(t.name)}</span><span class="esc-best">${!open?`🔒 Opens ${openDate(r.t)}`:best?`✅ Escaped · best ${escFmt(best)}`:"Not escaped yet"}</span></button>`; }).join("")}</div>`;
+    area.querySelectorAll("[data-escroom]").forEach(b=>b.onclick=()=>{ Object.assign(mg.esc,{room:b.dataset.escroom, solved:{}, t0:Date.now(), pen:0, open:null, done:false, wrong:false}); renderArcade(); });
+    $("#escBack").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+  const r=ESC_ROOMS.find(x=>x.id===e.room), t=TMAP[r.t], n=Object.keys(e.solved).length;
+  if(e.done){ const best=(G.esc||{})[r.id];
+    area.innerHTML=`<div class="arc-top"><span class="big">🔐 ${esc(r.name)}</span><span class="spacer"></span>${back}</div>
+      <div class="esc-win"><div class="esc-door open">🚪</div><h3>You escaped! 🎉</h3><p class="score">${escFmt(e.time)}</p><p class="muted">${best===e.time?"🏆 New best time!":`Best: ${escFmt(best)}`}</p>${e.prize?`<p>${e.prize}</p>`:""}<button class="btn" id="escAgain">Try another room</button></div>`;
+    $("#escAgain").onclick=()=>{ mg.esc={room:null}; renderArcade(); }; $("#escBack").onclick=()=>{ mg.esc={room:null}; renderArcade(); }; return; }
+  const L=e.open!=null?r.locks[e.open]:null;
+  area.innerHTML=`<div class="arc-top"><span class="big">🔐 ${esc(r.name)}</span><span class="spacer"></span><span>⏱️ <b id="escTime">${escFmt(escSecs())}</b></span><span>🗝️ <b>${n}/5</b></span>${back}</div>
+    <p class="arc-note" style="margin:0 0 10px">${esc(r.story)}</p>
+    <div class="esc-scene" style="--c:${t.c}">${r.locks.map((l,i)=>`<button class="esc-obj ${e.solved[i]?"solved":""} ${e.open===i?"on":""}" data-escobj="${i}" ${i===4&&n<4?"disabled":""}><span class="esc-oe">${l.o}</span><span>${esc(l.n)}</span><span class="esc-lk">${e.solved[i]?"✅":i===4&&n<4?"🔒 open the other 4 first":"🔒"}</span></button>`).join("")}</div>
+    ${L?`<div class="esc-lock quiz-q ${e.wrong?"shake":""}" style="--c:${t.c}"><div class="tag">${L.o} ${esc(L.n)} · ${L.k==="code"?"Enter the code":L.k==="word"?"Type the password":"Choose the answer"}</div><p class="q" style="font-size:clamp(17px,2vw,20px);margin:8px 0 10px">${esc(L.q)}</p>
+      ${L.k==="pick" ? `<div class="esc-opts">${L.opts.map((o,j)=>`<button class="opt" data-escpick="${j}">${esc(o)}</button>`).join("")}</div>`
+        : `<input id="escIn" class="deep-in" type="${L.k==="code"?"tel":"text"}" inputmode="${L.k==="code"?"numeric":"text"}" autocomplete="off" placeholder="${L.k==="code"?"Code…":"Password…"}" maxlength="30"><div class="card-actions"><button class="btn" id="escGo">Unlock 🔓<kbd>Enter</kbd></button></div>`}
+      <p style="margin:8px 0 0">${e.hint===e.open?`💡 <i>${esc(L.h)}</i>`:`<button class="linkbtn" id="escHint">💡 Hint (+30s)</button>`}</p></div>`:`<p class="muted" style="text-align:center">Tap an object to inspect its lock.</p>`}`;
+  area.querySelectorAll("[data-escobj]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.escobj; if(e.solved[i]) return; e.open=i; e.wrong=false; renderArcade(); const ip=$("#escIn"); if(ip) ip.focus({preventScroll:true}); });
+  $("#escBack").onclick=()=>{ mg.esc={room:null}; renderArcade(); };
+  if(!L) return;
+  const tryIt=ans=>{ let ok=false; if(L.k==="pick") ok=ans===L.a; else if(L.k==="code") ok=String(ans).replace(/\D/g,"")===L.a; else { const tt=deepNorm(ans); ok=L.a.some(x=>{ const n2=deepNorm(x); return tt===n2 || (n2.length>=6 && deepLev(tt,n2)<=1); }); }
+    answer({ok, el:false, mode:"arcade"});
+    if(ok){ e.solved[e.open]=1; e.open=null; e.wrong=false; sfx("ok"); if(Object.keys(e.solved).length===5) escWin(r); else renderArcade(); }
+    else { e.pen+=10; e.wrong=true; sfx("no"); renderArcade(); setTimeout(()=>{ const ip=$("#escIn"); if(ip){ ip.value=""; ip.focus({preventScroll:true}); } },0); } };
+  area.querySelectorAll("[data-escpick]").forEach(b=>b.onclick=()=>tryIt(+b.dataset.escpick));
+  const go=$("#escGo"), ip=$("#escIn"); if(go) go.onclick=()=>tryIt(ip.value); if(ip) ip.onkeydown=ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); tryIt(ip.value); } ev.stopPropagation(); };
+  const hb=$("#escHint"); if(hb) hb.onclick=()=>{ e.hint=e.open; e.pen+=30; renderArcade(); };
+}
+function escWin(r){ const e=mg.esc; e.done=true; e.time=escSecs(); G.esc=G.esc||{}; const first=!G.esc[r.id]; if(!G.esc[r.id] || e.time<G.esc[r.id]) G.esc[r.id]=e.time;
+  let prize=""; if(first){ G.coins=(G.coins||0)+20; const it=DEN_ITEMS.find(x=>x[5]===r.id); if(it){ denData().own[it[0]]=1; prize=`🪙 +20 coins and the <b>${esc(it[3])}</b> for ${esc(petName())}'s den!`; } else prize="🪙 +20 coins!"; }
+  e.prize=prize; addXP(30,false); confetti(220); sfx("lvl"); track("Escape room",r.name); checkBadges(); save(); renderArcade(); }
 function psyToday(){ const pool=PSY_WORDS.filter(w=>topicOpen(w[1])); const rng=rngFrom("psychle-"+today()+"-"+(store.year||"")); return pickR(pool,rng); }
 function startPsychle(){ const w=psyToday(); G.psychle=G.psychle||{}; const k=today()+(store.year||"");
   if(!G.psychle[k] || G.psychle[k].w!==w[0]) G.psychle[k]={w:w[0], g:[], done:false, won:false};
@@ -5627,6 +5784,7 @@ function startSort(){ const sel=new Set(store.sel), all=SORT_SETS.filter(x=>topi
 function startOrder(){ mg.tl=false; mg.par=false; const sel=new Set(store.sel), all=SEQUENCES.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<5) s=all; mg.seqs=shuffle(s).slice(0,5); mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="order"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
 function renderMini(area){
   if(mg.phase==="deep"){ renderDeep(area); return; }
+  if(mg.phase==="escape"){ renderEscape(area); return; }
   if(renderPsychleOrConn(area)) return;
   if(mg.phase==="sort"){
     const set=mg.sets[mg.si], t=TMAP[set.t], it=mg.items[mg.ii];
@@ -6011,6 +6169,7 @@ function renderTrophies(){
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
     </section>
 <section data-sec="progress" class="ts-pet">${petBoxHTML()}</section>
+<section data-sec="progress" class="ts-den">${denHTML()}</section>
 <section data-sec="progress" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
