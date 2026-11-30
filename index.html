@@ -4269,7 +4269,7 @@ const FESTS=[
 ];
 const ADVENT_N=12;
 function adventDays(){ const y=new Date().getFullYear(); return Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-24`).length; }
-function adventCheck(){ if(G.santaWon || new Date().getMonth()!==11) return; if(adventDays()>=ADVENT_N){ G.santaWon=1; save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎅","Advent challenge complete!","Santa on Skis is yours to keep. Find it in the Themes tab. Ho ho ho!"); },1800); } }
+function adventCheck(){ if(new Date().getMonth()===11 && !G.santaHat){ const y=new Date().getFullYear(), n=Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-31`).length; if(n>=5){ G.santaHat=1; save(); } } if(G.santaWon || new Date().getMonth()!==11) return; if(adventDays()>=ADVENT_N){ G.santaWon=1; save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎅","Advent challenge complete!","Santa on Skis is yours to keep. Find it in the Themes tab. Ho ho ho!"); },1800); } }
 function festNow(f){ const t=today(); if(f.win) return f.win.some(([a,b])=>t>=a&&t<=b); const md=t.slice(5); return md>=f.md[0]&&md<=f.md[1]; }
 const festById=id=>FESTS.find(f=>f.id===id);
 const festActive=()=>FESTS.filter(festNow);
@@ -4303,6 +4303,7 @@ const ACCS=[
   ["star","⭐","Gold star","Score 10/10 on a Daily 10",()=>Object.values(G.daily||{}).some(v=>v&&v.done&&v.score===10)],
   ["trophy","🏆","Trophy","Beat every boss",()=>Object.keys(BOSSES).every(k=>(G.st.bosses||{})[k])],
   ["key","🗝️","Key","Find all the secret scrolls",()=>allScrolls()],
+  ["santahat","🎅","Santa hat","Revise on 5 different days in December",()=>!!G.santaHat],
   ["nyglasses","🥳","New Year glasses","Revise between 31 Dec and 7 Jan (a new pair every year)",()=>(G.nyYears||[]).length>0],
   ["fest_ramadan","🌙","Crescent moon badge","Revise during Ramadan",()=>!!(G.festAccs||{}).ramadan],
   ["fest_eidfitr","🌟","Eid star badge","Revise during Eid al-Fitr",()=>!!(G.festAccs||{}).eidfitr],
@@ -4326,17 +4327,19 @@ const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
 function accCheck(){ adventCheck(); G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
-function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; return accAdd(raw, stage, petType()); }
+function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; return accAdd(raw, stage, petType()); }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
   hans:{f:[45,37,1],h:[45,26],c:[60,66]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
-const ACC_SPOT={fest_eidadha:"hold", fest_diwali:"hold", fest_hanukkah:"hold", fest_christmas:"body", fest_lunarny:"hold", fest_easter:"hold", fest_vaisakhi:"hold", fest_halloween:"hold", nyglasses:"ny", goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
+const ACC_SPOT={santahat:"santahat", fest_eidadha:"hold", fest_diwali:"hold", fest_hanukkah:"hold", fest_christmas:"body", fest_lunarny:"hold", fest_easter:"hold", fest_vaisakhi:"hold", fest_halloween:"hold", nyglasses:"ny", goggles:"face", shades:"face", crown:"head", bow:"bow", phones:"ears", coat:"body", micro:"hold", couch:"hold", books:"hold", trophy:"hold", clip:"hold", teddy:"hold", bottle:"hold", coffee:"hold"};   // everything else is a lapel badge
 const accAdd=(svg, stage, pt)=>{ const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg;
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, spot=ACC_SPOT[a[0]]||"badge", em=a[1], capUp=0;
   const t=(x,y,size,extra="")=>`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}"${extra}>${em}</text>`;
   let out;
-  if(spot==="ny"){ const fx=X(A.f[0]), fy=Y(A.f[1]), side=!!A.f[2], g=`<defs><linearGradient id="nyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>`, w=2.6*sc;
+  if(spot==="santahat"){ const hx=X(A.h[0]), hy=Y(A.h[1]+4), w=26*sc, h=26*sc;
+    out=`<g transform="rotate(-14 ${hx.toFixed(1)} ${hy.toFixed(1)})"><path d="M${(hx-w/2).toFixed(1)} ${hy.toFixed(1)} Q${(hx-w*0.1).toFixed(1)} ${(hy-h*1.15).toFixed(1)} ${(hx+w*0.62).toFixed(1)} ${(hy-h*0.78).toFixed(1)} Q${(hx+w*0.28).toFixed(1)} ${(hy-h*0.45).toFixed(1)} ${(hx+w/2).toFixed(1)} ${hy.toFixed(1)}Z" fill="#D32F2F"/><path d="M${(hx-w*0.1).toFixed(1)} ${(hy-h*0.85).toFixed(1)} Q${(hx+w*0.2).toFixed(1)} ${(hy-h*0.95).toFixed(1)} ${(hx+w*0.5).toFixed(1)} ${(hy-h*0.74).toFixed(1)}" stroke="#B71C1C" stroke-width="${(2*sc).toFixed(2)}" fill="none" opacity=".5"/><rect x="${(hx-w*0.6).toFixed(1)}" y="${(hy-4*sc).toFixed(1)}" width="${(w*1.2).toFixed(1)}" height="${(8*sc).toFixed(1)}" rx="${(4*sc).toFixed(1)}" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="${(0.8*sc).toFixed(2)}"/><circle cx="${(hx+w*0.64).toFixed(1)}" cy="${(hy-h*0.78).toFixed(1)}" r="${(4.5*sc).toFixed(1)}" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="${(0.8*sc).toFixed(2)}"/></g>`; }
+  else if(spot==="ny"){ const fx=X(A.f[0]), fy=Y(A.f[1]), side=!!A.f[2], g=`<defs><linearGradient id="nyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>`, w=2.6*sc;
     const lens=(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(8.5*sc).toFixed(1)}" fill="rgba(255,255,255,.28)" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`;
     const txt=(x,y,size)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="var(--display),sans-serif" font-weight="900" font-size="${size.toFixed(1)}" fill="url(#nyG)" stroke="#5A3A00" stroke-width="${(0.6*sc).toFixed(2)}">${nyShowYear()}</text>`;
     out=g+(side ? lens(fx,fy)+`<path d="M${(fx+8.5*sc).toFixed(1)} ${fy.toFixed(1)} h${(12*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(fx+2*sc, fy-11*sc, 10*sc)
