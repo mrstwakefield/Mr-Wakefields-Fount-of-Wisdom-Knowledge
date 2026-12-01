@@ -1212,6 +1212,20 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.den-row>b{min-width:110px;font-size:14px}
 .den-sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.den-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .den-buy{border-style:dashed}
+/* 📅 revision timetable */
+.tt-form{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.tt-form input[type=date],.tt-form select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.tt-days{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tt-day{display:inline-flex;gap:4px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+.tt-topics summary,.tt-edit summary{cursor:pointer;font-weight:700}.tt-topics{display:flex;flex-wrap:wrap;gap:6px}.tt-topics[open]{display:block}.tt-topics label{margin:4px 4px 0 0}
+.tt-form .btn{align-self:flex-start}
+.tt-list{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding-right:4px}
+.tt-week>b{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+.tt-s{display:grid;grid-template-columns:76px 1fr auto;grid-template-areas:"d t st" "d a st";gap:0 10px;align-items:center;padding:7px 10px;border-radius:10px;border:1px solid var(--line);border-left:5px solid var(--c);margin:0 0 5px;background:var(--card)}
+.tt-d{grid-area:d;font-weight:800;font-size:14px}.tt-t{grid-area:t;font-weight:700}.tt-a{grid-area:a;font-size:13px;color:var(--muted)}.tt-st{grid-area:st}
+.tt-s.today{box-shadow:0 0 0 2px var(--c)}.tt-s.done{opacity:.6}.tt-s.missed{opacity:.75}
+.tt-st .btn{padding:6px 12px;font-size:14px}
+.tt-edit{margin-top:12px}
+.tt-worst{margin:0 0 6px;font-size:14px}
 /* 🎡 exercise wheel */
 .hudwheel .wh{display:inline-block}.hudwheel.spin .wh{animation:wheelSpin 1.2s linear infinite}
 .hudwheel.boost{background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08}
@@ -2571,7 +2585,7 @@ function cardType(d){
   if(/\(\d{4}\)|stud(y|ies)|research|found|find|procedure|sample|aim|conclu|investigat|experiment/i.test(d.q)) return "Studies";
   return "Concepts";
 }
-function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; anCard(d, ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
+function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; anCard(d, ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
   if(s1>s0){ const t=TMAP[d.t]; setTimeout(()=>{ toast("⭐",`${t.name}: ${s1} star${s1>1?"s":""}!`, s1===3?"Topic mastered. Keep it topped up.":"See what's needed for the next star in Progress."); sfx("badge"); checkBadges(); if(typeof renderChips==="function") renderChips(); },500); } }
 const MASTERY_WIN=30;
 function mastery(key){
@@ -4757,7 +4771,7 @@ function petDance(){ const a=$("#petArt"); if(!a) return;
 }
 function wirePet(){
   const pa=$("#petArt"); if(pa) pa.onclick=petDance;
-  wireDen();
+  wireDen(); wireTT();
   document.querySelectorAll("[data-pron]").forEach(b=>b.onclick=()=>{ G.petPron=G.petPron||{}; G.petPron[petType()]=b.dataset.pron; save(); renderTrophies(); petHud(); });
   document.querySelectorAll("[data-acc]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petAcc=c.dataset.acc; save(); track("Pet accessory",c.dataset.acc||"none"); renderTrophies(); petHud(); });
   document.querySelectorAll("[data-pet]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petType=c.dataset.pet; save(); track("Pet picked",(PETS[G.petType]||{}).def||G.petType); renderTrophies(); petHud(); });
@@ -4799,6 +4813,7 @@ let classWeek=null; try{ classWeek=JSON.parse(localStorage.getItem("fount-classw
 function classFetch(){ if(!ANALYTICS_URL || DEMO || !navigator.onLine) return; if(classWeek && classWeek.day===today() && Date.now()-classWeek.at<3*3600e3) return;
   fetch(ANALYTICS_URL+"?week=1").then(r=>r.json()).then(j=>{ if(!j||!j.y12) return; classWeek={day:today(), at:Date.now(), ...j}; try{ localStorage.setItem("fount-classweek",JSON.stringify(classWeek)); }catch(e){} renderPlan(); }).catch(()=>{}); }
 const FEST_HI={"holi":"🌈 Happy Holi!","ramadan": "🌙 Ramadan Mubarak!", "eidfitr": "🌟 Eid Mubarak!", "eidadha": "💝 Eid al-Adha Mubarak!", "diwali": "🪔 Happy Diwali!", "hanukkah": "🕎 Happy Hanukkah!", "christmas": "🎄 Merry Christmas!", "lunarny": "🧧 Happy Lunar New Year!", "easter": "🐣 Happy Easter!", "vaisakhi": "🌾 Happy Vaisakhi!", "halloween": "🎃 Happy Halloween!"};
+function ttPlanLine(){ const xs=ttToday(); if(!xs.length) return ""; return `<p class="plan-nudge">📅 <b>Timetable today:</b> ${xs.map((x,i)=>{ const t=TMAP[x.t], done=ttSessionDone(x); return `${done?"✅ ":""}${t?esc(t.name):"Mixed review"} (${x.m} min)${done?"":` <button class="linkbtn" data-ttplan="${i}">Start ▸</button>`}`; }).join(" · ")}</p>`; }
 function festLine(){ return festActive().slice(0,2).map(festLine1).join(""); }
 function festLine1(f){ if(f.id==="christmas" && !G.santaWon && new Date().getDate()<=24) return `<p class="plan-nudge"><b>🎄 Merry Christmas!</b> 🎅 Advent challenge: revise on ${ADVENT_N} days before Christmas to win the Santa on Skis theme (${adventDays()}/${ADVENT_N}). You'll earn the 🧣 festive scarf for your pet too.</p>`; const a=ACCS.find(x=>x[0]==="fest_"+f.id), sk=SKINS.find(k=>k.id===f.id)||(f.id==="christmas"?SKINS.find(k=>k.id==="xmas"):null); return `<p class="plan-nudge"><b>${FEST_HI[f.id]||""}</b> ${a?`Revise today to earn the ${a[1]} ${esc(a[2].replace(/^(Crescent|Diya|Pumpkin|Spring|Harvest|Red|Festive)/,m=>m.toLowerCase()))} for your pet`:""}${sk?`, and try the ${esc(sk.name)} theme`:""}.</p>`; }
 function classLine(){ const y=store.year==="12"?"y12":store.year==="13"?"y13":""; if(!y || !classWeek || !classWeek[y]) return ""; const c=classWeek[y], now=c.this||0, last=c.last||0;
@@ -4823,7 +4838,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${festLine()}${classLine()}${examNudge()}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${ttPlanLine()}${festLine()}${classLine()}${examNudge()}</div>`;
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.plan;
@@ -4834,6 +4849,7 @@ function renderPlan(){
   });
   $("#focusBtn").onclick=()=>focusS.end?stopFocus(false):startFocus();
   const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
+  el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
   $("#startBtn").onclick=()=>{ smartNext().run(); go(); };
   const cb=$("#contBtn"); if(cb) cb.onclick=()=>{ const a=G.lastAct; if(a.k==="arc"){ goTab("arcade"); startArc(a.mode); } else goTab(a.tab); go(); };
@@ -5552,6 +5568,58 @@ setInterval(()=>{ if(!wheelOwned()){ wheelHud(); return; }
   else if(Date.now()-wheelLastAns>=WHEEL_BREAK && (G.wheelRun||0)>0){ G.wheelRun=0; save(); }   // a break resets the run: it has to be 20 minutes in a row
   wheelHud(); const w=document.querySelector(".den-wheel"); if(w) w.classList.toggle("on", wheelRunning());
 }, 5000);
+/* ===== 📅 revision timetable: a spaced plan up to a date the student chooses ===== */
+const TT_ACTS=[["cards","🃏 Flashcards"],["quiz","📝 Quick quiz"],["arcade","🕹️ Blitz on this topic"],["writing","✍️ Plan an essay"]];
+function ttDefaultDate(){ const nx=typeof nextExam==="function"&&nextExam(); const d=new Date(); d.setDate(d.getDate()+28); return nx && daysUntil(nx[1])<=120 ? nx[1] : ymd(d); }
+/* how weak a topic is: low accuracy and few cards known weigh heavily (topics never tried count as fairly weak) */
+function ttWeight(x){ x=x||{}; const acc=x.acc==null?0.5:x.acc, known=x.known||0; return 0.4 + Math.pow(1-acc,1.6)*3 + (1-known)*1.2; }
+function ttWorst(topics,n=3){ const st=Object.fromEntries(topicStats().map(x=>[x.key,x])); return topics.filter(k=>TMAP[k]).map(k=>[k,ttWeight(st[k])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(z=>z[0]); }
+function ttBuild(cfg){ const out=[], start=new Date(), end=new Date(cfg.date+"T12:00:00"); start.setHours(12,0,0,0);
+  const topics=cfg.topics.filter(k=>TMAP[k]); if(!topics.length || end<=start) return out;
+  const st=Object.fromEntries(topicStats().map(x=>[x.key,x]));
+  const weight=k=>ttWeight(st[k]);   // worst topics come up much more often
+  const due=Object.fromEntries(topics.map(k=>[k,weight(k)*2])); let last="", ai=0;   // start with the weakest
+  const days=[]; for(const d=new Date(start); d<end; d.setDate(d.getDate()+1)) if(cfg.days.includes((d.getDay()+6)%7)) days.push(ymd(d));
+  const per=Math.max(1,Math.round(cfg.perDay||1));
+  days.forEach((d,di)=>{ const left=days.length-di;
+    for(let k=0;k<per;k++){
+      if(left<=2){ out.push({d, t:"mix", a:left===1?"light":"mixed", m:left===1?Math.min(15,cfg.mins):cfg.mins}); continue; }   // the last two revision days: mixed review, then a light one
+      let best=null, bs=-1; topics.forEach(t=>{ if(t===last && topics.length>1) return; const sc=due[t]+weight(t)+Math.random()*0.15; if(sc>bs){ bs=sc; best=t; } });
+      topics.forEach(t=>due[t]+=weight(t)*0.35); due[best]=0; last=best;
+      out.push({d, t:best, a:TT_ACTS[ai++%TT_ACTS.length][0], m:cfg.mins}); } });
+  return out; }
+function ttSessionDone(x){ if(x.t==="mix"){ return ((G.hist||{})[x.d]||0)>=15; } return (((G.tday||{})[x.d]||{})[x.t]||0)>=10 || !!((G.tt||{}).ticks||{})[x.d+"|"+x.t]; }
+function ttRefresh(){ const tt=G.tt; if(!tt || !tt.sessions || !tt.made || dayNum(today())-dayNum(tt.made)<7 || tt.date<=today()) return;
+  const keep=tt.sessions.filter(x=>x.d<today()), fresh=ttBuild(tt).filter(x=>x.d>=today()); tt.sessions=keep.concat(fresh); tt.made=today(); tt.worst=ttWorst(tt.topics); save(); }
+function ttToday(){ ttRefresh(); const tt=G.tt; if(!tt||!tt.sessions) return []; return tt.sessions.filter(x=>x.d===today()); }
+function ttStart(x){ if(x.t==="mix"){ goTab("arcade"); startArc("daily"); return; } store.sel=[x.t]; save(); renderChips();
+  if(x.a==="cards"){ goTab("cards"); setFilter("all"); } else if(x.a==="quiz"){ goTab("quiz"); } else if(x.a==="arcade"){ goTab("arcade"); startArc("blitz"); } else goTab("writing"); }
+function ttHTML(){ const tt=G.tt, open=TOPICS.filter(t=>t.key!=="Exam skills"&&topicOpen(t.key));
+  const cfg=tt||{date:ttDefaultDate(), days:[0,1,2,3,4,6], mins:25, perDay:1, topics:open.map(t=>t.key)};
+  const form=`<div class="tt-form">
+      <label>📅 Revise up to <input type="date" id="ttDate" value="${cfg.date}" min="${today()}"></label>
+      <div class="tt-days"><span>Days I can revise:</span>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((n,i)=>`<label class="tt-day"><input type="checkbox" data-ttday="${i}" ${cfg.days.includes(i)?"checked":""}> ${n}</label>`).join("")}</div>
+      <label>⏱️ Each session <select id="ttMins">${[15,20,25,30,40,45].map(m=>`<option ${m===cfg.mins?"selected":""}>${m}</option>`).join("")}</select> minutes</label>
+      <label>Sessions a day <select id="ttPer">${[1,2,3].map(m=>`<option ${m===(cfg.perDay||1)?"selected":""}>${m}</option>`).join("")}</select></label>
+      <details class="tt-topics"><summary>📚 Topics (${cfg.topics.length})</summary>${open.map(t=>`<label class="tt-day"><input type="checkbox" data-tttopic="${esc(t.key)}" ${cfg.topics.includes(t.key)?"checked":""}> ${esc(t.name)}</label>`).join("")}</details>
+      <button class="btn" id="ttMake">${tt?"🔄 Rebuild my timetable":"✨ Make my timetable"}</button></div>`;
+  if(!tt) return `<div class="box tt-box"><h3 style="margin:0 0 4px">📅 Revision timetable</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Tell it when your mocks or exams are and when you can revise. It spaces your topics out, with your weakest ones coming up most often.</p>${form}</div>`;
+  ttRefresh(); const worst=tt.worst||ttWorst(tt.topics);
+  const ss=tt.sessions||[], doneN=ss.filter(x=>x.d<=today()&&ttSessionDone(x)).length, pastN=ss.filter(x=>x.d<=today()).length, left=daysUntil(tt.date);
+  const weeks={}; ss.forEach(x=>{ const d=new Date(x.d+"T12:00:00"), mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7)); (weeks[ymd(mon)]=weeks[ymd(mon)]||[]).push(x); });
+  const actName=a=>a==="mixed"?"🔀 Mixed review (Daily 10 + due cards)":a==="light"?"🌙 Light review, then rest":(TT_ACTS.find(z=>z[0]===a)||["",""])[1];
+  const rows=Object.entries(weeks).map(([wk,list])=>`<div class="tt-week"><b>Week of ${new Date(wk+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</b>${list.map(x=>{ const t=TMAP[x.t], done=ttSessionDone(x), isToday=x.d===today(), past=x.d<today();
+      return `<div class="tt-s ${done?"done":""} ${isToday?"today":""} ${past&&!done?"missed":""}" style="--c:${t?t.c:"#888"}"><span class="tt-d">${new Date(x.d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})}</span><span class="tt-t">${worst.includes(x.t)?"🎯 ":""}${t?esc(t.name):"All topics"}</span><span class="tt-a">${actName(x.a)} · ${x.m} min</span><span class="tt-st">${done?"✅":isToday?`<button class="btn" data-ttgo="${x.d}|${esc(x.t)}">Start</button>`:past?"⭕":""}</span></div>`; }).join("")}</div>`).join("");
+  return `<div class="box tt-box"><h3 style="margin:0 0 4px">📅 Revision timetable <small>${left>0?`${left} day${left===1?"":"s"} to go`:"finished"}</small></h3>
+    <p class="tt-worst">🎯 Built around your weakest topics: <b>${worst.map(k=>esc(TMAP[k].name)).join(", ")}</b>. It updates every week from your latest results.</p>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">${doneN} of ${pastN} sessions done so far. A session ticks itself off when you answer 10 questions on that topic that day.</p>
+    <div class="tt-list">${rows||"<p class='muted'>No sessions: check the date and days.</p>"}</div>
+    <details class="tt-edit"><summary>⚙️ Change my timetable</summary>${form}<p><button class="linkbtn" id="ttClear">Delete my timetable</button></p></details></div>`; }
+function wireTT(){ const mk=$("#ttMake"); if(mk) mk.onclick=()=>{ const cfg={date:$("#ttDate").value, days:[...document.querySelectorAll("[data-ttday]:checked")].map(x=>+x.dataset.ttday), mins:+$("#ttMins").value, perDay:+$("#ttPer").value, topics:[...document.querySelectorAll("[data-tttopic]:checked")].map(x=>x.dataset.tttopic)};
+    if(!cfg.date || cfg.date<=today()){ toast("📅","Pick a date in the future",""); return; } if(!cfg.days.length){ toast("📅","Pick at least one day",""); return; } if(!cfg.topics.length){ toast("📅","Pick at least one topic",""); return; }
+    G.tt={...cfg, made:today(), sessions:ttBuild(cfg), ticks:{}, worst:ttWorst(cfg.topics)}; save(); track("Timetable made",cfg.mins+" min"); toast("📅","Timetable ready!",`${G.tt.sessions.length} sessions up to ${new Date(cfg.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}. Today's one is on your plan.`); renderTrophies(); renderPlan(); };
+  const cl=$("#ttClear"); if(cl) cl.onclick=()=>{ if(confirm("Delete your revision timetable?")){ delete G.tt; save(); renderTrophies(); renderPlan(); } };
+  document.querySelectorAll("[data-ttgo]").forEach(b=>b.onclick=()=>{ const [d,t]=b.dataset.ttgo.split("|"); const x=(G.tt.sessions||[]).find(z=>z.d===d&&z.t===t); if(x){ ttStart(x); $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"}); } }); }
 let denOpen=false;
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO);
@@ -6294,6 +6362,7 @@ function renderTrophies(){
     </section>
 <section data-sec="progress" class="ts-pet">${denOpen?"":petBoxHTML()}</section>
 <section data-sec="progress" class="ts-den">${denOpen?denHTML():""}</section>
+<section data-sec="progress" class="ts-tt">${denOpen?"":ttHTML()}</section>
 <section data-sec="progress" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
