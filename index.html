@@ -1212,6 +1212,20 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.den-row>b{min-width:110px;font-size:14px}
 .den-sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.den-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .den-buy{border-style:dashed}
+/* 🎡 exercise wheel */
+.hudwheel .wh{display:inline-block}.hudwheel.spin .wh{animation:wheelSpin 1.2s linear infinite}
+.hudwheel.boost{background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08}
+.den-wheel{position:absolute;left:58%;bottom:8%;width:96px;height:104px;z-index:2}
+.den-wheel-rim{position:absolute;left:4px;top:0;width:88px;height:88px;border-radius:50%;border:5px solid #90A4AE;box-sizing:border-box;background:repeating-conic-gradient(from 0deg,rgba(120,144,156,.55) 0 3deg,transparent 3deg 30deg)}
+.den-wheel.on .den-wheel-rim{animation:wheelSpin 1.2s linear infinite}
+.den-wheel-stand{position:absolute;left:34px;bottom:0;width:28px;height:22px;background:linear-gradient(#78909C,#546E7A);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.den-wheel-pet{position:absolute;left:16px;top:26px;width:64px;opacity:0;transition:opacity .3s}
+.den-wheel.on .den-wheel-pet{opacity:1;animation:wheelRun .3s ease-in-out infinite alternate}
+.den-pet.on-wheel{opacity:0}
+.den-wheel-info{margin:-4px 0 10px;font-size:14px}
+@keyframes wheelSpin{to{transform:rotate(360deg)}}
+@keyframes wheelRun{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.den-wheel.on .den-wheel-rim,.den-wheel.on .den-wheel-pet,.hudwheel.spin .wh{animation:none}}
 .den-flag{position:absolute;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:13px solid;transform:translateX(-50%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 .den-bulb{position:absolute;width:7px;height:10px;border-radius:50% 50% 45% 45%;transform:translateX(-50%);animation:twinkleBulb 2s ease-in-out infinite}
 .den-sill{position:absolute;right:calc(7% + 50px);top:calc(12% + 52px);font-size:22px;line-height:1;z-index:3;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
@@ -1723,6 +1737,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <button class="hud-stat examc" id="hudExam" aria-label="Exam countdown" hidden><span class="ico">⏳</span><span><span id="hudExamN">0</span><span class="lab" id="hudExamL">days</span></span></button>
     <button class="hud-stat duebtn" id="hudDue" aria-label="Cards due today" title="Cards due for review today" hidden><span class="ico">📅</span><span><span id="hudDueN">0</span><span class="lab">due today</span></span></button>
     <div class="hud-stat hudfx" id="hudFx" aria-hidden="true"></div>
+    <div class="hud-stat hudwheel" id="hudWheel" hidden title="Your pet's exercise wheel"></div>
     <div class="combo" id="combo" aria-live="polite"></div>
     <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
@@ -2744,6 +2759,8 @@ function answer({ok, el, mode, gold, boost, self}){
   let mult = ok ? comboMult() : 1;
   if(gold && ok){ mult*=5; G.st.gold++; }
   if(boost && ok) mult*=boost;
+  if(ok && mode==="cards" && Date.now()<(G.wheelBoost||0)) mult*=2;   // 🎡 wheel reward: double XP on flashcards
+  wheelLastAns=Date.now();
   if(ok){ const em=eventMult(tab==="arcade"&&arc.mode==="boss"&&arc.phase==="play"?"boss":"all"); if(em>1) mult*=em; }
   if(ok && tab==="arcade" && (arc.phase==="play"||arc.phase==="mini") && arc.mode===gotd()) mult*=2;
   const already=G.hist[t]||0; if(already>=XP_FULL_DAY) mult*=0.5;   // spacing beats cramming: full XP for the first 60 answers a day
@@ -5506,6 +5523,7 @@ function renderDeep(area){ const dg=G.deep, bank=deepBuild(), tot=dg.res.reduce(
 }
 /* ===== 🏠 Pet's den: decorate your pet's room with coins (🪙 1 per right answer, 5 for the daily goal, 20 for each escape room) ===== */
 const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), room
+  ["w_wheel","wheel","🎡","Exercise wheel",50],
   ["p_fount","poster","FOUNT OF\nWISDOM","Fount poster",20],
   ["p_milgram","poster","MILGRAM\n1963","Milgram poster",0,"si"],["p_hm","poster","H.M.\nMEMORY","H.M. poster",0,"mem"],["p_harlow","poster","HARLOW\n1958","Harlow poster",0,"att"],
   ["p_sperry","poster","SPERRY\n1968","Sperry poster",0,"bio"],["p_stats","poster","p ≤ 0.05","Stats poster",0,"rm"],
@@ -5514,8 +5532,26 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["d_bean","bed","beanbag","Purple beanbag",20],["d_bean2","bed","beanbag2","Orange beanbag",20],["d_chair","bed","🪑","Chair",15],["d_bobo","bed","🎈","Bobo doll",20],["d_bed","bed","🛏️","Cosy bed",30],
   ["r_red","rug","#C0392B","Red rug",10],["r_blue","rug","#2E5BD6","Blue rug",10],["r_green","rug","#2E7D32","Green rug",10],["r_rainbow","rug","rainbow","Rainbow rug",30],
   ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40]];
-const DEN_SLOTS=[["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
+const DEN_SLOTS=[["wheel","🎡 Wheel"],["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
+/* ===== 🎡 exercise wheel: the pet runs while you're actively revising; 20 minutes in a row = 5 minutes of double XP on flashcards ===== */
+const WHEEL_RUN=20*60, WHEEL_BOOST=5*60000, WHEEL_IDLE=120000, WHEEL_BREAK=180000;
+let wheelLastAns=0;
+const wheelOwned=()=>!!(denData().own.w_wheel || isTeacher() || DEMO) && denData().slots.wheel==="w_wheel";
+const wheelRunning=()=>wheelOwned() && document.visibilityState==="visible" && Date.now()-wheelLastAns<WHEEL_IDLE;
+function wheelHud(){ const el=document.getElementById("hudWheel"); if(!el) return; if(!wheelOwned()){ el.hidden=true; return; } el.hidden=false;
+  const left=(G.wheelBoost||0)-Date.now(), run=G.wheelRun||0;
+  el.classList.toggle("boost", left>0); el.classList.toggle("spin", wheelRunning());
+  el.innerHTML = left>0 ? `<span class="ico">⚡</span><span><b>2×</b><span class="lab">${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,"0")} flashcards</span></span>`
+                        : `<span class="ico wh">🎡</span><span><b>${Math.floor(run/60)}</b><span class="lab">/20 min</span></span>`; }
+setInterval(()=>{ if(!wheelOwned()){ wheelHud(); return; }
+  if(wheelRunning()){ G.wheelRun=(G.wheelRun||0)+5;
+    if(G.wheelRun>=WHEEL_RUN){ G.wheelRun=0; G.wheelBoost=Date.now()+WHEEL_BOOST; G.st.wheelRuns=(G.st.wheelRuns||0)+1; save(); confetti(160); sfx("badge");
+      toast("🎡",`${petName()} ran for 20 minutes!`,"5 minutes of double XP on flashcards, starting now. Then the wheel starts again."); track("Wheel boost",""); }
+    else if(G.wheelRun%60===0) save(); }
+  else if(Date.now()-wheelLastAns>=WHEEL_BREAK && (G.wheelRun||0)>0){ G.wheelRun=0; save(); }   // a break resets the run: it has to be 20 minutes in a row
+  wheelHud(); const w=document.querySelector(".den-wheel"); if(w) w.classList.toggle("on", wheelRunning());
+}, 5000);
 let denOpen=false;
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO);
@@ -5554,6 +5590,7 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
   const rugBg=rug ? (rug[2]==="rainbow" ? "linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#43A047,#1E88E5,#8E24AA)" : rug[2]) : "";
   return `<div class="box den-box"><button class="linkbtn" id="denBack" style="font-size:14px">← Back to ${esc(petName())}</button><h3 style="margin:4px 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
     <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate your pet's room.</p>
+    ${wheelOwned()?`<p class="den-wheel-info">🎡 <b>Wheel:</b> ${esc(petName())} runs while you're revising. ${Math.floor((G.wheelRun||0)/60)} of 20 minutes in a row so far${Date.now()<(G.wheelBoost||0)?" · ⚡ double XP on flashcards right now!":"; at 20 you get 5 minutes of double XP on flashcards."}</p>`:""}
     <div class="den ${["dolphin","squid"].includes(petType())?"den-water":""}" style="--wall:${d.wall}">
       <div class="den-wall"></div><div class="den-floor"></div>${petType()==="monkey"?`<div class="den-mum den-wire" title="Wire mother">${HARLOW_WIRE}</div><div class="den-mum den-cloth" title="Cloth mother">${HARLOW_CLOTH}</div>`:""}${["dolphin","squid"].includes(petType())?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
       ${(()=>{ const v=denWinView(); return `<div class="den-win ${v.cls} ${v.fest?"fest":""}">${v.html}</div>`; })()}${denDeco()}
@@ -5561,11 +5598,12 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
       <div class="den-shelf"><i></i>${shelf?`<span>${shelf[2]}</span>`:""}</div>
       ${rug?`<div class="den-rug" style="background:${rugBg}"></div>`:""}
       ${big?`<span class="den-big">${big[2]}</span>`:""}${bed?(/^beanbag/.test(bed[2])?`<span class="den-bean ${bed[2]==="beanbag2"?"orange":""}"></span>`:`<span class="den-bed">${bed[2]}</span>`):""}${corner?`<span class="den-corner">${corner[2]}</span>`:""}
-      <div class="den-pet ${mood==="sleepy"||mood==="asleep"?"napping":""} ${petType()==="monkey"?"den-monkey":""}">${petSVG(petStage(),mood,120)}</div>
+      ${wheelOwned()?`<div class="den-wheel ${wheelRunning()?"on":""}" title="Exercise wheel"><i class="den-wheel-rim"></i><i class="den-wheel-stand"></i><div class="den-wheel-pet">${petSVG(petStage(),"happy",64)}</div></div>`:""}
+      <div class="den-pet ${mood==="sleepy"||mood==="asleep"?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),mood,120)}</div>
     </div>
     <details class="den-shop"><summary>🛠️ Decorate</summary>
       <div class="den-row"><b>🎨 Wall</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
-      ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2]==="beanbag"?"🟣":it[2]==="beanbag2"?"🟠":it[2];
+      ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=sl==="wheel"?"🎡":sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2]==="beanbag"?"🟣":it[2]==="beanbag2"?"🟠":it[2];
         return own ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${on}">${icon} ${esc(it[3])}</button>`
           : it[4] ? `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`
           : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
