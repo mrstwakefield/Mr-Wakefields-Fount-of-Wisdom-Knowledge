@@ -367,6 +367,22 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .tour .tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .tour .tour-dots i.on{background:var(--ink)}
 .tour .tour-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.advent+.advent{margin-top:-8px}
+.adv-h.nox{cursor:default}.adv-h.nox::after{content:none}
+.fb-p{margin:8px 0 6px;font-size:14px;opacity:.95}
+.rit-row{display:flex;flex-wrap:wrap;gap:4px;font-size:22px}.rit-row span{filter:grayscale(1);opacity:.35}.rit-row span.lit{filter:none;opacity:1;text-shadow:0 0 10px #FFD54A}
+.tot-row{display:flex;gap:10px;margin-top:8px}.tot-door{font-size:34px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.5);border-radius:10px;padding:6px 14px;cursor:pointer}.tot-door:hover{transform:translateY(-2px)}
+.egg-hide{position:fixed;z-index:95;font-size:30px;background:none;border:none;cursor:pointer;animation:eggWob 1s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));padding:4px}
+@keyframes eggWob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.hv{display:grid;gap:5px;margin-top:8px}.hv-row{display:flex;align-items:center;gap:8px;font-size:14px;background:rgba(0,0,0,.15);border-radius:8px;padding:5px 8px}.hv-i{font-size:20px}.hv-n{flex:1}.hv-a{font-weight:800}.hv-row small{opacity:.85}
+.btn.small{padding:6px 12px;font-size:14px}
+.advent .btn{background:#fff;color:#1b1b2f;border-color:#fff}.advent .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}.ny-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mhd{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.mhd li{margin:3px 0}
+.qpop{max-width:460px;text-align:left}.qpop h3{text-align:center}.qpop-q{font-weight:700;font-size:17px}.qpop-opts{display:grid;gap:8px}.qpop-fb{text-align:center;margin:10px 0 0}
+.yir-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.yir-grid div{background:var(--soft);border-radius:12px;padding:10px}.yir-grid b{display:block;font-size:24px}.yir-grid span{font-size:12.5px;color:var(--muted)}
+.tg-row{display:flex;gap:16px;justify-content:center}.tg-sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:10px;margin-left:6px}
+.fm-vis{display:flex;flex-direction:column;align-items:center;margin-bottom:8px}.fm-dragon{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-height:40px;max-width:100%}.fm-head{font-size:34px}.fm-dragon i{width:18px;height:18px;border-radius:50%;border:2px solid #FFD54A;animation:pop .3s}
+.fm-sub{margin:4px 0;font-size:14px}.fm-svg{width:150px;height:150px}.fm-svg.wide{width:min(320px,100%);height:150px;border-radius:12px;border:2px solid var(--line)}
 .advent{margin:14px 0 18px;background:linear-gradient(135deg,#7f1d1d,#14532d);color:#fff;border-radius:14px;padding:12px 16px;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .advent[open]{padding-bottom:14px}
 .adv-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;cursor:pointer;list-style:none}.adv-h::-webkit-details-marker{display:none}.adv-h::after{content:"▾";margin-left:auto;opacity:.7}.advent[open] .adv-h{margin-bottom:8px}.advent[open] .adv-h::after{content:"▴"}.adv-h span{font-size:14px;opacity:.92}
@@ -2792,7 +2808,7 @@ function answer({ok, el, mode, gold, boost, self}){
   const t=today();
   anAnswer(mode, ok); G.st.cards++; if(ok){ G.st.right++; const pt=petType(); if(pt!=="rat"){ G.pg=G.pg||{}; G.pg[pt]=(G.pg[pt]||0)+1; } } if(!self){ boboTrack(ok); hansTrack(ok); }   // the parent quiz is marked by a person, so it doesn't count towards in-a-row challenges
   if(ok){ combo++; if(combo>G.st.combo) G.st.combo=combo; if(!G.comboDay||G.comboDay[0]!==today()) G.comboDay=[today(),0]; if(combo>G.comboDay[1]) G.comboDay[1]=combo; } else { if(combo===7) G.sec.miller=1; combo=0; }
-  try{ themeHit(ok); }catch(e){}
+  try{ themeHit(ok); }catch(e){} try{ eggMaybe(); }catch(e){}
   const base = mode==="quiz" ? (ok?15:4) : mode==="arcade" ? (ok?6:1) : (ok?10:3);
   let mult = ok ? comboMult() : 1;
   if(gold && ok){ mult*=5; G.st.gold++; }
@@ -2836,6 +2852,7 @@ function onKnown(id, prevPct){
 /* ---- badges ---- */
 const BADGES = [
   ["first","🌱","First steps","Answer your first question",()=>G.st.cards>=1],
+  ["resolution","🎆","Resolution kept","Keep a New Year revision resolution through January",()=>!!(G.res&&G.res.done)],
   ["psychmas","🎄","Psychmas legend","Complete all 12 Days of Psychmas",()=>!!(G.pmas&&Object.keys(G.pmas.done||{}).length>=12)],
   ["escape1","🔐","Escape artist","Escape any escape room",()=>Object.keys(G.esc||{}).length>=1],
   ["escape5","🗝️","Master of locks","Escape all five escape rooms",()=>Object.keys(G.esc||{}).length>=5],
@@ -3515,6 +3532,10 @@ const MODES = {
   whoami:{icon:"🎭", name:"Who Am I?", c:"#9A7440", kind:"round", n:6, src:"whoami", desc:"Clues about a famous study appear one at a time. Guess the researcher early for up to triple XP, or reveal more clues to play it safe."},
   xmasapp:{icon:"🎄", name:"Christmas Applications", c:"#C62828", kind:"round", n:10, src:"xmas", dec:true, desc:"Ten festive scenarios: which psychology concept is hiding in each one? December only."},
   sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B71C1C", kind:"mini", src:"sleigh", dec:true, desc:"Drop each present down the right topic's chimney before it lands. It gets faster! December only."},
+  spooky:{icon:"🎃", name:"Spooky Studies", c:"#E65100", kind:"round", n:10, src:"spooky", fest:"halloween", desc:"Ten questions on psychology's spookiest studies and fears: Zimbardo, Milgram, Little Albert and phobias. Halloween week only."},
+  dragon:{icon:"🐉", name:"Dragon Dash", c:"#C62828", kind:"mini", fest:"lunarny", desc:"Grow the longest dragon you can in 60 seconds: one segment per right answer, but a wrong answer breaks the chain! Lunar New Year only."},
+  rangoli:{icon:"🪔", name:"Rangoli", c:"#E65100", kind:"mini", fest:"diwali", desc:"Colour in a rangoli, one petal per right answer. Can you finish it without a slip? Diwali only."},
+  splash:{icon:"🎨", name:"Colour Splash", c:"#8E24AA", kind:"mini", fest:"holi", desc:"15 questions. Every right answer splashes that topic's colour onto your canvas. Holi only."},
   escape:{icon:"🔐", name:"Escape Room", c:"#6D4C41", kind:"mini", src:"escape", desc:"Five locks, one door. Crack codes and passwords with your psychology to escape the room. Win coins and a poster for your pet's den."},
   deep:{icon:"🤿", name:"Rare Recall", c:"#0E5A7A", kind:"mini", src:"deep", desc:"Seven \"name a…\" questions with lots of right answers. Obvious answers are a short dive; rarer ones take you further down. A new dive every Monday and Thursday."},
   psychle:{icon:"🟩", name:"Psychle", c:"#2E8B57", kind:"mini", src:"psychle", desc:"Guess today's psychology key term in six tries. Green = right letter, right place; yellow = in the word, wrong place. A new word every day."},
@@ -3538,9 +3559,9 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎄","Christmas specials",["xmasapp","sleigh"]],["📰","Daily and weekly",["daily","psychle","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
-const gotd=()=>GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length];
+const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
 const WEEK_TOPICS=TOPICS.filter(t=>t.key!=="Exam skills");
 function weekStart(){ const d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); return ymd(d); }
@@ -3557,6 +3578,8 @@ function bestLabel(k){
   const st=G.st;
   if(k==="escape"){ const n=Object.keys(G.esc||{}).length; return n?`Escaped ${n} of ${ESC_ROOMS.length} rooms`:"Five rooms to escape"; }
   if(k==="deep"){ const dg=G.deep; return dg&&dg.key===deepKey()&&dg.done?`This dive: ${dg.res.reduce((a,r)=>a+r.depth,0).toLocaleString()} m ✓ · next ${deepNext()}`:"A new dive is waiting"; }
+  if(isMHD() && MHD_TIMED.includes(k)) return "🧠 Timers off today: World Mental Health Day";
+  if(k==="dragon"||k==="rangoli"||k==="splash") return G.st[k+"Best"]?`Best: ${G.st[k+"Best"]}${k==="rangoli"?" questions":""}`:"New for the festival! 🎉";
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
@@ -3590,16 +3613,16 @@ function renderArcade(){
     const weekBanner=`<button class="weekban" id="weekBan" style="--c:${weekTopic().c}"><span>🏁</span><div><b>Weekly Challenge #${weekNo()}: ${esc(weekTopic().name)}</b><span>${wk&&wk.done?`You scored ${wk.score}/15 this week. New topic on Monday.`:`15 questions, one go. Ends ${daysLeft===0?"tonight":daysLeft===1?"tomorrow":"in "+daysLeft+" days"}.`}</span></div><i>${wk&&wk.done?"See result":"Play"}</i></button>`;
     const gm=MODES[gotd()];
     area.innerHTML=weekBanner+`<button class="gotdban" id="gotdBan" style="--c:${gm.c}"><span>🎲</span><div><b>Game of the day: ${gm.icon} ${esc(gm.name)}</b><span>Double XP on every right answer, today only. A new game tomorrow.</span></div></button>`+`${examToday?"":`<div class="focus"><span>🎯</span><div><b>Today's focus: exam skills</b><span>Do one Exam Skills round today for double XP. It's where the easy marks are.</span></div></div>`}
-      ${(()=>{ const card=k=>{ const m=MODES[k]; if(m.dec && !isDec() && !DEMO) return "";
+      ${(()=>{ const card=k=>{ const m=MODES[k]; if(!modeVis(k)) return "";
         const dis = (m.src==="cards" && !nCards) || (m.src==="gap" && nGap<4) || (m.src==="mistakes" && !mistakeIds().filter(id=>mcOK(BY_ID[id])&&topicOpen(BY_ID[id].t)).length)
           || ((k==="detective"||k==="whoami") && !STUDIES.some(x=>topicOpen(x.t))) || (k==="sort" && !SORT_SETS.some(x=>topicOpen(x.t))) || (k==="timeline" && !TIMELINES.some(x=>topicOpen(x.t)))
           || (k==="order" && !SEQUENCES.some(x=>topicOpen(x.t))) || (k==="match" && matchPairs().length<5)
           || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t)))
-          || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
+          || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="spooky" && spookyPool().length<10) || (isMHD() && MHD_TIMED.includes(k)) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
         const tag = k===gotd() ? `<span class="new gotd">🎲 Today 2×</span>` : m.featured ? `<span class="new">2× XP</span>` : (k==="daily"&&!(dd&&dd.done)) ? '<span class="new">NEW</span>' : "";
         return `<button class="mode ${m.featured?"featured":""} ${k===gotd()?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}${m.featured?' <small>Featured</small>':""}</h3><p>${m.desc}</p><span class="best">${bestLabel(k)}</span></button>`; };
         const used=new Set(ARC_GROUPS.flatMap(g=>g[2])), rest=Object.keys(MODES).filter(k=>!used.has(k));
-        const groups=ARC_GROUPS.map(g=>[g[0],g[1],g[2].filter(k=>MODES[k]&&(!MODES[k].dec||isDec()||DEMO))]).filter(g=>g[2].length).concat(rest.length?[["✨","More",rest]]:[]);
+        const groups=ARC_GROUPS.map(g=>[g[0],g[1],g[2].filter(modeVis)]).filter(g=>g[2].length).concat(rest.length?[["✨","More",rest]]:[]);
         const nOpen=TOPICS.filter(t=>t.key!=="Exam skills"&&topicOpen(t.key)).length, yr=isTeacher()?`<p class="yearnote">🧑‍🏫 <b>Teacher mode:</b> every topic is in the games, and hard-mode bosses are open. <button class="linkbtn" id="yearChange">Change</button></p>`:(store.year&&!DEMO&&nOpen<TOPICS.length-1)?`<p class="yearnote">📅 <b>Year ${store.year} mode:</b> games use the topics you've been taught so far (${nOpen} of ${TOPICS.length-1}). More unlock as the year goes on. <button class="linkbtn" id="yearChange">Change year</button></p>`:"";
         return yr+`<div class="modes modes-flat">${Object.keys(MODES).map(card).join("")}</div>
         <div class="modes-grouped">${groups.map((g,i)=>`<details class="mgroup" ${i<2||g[2].includes(gotd())?"open":""}><summary><span>${g[0]}</span>${g[1]}<small>${g[2].length}</small></summary><div class="modes">${g[2].map(card).join("")}</div></details>`).join("")}</div>`; })()}
@@ -3607,7 +3630,7 @@ function renderArcade(){
     $("#weekBan").onclick=()=>startArc("weekly");
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
     return;
   }
   if(arc.phase==="bossmenu"){
@@ -3698,7 +3721,7 @@ function nextQ(){
     else if(m.src==="mistakes"){ const ids=mistakeIds().filter(id=>mcOK(BY_ID[id])&&topicOpen(BY_ID[id].t)); q=qFromCard(BY_ID[ids[Math.floor(rng()*ids.length)]],rng); q.tname="🩹 Mistake · "+q.tname; }
     else if(m.src==="detective") q=qDetective(rng); else if(m.src==="whoami") q=qWhoAmI(rng);
     else if(m.src==="truths") q=qTruths(rng); else if(m.src==="hilo") q=qHilo(rng); else if(m.src==="examiner") q=qExaminer(rng); else if(m.src==="tf") q=qTF(rng);
-    else if(m.src==="exam") q=qExam(rng); else if(m.src==="stats") q=qStats(rng); else if(m.src==="gap") q=qGap(rng); else if(m.src==="xmas") q=qXmas(rng);
+    else if(m.src==="exam") q=qExam(rng); else if(m.src==="stats") q=qStats(rng); else if(m.src==="gap") q=qGap(rng); else if(m.src==="xmas") q=qXmas(rng); else if(m.src==="spooky") q=qSpooky(rng);
     else { const p=pool().filter(d=>mcOK(d)&&topicOpen(d.t)); q=qFromCard(p[Math.floor(rng()*p.length)],rng); }
     const key=q.q.slice(0,90); if(!arc.seen.has(key) || tries===24){ arc.seen.add(key); return q; }
   }
@@ -4534,7 +4557,7 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ adventCheck(); psychmasCheck(); G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
+function accCheck(){ adventCheck(); psychmasCheck(); try{ ritCheck(); resCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
 function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; return accAdd(raw, stage, petType()); }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
@@ -4931,7 +4954,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${ttPlanLine()}${psychmasLine()}${festLine()}${classLine()}${examNudge()}</div>${adventHTML()}`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${ttPlanLine()}${psychmasLine()}${resLine()}${targetLine()}${festLine()}${classLine()}${examNudge()}</div>${adventHTML()}${festHTML()}`;
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.plan;
@@ -4943,7 +4966,7 @@ function renderPlan(){
   $("#focusBtn").onclick=()=>focusS.end?stopFocus(false):startFocus();
   const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
-  el.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv));
+  el.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(el);
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
   $("#startBtn").onclick=()=>{ smartNext().run(); go(); };
@@ -4991,7 +5014,7 @@ let anMode="Flashcards";   // which game the next answers belong to
 function anHour(){ const h=String(new Date().getHours()).padStart(2,"0"); AN.hrs[h]=(AN.hrs[h]||0)+1; }
 /* count a feature being used: track("Theme picked","Galaxy Brain"). Totals only, never anything typed. */
 function track(name, detail){ if(!anOn()) return; const k=String(name).slice(0,40)+"|"+String(detail==null?"":detail).slice(0,60); AN.ev[k]=(AN.ev[k]||0)+1; anHour(); anSave(); }
-function anGame(mode){ const k=(MODES[mode]&&MODES[mode].name)||mode; anMode=k; if(!G.gday||G.gday[0]!==today()) G.gday=[today(),[]]; if(!G.gday[1].includes(mode)) G.gday[1].push(mode); if(!anOn()) return; AN.plays[k]=(AN.plays[k]||0)+1; anHour(); anSave(); }
+function anGame(mode){ const k=(MODES[mode]&&MODES[mode].name)||mode; anMode=k; G.gplays=G.gplays||{}; G.gplays[mode]=(G.gplays[mode]||0)+1; if(!G.gday||G.gday[0]!==today()) G.gday=[today(),[]]; if(!G.gday[1].includes(mode)) G.gday[1].push(mode); if(!anOn()) return; AN.plays[k]=(AN.plays[k]||0)+1; anHour(); anSave(); }
 function anAnswer(mode, ok){ if(!anOn()) return; const k=mode==="quiz"?"Quiz":mode==="cards"?"Flashcards":mode==="arcade"?anMode:(mode||"Other");
   const m=AN.modes[k]=AN.modes[k]||[0,0]; m[ok?0:1]++; AN.n++; anHour(); if(AN.n>=25) anFlush(false); else anSave(); }
 function anCard(d, ok){ if(!anOn() || !d) return; const c=AN.cards[d.id]=AN.cards[d.id]||[0,0]; c[ok?0:1]++; anSave(); }
@@ -5021,6 +5044,7 @@ const LAST_TABS={cards:"Flashcards", quiz:"Quiz", writing:"Writing practice"};
   startOrder=(f=>function(){ anGame("order"); return f.apply(this,arguments); })(startOrder);
   startEscape=(f=>function(){ anGame("escape"); return f.apply(this,arguments); })(startEscape);
   startSleigh=(f=>function(){ anGame("sleigh"); return f.apply(this,arguments); })(startSleigh);
+  startFm=(f=>function(k){ anGame(k); return f.apply(this,arguments); })(startFm);
   startDeep=(f=>function(){ anGame("deep"); return f.apply(this,arguments); })(startDeep);
   startPsychle=(f=>function(){ anGame("psychle"); return f.apply(this,arguments); })(startPsychle);
   startConnections=(f=>function(){ anGame("connections"); return f.apply(this,arguments); })(startConnections);
@@ -5645,6 +5669,7 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["r_red","rug","#C0392B","Red rug",10],["r_blue","rug","#2E5BD6","Blue rug",10],["r_green","rug","#2E7D32","Green rug",10],["r_rainbow","rug","rainbow","Rainbow rug",30],
   ["x_cookies","shelf","🍪🥛","Milk and cookies",0,"","advent"],["x_globe","shelf","❄️","Snow globe",0,"","advent"],["x_stock","poster","🧦🧦🧦","Christmas stockings",0,"","advent"],
   ["x_fire","big","fireplace","Fireplace",0,"","advent"],["x_plush","bed","🦌","Reindeer plush",0,"","advent"],["x_snowman","corner","⛄","Snowman",0,"","advent"],["x_bigtree","corner","🎄","Giant tree",0,"","advent"],
+  ["f_lanterns","shelf","🏮🏮🏮","Ramadan lanterns",0,"","fest"],["f_diyas","shelf","🪔🪔🪔","Diwali diyas",0,"","fest"],["f_menorah","shelf","🕎","Menorah",0,"","fest"],["f_basket","shelf","🧺","Easter egg basket",0,"","fest"],
   ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40]];
 const DEN_SLOTS=[["wheel","🎡 Wheel"],["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
@@ -5769,6 +5794,136 @@ function psychmasCheck(){ const n=psychmasDay(); if(!n) return; const y=new Date
   const [txt,f,need]=PSYCHMAS[n-1]; if(f()>=need){ G.pmas.done[n]=1; G.coins=(G.coins||0)+15; save(); setTimeout(()=>{ confetti(140); sfx("badge"); toast("🎄",`Day ${n} of Psychmas complete!`,`${txt}: done. +15 coins.${Object.keys(G.pmas.done).length===12?" All 12 days done: you're a Psychmas legend!":""}`); checkBadges(); },900); } }
 function psychmasLine(){ const n=psychmasDay(); if(!n) return ""; const [txt,f,need]=PSYCHMAS[n-1], done=G.pmas&&G.pmas.y===new Date().getFullYear()&&G.pmas.done[n], v=Math.min(need,f());
   return `<p class="plan-nudge">🎄 <b>Day ${n} of the 12 Days of Psychmas:</b> ${esc(txt)} ${done?"✅":`(${v}/${need}) · 🪙15`}</p>`; }
+/* ===== 🎉 Festival rituals, gifts, games and New Year / Mental Health Day extras ===== */
+const fOn=id=>{ const f=FESTS.find(x=>x.id===id); return !!f && festNow(f); };
+const fKey=id=>{ const f=FESTS.find(x=>x.id===id), t=today(); if(f.win){ const w=f.win.find(([a,b])=>t>=a&&t<=b); return id+(w?w[0]:""); } return id+t.slice(0,4); };
+const isMHD=()=>today().slice(5)==="10-10";
+const RIT={
+  ramadan:{icon:"🏮", name:"Lantern a night", need:5, goal:20, prize:"f_lanterns", bg:"linear-gradient(135deg,#1a237e,#4a148c)", how:"Answer 5 questions on an evening of Ramadan to light a lantern. Light 20 for a lantern display in the den."},
+  diwali:{icon:"🪔", name:"Light the diyas", need:"goal", goal:5, prize:"f_diyas", bg:"linear-gradient(135deg,#bf360c,#6a1b9a)", how:"Hit your daily goal to light a diya. Light all 5 for a diya display in the den."},
+  hanukkah:{icon:"🕯️", name:"Eight nights", need:10, goal:8, prize:"f_menorah", bg:"linear-gradient(135deg,#0d47a1,#1976d2)", how:"Answer 10 questions on a night of Hanukkah to light a candle. Light all 8 for a menorah in the den."}};
+function ritData(id){ G.rit=G.rit||{}; const k=fKey(id); return G.rit[k]=G.rit[k]||{d:[]}; }
+function ritCheck(){ for(const id in RIT){ if(!fOn(id)) continue; const R=RIT[id], r=ritData(id); if(r.d.includes(today()) || r.d.length>=R.goal) continue;
+  if(!(R.need==="goal" ? tdN()>=G.goal : tdN()>=R.need)) continue; r.d.push(today()); const n=r.d.length, last=n>=R.goal;
+  G.coins=(G.coins||0)+(last?30:5); if(last) denData().own[R.prize]=1; save();
+  setTimeout(()=>{ confetti(last?220:90); sfx("badge"); toast(R.icon, last?`${R.name}: all ${R.goal} lit!`:`${R.name}: ${n} of ${R.goal} lit`, last?`+30 coins and the ${DEN_ITEMS.find(x=>x[0]===R.prize)[3]} for your pet's den!`:"+5 coins. Come back tomorrow to light the next one."); },1000); } }
+function ritHTML(){ return Object.keys(RIT).filter(fOn).map(id=>{ const R=RIT[id], n=ritData(id).d.length, lit=ritData(id).d.includes(today());
+  return `<details class="advent" style="background:${R.bg}"><summary class="adv-h"><b>${R.icon} ${R.name}</b><span>${n>=R.goal?"All lit ✓":`${n}/${R.goal} lit${lit?" · tonight's is lit ✓":""}`}</span></summary>
+    <p class="fb-p">${R.how}</p><div class="rit-row">${Array.from({length:R.goal},(_,i)=>`<span class="${i<n?"lit":""}">${R.icon}</span>`).join("")}</div></details>`; }).join(""); }
+/* 🎁 Eid gift (once per Eid) and 🧧 Lunar New Year red envelope (daily after the Daily 10) */
+const GIVE_FACTS=["Studies suggest spending money on others can make us happier than spending it on ourselves.","Helping others is linked to better wellbeing, sometimes called a 'helper's high'.","Sharing food and celebrating together builds social support, which helps protect us against stress."];
+function giftReady(id){ G.gift=G.gift||{}; if(id==="lunarny") return fOn(id) && !!(G.daily[today()]&&G.daily[today()].done) && G.gift.lunarny!==today(); return fOn(id) && tdN()>=5 && G.gift[fKey(id)]!==1; }
+function giftBtns(){ return ["eidfitr","eidadha","lunarny"].filter(giftReady).map(id=>`<button class="ptask boxbtn" data-fgift="${id}">${id==="lunarny"?"🧧 Open today's red envelope":"🎁 Open your Eid gift"}</button>`).join(""); }
+function openGift(id){ if(!giftReady(id)) return;
+  if(id==="lunarny"){ G.gift.lunarny=today(); const c=[8,8,18,18,28,38,88][Math.floor(Math.random()*7)]; G.coins=(G.coins||0)+c; save(); confetti(c>=38?200:100,["#D32F2F","#FFD54A"]); sfx("badge"); toast("🧧",`Lucky red envelope: ${c} coins!`,c===88?"88! The luckiest number. 🐉":"Come back after tomorrow's Daily 10 for another."); }
+  else { G.gift[fKey(id)]=1; G.coins=(G.coins||0)+20; save(); confetti(160,["#2E7D32","#FFD54A"]); sfx("badge"); toast("🎁","Eid Mubarak! +20 coins",GIVE_FACTS[Math.floor(Math.random()*GIVE_FACTS.length)]); }
+  track("Festival gift",id); renderPlan(); }
+/* quick question pop-up (trick or treat, Easter eggs) */
+function fmPool(){ return DATA.filter(d=>d.t!=="Exam skills"&&topicOpen(d.t)&&mcOK(d)); }
+function qPop(title, cb){ const pool=fmPool(), q=qFromCard(pool[Math.floor(Math.random()*pool.length)],Math.random), o=document.createElement("div"); o.className="overlay";
+  o.innerHTML=`<div class="levelup qpop" role="dialog" aria-modal="true"><h3>${title}</h3><div class="tag" style="color:${q.c};font-weight:800;font-size:13px">${esc(q.tname)}</div><p class="qpop-q">${esc(q.q)}</p>
+    <div class="qpop-opts">${q.opts.map((x,i)=>`<button class="opt" data-qp="${i}"><span class="k">${i+1}</span><span>${esc(x)}</span></button>`).join("")}</div><p class="qpop-fb"></p></div>`;
+  document.body.appendChild(o); let done=false;
+  o.querySelectorAll("[data-qp]").forEach(b=>b.onclick=()=>{ if(done) return; done=true; const i=+b.dataset.qp, ok=i===q.correct; o.querySelectorAll("[data-qp]").forEach((x,j)=>{ x.disabled=true; if(j===q.correct) x.classList.add("right"); else if(j===i) x.classList.add("wrong"); });
+    answer({ok,mode:"arcade"}); const fb=o.querySelector(".qpop-fb"); fb.innerHTML=(ok?"✅ ":"❌ ")+esc(cb(ok)||"")+`<br><button class="btn" id="qpDone">OK</button>`; o.querySelector("#qpDone").onclick=()=>{ o.remove(); renderPlan(); }; }); }
+/* 🎃 trick or treat: once a day in Halloween week, after 5 questions */
+function totHTML(){ if(!fOn("halloween")) return ""; const done=G.tot===today(), ready=tdN()>=5;
+  return `<div class="advent" style="background:linear-gradient(135deg,#311b92,#e65100)"><div class="adv-h nox"><b>🎃 Trick or treat</b><span>${done?"You've knocked today. Come back tomorrow!":ready?"Pick a door: a treat, or a tricky question for double coins":"Answer 5 questions to knock on a door"}</span></div>
+    ${!done&&ready?`<div class="tot-row">${[1,2,3].map(i=>`<button class="tot-door" data-tot="${i}">🚪</button>`).join("")}</div>`:""}</div>`; }
+function knock(){ if(G.tot===today()) return; G.tot=today(); save(); if(Math.random()<.5){ G.coins=(G.coins||0)+10; save(); confetti(90,["#FF9800","#7E57C2"]); sfx("badge"); toast("🍬","Treat! +10 coins","Happy Halloween! 🎃"); renderPlan(); }
+  else qPop("👻 Trick! Answer this for 20 coins", ok=>{ if(ok){ G.coins=(G.coins||0)+20; save(); return "Spooky smart! +20 coins"; } return "Not this time. Try another door tomorrow."; }); track("Trick or treat",""); }
+/* 🐣 Easter egg hunt: eggs hide around the site; up to 3 a day, 10 for the basket */
+function eggData(){ G.eggs=G.eggs||{}; const k=fKey("easter"); return G.eggs[k]=G.eggs[k]||{n:0,day:"",td:0}; }
+function eggMaybe(){ if(!fOn("easter") || document.querySelector(".egg-hide")) return; const e=eggData(); if(e.day!==today()){ e.day=today(); e.td=0; } if(e.td>=3 || Math.random()>.12) return;
+  const b=document.createElement("button"); b.className="egg-hide"; b.textContent="🥚"; b.setAttribute("aria-label","A hidden Easter egg! Tap it");
+  b.style.left=(8+Math.random()*80)+"%"; b.style.top=(25+Math.random()*55)+"%"; document.body.appendChild(b); const gone=setTimeout(()=>b.remove(),15000);
+  b.onclick=()=>{ clearTimeout(gone); b.remove(); const e=eggData(); e.td++; save(); qPop("🥚 You found an egg! Crack it open:", ok=>{ if(!ok) return "The egg rolled away. Keep an eye out for more!"; e.n++; G.coins=(G.coins||0)+5; let m=`+5 coins. Eggs found: ${e.n}/10.`; if(e.n===10){ G.coins+=30; denData().own.f_basket=1; m+=" You've filled the Easter basket! +30 coins and a basket for the den 🧺"; confetti(220); } save(); return m; }); }; }
+function eggHTML(){ if(!fOn("easter")) return ""; const e=eggData(); return `<div class="advent" style="background:linear-gradient(135deg,#f48fb1,#81c784)"><div class="adv-h nox"><b>🐣 Easter egg hunt</b><span>${e.n>=10?"Basket full ✓":`${e.n}/10 eggs found. They hide while you revise: keep an eye out for 🥚!`}</span></div></div>`; }
+/* 🌾 Vaisakhi harvest: topics ripen as accuracy rises */
+function harvestHTML(){ if(!fOn("vaisakhi")) return ""; const y=today().slice(0,4); G.harv=G.harv&&G.harv.y===y?G.harv:{y,t:{}};
+  const rows=topicStats().filter(t=>t.key!=="Exam skills"&&topicOpen(t.key)).map(t=>{ const a=t.acc==null?0:t.acc, ripe=a>=.8&&t.n>=20, got=G.harv.t[t.key], ic=got?"🧺":ripe?"🌾":a>=.65?"🌿":"🌱";
+    return `<div class="hv-row"><span class="hv-i">${ic}</span><span class="hv-n">${esc(t.name)}</span><span class="hv-a">${t.n?Math.round(a*100)+"%":"–"}</span>${got?"<small>Harvested ✓</small>":ripe?`<button class="btn small" data-harv="${esc(t.key)}">Harvest 🪙10</button>`:`<small>${t.n<20?"Answer 20+":"Reach 80%"}</small>`}</div>`; }).join("");
+  const n=Object.keys(G.harv.t).length;
+  return `<details class="advent" style="background:linear-gradient(135deg,#f9a825,#558b2f)"><summary class="adv-h"><b>🌾 Vaisakhi harvest</b><span>${n} topic${n===1?"":"s"} harvested. Topics ripen at 80% accuracy</span></summary><div class="hv">${rows}</div></details>`; }
+function harvest(k){ if(!G.harv||G.harv.t[k]) return; G.harv.t[k]=1; G.coins=(G.coins||0)+10; save(); confetti(100,["#F9A825","#7CB342"]); sfx("badge"); toast("🌾",`${TMAP[k].name} harvested! +10 coins`,"Happy Vaisakhi!"); renderPlan(); }
+/* 🎆 New Year: year in review, resolutions, targets */
+const RESOLUTIONS={d12:["Revise on 12 days in January",12,"days"],d20:["Revise on 20 days in January",20,"days"],dd15:["Finish the Daily 10 on 15 days in January",15,"daily"]};
+function resProg(){ const r=G.res; if(!r) return 0; const y=r.y, R=RESOLUTIONS[r.k]; return R[2]==="daily" ? Object.keys(G.daily||{}).filter(k=>k.startsWith(y+"-01")&&G.daily[k].done).length : Object.keys(G.hist||{}).filter(k=>k.startsWith(y+"-01")&&G.hist[k]>0).length; }
+function resCheck(){ const r=G.res; if(!r||r.done||new Date().getMonth()!==0||String(new Date().getFullYear())!==r.y) return; if(resProg()>=RESOLUTIONS[r.k][1]){ r.done=1; G.coins=(G.coins||0)+50; save(); setTimeout(()=>{ confetti(250); sfx("lvl"); toast("🎆","Resolution kept!","+50 coins. That's how habits are built. 💪"); checkBadges(); },900); } }
+function resLine(){ const r=G.res; if(!r||new Date().getMonth()!==0||String(new Date().getFullYear())!==r.y) return ""; const R=RESOLUTIONS[r.k]; return `<p class="plan-nudge">🎆 <b>Resolution:</b> ${esc(R[0])} ${r.done?"✅":`(${Math.min(R[1],resProg())}/${R[1]}) · 🪙50`}</p>`; }
+function targetLine(){ const t=G.targets, m=new Date().getMonth(); if(!t||(m>4&&m<8)) return ""; return `<p class="plan-nudge">🎯 <b>Your targets:</b> mocks ${esc(t.mock)} · May ${esc(t.may)} <button class="linkbtn" id="tgEdit">change</button></p>`; }
+const yirYear=()=>{ const d=new Date(); return d.getMonth()===0?d.getFullYear()-1:d.getFullYear(); };
+function yirStats(){ const y=String(yirYear()), ks=Object.keys(G.hist||{}).filter(k=>k.startsWith(y)), qs=ks.reduce((a,k)=>a+(G.hist[k]||0),0), days=ks.filter(k=>G.hist[k]>0).length, known=DATA.filter(d=>status(d.id)==="k").length;
+  const gp=G.gplays||{}, fk=Object.keys(gp).sort((a,b)=>gp[b]-gp[a])[0], fav=fk?((MODES[fk]&&MODES[fk].icon+" "+MODES[fk].name)||fk):"🃏 Flashcards", top=topicStats().filter(t=>t.n>=10&&t.key!=="Exam skills").sort((a,b)=>b.acc-a.acc)[0];
+  return {y, qs, days, known, best:G.best||0, fav, top:top?top.name:"–"}; }
+function yirShare(){ const s=yirStats(); return `🎆 My ${s.y} on Mr Wakefield's Fount\n📚 ${s.qs} questions · 📅 ${s.days} days revised\n🧠 ${s.known} cards known · 🔥 best streak ${s.best}\n🎮 Favourite game: ${s.fav.replace(/^\S+ /,"")}\n⭐ Strongest topic: ${s.top}\n${SITE_URL}`; }
+function showYIR(){ const s=yirStats(), o=document.createElement("div"); o.className="overlay";
+  o.innerHTML=`<div class="levelup yir" role="dialog" aria-modal="true"><div class="kick">🎆 ${s.y} in review</div><h3>Your year on the Fount</h3>
+    <div class="yir-grid"><div><b>${s.qs.toLocaleString()}</b><span>questions answered</span></div><div><b>${s.days}</b><span>days revised</span></div><div><b>${s.known.toLocaleString()}</b><span>cards known</span></div><div><b>${s.best}</b><span>best streak (days)</span></div></div>
+    <p>🎮 Favourite game: <b>${esc(s.fav)}</b><br>⭐ Strongest topic: <b>${esc(s.top)}</b></p>
+    <div class="chal-btns">${navigator.share?'<button class="btn" id="yirShare">📤 Share</button>':""}<button class="btn ghost" id="yirCopy">Copy</button><button class="btn ghost" id="yirClose">Close</button></div></div>`;
+  document.body.appendChild(o); confetti(160);
+  const sh=o.querySelector("#yirShare"); if(sh) sh.onclick=()=>navigator.share({text:yirShare()}).then(()=>track("Year in review shared","")).catch(()=>{});
+  o.querySelector("#yirCopy").onclick=e=>{ try{ navigator.clipboard.writeText(yirShare()); e.target.textContent="Copied ✓"; }catch(x){} };
+  o.querySelector("#yirClose").onclick=()=>o.remove(); track("Year in review",""); }
+function showTargets(){ const o=document.createElement("div"), G2=["A*","A","B","C","D","E"], t=G.targets||{mock:"B",may:"A"}; o.className="overlay";
+  const sel=(id,v)=>`<select id="${id}" class="tg-sel">${G2.map(g=>`<option ${g===v?"selected":""}>${g}</option>`).join("")}</select>`;
+  o.innerHTML=`<div class="levelup" role="dialog" aria-modal="true"><div class="tour-ico">🎯</div><h3>Set your targets</h3><p>What grade are you aiming for? It shows on Today's plan as a reminder.</p>
+    <p class="tg-row"><label>Mocks ${sel("tgMock",t.mock)}</label><label>May ${sel("tgMay",t.may)}</label></p><div class="chal-btns"><button class="btn" id="tgSave">Save</button><button class="btn ghost" id="tgX">Cancel</button></div></div>`;
+  document.body.appendChild(o); o.querySelector("#tgX").onclick=()=>o.remove();
+  o.querySelector("#tgSave").onclick=()=>{ G.targets={mock:o.querySelector("#tgMock").value, may:o.querySelector("#tgMay").value}; save(); o.remove(); toast("🎯","Targets set","Small steps every day get you there."); track("Targets set",""); renderPlan(); }; }
+function nyHTML(){ const d=new Date(), m=d.getMonth(), day=d.getDate(); if(!((m===11&&day>=27)||(m===0&&day<=14))) return ""; const y=String(d.getMonth()===0?d.getFullYear():d.getFullYear()+1), r=G.res&&G.res.y===y?G.res:null;
+  return `<details class="advent" style="background:linear-gradient(135deg,#0d1b3e,#6a1b9a)"><summary class="adv-h"><b>🎆 New Year</b><span>Your year in review, a resolution and your targets</span></summary>
+    <div class="ny-btns"><button class="btn small" id="yirBtn">📊 Your ${yirYear()} on the Fount</button><button class="btn small" id="tgBtn">🎯 ${G.targets?"Change":"Set"} your targets</button></div>
+    ${r?`<p class="fb-p">Your resolution: <b>${esc(RESOLUTIONS[r.k][0])}</b>. Keep it for 🪙50!</p>`:`<p class="fb-p">Pick a resolution for January (keep it for 🪙50):</p><div class="ny-btns">${Object.keys(RESOLUTIONS).map(k=>`<button class="btn small ghost" data-res="${k}">${esc(RESOLUTIONS[k][0])}</button>`).join("")}</div>`}</details>`; }
+/* 🧠 World Mental Health Day (10 October): calm, no timers */
+const MHD_FACTS=["CBT, a treatment for depression on the course, is based on the idea that changing how we think can change how we feel.",
+ "Jahoda's ideal mental health includes resisting stress, a positive attitude to yourself and being able to cope with everyday life.",
+ "Sleep matters: poor sleep makes stress harder to cope with and affects mood.",
+ "Regular physical activity, even a short walk, is linked to better mood and lower anxiety.",
+ "Talking helps: social support is one of the best protections against stress.",
+ "If you're struggling, tell someone you trust: a friend, family member, teacher or your GP."];
+function mhdHTML(){ if(!isMHD()) return ""; return `<details class="advent" style="background:linear-gradient(135deg,#00695c,#5c6bc0)" open><summary class="adv-h"><b>🧠 World Mental Health Day</b><span>Calm mode: no timers today. Go at your own pace 💚</span></summary><ul class="mhd">${MHD_FACTS.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`; }
+const MHD_TIMED=["blitz","surv","sleigh","dragon"];
+function festHTML(){ return ritHTML()+totHTML()+eggHTML()+harvestHTML()+nyHTML()+mhdHTML(); }
+function wireFest(el){ el.querySelectorAll("[data-fgift]").forEach(b=>b.onclick=()=>openGift(b.dataset.fgift)); el.querySelectorAll("[data-tot]").forEach(b=>b.onclick=knock);
+  el.querySelectorAll("[data-harv]").forEach(b=>b.onclick=()=>harvest(b.dataset.harv)); const yb=el.querySelector("#yirBtn"); if(yb) yb.onclick=showYIR;
+  el.querySelectorAll("#tgBtn,#tgEdit").forEach(b=>b.onclick=showTargets);
+  el.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>{ const d=new Date(); G.res={y:String(d.getMonth()===0?d.getFullYear():d.getFullYear()+1), k:b.dataset.res}; save(); toast("🎆","Resolution set!",RESOLUTIONS[b.dataset.res][0]+". You've got this."); track("Resolution",b.dataset.res); renderPlan(); }); }
+/* 🎮 festival quick-fire games: Dragon Dash (Lunar New Year), Rangoli (Diwali), Colour Splash (Holi) */
+const FMINI={dragon:{t:"🐉 Dragon Dash", how:"Every right answer adds a segment to your dragon. A wrong answer breaks the chain! 60 seconds."},
+  rangoli:{t:"🪔 Rangoli", how:"Each right answer colours in a petal. Complete all 12 petals in as few questions as you can."},
+  splash:{t:"🎨 Colour Splash", how:"15 questions. Every right answer splashes that topic's colour onto your canvas."}};
+const RANGOLI_C=["#E53935","#FB8C00","#FDD835","#43A047","#1E88E5","#8E24AA"];
+function startFm(k){ mg.phase="fmini"; mg.fm={k, chain:0, best:0, right:0, total:0, blobs:[], petals:0, done:false, fb:"", end:k==="dragon"?Date.now()+60000:0, segs:[]}; arc.phase="mini"; arc.mode=k; fmNext(); renderArcade(); }
+function fmNext(){ const p=fmPool(); mg.fm.q=qFromCard(p[Math.floor(Math.random()*p.length)],Math.random); }
+function fmPick(i){ const f=mg.fm; if(!f||f.done) return; const q=f.q, ok=i===q.correct; f.total++; answer({ok,mode:"arcade"});
+  if(ok){ f.right++; f.fb="✅ Correct!"; if(f.k==="dragon"){ f.chain++; f.segs.push(q.c); f.best=Math.max(f.best,f.chain); } if(f.k==="rangoli") f.petals++; if(f.k==="splash") f.blobs.push([q.c,10+Math.random()*80,10+Math.random()*80,9+Math.random()*13]); }
+  else { f.fb=`❌ It was: ${esc(q.opts[q.correct])}`; if(f.k==="dragon"){ f.chain=0; f.segs=[]; } }
+  if((f.k==="rangoli"&&f.petals>=12)||(f.k==="splash"&&f.total>=15)) return fmEnd(); fmNext(); renderArcade(); }
+function fmEnd(){ const f=mg.fm; if(f.done) return; f.done=true; const sc=f.k==="dragon"?f.best:f.k==="rangoli"?f.total:f.right, key=f.k+"Best", prev=G.st[key];
+  f.newBest = f.k==="rangoli" ? (f.petals>=12 && (!prev||sc<prev)) : (!prev||sc>prev); if(f.newBest&&!(f.k==="rangoli"&&f.petals<12)) G.st[key]=sc; f.score=sc;
+  const bonus=f.right*2; if(bonus) addXP(bonus,false); confetti(140); track(FMINI[f.k].t,String(sc)); checkBadges(); save(); renderArcade(); }
+setInterval(()=>{ const f=mg.fm; if(arc.phase!=="mini"||mg.phase!=="fmini"||!f||f.done||f.k!=="dragon") return; const left=f.end-Date.now(); if(left<=0) return fmEnd(); const t=document.getElementById("fmTime"); if(t) t.textContent="⏱️ "+Math.ceil(left/1000)+"s"; },250);
+function fmVisual(f){ if(f.k==="dragon") return `<div class="fm-dragon"><span class="fm-head">🐉</span>${f.segs.map(c=>`<i style="background:${c}"></i>`).join("")}</div><p class="fm-sub">Chain: <b>${f.chain}</b> · Longest: <b>${f.best}</b></p>`;
+  if(f.k==="rangoli") return `<svg class="fm-svg" viewBox="-60 -60 120 120">${Array.from({length:12},(_,i)=>`<ellipse cx="0" cy="-32" rx="9" ry="22" transform="rotate(${i*30})" fill="${i<f.petals?RANGOLI_C[i%6]:"none"}" stroke="${i<f.petals?"#fff":"#bbb"}" stroke-width="1.5" stroke-dasharray="${i<f.petals?"":"3 3"}"/>`).join("")}<circle r="11" fill="${f.petals>=12?"#FDD835":"#eee"}" stroke="#bbb"/><text text-anchor="middle" dominant-baseline="central" font-size="10">🪔</text></svg>`;
+  return `<svg class="fm-svg wide" viewBox="0 0 100 60" preserveAspectRatio="none"><rect width="100" height="60" fill="#fffdf6"/>${f.blobs.map(b=>`<circle cx="${b[1].toFixed(1)}" cy="${(b[2]*.6).toFixed(1)}" r="${b[3].toFixed(1)}" fill="${b[0]}" opacity=".75"/>`).join("")}</svg>`; }
+function renderFm(area){ const f=mg.fm, M=FMINI[f.k];
+  if(f.done){ const lbl=f.k==="dragon"?`Longest dragon: ${f.score}`:f.k==="rangoli"?(f.petals>=12?`Rangoli complete in ${f.score} questions`:`${f.petals}/12 petals`):`${f.score}/15 splashes`;
+    area.innerHTML=`<div class="arc-top"><span class="big">${M.t}</span></div><div class="esc-win">${fmVisual(f)}<h3>${lbl}</h3><p class="muted">${f.newBest?"🏆 New best!":G.st[f.k+"Best"]?"Best: "+G.st[f.k+"Best"]:""}</p><button class="btn" id="fmAgain">Play again</button> <button class="btn ghost" id="fmBack">Arcade menu</button></div>`;
+    $("#fmAgain").onclick=()=>startFm(f.k); $("#fmBack").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+  const q=f.q; area.innerHTML=`<div class="arc-top"><span class="big">${M.t}</span><span class="spacer"></span>${f.k==="dragon"?`<span class="big" id="fmTime">⏱️ ${Math.ceil((f.end-Date.now())/1000)}s</span>`:f.k==="splash"?`<span class="big">${f.total+1}/15</span>`:`<span class="big">${f.petals}/12</span>`}</div>
+    ${f.total?"":`<p class="arc-note" style="margin:0 0 8px">${M.how}</p>`}<div class="fm-vis">${fmVisual(f)}</div>
+    <div class="quiz-q" style="--c:${q.c}"><div class="tag">${esc(q.tname)}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(q.q)}</div>
+    <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-fm="${i}"><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join("")}</div></div>
+    <div class="sort-fb" aria-live="polite">${f.fb}</div><p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
+  area.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>fmPick(+b.dataset.fm)); $("#mgQuit").onclick=fmEnd; }
+document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="fmini"&&mg.fm&&!mg.fm.done&&/^[1-4]$/.test(e.key)) fmPick(+e.key-1); });
+/* 🎃 Spooky Studies (Halloween week) */
+const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
+function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
+function qSpooky(rng){ const p=spookyPool(), q=qFromCard(p[Math.floor(rng()*p.length)],rng); q.tname="🎃 Spooky Studies · "+q.tname; return q; }
+function modeVis(k){ const m=MODES[k]; if(!m) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; return true; }
 let denOpen=false;
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO);
@@ -5823,7 +5978,7 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
       ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=it[0]==="x_stock"?"🧦":it[2]==="fireplace"?"🔥":sl==="wheel"?"🎡":sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2]==="beanbag"?"🟣":it[2]==="beanbag2"?"🟠":it[2];
         return own ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${on}">${icon} ${esc(it[3])}</button>`
           : it[4] ? `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`
-          : it[6]==="advent" ? `<button class="petbtn" disabled>${icon} ${esc(it[3])} 🔒 <small>Advent calendar prize</small></button>`
+          : it[6] ? `<button class="petbtn" disabled>${icon} ${esc(it[3])} 🔒 <small>${it[6]==="advent"?"Advent calendar prize":"festival prize"}</small></button>`
           : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
     </details></div>`; }
 function wireDen(){ const db=$("#denBtn"); if(db) db.onclick=()=>{ denOpen=true; renderTrophies(); const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({block:"nearest"}); }; const bk=$("#denBack"); if(bk) bk.onclick=()=>{ denOpen=false; renderTrophies(); }; document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); renderTrophies(); });
@@ -6128,6 +6283,7 @@ function renderMini(area){
   if(mg.phase==="deep"){ renderDeep(area); return; }
   if(mg.phase==="escape"){ renderEscape(area); return; }
   if(mg.phase==="sleigh"){ renderSleigh(area); return; }
+  if(mg.phase==="fmini"){ renderFm(area); return; }
   if(renderPsychleOrConn(area)) return;
   if(mg.phase==="sort"){
     const set=mg.sets[mg.si], t=TMAP[set.t], it=mg.items[mg.ii];
