@@ -367,8 +367,10 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .tour .tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .tour .tour-dots i.on{background:var(--ink)}
 .tour .tour-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.advent{margin-top:12px;background:linear-gradient(135deg,#7f1d1d,#14532d);color:#fff;border-radius:16px;padding:12px}
-.adv-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}.adv-h span{font-size:13px;opacity:.9}
+.advent{margin-top:8px;background:linear-gradient(135deg,#7f1d1d,#14532d);color:#fff;border-radius:12px;padding:6px 12px;font-size:14px}
+.advent[open]{padding-bottom:12px}
+.adv-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;cursor:pointer;list-style:none}.adv-h::-webkit-details-marker{display:none}.adv-h::after{content:"▾";margin-left:auto;opacity:.7}.advent[open] .adv-h{margin-bottom:8px}.advent[open] .adv-h::after{content:"▴"}.adv-h span{font-size:12.5px;opacity:.9}
+.adv-grid{max-width:420px}
 .adv-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .adv-door{aspect-ratio:1;border-radius:8px;border:2px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-weight:800;font-size:15px;padding:0}
 .adv-door.open{background:#fff8;border-style:solid;font-size:18px}.adv-door.missed{opacity:.35}
@@ -5739,8 +5741,8 @@ function advOpen(day){ const y=new Date().getFullYear(); G.adv=G.adv||{}; if(G.a
   save(); confetti(130); sfx("badge"); toast(icon,`🗓️ Door ${day}: ${title}`, sub||(t==="fact"?"":"Come back tomorrow for the next door.")); track("Advent door",String(day)); renderPlan(); }
 function adventHTML(){ if(!isDec()) return ""; const y=new Date().getFullYear(), o=(G.adv&&G.adv.y===y)?G.adv.o:{}, d=decDay();
   if(d>26) return "";
-  return `<div class="advent"><div class="adv-h"><b>🗓️ Advent calendar</b><span>${d<=24?(o[d]?"Today's door is open. See you tomorrow!":advRev()?"Today's door is ready to open!":"Answer 10 questions or finish the Daily 10 to open today's door"):"Merry Christmas! 🎄"}</span></div>
-    <div class="adv-grid">${Array.from({length:24},(_,i)=>{ const n=i+1, opened=o[n], ready=n===d&&!opened&&advRev(); return `<button class="adv-door ${opened?"open":""} ${ready?"ready":""} ${n<d&&!opened?"missed":""}" data-adv="${n}" ${ready?"":"disabled"} aria-label="Door ${n}">${opened?advIcon(n):n}</button>`; }).join("")}</div></div>`; }
+  return `<details class="advent"><summary class="adv-h"><b>🗓️ Advent calendar</b><span>${d<=24?(o[d]?"Door "+d+" opened ✓":advRev()?"🎁 Door "+d+" is ready: tap to open":"Answer 10 questions to open door "+d):"Merry Christmas! 🎄"}</span></summary>
+    <div class="adv-grid">${Array.from({length:24},(_,i)=>{ const n=i+1, opened=o[n], ready=n===d&&!opened&&advRev(); return `<button class="adv-door ${opened?"open":""} ${ready?"ready":""} ${n<d&&!opened?"missed":""}" data-adv="${n}" ${ready?"":"disabled"} aria-label="Door ${n}">${opened?advIcon(n):n}</button>`; }).join("")}</div></details>`; }
 function advIcon(n){ const [t,v]=ADVENT[n-1]; return t==="coins"?"🪙":t==="xp"?"✨":t==="fact"?"💡":t==="acc"?(ACCS.find(x=>x[0]===v)||[])[1]:(DEN_ITEMS.find(x=>x[0]===v)||[])[2]==="fireplace"?"🔥":v==="x_stock"?"🧦":(DEN_ITEMS.find(x=>x[0]===v)||[])[2]; }
 /* 🎉 crackers: one a day after the Daily 10 in December, a pun and a paper crown for the pet today */
 const CRACKER_JOKES=["Why did Pavlov's dog love Christmas? Every time the doorbell rang, it meant mince pies.",
