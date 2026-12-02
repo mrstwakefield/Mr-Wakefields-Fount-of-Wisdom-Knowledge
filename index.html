@@ -1267,6 +1267,18 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-pet[data-act=look] svg,.den-pet[data-act=read] svg{rotate:-6deg;transform-origin:50% 100%}
 .den-pet[data-act=proud] svg{animation:denHop .5s ease-in-out 3 alternate}
 @keyframes denHop{to{translate:0 -10px}}
+.den-skinner{position:absolute;right:3%;bottom:7%;width:50px;height:66px;background:linear-gradient(#B0BEC5,#78909C);border-radius:6px 6px 4px 4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15),0 3px 5px rgba(0,0,0,.25);z-index:2}
+.den-skinner .sk-hopper{position:absolute;left:8px;right:8px;top:-12px;height:14px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.45));border:2px solid #607D8B;border-bottom:0;border-radius:4px 4px 0 0;box-shadow:inset 0 -6px 0 #8D6E63}
+.den-skinner .sk-light{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#5D4037;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}.den-skinner .sk-light.on{background:#FFEB3B;box-shadow:0 0 8px #FFEB3B}
+.den-skinner .sk-lever{position:absolute;left:-12px;top:24px;width:18px;height:6px;padding:0;border:none;border-radius:3px;background:#D32F2F;cursor:pointer;transform-origin:100% 50%}
+.den-skinner .sk-lever::before{content:"";position:absolute;inset:-10px -6px}
+.den-skinner .sk-lever.down{animation:skLever .35s ease}
+@keyframes skLever{40%{transform:rotate(-28deg)}}
+.den-skinner .sk-chute{position:absolute;left:18px;top:14px;width:10px;height:30px;background:rgba(0,0,0,.18);border-radius:3px}
+.den-skinner .sk-tray{position:absolute;left:8px;right:8px;bottom:5px;height:9px;background:#546E7A;border-radius:0 0 6px 6px}
+.sk-pellet{position:absolute;left:20px;top:12px;width:7px;height:7px;border-radius:50%;background:#8D6E63;box-shadow:inset -1px -1px 0 rgba(0,0,0,.3);animation:skDrop .6s ease-in forwards}
+@keyframes skDrop{to{top:50px}}
+.den-pet[data-act=press] svg{animation:denBob .3s ease-in-out 4 alternate}
 .den-bub{position:absolute;top:-4px;right:6px;background:#fff;border-radius:14px;padding:2px 7px;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.2);animation:denBub 3.5s ease forwards}
 .den-bub::after{content:"";position:absolute;left:8px;bottom:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes denBub{0%{opacity:0;transform:scale(.4)}12%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -4582,7 +4594,7 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ adventCheck(); psychmasCheck(); try{ ritCheck(); resCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
+function accCheck(){ adventCheck(); psychmasCheck(); try{ ritCheck(); resCheck(); skinCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
 function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; return accAdd(raw, stage, petType()); }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
@@ -5695,7 +5707,7 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["x_cookies","shelf","🍪🥛","Milk and cookies",0,"","advent"],["x_globe","shelf","❄️","Snow globe",0,"","advent"],["x_stock","poster","🧦🧦🧦","Christmas stockings",0,"","advent"],
   ["x_fire","big","fireplace","Fireplace",0,"","advent"],["x_plush","bed","🦌","Reindeer plush",0,"","advent"],["x_snowman","corner","⛄","Snowman",0,"","advent"],["x_bigtree","corner","🎄","Giant tree",0,"","advent"],
   ["f_lanterns","shelf","🏮🏮🏮","Ramadan lanterns",0,"","fest"],["f_diyas","shelf","🪔🪔🪔","Diwali diyas",0,"","fest"],["f_menorah","shelf","🕎","Menorah",0,"","fest"],["f_basket","shelf","🧺","Easter egg basket",0,"","fest"],
-  ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40]];
+  ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40],["c_skinner","corner","skinner","Skinner's food dispenser",0,"","win"]];
 const DEN_SLOTS=[["wheel","🎡 Wheel"],["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
 /* ===== 🎡 exercise wheel: the pet runs while you're actively revising; 20 minutes in a row = 5 minutes of double XP on flashcards ===== */
@@ -5994,25 +6006,39 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
       ${poster?(poster[0]==="x_stock"?`<div class="den-stock">🧦🧦🧦</div>`:`<div class="den-poster">${esc(poster[2]).replace(/\n/g,"<br>")}</div>`):`<div class="den-poster empty">poster</div>`}
       <div class="den-shelf"><i></i>${shelf?`<span>${shelf[2]}</span>`:""}</div>
       ${rug?`<div class="den-rug" style="background:${rugBg}"></div>`:""}
-      ${big?(big[2]==="fireplace"?`<div class="den-fire"><i></i><span>🔥</span></div>`:`<span class="den-big">${big[2]}</span>`):""}${bed?(/^beanbag/.test(bed[2])?`<span class="den-bean ${bed[2]==="beanbag2"?"orange":""}"></span>`:`<span class="den-bed">${bed[2]}</span>`):""}${corner?`<span class="den-corner ${corner[0]==="x_bigtree"?"giant":""}">${corner[2]}</span>`:""}
+      ${big?(big[2]==="fireplace"?`<div class="den-fire"><i></i><span>🔥</span></div>`:`<span class="den-big">${big[2]}</span>`):""}${bed?(/^beanbag/.test(bed[2])?`<span class="den-bean ${bed[2]==="beanbag2"?"orange":""}"></span>`:`<span class="den-bed">${bed[2]}</span>`):""}${corner?(corner[2]==="skinner"?`<div class="den-skinner" title="Skinner's food dispenser"><i class="sk-hopper"></i><i class="sk-light"></i><button class="sk-lever" aria-label="Press the lever"></button><i class="sk-chute"></i><i class="sk-tray"></i></div>`:`<span class="den-corner ${corner[0]==="x_bigtree"?"giant":""}">${corner[2]}</span>`):""}
       ${wheelOwned()?`<div class="den-wheel ${wheelRunning()?"on":""}" title="Exercise wheel"><i class="den-wheel-rim"></i><i class="den-wheel-stand"></i><div class="den-wheel-pet">${petSVG(petStage(),"happy",64)}</div></div>`:""}
       <div class="den-pet ${mood==="sleepy"||mood==="asleep"?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),mood,120)}</div>
     </div>
     <details class="den-shop"><summary>🛠️ Decorate</summary>
       <div class="den-row"><b>🎨 Wall</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
-      ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=it[0]==="x_stock"?"🧦":it[2]==="fireplace"?"🔥":sl==="wheel"?"🎡":sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2]==="beanbag"?"🟣":it[2]==="beanbag2"?"🟠":it[2];
+      ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=it[0]==="x_stock"?"🧦":it[2]==="skinner"?"🐀":it[2]==="fireplace"?"🔥":sl==="wheel"?"🎡":sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2]==="beanbag"?"🟣":it[2]==="beanbag2"?"🟠":it[2];
         return own ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${on}">${icon} ${esc(it[3])}</button>`
           : it[4] ? `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`
-          : it[6] ? `<button class="petbtn" disabled>${icon} ${esc(it[3])} 🔒 <small>${it[6]==="advent"?"Advent calendar prize":"festival prize"}</small></button>`
+          : it[6] ? `<button class="petbtn" disabled>${icon} ${esc(it[3])} 🔒 <small>${it[6]==="advent"?"Advent calendar prize":it[6]==="win"?"win it: 15 right in a row":"festival prize"}</small></button>`
           : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
     </details></div>`; }
+/* 🐀 Skinner's food dispenser: won with 15 right in a row; the lever pays out on a variable ratio schedule */
+let skinTold=false;
+function skinCheck(){ const d=denData(); if((G.st.combo||0)>=15 && !d.own.c_skinner){ d.own.c_skinner=1; save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐀","15 in a row: you won Skinner's food dispenser!",`Put it in ${petName()}'s den (corner) and press the lever. Positive reinforcement in action!`); },1200); } }
+function skinDrop(byPet){ const box=document.querySelector(".den-skinner"); if(!box) return; const lv=box.querySelector(".sk-lever"), lt=box.querySelector(".sk-light"); lv.classList.remove("down"); void lv.offsetWidth; lv.classList.add("down");
+  const pay = byPet || Math.random()<1/3;
+  if(pay){ const pel=document.createElement("i"); pel.className="sk-pellet"; box.appendChild(pel); setTimeout(()=>pel.remove(),2600); lt.classList.add("on"); setTimeout(()=>lt.classList.remove("on"),700); }
+  if(byPet) return;
+  if(!skinTold){ skinTold=true; toast("🐀","Variable ratio schedule","The lever only sometimes gives food, like a fruit machine. Skinner found this makes behaviour the hardest to extinguish!"); }
+  if(!pay) return; const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet"); if(!pet||pet.classList.contains("on-wheel")||pet.classList.contains("den-monkey")||den.classList.contains("den-water")) return;
+  clearTimeout(denActT); const r=box.getBoundingClientRect(), dr=den.getBoundingClientRect(), pw=pet.offsetWidth||120;
+  if(!pet.classList.contains("acting")){ const pr=pet.getBoundingClientRect(); pet.style.left=(pr.left-dr.left)+"px"; pet.classList.add("acting"); void pet.offsetWidth; }
+  pet.setAttribute("data-act","walk"); pet.style.left=Math.max(0,r.left-dr.left-pw*.7)+"px"; pet.style.bottom=(dr.height*.04)+"px"; clearTimeout(pet._t);
+  pet._t=setTimeout(()=>{ pet.setAttribute("data-act","press"); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent="😋"; pet.appendChild(b); denActT=setTimeout(denAct,5000); },1600); }
+document.addEventListener("click",e=>{ const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); } });
 /* 🐀 den life: every few seconds the pet goes and uses one of its den items */
 const DEN_ACT={ // item id: [pose, bubble, sit on it (true) or stand by it]
   b_cab:["look","🗂️"], b_tv:["watch","😆"], b_guitar:["play","🎵"], b_desk:["type","💻"], b_couch:["sit","💭",1], x_fire:["warm","🔥"],
   d_bean:["sink","😌",1], d_bean2:["sink","😌",1], d_chair:["sit","😌",1], d_bobo:["bop","😄"], d_bed:["bed","💤",1], x_plush:["hug","🤗"],
-  c_cactus:["sniff","😬"], c_candle:["look","✨"], c_globe:["look","🌍"], c_tree:["look","✨"], x_bigtree:["look","✨"], c_trophy:["proud","🏆"], x_snowman:["hug","🥶"],
+  c_cactus:["sniff","😬"], c_candle:["look","✨"], c_globe:["look","🌍"], c_tree:["look","✨"], x_bigtree:["look","✨"], c_trophy:["proud","🏆"], c_skinner:["press","😋"], x_snowman:["hug","🥶"],
   x_cookies:["look","😋"]};
-const DEN_SEL={big:".den-big,.den-fire", bed:".den-bed,.den-bean", rug:".den-rug", corner:".den-corner", shelf:".den-shelf", poster:".den-poster:not(.empty),.den-stock"};
+const DEN_SEL={big:".den-big,.den-fire", bed:".den-bed,.den-bean", rug:".den-rug", corner:".den-corner,.den-skinner", shelf:".den-shelf", poster:".den-poster:not(.empty),.den-stock"};
 let denActT=null, denLast="";
 function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet");
   if(!pet || den.classList.contains("den-water") || pet.classList.contains("den-monkey") || pet.classList.contains("on-wheel")) return;
@@ -6033,7 +6059,7 @@ function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den
   const prev=parseFloat(pet.style.left)||0; pet.classList.toggle("flip", left>prev+4); pet.setAttribute("data-act","walk");
   pet.style.left=left+"px"; pet.style.bottom=bottom+"px";
   const old=pet.querySelector(".den-bub"); if(old) old.remove();
-  clearTimeout(pet._t); pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("flip"); pet.setAttribute("data-act",act); if(bub){ const b=document.createElement("span"); b.className="den-bub"; b.textContent=bub; pet.appendChild(b); } }, 1700); }
+  clearTimeout(pet._t); pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("flip"); pet.setAttribute("data-act",act); if(act==="press") skinDrop(true); if(bub){ const b=document.createElement("span"); b.className="den-bub"; b.textContent=bub; pet.appendChild(b); } }, 1700); }
 function wireDen(){ setTimeout(denAct,500); const db=$("#denBtn"); if(db) db.onclick=()=>{ denOpen=true; renderTrophies(); const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({block:"nearest"}); }; const bk=$("#denBack"); if(bk) bk.onclick=()=>{ denOpen=false; renderTrophies(); }; document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); renderTrophies(); });
   document.querySelectorAll("[data-denput]").forEach(b=>b.onclick=()=>{ const [sl,id]=b.dataset.denput.split("|"); denData().slots[sl]=id; save(); renderTrophies(); setTimeout(()=>{ const d=document.querySelector(".den-shop"); if(d) d.open=true; },0); });
   document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it || (G.coins||0)<it[4]) return; G.coins-=it[4]; const d=denData(); d.own[it[0]]=1; d.slots[it[1]]=it[0]; save(); sfx("badge"); toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🟫":it[2],`New for the den: ${it[3]}!`,`${petName()} loves it.`); track("Den item",it[3]); renderTrophies(); setTimeout(()=>{ const s=document.querySelector(".den-shop"); if(s) s.open=true; },0); }); }
