@@ -1244,7 +1244,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-shelf{position:absolute;left:36%;top:30%;width:96px;height:40px}.den-shelf i{position:absolute;left:0;right:0;bottom:0;height:7px;background:#8D6E63;border-radius:2px;box-shadow:0 3px 4px rgba(0,0,0,.2)}.den-shelf span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:28px;line-height:1}
 .den-rug{position:absolute;left:30%;right:30%;bottom:6%;height:16%;border-radius:50%;opacity:.9;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
 .den-big{position:absolute;left:5%;bottom:12%;font-size:58px;line-height:1}.den-bed{position:absolute;right:16%;bottom:9%;font-size:50px;line-height:1}.den-corner{position:absolute;right:2%;bottom:24%;font-size:40px;line-height:1}
-.den-pet{position:absolute;left:50%;bottom:6%;width:120px;margin-left:-60px;animation:denWander 9s ease-in-out infinite}
+.den-pet{position:absolute;left:50%;bottom:6%;width:120px;margin-left:-60px;animation:denWander 9s ease-in-out infinite;z-index:3}
 .den-pet.napping{animation:none;left:auto;right:12%;margin-left:0}
 .den-pet svg{display:block}
 @keyframes denWander{0%,100%{transform:translateX(0)}30%{transform:translateX(-70px)}55%{transform:translateX(-70px)}80%{transform:translateX(50px)}}
@@ -1293,7 +1293,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-garland{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;pointer-events:none}.den-garland svg{position:absolute;inset:0;width:100%;height:100%}
 .den-garland span{position:absolute;font-size:18px;line-height:1;transform:translateX(-50%);transform-origin:50% 0;animation:garlandSway 2.4s ease-in-out infinite alternate}
 @keyframes garlandSway{from{transform:translateX(-50%) rotate(-8deg)}to{transform:translateX(-50%) rotate(8deg)}}
-.den-fdeco{position:absolute;left:36%;bottom:6%;font-size:34px;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.den-fdeco{position:absolute;left:2%;bottom:2%;font-size:28px;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 @media (prefers-reduced-motion:reduce){.den-garland span{animation:none}}
 .den-win.night{background:radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 1.6px) 0 0/14px 12px,linear-gradient(#0B1640,#22306B)}
 .den-win .den-wv{position:relative;z-index:1}
@@ -5952,7 +5952,7 @@ function denDeco(){ const id=(typeof nyWindow==="function" && nyWindow()) ? "new
   if(Array.isArray(d.hang)) hang+=pts.map(([t,y],i)=>`<i class="den-flag" style="left:${(t*100).toFixed(1)}%;top:${(y-1).toFixed(1)}px;border-top-color:${d.hang[i%d.hang.length]}"></i>`).join("");
   else if(d.hang==="lights") hang+=pts.map(([t,y],i)=>{ const c=["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]; return `<i class="den-bulb" style="left:${(t*100).toFixed(1)}%;top:${(y+1).toFixed(1)}px;background:${c};box-shadow:0 0 8px ${c};animation-delay:${(i%5)*0.35}s"></i>`; }).join("");
   else hang+=pts.map(([t,y],i)=>`<span style="left:${(t*100).toFixed(1)}%;top:${(y-2).toFixed(1)}px;animation-delay:${(i*0.25).toFixed(2)}s">${d.hang}</span>`).join("");
-  const floor=d.floor.map((e,i)=>`<span class="den-fdeco" style="left:${[30,40,20][i]||30}%">${e}</span>`).join("");
+  const floor=d.floor.map((e,i)=>`<span class="den-fdeco" style="left:${[2,11,20][i]||2}%">${e}</span>`).join("");
   const extra=d.extra==="cobweb"?`<span class="den-web">🕸️</span>`:d.extra==="rainbow"?`<span class="den-rainbow">🌈</span>`:d.extra==="sparkle"?`<i class="den-sparkle"></i>`:"";
   return `<div class="den-garland" aria-hidden="true">${hang}</div><span class="den-sill" aria-hidden="true">${d.sill}</span>${floor}${extra}`; }
 function denWinView(){ if(typeof nyWindow==="function" && nyWindow()) return {cls:"night", html:`<span class="den-wv den-fw">🎆</span>`, fest:1};
