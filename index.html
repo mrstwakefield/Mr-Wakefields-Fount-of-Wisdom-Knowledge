@@ -4494,7 +4494,7 @@ function boboTrack(ok){
 function petType(){ return PETS[G.petType]&&petOpen(G.petType)?G.petType:"rat"; }
 const PT=()=>PETS[petType()];
 const stageName=i=>PT().stages[i];
-function petName(){ const t=petType(); return t==="rat" ? (G.petName||"Professor Squeaks") : ((G.petNames||{})[t]||PETS[t].def); }
+function petName(){ const t=petType(); return t==="rat" ? "Professor Squeaks" : ((G.petNames||{})[t]||PETS[t].def); }
 /* each pet grows on its own: right answers while it's your pet, or one stage every 4 levels after it unlocks (whichever is further on),
    so every pet is fully grown before the next one arrives 20 levels later */
 const RAT_AT=[0,25,100,250,450,750], PET_AT=[0,50,200,500,1000,1500], LVLS_PER_STAGE=4;
@@ -4863,7 +4863,7 @@ function petBoxHTML(){
   const P=PT(), needN=next?Math.max(0,at[st+1]-n):0, needL=next?(cur==="rat"?0:Math.max(1,petFrom(cur)))+(st+1)*LVLS_PER_STAGE:0;
   const pct=next?Math.max(0,Math.min(100,(n-at[st])/(at[st+1]-at[st])*100)):100;
   return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,mood,220)}</button>
-    <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> <button class="linkbtn" id="petRename" style="font-size:14px">Rename</button></h3>
+    <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${petType()==="rat"?`<small class="muted" style="font-size:13px;font-weight:600">⛲ the Fount's mascot</small>`:`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
       <p class="muted" style="margin:2px 0 8px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or reach level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
