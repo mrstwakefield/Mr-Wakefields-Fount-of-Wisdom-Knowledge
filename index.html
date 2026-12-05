@@ -509,7 +509,15 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 #trophyArea{display:flex;flex-direction:column}
 #trophyArea > section{display:none}
 #trophyArea[data-sec="progress"] > section[data-sec="progress"],#trophyArea[data-sec="weak"] > section[data-sec="weak"],#trophyArea[data-sec="badges"] > section[data-sec="badges"],#trophyArea[data-sec="scrolls"] > section[data-sec="scrolls"],#trophyArea[data-sec="themes"] > section[data-sec="themes"],#trophyArea[data-sec="saves"] > section[data-sec="saves"],#trophyArea[data-sec="leaderboard"] > section[data-sec="leaderboard"]{display:block}
-.ts-profile{order:1}.ts-pet{order:1}.ts-tiles{order:2}.ts-exam{order:3}.ts-mastery{order:3}.ts-weak{order:4}.ts-heat{order:5}.ts-goal{order:6}
+.ts-den{order:0}.ts-profile{order:1}.ts-tiles{order:2}.ts-mastery{order:3}.ts-exam{order:4}.ts-goal{order:5}.ts-cal{order:6}.ts-pet{order:7}.ts-tt{order:8}.ts-weak{order:4}#trophyArea>.ts-heat{display:none!important}
+/* tidier progress page */
+#trophyArea .mastery{gap:0 18px}#trophyArea .mrow{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 2px}#trophyArea .mrow .stars{font-size:16px}#trophyArea .mrow small{font-size:12.5px}
+.mhow{margin:-6px 0 8px;font-size:13.5px;color:var(--muted)}.mhow summary{cursor:pointer;font-weight:700}.mhow p{margin:6px 0 0}
+.pet-more{margin-top:10px}.pet-more>summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--muted)}
+.tt-open>summary{cursor:pointer;list-style:none;display:inline-block}.tt-open>summary::-webkit-details-marker{display:none}.tt-open[open]>summary{display:none}
+@media (max-width:560px){ #trophyArea .profile{flex-wrap:nowrap;gap:14px;padding:14px 16px;border-radius:16px} #trophyArea .profile .bigring,#trophyArea .profile .bigring svg{width:64px;height:64px} #trophyArea .profile .bigring b{font-size:26px} #trophyArea .profile h2{font-size:21px} #trophyArea .profile p{font-size:13.5px}
+  #trophyArea .ts-tiles .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} #trophyArea .tile{padding:10px 10px;border-radius:12px} #trophyArea .tile b{font-size:21px} #trophyArea .tile span{font-size:12px;line-height:1.25;display:block}
+  #trophyArea .pet-box .pet-art svg{max-width:150px;height:auto} }
 .ts-badges{order:1}.ts-scrolls{order:2}.ts-certs{order:3}
 .ts-backup{order:1}.ts-report{order:2}.ts-a11y{order:3}
 .tseg{order:0;align-self:flex-start;margin-bottom:14px;max-width:100%;overflow-x:auto;flex-wrap:nowrap}
@@ -4886,13 +4894,14 @@ function petBoxHTML(){
   const P=PT(), needN=next?Math.max(0,at[st+1]-n):0, needL=next?(cur==="rat"?0:Math.max(1,petFrom(cur)))+(st+1)*LVLS_PER_STAGE:0;
   const pct=next?Math.max(0,Math.min(100,(n-at[st])/(at[st+1]-at[st])*100)):100;
   return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,mood,220)}</button>
-    <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${petType()==="rat"?`<small class="muted" style="font-size:13px;font-weight:600">⛲ the Fount's mascot</small>`:`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
+    <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${petType()==="rat"?"":`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
       <p class="muted" style="margin:2px 0 8px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or reach level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
-      <div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
       <p style="margin:4px 0 8px"><button class="btn ghost" id="denBtn" style="padding:7px 14px">🏠 Visit ${esc(petName())}'s den · 🪙 ${G.coins||0}</button></p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
+      <details class="pet-more" ${window._petMore?"open":""} ontoggle="window._petMore=this.open"><summary>🎨 Pet, accessories and challenges</summary>
+      <div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
       ${P.fact?`<p class="muted" style="margin:6px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}
       ${(()=>{ const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x)); return `<div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><span class="muted">Accessory:</span><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${own.map(a=>`<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" title="${esc(a[2])}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>
       ${lock.length?`<details class="acc-more"><summary>🔒 ${lock.length} more accessor${lock.length===1?"y":"ies"} to unlock</summary><ul>${lock.map(a=>`<li>${a[1]} <b>${esc(a[2])}</b>: ${esc(a[3])}</li>`).join("")}</ul></details>`:""}`; })()}
@@ -4903,6 +4912,7 @@ function petBoxHTML(){
       ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 in a row.</b> Get 500 answers right in a row for Herman's dolphin. Best so far: ${Math.min(G.hsBest||0,500)}/500</p>`}
       ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 in a row.</b> The rarest pet of all: the giant squid. Best so far: ${Math.min(G.hsBest||0,1000)}/1,000</p>`}
       ${petOpen("hans")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐴 <b>Bonus pet challenge: 100 in a row.</b> Get ${HANS_N} answers right in a row without a single mistake. Best so far: ${Math.min(G.hsBest||0,HANS_N)}/${HANS_N}</p>`}
+      </details>
     </div></div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iXSwgWyJkaWNrIiwgImNvY2siLCAiYXJzZSIsICJhc3MiLCAidGl0IiwgInRpdHMiLCAidGl0dHkiLCAiY3VtIiwgInNleCIsICJzZXh5IiwgImFuYWwiLCAiYW51cyIsICJwb28iLCAicG9vcCIsICJwZWUiLCAicGlzcyIsICJwcmljayIsICJjcmFwIiwgInNsYWciLCAic2thbmsiLCAiaG9lIiwgImhvIiwgInNwYXoiLCAicGFraSIsICJnYXkiLCAibGVzYm8iLCAiYnV0dCIsICJidW0iLCAiYmFsbHMiLCAibnV0IiwgIm51dHMiLCAiZmFydCIsICJ0dXJkIiwgImRhbW4iLCAiaGVsbCIsICJ3aWxseSIsICJ3ZWUiLCAiYmoiLCAiZGsiLCAic3RmdSIsICJ3dGYiLCAiZnUiLCAiZm1sIiwgImxtZmFvIiwgImhvcmUiLCAidGhvdCIsICJzaW1wIiwgImR1bWIiLCAiaWRpb3QiLCAic3R1cGlkIiwgInVnbHkiLCAiZmF0IiwgImxvc2VyIiwgIm1vcm9uIiwgInN1Y2tzIiwgInNtZWxseSIsICJzdGlua3kiLCAia2lsbCIsICJkaWUiLCAiZGVhZCIsICJtdXJkZXIiLCAiZ3VuIiwgImJvbWIiLCAiZHJ1Z3MiLCAid2VlZCIsICJjcmFjayJdXQ==")); }catch(e){ return [[],[]]; } })();
@@ -5792,7 +5802,7 @@ function ttHTML(){ const tt=G.tt, open=TOPICS.filter(t=>t.key!=="Exam skills"&&t
       <label>Sessions a day <select id="ttPer">${[1,2,3].map(m=>`<option ${m===(cfg.perDay||1)?"selected":""}>${m}</option>`).join("")}</select></label>
       <details class="tt-topics"><summary>📚 Topics (${cfg.topics.length})</summary>${open.map(t=>`<label class="tt-day"><input type="checkbox" data-tttopic="${esc(t.key)}" ${cfg.topics.includes(t.key)?"checked":""}> ${esc(t.name)}</label>`).join("")}</details>
       <button class="btn" id="ttMake">${tt?"🔄 Rebuild my timetable":"✨ Make my timetable"}</button></div>`;
-  if(!tt) return `<div class="box tt-box"><h3 style="margin:0 0 4px">📅 Revision timetable</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Tell it when your mocks or exams are and when you can revise. It spaces your topics out, with your weakest ones coming up most often.</p>${form}</div>`;
+  if(!tt) return `<div class="box tt-box"><h3 style="margin:0 0 4px">📅 Revision timetable</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Tell it when your mocks or exams are and when you can revise. It spaces your topics out, with your weakest ones coming up most often.</p><details class="tt-open"><summary class="btn ghost">✨ Set up my timetable</summary>${form}</details></div>`;
   ttRefresh(); const worst=tt.worst||ttWorst(tt.topics);
   const ss=tt.sessions||[], doneN=ss.filter(x=>x.d<=today()&&ttSessionDone(x)).length, pastN=ss.filter(x=>x.d<=today()).length, left=daysUntil(tt.date);
   const weeks={}; ss.forEach(x=>{ const d=new Date(x.d+"T12:00:00"), mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7)); (weeks[ymd(mon)]=weeks[ymd(mon)]||[]).push(x); });
@@ -6063,7 +6073,7 @@ function explSave(d, txt){ txt=(txt||"").trim().replace(/\s+/g," ").slice(0,220)
   G.st.expl=(G.st.expl||0)+1; save(); track("Explained a card",d.t); setTimeout(()=>{ sfx("ok"); toast("🐀",`Professor Squeaks: "${SQ_REACT[Math.floor(Math.random()*SQ_REACT.length)]}"`,"Saved to My explanations in Progress."+extra); checkBadges(); },250); }
 function explHTML(){ const E=G.expl||{}, ids=Object.keys(E).filter(id=>BY_ID[id]).sort((a,b)=>(E[b].at||"").localeCompare(E[a].at||""));
   return `<div class="box" id="explBox"><h3>🐀 My explanations <small>${ids.length}</small></h3>
-    <p class="muted" style="margin:-4px 0 10px;font-size:14px">When you get a card wrong, explain the answer to Professor Squeaks in your own words. Putting it in your own words (elaboration) is one of the best ways to make it stick. They're saved on this device only.</p>
+    <p class="muted" style="margin:-4px 0 10px;font-size:14px">Answers you've explained to Squeaks in your own words, which helps them stick. Saved on this device only.</p>
     ${ids.length?`<details class="expl-list"><summary>Show my explanations</summary>${ids.slice(0,80).map(id=>{ const d=BY_ID[id], t=TMAP[d.t]; return `<div class="expl-row" style="--c:${t.c}"><small>${esc(t.name)}</small><b>${esc(d.q.replace(/\n/g," "))}</b><span>🐀 ${esc(E[id].t)}</span><button class="linkbtn" data-expldel="${id}" aria-label="Delete this explanation">Delete</button></div>`; }).join("")}</details>`:`<p class="muted" style="font-size:14px;margin:0">None yet: get one wrong in a game and you'll see the box.</p>`}</div>`; }
 /* ⭐ mastery stars: celebrate a new star, and nudge towards the closest one */
 function starCheck(){ const now={}; TOPICS.forEach(t=>now[t.key]=mastery(t.key).s); if(!G.mstar){ G.mstar=now; save(); return; }
@@ -6828,7 +6838,7 @@ function renderTrophies(){
     </section>
 <section data-sec="progress" class="ts-mastery">
     <div class="box" id="masteryBox"><h3>⭐ Topic mastery <small>${TOPICS.reduce((a,t)=>a+mastery(t.key).s,0)} of ${TOPICS.length*3} stars</small></h3>
-    <p class="muted" style="margin:-4px 0 12px;font-size:14px">★ 20 answers at 60% · ★★ 40 answers at 75% and a quarter of cards known · ★★★ 60 answers at 90% and half known. Accuracy is based on your last ${MASTERY_WIN} answers, so keep topics topped up.</p>
+    <details class="mhow"><summary>How do I earn stars?</summary><p>★ 20 answers at 60% · ★★ 40 answers at 75% and a quarter of cards known · ★★★ 60 answers at 90% and half known. Accuracy is based on your last ${MASTERY_WIN} answers, so keep topics topped up.</p></details>
     <div class="mastery">${TOPICS.map(t=>{ const m=mastery(t.key); return `<div class="mrow" style="--c:${t.c}"><span class="mdot"></span><b>${esc(t.name)}</b><span class="stars s${m.s}">${starStr(m.s)}</span><small>${m.s===3?"Mastered!":"Next star: "+esc(m.need.join(", "))}</small></div>`; }).join("")}</div></div>
     ${explHTML()}
     </section>
@@ -6844,9 +6854,9 @@ function renderTrophies(){
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
       <div class="tile"><b>🔥 ${G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak:0}</b><span>Day streak (best ${G.best})</span></div>
-      <div class="tile"><b>🧊 ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
-      <div class="tile"><b>📅 ${dueCount(true)}</b><span>Cards due for review today</span></div>
-      <div class="tile"><b>${knownTotal()}</b><span>Cards known of ${DATA.length}</span></div>
+      <div class="tile"><b>🧊 ${G.freeze}</b><span title="You earn one every 7 days">Streak freezes</span></div>
+      <div class="tile"><b>📅 ${dueCount(true)}</b><span>Due today</span></div>
+      <div class="tile"><b>${knownTotal()}</b><span>Known of ${DATA.length.toLocaleString()}</span></div>
       <div class="tile"><b>${G.st.cards.toLocaleString()}</b><span>Questions answered</span></div>
       <div class="tile"><b>${acc}%</b><span>Accuracy</span></div>
     </div>
