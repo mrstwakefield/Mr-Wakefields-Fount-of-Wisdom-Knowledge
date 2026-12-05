@@ -525,8 +525,9 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 
 /* batch 3 */
 .seg[aria-label="Which cards"]{flex-wrap:wrap}
-.evban{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#F2C14E,#F39A3C);color:#2B1D0A;border-radius:12px;padding:8px 14px;margin:-8px 0 12px;font-size:14.5px;flex-wrap:wrap}
-.evban span{font-size:20px} .evban b{font-family:var(--display)}
+#evBanner:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 10px}
+.evban{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,#F2C14E,#F39A3C);color:#2B1D0A;border-radius:99px;padding:4px 11px;font-size:13px;cursor:help}
+.evban span{font-size:15px} .evban b{font-family:var(--display);font-weight:800}
 .plan-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
 .plan-card.complete{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--card))}
 .plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -1525,6 +1526,9 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .cal-c.l-1{opacity:.25;border-style:dashed}.cal-c.l1{background:color-mix(in srgb,var(--good) 30%,var(--card));border-color:transparent}.cal-c.l2{background:color-mix(in srgb,var(--good) 55%,var(--card));border-color:transparent}.cal-c.l3{background:color-mix(in srgb,var(--good) 80%,var(--card));border-color:transparent}.cal-c.l4{background:var(--good);border-color:transparent}
 .cal-key{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;margin:8px 0 0}
 .plan-nudge{margin:10px 0 0;font-size:14px;line-height:1.35}
+.plan-more{margin-top:8px} .plan-more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);list-style:none;display:inline-block;padding:3px 10px;border:1px dashed var(--line);border-radius:99px} .plan-more>summary::-webkit-details-marker{display:none} .plan-more>summary::after{content:" ▾"} .plan-more[open]>summary::after{content:" ▴"}
+#festZone:not(:empty){margin-top:18px}
+@media (max-width:560px){ #p-cards>.bar-row>.btn{padding:7px 10px!important;font-size:13.5px} #p-cards>.bar-row>.spacer{display:none} }
 .ptask.boxbtn{grid-column:1/-1;justify-content:center;font-weight:800;background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08;border-color:#E2B53E;animation:boxWiggle 2.4s ease-in-out infinite}
 .btn.boxbig{background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08;border-color:#E2B53E;margin-bottom:12px;animation:boxWiggle 2.4s ease-in-out infinite}
 @keyframes boxWiggle{0%,80%,100%{transform:none}85%{transform:rotate(-2deg)}90%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
@@ -1880,9 +1884,9 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
         <button aria-pressed="false" data-filter="notknown">Not known yet</button>
         <button aria-pressed="false" data-filter="learning">Still learning</button>
       </div>
-      <button class="btn ghost gapbtn" id="styleBtn" style="padding:8px 14px">🔘 Answer: multiple choice</button><button class="btn ghost gapbtn" id="gapBtn" aria-pressed="false" style="padding:8px 14px">✏️ Gap fill mode</button>
+      <button class="btn ghost gapbtn" id="styleBtn" style="padding:8px 14px">🔘 Multiple choice</button><button class="btn ghost gapbtn" id="gapBtn" aria-pressed="false" style="padding:8px 14px">✏️ Gap fill</button>
       <span class="spacer"></span>
-      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">Shuffle a new deck</button>
+      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">🔀 Shuffle</button>
     </div>
     <div id="weakNudge"></div>
     <div id="cardArea"></div>
@@ -1918,6 +1922,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <p class="muted" id="moreWrap" style="text-align:center"></p>
   </section>
 
+  <div id="festZone"></div>
   <button class="petstrip petstrip-low" id="petStrip" hidden></button>
   <footer class="foot">
     <span>Your progress is saved in this browser only.</span>
@@ -2318,7 +2323,7 @@ let gapMode=!!store.gapMode, gapTyped="", gapCardId=null, _gm=null;
 /* flashcards need an answer: multiple choice (default) or typing an attempt. Cards too long for multiple choice always use typing. */
 let cardStyle=store.cardStyle==="type"?"type":"mc", cardMC=null, cardTyped="", cardDone=false, cardRes=null;
 const cardUsesMC=d=>cardStyle==="mc" && mcOK(d);
-function syncStyleBtn(){ const b=$("#styleBtn"); if(b) b.textContent=cardStyle==="mc"?"🔘 Answer: multiple choice":"⌨️ Answer: type it (2× XP)"; }
+function syncStyleBtn(){ const b=$("#styleBtn"); if(b) b.textContent=cardStyle==="mc"?"🔘 Multiple choice":"⌨️ Type it (2× XP)"; }
 const gapById=id=>(_gm||(_gm=Object.fromEntries(gaps().map(g=>[g.id,g]))))[id];
 const normT=x=>x.toLowerCase().replace(/[^a-z0-9]/g,"");
 function lev(a,b){ const m=[]; for(let i=0;i<=a.length;i++){ m[i]=[i]; } for(let j=1;j<=b.length;j++) m[0][j]=j;
@@ -2396,7 +2401,7 @@ function autoMark(typed, a, q){
 }
 function markHTML(r){ return `<div class="automark ${r.ok?"ok":"no"}"><b>${r.ok?"✅ Got it":"📚 Needs work"}</b> <span>${r.hit.length} of ${r.hit.length+r.miss.length} key terms${r.ok?"":` (you needed ${r.need})`}</span>
   ${r.hit.length+r.miss.length?`<div class="kterms">${r.hit.map(k=>`<i class="hit">✓ ${esc(k)}</i>`).join("")}${r.miss.map(k=>`<i>${esc(k)}</i>`).join("")}</div>`:""}</div>`; }
-function syncGapBtn(){ const b=$("#gapBtn"); if(b){ b.setAttribute("aria-pressed",gapMode); b.textContent=gapMode?"✏️ Gap fill mode: on":"✏️ Gap fill mode"; } }
+function syncGapBtn(){ const b=$("#gapBtn"); if(b){ b.setAttribute("aria-pressed",gapMode); b.textContent=gapMode?"✏️ Gap fill: on":"✏️ Gap fill"; } }
 $("#gapBtn").onclick=()=>{ gapMode=!gapMode; store.gapMode=gapMode; save(); syncGapBtn(); newDeck(); };
 $("#styleBtn").onclick=()=>{ cardStyle=cardStyle==="mc"?"type":"mc"; store.cardStyle=cardStyle; save(); syncStyleBtn(); cardMC=null; cardTyped=""; cardDone=false; flipped=false; renderCard(); };
 syncStyleBtn();
@@ -4994,6 +4999,7 @@ function openBox(){ if(!boxReady()) return; G.box=today(); const r=Math.random()
   else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); G.coins=(G.coins||0)+10; icon="✨"; title=`+${xp} bonus XP and 🪙10!`; sub="Come back tomorrow for another box."; }
   save(); confetti(120); sfx("badge"); toast(icon,"🎁 "+title,sub); track("Mystery box",title.replace(/\d+/g,"#")); }
 const trialOk=id=>!!(G.trial && G.trial.id===id && Date.now()<G.trial.until);
+function planNotes(a){ a=a.filter(Boolean); if(!a.length) return ""; const rest=a.slice(1); return a[0]+(rest.length?`<details class="plan-more"><summary>More for today (${rest.length})</summary>${rest.join("")}</details>`:""); }
 function renderPlan(){
   const el=$("#plan"); if(!el) return;
   const tasks=planTasks(), n=tasks.filter(x=>x.done).length, pl=G.plan;
@@ -5003,7 +5009,8 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${ttPlanLine()}${psychmasLine()}${starLine()}${resLine()}${targetLine()}${festLine()}${classLine()}${examNudge()}${tipLine()}</div>${adventHTML()}${festHTML()}`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([ttPlanLine(),targetLine(),classLine(),resLine(),psychmasLine(),starLine(),festLine(),examNudge(),tipLine()])}</div>`;
+  const fz=$("#festZone"); if(fz){ fz.innerHTML=adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.plan;
@@ -5015,7 +5022,7 @@ function renderPlan(){
   $("#focusBtn").onclick=()=>focusS.end?stopFocus(false):startFocus();
   const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
-  el.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(el);
+  wireFest(el);
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
   $("#startBtn").onclick=()=>{ smartNext().run(); go(); };
@@ -5131,7 +5138,7 @@ function activeEvents(){
   return XP_EVENTS.filter(e=> e.rule==="firstWeekend" ? ((dow===6&&dt<=7)||(dow===0&&dt>=2&&dt<=8)) : e.yearly ? (md>=e.from&&md<=e.to) : (t>=e.from&&t<=e.to));
 }
 function eventMult(scope){ return activeEvents().filter(e=>!e.scope||e.scope===scope).reduce((m,e)=>Math.max(m,e.mult),1); }
-function renderEvents(){ const el=$("#evBanner"); if(!el) return; const ev=activeEvents(); el.innerHTML=ev.map(e=>`<div class="evban"><span>${e.icon}</span><b>${esc(e.name)}</b> ${esc(e.desc)}</div>`).join(""); }
+function renderEvents(){ const el=$("#evBanner"); if(!el) return; const ev=activeEvents(); el.innerHTML=ev.map(e=>`<div class="evban" title="${esc(e.desc)}" tabindex="0" aria-label="${esc(e.name)}: ${esc(e.desc)}" onclick="toast('${e.icon}',this.dataset.n,this.title)" data-n="${esc(e.name)}"><span>${e.icon}</span><b>${esc(e.name)}</b></div>`).join(""); }
 
 /* ---- 🏅 certificates ---- */
 const CERTS=[...[10,20,30,40,50,60,70,80,90,100,110,120].map(l=>({id:"l"+l, title:`Level ${l}`, sub:()=>rankFor(l), ok:()=>lvlFor(G.xp)>=l})), {id:"bosses", title:"Dungeon cleared", sub:()=>"Defeated every topic boss", ok:()=>TOPICS.every(t=>(G.st.bosses||{})[t.key])}];
