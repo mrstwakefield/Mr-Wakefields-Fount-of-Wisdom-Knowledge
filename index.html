@@ -709,7 +709,11 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .petbtn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .petbtn:disabled{opacity:.55;cursor:not-allowed}
 .box .pet-info h3{display:flex;align-items:baseline;gap:8px;justify-content:flex-start}
-@media (max-width:560px){.petbtn svg{width:34px;height:26px}.hud{gap:6px!important}.hud .iconbtn{width:36px;min-width:36px;height:38px;padding:0}.hud .petbtn{width:auto;padding:0 2px}.hud .focusbtn{width:auto;min-width:36px;padding:0 6px}.hud .hud-stat{padding-left:8px;padding-right:8px}.hud #hudGoal .goalring{display:none}}
+@media (max-width:560px){.petbtn svg{width:34px;height:26px}.hud{gap:6px!important}.hud .iconbtn{width:36px;min-width:36px;height:38px;padding:0}.hud .petbtn{width:auto;padding:0 2px}.hud .focusbtn{width:auto;min-width:36px;padding:0 6px}.hud .hud-stat{padding-left:8px;padding-right:8px}.hud #hudGoal{display:none}}
+.hud [hidden]{display:none!important}
+.meter{display:none}
+.knownst .ico{color:var(--good)}
+@media (max-width:560px){ .hud .hud-stat{padding-left:6px!important;padding-right:6px!important} #hudKnown .ico{display:none} #hudKnownN::after{content:"✓";color:var(--good);margin-left:2px;font-size:.85em} #hudStreak .ico{font-size:15px} .hud #hudGoal{padding:5px!important} .hud .xpbox{min-width:56px;flex-shrink:1} .hud{gap:4px!important;padding-left:8px!important;padding-right:8px!important} .xprow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
 .pet-svg.ecstatic .pet-body{animation:petdance .7s ease-in-out infinite alternate;transform-origin:80px 110px;transform-box:view-box}
 .pet-svg.happy .pet-tail{animation:petwag 1s ease-in-out infinite alternate;transform-origin:118px 96px;transform-box:view-box}
 .pet-z text{animation:petz 2.4s ease-in-out infinite}
@@ -1527,7 +1531,11 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .cal-key{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;margin:8px 0 0}
 .plan-nudge{margin:10px 0 0;font-size:14px;line-height:1.35}
 .plan-more{margin-top:8px} .plan-more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);list-style:none;display:inline-block;padding:3px 10px;border:1px dashed var(--line);border-radius:99px} .plan-more>summary::-webkit-details-marker{display:none} .plan-more>summary::after{content:" ▾"} .plan-more[open]>summary::after{content:" ▴"}
-#festZone:not(:empty){margin-top:18px}
+#festZone:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#festZone .advent{flex:1 1 160px;margin:0;padding:8px 12px;font-size:14.5px;border-radius:12px;box-shadow:none}
+#festZone .advent[open]{flex-basis:100%;padding:12px 16px}
+#festZone .advent:not([open]) .adv-h span{font-size:12.5px;flex-basis:100%;line-height:1.25}
+#festZone .advent:not([open]) .adv-h{position:relative;padding-right:14px}#festZone .advent:not([open]) .adv-h::after{position:absolute;right:0;top:0}
 @media (max-width:560px){ #p-cards>.bar-row>.btn{padding:7px 10px!important;font-size:13.5px} #p-cards>.bar-row>.spacer{display:none} }
 .ptask.boxbtn{grid-column:1/-1;justify-content:center;font-weight:800;background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08;border-color:#E2B53E;animation:boxWiggle 2.4s ease-in-out infinite}
 .btn.boxbig{background:linear-gradient(135deg,#FFE7A1,#F2C14E);color:#3A2A08;border-color:#E2B53E;margin-bottom:12px;animation:boxWiggle 2.4s ease-in-out infinite}
@@ -1838,6 +1846,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <div class="xpbox"><div class="xprow"><b id="rankName">Lab Rat</b><span id="xpText"></span></div><div class="xpbar"><i id="xpFill"></i></div></div>
     <div class="hud-stat" id="hudStreak"><span class="ico">🔥</span><span><span id="hudStreakN">0</span><span class="lab">streak</span></span></div>
     <button class="hud-stat" id="hudGoal" aria-label="Today's goal. Open Progress"><svg class="goalring" viewBox="0 0 30 30"><circle class="ring-bg" cx="15" cy="15" r="12" style="stroke-width:4"/><circle class="ring-fg" id="hudGoalRing" cx="15" cy="15" r="12" style="stroke-width:4" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg><span><span id="hudGoalN">0/30</span><span class="lab">today</span></span></button>
+    <button class="hud-stat knownst" id="hudKnown" aria-label="Cards known. Open Progress"><span class="ico">✅</span><span><span id="hudKnownN">0</span><span class="lab">known</span></span></button>
     <button class="hud-stat examc" id="hudExam" aria-label="Exam countdown" hidden><span class="ico">⏳</span><span><span id="hudExamN">0</span><span class="lab" id="hudExamL">days</span></span></button>
     <button class="hud-stat duebtn" id="hudDue" aria-label="Cards due today" title="Cards due for review today" hidden><span class="ico">📅</span><span><span id="hudDueN">0</span><span class="lab">due today</span></span></button>
     <div class="hud-stat hudfx" id="hudFx" aria-hidden="true"></div>
@@ -1846,6 +1855,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
   <div id="evBanner"></div>
+  <div id="festZone"></div>
   <div id="plan"></div>
 
   <div class="tabs" role="tablist" aria-label="Revision mode">
@@ -1922,7 +1932,6 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <p class="muted" id="moreWrap" style="text-align:center"></p>
   </section>
 
-  <div id="festZone"></div>
   <button class="petstrip petstrip-low" id="petStrip" hidden></button>
   <footer class="foot">
     <span>Your progress is saved in this browser only.</span>
@@ -2269,6 +2278,7 @@ function renderDue(){ const n=dueCount(), e=$("#dueN"); if(e) e.textContent=n?n:
 function renderMeter(){ renderDue();
   let k=0,l=0; DATA.forEach(d=>{const s=status(d.id); if(s==="k")k++; else if(s==="l")l++;});
   $("#knownCount").textContent=k; $("#learningCount").textContent=l;
+  { const hk=$("#hudKnownN"); if(hk){ hk.textContent=k; hk.closest("button").title=`${k} known · ${l} still learning, out of ${DATA.length}`; } }
   $("#stack").innerHTML = `<i style="width:${k/DATA.length*100}%;background:var(--good)"></i><i style="width:${l/DATA.length*100}%;background:var(--warn);opacity:.7"></i>`;
 }
 /* topics summary line (collapsed by default; remembers if a student prefers it open) */
@@ -3028,7 +3038,7 @@ function renderHud(){
 $("#soundBtn").onclick=()=>{ G.sound=!G.sound; save(); renderHud(); if(G.sound) sfx("ok"); };
 $("#hudLvl").onclick=()=>goTab("progress");
 $("#petStrip").onclick=()=>goTab("progress");
-$("#hudGoal").onclick=()=>goTab("progress");
+$("#hudGoal").onclick=()=>goTab("progress"); $("#hudKnown").onclick=()=>goTab("progress");
 $("#hudExam").onclick=()=>{ goTab("progress"); setTimeout(()=>{ const b=$("#examBox"); if(b) b.scrollIntoView({behavior:reduced()?"auto":"smooth"}); },50); };
 $("#hudDue").onclick=()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); document.querySelector("#p-cards").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
 
@@ -5009,7 +5019,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([ttPlanLine(),targetLine(),classLine(),resLine(),psychmasLine(),starLine(),festLine(),examNudge(),tipLine()])}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -5823,7 +5833,7 @@ function advOpen(day){ const y=new Date().getFullYear(); G.adv=G.adv||{}; if(G.a
   save(); confetti(130); sfx("badge"); const left=advLeft(); toast(icon,`🗓️ Door ${day}: ${title}`, sub||(t==="fact"?"":left?`Answer ${advNeed()} more questions to open another door (${left} still shut).`:"Come back tomorrow for the next door.")); track("Advent door",String(day)); renderPlan(); }
 function adventHTML(){ if(!isDec()) return ""; const y=new Date().getFullYear(), o=(G.adv&&G.adv.y===y)?G.adv.o:{}, d=decDay();
   if(d>26) return ""; const wait=Math.min(d,24)-Object.keys(o).filter(k=>+k<=d).length;
-  const msg=wait<=0 ? (d<=24?"All doors so far opened ✓":"Merry Christmas! 🎄") : advCan() ? `🎁 Tap a door to open it${wait>1?` (${wait} still shut)`:""}` : `Answer ${advNeed()} more question${advNeed()===1?"":"s"} to open ${wait===1?"a door":`a door (${wait} still shut)`}`;
+  const msg=wait<=0 ? (d<=24?"All doors so far opened ✓":"Merry Christmas! 🎄") : advCan() ? `🎁 Tap a door to open it${wait>1?` (${wait} still shut)`:""}` : `${advNeed()} more question${advNeed()===1?"":"s"} to open a door`;
   return `<details class="advent"><summary class="adv-h"><b>🗓️ Advent calendar</b><span>${msg}</span></summary>
     <div class="adv-grid">${Array.from({length:24},(_,i)=>{ const n=i+1, opened=o[n], ready=n<=d&&!opened&&advCan(); return `<button class="adv-door ${opened?"open":""} ${ready?"ready":""} ${n<=d&&!opened&&!ready?"waiting":""}" data-adv="${n}" ${ready?"":"disabled"} aria-label="Door ${n}">${opened?advIcon(n):n}</button>`; }).join("")}</div></details>`; }
 /* one door after 10 questions (or the Daily 10); each extra door that day needs 10 more */
