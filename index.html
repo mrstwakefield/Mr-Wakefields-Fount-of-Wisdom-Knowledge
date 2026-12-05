@@ -407,7 +407,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sl-roofs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
 .sl-chim{font:inherit;font-weight:800;font-size:13px;color:#fff;background:var(--c);border:none;border-top:10px solid #8D3B2B;border-radius:4px 4px 0 0;padding:10px 4px;min-height:58px;cursor:pointer}
 .sl-chim .k{display:block;font-size:11px;opacity:.75}.sl-chim:active{transform:translateY(2px)}
-.rev-ex{display:grid;gap:4px;margin:10px 0 0;font-size:14px;font-weight:700;text-align:left}.rev-ex small{font-weight:500;opacity:.7}
+.rev-ex{margin:10px 0 0;font-size:14px;text-align:left}.rev-ex summary{display:inline-block;cursor:pointer;font-weight:700;padding:5px 10px;border:1px dashed var(--line);border-radius:999px;list-style:none;color:var(--muted)}.rev-ex summary::-webkit-details-marker{display:none}.rev-ex[open] summary{border-style:solid;color:var(--ink);margin-bottom:6px}.rev-ex small{font-weight:500;opacity:.7}.rev-ex textarea{width:100%;box-sizing:border-box}
 .rev-ex textarea{font:inherit;font-size:15px;font-weight:400;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical;min-height:52px}.rev-ex textarea:focus{outline:none;border-color:var(--c)}
 .why.mine{border-left:3px solid #E0428C;padding-left:8px}
 .expl-list summary{cursor:pointer;font-weight:700;margin-bottom:8px}.expl-row{display:grid;gap:2px;padding:8px 10px;border-left:4px solid var(--c);background:var(--soft);border-radius:8px;margin:6px 0;font-size:14px}.expl-row small{color:var(--c);font-weight:800}.expl-row button{justify-self:end;font-size:13px}
@@ -3869,7 +3869,7 @@ function revOpen(info, done){
     <p class="rev-q" id="revQ">${esc(String(d?d.q:q.q).replace(/\n/g," "))}</p>
     <div class="rev-a"><span class="rev-lab">Answer</span>${esc(ans)}</div>
     ${tip?`<p class="rev-tip">💡 ${esc(tip)}</p>`:""}${extra?`<p class="rev-tip">${esc(extra)}</p>`:""}
-    ${d?`<label class="rev-ex"><span>🐀 Explain it to Squeaks in your own words <small>(optional)</small></span><textarea id="revEx" rows="2" maxlength="220" placeholder="In my own words, this means…">${esc(((G.expl||{})[d.id]||{}).t||"")}</textarea></label>`:""}
+    ${d?(()=>{ const prev=((G.expl||{})[d.id]||{}).t||""; return `<details class="rev-ex" ${prev?"open":""}><summary>🐀 Explain it to Squeaks <small>(optional)</small></summary><textarea id="revEx" rows="2" maxlength="220" placeholder="In my own words, this means…" aria-label="Explain it to Squeaks in your own words">${esc(prev)}</textarea></details>`; })():""}
     <p class="rev-note">🔁 This one will come back in a few questions to check it's stuck.</p>
     <button class="btn" id="revGo">Got it<kbd>Enter</kbd></button></div>`;
   document.body.appendChild(ov);
@@ -3877,7 +3877,7 @@ function revOpen(info, done){
   const key=e=>{ if(e.target&&e.target.id==="revEx"){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); close(); } else if(e.key==="Escape"){ e.preventDefault(); e.target.blur(); } e.stopPropagation(); return; }
     if(e.key==="Enter"||e.key===" "||e.key==="Escape"){ e.preventDefault(); close(); } e.stopPropagation(); };
   document.addEventListener("keydown",key,true);
-  ov.querySelector("#revGo").onclick=close;
+  ov.querySelector("#revGo").onclick=close; const exd=ov.querySelector(".rev-ex"); if(exd) exd.addEventListener("toggle",()=>{ if(exd.open){ const t=exd.querySelector("textarea"); if(t) t.focus(); } });
   setTimeout(()=>{ const b=ov.querySelector("#revGo"); if(b) b.focus({preventScroll:true}); },30);
 }
 function recheckAdd(q){ arc.retry=arc.retry||[]; const key=q.q; if(arc.retry.some(r=>r.q.q===key)) return; arc.retry.push({q, due:arc.i+3}); }
