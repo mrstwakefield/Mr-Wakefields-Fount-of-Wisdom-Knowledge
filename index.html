@@ -1834,6 +1834,100 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes wkTick3{0%,49%{opacity:0;transform:scale(.4)}52%,86%{opacity:1;transform:none}92%,100%{opacity:0}}
 @keyframes wkSeal{0%,58%{opacity:0;transform:scale(2.6) rotate(-30deg)}63%{opacity:1;transform:scale(.9) rotate(-8deg)}67%,86%{opacity:1;transform:scale(1) rotate(-8deg)}92%,100%{opacity:0;transform:scale(1) rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="wakefield"] body,:root[data-skin="wakefield"] body::before,:root[data-skin="wakefield"] body::after,:root[data-skin="wakefield"] .top h1::before,:root[data-skin="wakefield"] .h1t,:root[data-skin="wakefield"] .h1t::after,:root[data-skin="wakefield"] .startbtn,:root[data-skin="wakefield"] .xpbar i{animation:none}}
+/* ===== den v2 ===== */
+.den{height:270px}
+.den-poster{padding:0;overflow:hidden;cursor:pointer}.den-poster svg{display:block;width:100%;height:100%}
+.den-poster.neon{background:#140A2B;box-shadow:0 0 14px rgba(255,79,216,.55),0 2px 6px rgba(0,0,0,.3)}.den-poster .neon{filter:drop-shadow(0 0 2px currentColor)}
+.den [data-item]{cursor:pointer}
+.den-fdeco{bottom:27%!important;margin-left:-14%}
+/* wallpapers */
+.den.wp-stripes .den-wall{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 12px,transparent 12px 26px)}
+.den.wp-polka .den-wall{background-image:radial-gradient(circle,rgba(0,0,0,.09) 0 3px,transparent 3.6px),radial-gradient(circle,rgba(255,255,255,.6) 0 3px,transparent 3.6px);background-size:22px 22px;background-position:0 0,11px 11px}
+.den.wp-brick .den-wall{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='22'%3E%3Crect width='36' height='22' fill='%23B65F45'/%3E%3Crect x='1' y='1' width='34' height='9' fill='%23C46A4E'/%3E%3Crect x='-17' y='12' width='34' height='9' fill='%23BA6248'/%3E%3Crect x='19' y='12' width='34' height='9' fill='%23C9725A'/%3E%3C/svg%3E")}
+.den.wp-library .den-wall{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='34'%3E%3Crect width='64' height='34' fill='%235D4037'/%3E%3Crect x='2' y='6' width='6' height='24' fill='%23C62828'/%3E%3Crect x='9' y='9' width='5' height='21' fill='%231565C0'/%3E%3Crect x='15' y='4' width='7' height='26' fill='%232E7D32'/%3E%3Crect x='23' y='10' width='5' height='20' fill='%23F9A825'/%3E%3Crect x='29' y='6' width='6' height='24' fill='%236A1B9A'/%3E%3Crect x='36' y='12' width='9' height='18' fill='%23EF6C00' transform='rotate(-12 40 30)'/%3E%3Crect x='47' y='5' width='5' height='25' fill='%2300838F'/%3E%3Crect x='53' y='8' width='7' height='22' fill='%23AD1457'/%3E%3Crect y='30' width='64' height='4' fill='%233E2723'/%3E%3C/svg%3E")}
+.den.wp-library .den-wall::after{content:"";position:absolute;inset:0;background:rgba(244,230,212,.38)}
+.den.wp-stars .den-wall{background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/24px 22px,radial-gradient(circle,#FFF59D 0 1.3px,transparent 2px) 12px 9px/34px 30px,linear-gradient(#141B45,#2A2F6B)}
+/* floors */
+.den.fl-carpet .den-floor{background:radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1.5px) 0 0/6px 6px,#7E5FA8}
+.den.fl-tiles .den-floor{background:linear-gradient(#B0BEC5 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,#B0BEC5 1px,transparent 1px) 0 0/26px 26px,#ECEFF1}
+.den.fl-checker .den-floor{background:conic-gradient(#2B2B2B 25%,#EEE 0 50%,#2B2B2B 0 75%,#EEE 0) 0 0/30px 30px}
+.den.fl-lab .den-floor{background:radial-gradient(circle,rgba(0,0,0,.12) 0 1px,transparent 1.5px) 0 0/9px 11px,radial-gradient(circle,rgba(255,255,255,.4) 0 1px,transparent 1.5px) 4px 5px/13px 9px,#B8C7CE}
+/* the window follows the clock */
+.den-win{line-height:50px}
+.den-win.tod-morning{background:linear-gradient(#FFD8A8,#C6E9F7)}
+.den-win.tod-sunset{background:linear-gradient(#FF8A65,#FFB74D 55%,#FFE0B2)}
+.den-win.tod-evening{background:radial-gradient(circle at 70% 30%,#fff 0 .8px,transparent 1.4px) 0 0/16px 14px,linear-gradient(#2E2C6B,#B35E86)}
+.den-sun{position:absolute;left:8px;top:6px;width:14px;height:14px;border-radius:50%;background:#FFD54F;box-shadow:0 0 10px #FFE082}
+.den-sun.morning{top:22px;left:6px;background:#FFCA28}.den-sun.sunset{top:28px;left:auto;right:8px;background:#FF7043;box-shadow:0 0 12px #FFAB91}
+.den-moon{position:absolute;right:9px;top:6px;width:13px;height:13px;border-radius:50%;box-shadow:-4px 2px 0 0 #FFF8C4}
+.den-rain{position:absolute;inset:-10px 0 0;background-image:linear-gradient(105deg,transparent 46%,rgba(255,255,255,.75) 48%,transparent 52%);background-size:9px 14px;animation:denRain .5s linear infinite}
+@keyframes denRain{to{background-position:-3px 14px}}
+.den-wv.sm{font-size:18px}
+/* lighting */
+.den-dim{position:absolute;inset:0;z-index:2;pointer-events:none;transition:background .6s}
+.den.tod-sunset .den-dim{background:rgba(255,140,60,.08)}.den.tod-evening .den-dim{background:rgba(50,25,80,.18)}.den.tod-night .den-dim{background:rgba(10,20,65,.36)}
+.den-glow{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.55),rgba(255,214,120,0) 68%);z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.35}
+.den-glow.lava-g{width:90px;height:90px;background:radial-gradient(circle,rgba(255,80,150,.55),rgba(255,80,150,0) 68%)}
+.den-glow.fire-g{background:radial-gradient(circle,rgba(255,140,40,.55),rgba(255,140,40,0) 68%)}
+.den.tod-evening .den-glow,.den.tod-night .den-glow{opacity:1}
+/* bookshelf of mastery books */
+.den-shelf{display:flex;align-items:flex-end;gap:2px;padding:0 4px 7px}
+.den-book{width:7px;padding:0;border:0;border-radius:1px 1px 0 0;background:var(--c);box-shadow:inset -2px 0 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.35);cursor:pointer;flex:none;transition:transform .2s}
+.den-book:hover,.den-book:focus-visible{transform:translateY(-4px)}
+.den-shelf span.side{left:auto;right:0;width:auto;text-align:right}
+/* ornament shelf and ceiling spot */
+.den-ornshelf{position:absolute;left:8%;bottom:calc(38% + 1px);width:62px;height:50px;z-index:1}.den-ornshelf>i{position:absolute;left:0;right:0;bottom:0;height:5px;background:#8D6E63;border-radius:2px;box-shadow:0 3px 4px rgba(0,0,0,.2)}
+.den-orn{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font-size:22px;line-height:1;display:block}
+.den-orn .cards{display:inline-block;font:800 9px/1 monospace;background:#fff;border:1px solid #999;border-radius:2px;padding:3px 4px;color:#333;transform:rotate(-4deg);box-shadow:2px 2px 0 #ddd}
+.lava{display:flex;flex-direction:column;align-items:center;width:24px;margin:auto}
+.lava .lcap{width:9px;height:5px;background:linear-gradient(90deg,#9E9E9E,#E0E0E0,#9E9E9E);border-radius:3px 3px 0 0}
+.lava .glass{position:relative;width:20px;height:31px;background:linear-gradient(#6A1B9A,#D81B60);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);overflow:hidden;box-shadow:inset 0 0 6px rgba(255,255,255,.4)}
+.lava .lbase{width:22px;height:7px;background:linear-gradient(90deg,#9E9E9E,#E0E0E0,#9E9E9E);clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.lava b{position:absolute;left:5px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE082,#FF9800);box-shadow:0 0 6px rgba(255,183,77,.9);animation:lavaUp 4.5s ease-in-out infinite}
+.lava b:nth-child(2){left:9px;width:8px;height:8px;animation-duration:6s;animation-delay:-2s}.lava b:nth-child(3){left:3px;width:7px;height:7px;animation-duration:5.2s;animation-delay:-3.6s}
+@keyframes lavaUp{0%,100%{top:23px;border-radius:50%;transform:scale(1.2,.8)}25%{border-radius:45% 55% 60% 40%}50%{top:2px;transform:scale(.85,1.25);border-radius:50% 50% 40% 60%}75%{border-radius:60% 40% 50% 50%}}
+.den-ceilwrap{position:absolute;left:54%;top:0;width:44px;height:64px;z-index:2;transform-origin:50% 0;animation:ceilSway 4s ease-in-out infinite alternate}
+.den-string{position:absolute;left:50%;top:0;width:1px;height:26px;background:rgba(0,0,0,.35)}
+.den-ceil{position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:26px;line-height:1}
+.den-ceil.disco::after{content:"";position:absolute;left:-50px;top:-20px;width:140px;height:90px;background:radial-gradient(circle,#fff 0 1.2px,transparent 2px) 0 0/22px 18px;opacity:.6;animation:twinkle2 1.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes ceilSway{from{rotate:-3deg}to{rotate:3deg}}
+/* drawn furniture */
+.den-big.drawn{font-size:0}.den-bed.drawn{font-size:0;bottom:7%}
+.den-big .cab{display:grid;grid-template-columns:repeat(3,18px);gap:2px;padding:4px;background:#6D4C41;border:3px solid #4E342E;border-radius:4px 4px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.den-big .cab b{height:18px;background:rgba(255,255,255,.2);font-size:12px;line-height:18px;text-align:center}
+.den-corner.drawn{font-size:0}
+.den-corner.lamp{bottom:8%;right:1%;width:40px;height:110px}
+.den-corner .lampshade{position:absolute;left:4px;top:0;width:32px;height:22px;background:linear-gradient(#FFE082,#FFB300);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.den-corner .lamppole{position:absolute;left:18px;top:22px;width:4px;height:84px;background:#5D4037}.den-corner.lamp::after{content:"";position:absolute;left:8px;bottom:0;width:24px;height:5px;border-radius:3px;background:#4E342E}
+.den.tod-evening .lampshade,.den.tod-night .lampshade{box-shadow:0 0 18px #FFE082;background:linear-gradient(#FFF8E1,#FFD54F)}
+.den-corner.goldrat{bottom:8%;right:2%;width:52px;text-align:center}.den-corner.goldrat .gold{display:block;font-size:34px;filter:sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px rgba(255,213,79,.8));line-height:1}
+.den-corner.goldrat .plinth{display:block;width:44px;height:22px;margin:0 auto;background:linear-gradient(#ECEFF1,#B0BEC5);border-radius:3px}
+/* item animations when the pet uses them */
+.den .in-use{animation:denUse .5s ease-in-out 6 alternate}
+@keyframes denUse{from{rotate:-4deg}to{rotate:4deg}}
+.den [data-item=c_globe].in-use{animation:globeSpin .9s linear 4}@keyframes globeSpin{50%{transform:scaleX(-1)}}
+.den [data-item=s_bell].in-use,.den-shelf.in-use span[data-item=s_bell]{animation:bellRing .25s ease-in-out 10 alternate}@keyframes bellRing{from{rotate:-14deg}to{rotate:14deg}}
+.den [data-item=c_plant].in-use::after,.den-ceil.in-use::after{content:"💧";position:absolute;left:30%;top:-4px;font-size:12px;animation:drip 1s ease-in 4}
+@keyframes drip{from{transform:translateY(-8px);opacity:1}to{transform:translateY(18px);opacity:0}}
+.den-shelf.in-use .den-book:nth-child(odd){transform:translateY(-4px)}
+.den [data-item=b_tv].in-use{filter:drop-shadow(0 0 10px #90CAF9)}
+/* tap facts */
+.den-tip{position:absolute;z-index:8;max-width:230px;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.3;font-weight:600;border-radius:10px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.3);pointer-events:none;animation:tipIn .2s ease-out}
+@keyframes tipIn{from{opacity:0;transform:translateY(4px)}}
+/* a messy room after a few days off */
+.den-mess{position:absolute;font-size:18px;z-index:1;opacity:.85;filter:grayscale(.3)}.den-mess.web{top:-4px;font-size:40px;opacity:.55}.den-mess.web.l{left:-6px}.den-mess.web.r{right:-6px;transform:scaleX(-1)}
+.den.messy .den-wall,.den.messy .den-floor{filter:sepia(.25) saturate(.8)}
+.den-note{margin:-2px 0 10px;font-size:14px;font-weight:700;background:var(--soft);border-radius:10px;padding:6px 10px}
+/* visitors */
+.den-visitor{position:absolute;bottom:8%;right:-60px;z-index:3;font-size:38px;line-height:1;animation:visitIn 9.6s ease-in-out forwards}
+.den-visitor>b{display:inline-block;animation:denStep .4s ease-in-out infinite alternate}
+.den-visitor .den-bub{white-space:normal;width:190px;font-size:11.5px;bottom:170%}
+@keyframes visitIn{0%{right:-60px}22%,78%{right:16%}100%{right:-60px}}
+.den-bub.zz{animation:zzFloat 2s ease-in-out infinite alternate}@keyframes zzFloat{to{transform:translate(-50%,-4px)}}
+.den-tools{display:flex;justify-content:flex-end;margin-top:8px}.den-tools .btn{padding:6px 12px;font-size:14px}
+.den-locked{flex-basis:100%;font-size:13px}.den-locked summary{cursor:pointer;color:var(--muted);font-weight:700}.den-locked ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
+.den-sets{gap:6px}.den-set{font-size:13px;font-weight:700;border:1px dashed var(--line);border-radius:999px;padding:4px 10px}.den-set.done{border-style:solid;background:color-mix(in srgb,#F2C14E 25%,var(--card));border-color:#C9A227}.den-set small{font-weight:600;opacity:.75}
+@media (prefers-reduced-motion:reduce){.den-ceilwrap,.lava b,.den-rain,.den .in-use,.den-visitor>b,.den-bub.zz{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2771,6 +2865,10 @@ function sfx(k){
   else if(k==="badge") [784,1175,1568].forEach((f,i)=>tone(f,.25,"sine",i*.08));
   else if(k==="gold") [1047,1319,1568,2093].forEach((f,i)=>tone(f,.2,"sine",i*.06,.05));
   else if(k==="tick") tone(880,.05,"square",0,.02);
+  else if(k==="squeak"){ tone(1700,.07,"sine",0,.05); tone(2300,.09,"sine",.07,.05); }
+  else if(k==="chomp"){ [0,.14,.28].forEach(t=>tone(170,.06,"square",t,.03)); }
+  else if(k==="snore"){ tone(95,.55,"sawtooth",0,.025); tone(70,.6,"sawtooth",.7,.02); }
+  else if(k==="creak"){ tone(1350,.08,"triangle",0,.03); tone(1100,.1,"triangle",.1,.03); }
 }
 
 /* Conditioned Response theme: a big red button that does nothing useful except confetti */
@@ -4900,7 +4998,7 @@ function petBoxHTML(){
       <p class="muted" style="margin:2px 0 8px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or reach level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
-      <p style="margin:4px 0 8px"><button class="btn ghost" id="denBtn" style="padding:7px 14px">🏠 Visit the den · 🪙 ${G.coins||0}</button></p>
+      <p style="margin:4px 0 8px"><a class="linkbtn" href="#denBox" onclick="event.preventDefault();document.querySelector('.den-box').scrollIntoView({behavior:'smooth',block:'start'})">🏠 ${esc(petName())}'s den is just below · 🪙 ${G.coins||0}</a></p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       <details class="pet-more" ${window._petMore?"open":""} ontoggle="window._petMore=this.open"><summary>🎨 Pet, accessories and challenges</summary>
       <div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
@@ -5015,7 +5113,9 @@ function classLine(){ const y=store.year==="12"?"y12":store.year==="13"?"y13":""
 function boxReady(){ const dd=G.daily[today()]; return !!(dd&&dd.done&&(dd.n==null||dd.n>=5)) && G.box!==today(); }
 function openBox(){ if(!boxReady()) return; G.box=today(); const r=Math.random(); let icon, title, sub;
   const locked=SKINS.filter(k=>!k.hidden && lvlFor(G.xp)<k.lvl);
-  if(r<0.18 && G.freeze<2){ G.freeze++; icon="🧊"; title="A streak freeze!"; sub="It saves your streak if you miss a day."; }
+  const rare=DEN_RARE.filter(id=>!denData().own[id]);
+  if(r<0.07 && rare.length){ const it=DEN_ITEMS.find(x=>x[0]===rare[Math.floor(Math.random()*rare.length)]); denData().own[it[0]]=1; icon="🌟"; title=`RARE den item: ${it[3]}!`; sub="Only a few mystery boxes have one. Put it in the den on the 🐀 Squeaks tab."; }
+  else if(r<0.18 && G.freeze<2){ G.freeze++; icon="🧊"; title="A streak freeze!"; sub="It saves your streak if you miss a day."; }
   else if(r<0.38 && locked.length){ const k=locked[Math.floor(Math.random()*locked.length)]; G.trial={id:k.id, until:Date.now()+24*3600e3}; icon="🎨"; title=`24 hours of the ${k.name} theme!`; sub=`It normally unlocks at level ${k.lvl}. Try it now in the Themes tab.`; }
   else if(r<0.55 && ACCS.some(a=>!accOwned(a))){ const lock=ACCS.filter(a=>!accOwned(a)), a=lock[Math.floor(Math.random()*lock.length)]; G.petAccs=G.petAccs||{}; G.petAccs[a[0]]=1; G.accSeen=G.accSeen||{}; G.accSeen[a[0]]=1; icon=a[1]; title=`A pet accessory: ${a[2]}!`; sub="Put it on your pet in the 🐀 Squeaks tab."; }
   else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); G.coins=(G.coins||0)+10; icon="✨"; title=`+${xp} bonus XP and 🪙10!`; sub="Come back tomorrow for another box."; }
@@ -5751,6 +5851,149 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40],["c_skinner","corner","skinner","Skinner's food dispenser",0,"","win"]];
 const DEN_SLOTS=[["wheel","🎡 Wheel"],["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🟥 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
+/* ===== 🏠 den v2: picture posters, wallpaper and floors, time of day and weather, lighting, ceiling and ornament spots, facts, sets, visitors ===== */
+const DEN_EXTRA=[ // id, slot, look, name, cost, room/topic, unlock
+  ["p_murdock","poster","","Murdock poster",20],["p_strange","poster","","Strange Situation poster",20],["p_bobo","poster","","Bobo doll poster",20],["p_asch","poster","","Asch poster",20],["p_msm","poster","","Multi-store model poster",20],
+  ["p_neon","poster","","Neon sign",0,"","rare"],
+  ["o_lava","orn","lava","Lava lamp",25],["o_digits","orn","digits","Digit-span cards",10],["o_goose","orn","🪿","Lorenz's goose",15],["o_asch","orn","asch","Asch's line cards",10],["o_puzzle","orn","📦","Thorndike's puzzle box",15],["o_crystal","orn","💎","Crystal brain",0,"","rare"],
+  ["h_plant","ceil","🪴","Hanging plant",15],["h_mobile","ceil","🪐","Planet mobile",20],["h_neuron","ceil","neuron","Neuron mobile",20],["h_lantern","ceil","🏮","Paper lantern",15],["h_disco","ceil","🪩","Disco ball",0,"","rare"],
+  ["b_shock","big","shock","Milgram's shock generator",30],["b_trophycab","big","trophycab","Trophy cabinet",0,"","badges"],
+  ["d_cloth","bed","cloth","Cloth mother plush",20],
+  ["c_plant","corner","🌿","Potted plant",10],["c_lamp","corner","lamp","Floor lamp",20],["c_goldrat","corner","goldrat","Golden rat statue",0,"","lvl50"]];
+const TOPIC_EMO={"Social Influence":"⚡","Memory":"🧠","Attachment":"👶","Psychopathology":"💭","Approaches":"🔭","Biopsychology":"🧬","RM":"📊","Issues and Debates part I":"⚖️","Relationships":"💞","Schizophrenia":"🌀","Forensic Psychology":"🔍","Exam skills":"✍️"};
+DEN_ITEMS.push(...DEN_EXTRA, ...TOPICS.map((t,i)=>["pt_"+i,"poster","topic","Poster: "+t.name,0,t.key,"mastery"]));
+DEN_SLOTS.splice(3,0,["orn","🏺 Ornament"],["ceil","🪐 Ceiling"]);
+const DEN_RARE=["o_crystal","p_neon","h_disco"];
+const DEN_WP=[["plain","Plain",0],["stripes","Stripes",15],["polka","Polka dots",15],["brick","Brick",25],["library","Library",30],["stars","Starry night",30]];
+const DEN_FL=[["wood","Wood",0],["carpet","Carpet",15],["tiles","Tiles",15],["checker","Checkerboard",20],["lab","Lab floor",20]];
+const DEN_SETS=[
+  {id:"mem", name:"🧠 Memory lab", items:["p_murdock","o_digits","b_cab"]},
+  {id:"att", name:"👶 Attachment nursery", items:["p_strange","d_cloth","o_goose"]},
+  {id:"obey", name:"⚡ Obedience lab", items:["p_milgram","b_shock","o_asch"]},
+  {id:"beh", name:"🔔 Behaviourist lab", items:["c_skinner","s_bell","o_puzzle"]},
+  {id:"bio", name:"🧬 Brain lab", items:["p_sperry","s_brain","h_neuron"]}];
+const DEN_SET_BONUS=50;
+function denBadgeN(){ return BADGES.filter(b=>G.badges[b[0]]).length; }
+function denUnlocked(it){ const u=it[6]; return u==="mastery" ? mastery(it[5]).s===3 : u==="lvl50" ? lvlFor(G.xp)>=50 : u==="badges" ? denBadgeN()>=10 : false; }
+function denLockLabel(it){ const u=it[6]; return u==="advent"?"Advent calendar prize":u==="win"?"win it: 15 right in a row":u==="rare"?"rare: mystery box":u==="mastery"?`get ★★★ in ${(TMAP[it[5]]||{}).name||"this topic"}`:u==="lvl50"?"reach level 50":u==="badges"?"earn 10 badges":u==="fest"?"festival prize":"escape room prize"; }
+function denSetCheck(){ const d=denData(); d.sets=d.sets||{}; for(const s of DEN_SETS){ if(d.sets[s.id]) continue; const all=s.items.every(id=>{ const it=DEN_ITEMS.find(x=>x[0]===id); return it && !!(d.own[id] || denUnlocked(it)); }); if(all && !isTeacher() && !DEMO){ d.sets[s.id]=today(); G.coins=(G.coins||0)+DEN_SET_BONUS; save(); setTimeout(()=>{ confetti(180); sfx("badge"); toast("🏅",`Room set complete: ${s.name}!`,`+${DEN_SET_BONUS} coins. ${petName()} is very impressed.`); },600); } } }
+/* the clock and the weather */
+function denTOD(){ const h=new Date().getHours(); return h>=21||h<6?"night":h<11?"morning":h<15?"day":h<19?"sunset":"evening"; }
+function denWeather(){ const m=new Date().getMonth(), n=dayNum(today()), r=(((n*9301+49297)%233280)+233280)%233280/233280; if((m===11||m<=1) && r<.4) return "snow"; if(r>.76) return "rain"; return ""; }
+function denMessy(){ const td=(G.hist||{})[today()]||0; if(td>=10) return false; const a=petDaysAway(); return a>=2 || petMood()==="missed"; }
+/* picture posters, drawn in SVG (66 x 78 inside the frame) */
+function denPosterSVG(it){ const id=it[0], cap=(t,c="#3A2410")=>`<text x="33" y="73" text-anchor="middle" font-size="7.4" font-weight="900" fill="${c}" font-family="system-ui,sans-serif">${t}</text>`;
+  const w=(inner,bg="#FFFDF6")=>`<svg viewBox="0 0 66 78" aria-hidden="true"><rect width="66" height="78" fill="${bg}"/>${inner}</svg>`;
+  if(id==="p_fount") return w(`<ellipse cx="33" cy="56" rx="22" ry="5" fill="#4FA3D9"/><rect x="11" y="54" width="44" height="8" rx="3" fill="#B0BEC5"/><rect x="29" y="30" width="8" height="24" fill="#CFD8DC"/><ellipse cx="33" cy="30" rx="12" ry="3.5" fill="#B0BEC5"/><path d="M33 26 Q22 6 12 30 M33 26 Q44 6 54 30 M33 26 L33 10" stroke="#4FA3D9" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="33" cy="9" r="2" fill="#4FA3D9"/>`+cap("FOUNT OF WISDOM"));
+  if(id==="p_milgram") return w(`<rect x="7" y="14" width="52" height="34" rx="3" fill="#78909C"/><rect x="11" y="18" width="44" height="8" rx="1" fill="#263238"/><text x="33" y="24.5" text-anchor="middle" font-size="5.5" fill="#FFEB3B" font-family="monospace">15V ··· 450V</text>${[0,1,2,3,4,5,6].map(i=>`<rect x="${12+i*6}" y="31" width="3.6" height="7" rx="1" fill="${i>4?"#E53935":"#ECEFF1"}"/>`).join("")}<circle cx="49" cy="43" r="3" fill="#E53935"/><path d="M30 2 L24 12 L30 12 L26 20 L36 9 L30 9 L34 2Z" fill="#FFC107"/>`+cap("MILGRAM 1963"));
+  if(id==="p_hm") return w(`<path d="M14 40 C8 22 24 8 36 12 C50 8 60 22 54 36 C58 48 44 56 34 52 C24 58 10 52 14 40Z" fill="#F8BBD0" stroke="#C2185B" stroke-width="1.5"/><path d="M22 26 C28 22 30 30 36 26 M40 20 C44 26 48 24 50 30 M24 40 C30 36 34 44 42 40" stroke="#C2185B" stroke-width="1.2" fill="none"/><path d="M32 42 C36 38 42 40 41 46 C40 50 35 49 36 46" stroke="#1E88E5" stroke-width="3.2" fill="none" stroke-linecap="round"/>`+cap("H.M. MEMORY"));
+  if(id==="p_harlow") return w(`<svg x="4" y="8" width="28" height="54" viewBox="0 0 60 90">${HARLOW_WIRE.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><svg x="34" y="8" width="28" height="54" viewBox="0 0 60 90">${HARLOW_CLOTH.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`+cap("HARLOW 1958"));
+  if(id==="p_sperry") return w(`<path d="M31 12 C16 10 8 24 10 38 C12 52 22 58 31 56Z" fill="#81D4FA" stroke="#0277BD" stroke-width="1.4"/><path d="M35 12 C50 10 58 24 56 38 C54 52 44 58 35 56Z" fill="#FFAB91" stroke="#D84315" stroke-width="1.4"/><text x="20" y="38" text-anchor="middle" font-size="11" font-weight="900" fill="#01579B" font-family="system-ui">L</text><text x="46" y="38" text-anchor="middle" font-size="11" font-weight="900" fill="#BF360C" font-family="system-ui">R</text>`+cap("SPERRY 1968"));
+  if(id==="p_stats") return w(`<line x1="6" y1="56" x2="60" y2="56" stroke="#5D4037" stroke-width="1.4"/><path d="M6 56 C20 56 22 14 33 14 C44 14 46 56 60 56" fill="#C5CAE9" stroke="#3949AB" stroke-width="1.6"/><path d="M50 56 C52 52 53 48 54 46 C56 52 58 56 60 56Z" fill="#E53935"/><text x="33" y="9" text-anchor="middle" font-size="7" font-weight="900" fill="#3949AB" font-family="system-ui">p ≤ 0.05</text>`+cap("SIGNIFICANT!"));
+  if(id==="p_murdock") return w(`<path d="M8 8 V56 H60" stroke="#5D4037" stroke-width="1.4" fill="none"/><path d="M10 14 C16 30 20 44 30 46 C40 47 46 44 50 34 C54 24 56 16 58 12" stroke="#1E88E5" stroke-width="2.4" fill="none"/><text x="14" y="64" font-size="5" fill="#5D4037" font-family="system-ui">first</text><text x="48" y="64" font-size="5" fill="#5D4037" font-family="system-ui">last</text>`+cap("MURDOCK 1962"));
+  if(id==="p_strange") return w(`<rect x="0" y="48" width="66" height="22" fill="#E6D3B3"/><rect x="44" y="12" width="16" height="36" fill="#8D6E63"/><circle cx="56" cy="31" r="1.4" fill="#FFD54F"/><circle cx="20" cy="22" r="6" fill="#FFCC80"/><rect x="14" y="28" width="12" height="20" rx="4" fill="#7E57C2"/><circle cx="34" cy="40" r="4" fill="#FFCC80"/><rect x="30" y="44" width="8" height="8" rx="3" fill="#4FC3F7"/><text x="34" y="34" text-anchor="middle" font-size="7" font-family="system-ui">?</text>`+cap("STRANGE SITUATION"));
+  if(id==="p_bobo") return w(`<ellipse cx="33" cy="52" rx="16" ry="9" fill="#C62828"/><path d="M19 50 C17 30 24 18 33 18 C42 18 49 30 47 50Z" fill="#E53935"/><path d="M22 40 C26 44 40 44 44 40" stroke="#fff" stroke-width="3" fill="none"/><circle cx="33" cy="22" r="9" fill="#FFF3E0"/><circle cx="30" cy="21" r="1.3"/><circle cx="36" cy="21" r="1.3"/><circle cx="33" cy="24" r="2" fill="#E53935"/><path d="M28 13 L33 4 L38 13Z" fill="#1E88E5"/>`+cap("BANDURA 1961"));
+  if(id==="p_asch") return w(`<line x1="14" y1="14" x2="14" y2="50" stroke="#263238" stroke-width="3"/><line x1="36" y1="22" x2="36" y2="50" stroke="#263238" stroke-width="3"/><line x1="46" y1="14" x2="46" y2="50" stroke="#2E7D32" stroke-width="3"/><line x1="56" y1="30" x2="56" y2="50" stroke="#263238" stroke-width="3"/><text x="36" y="59" text-anchor="middle" font-size="6" font-family="system-ui">A</text><text x="46" y="59" text-anchor="middle" font-size="6" font-family="system-ui">B</text><text x="56" y="59" text-anchor="middle" font-size="6" font-family="system-ui">C</text>`+cap("ASCH 1951"));
+  if(id==="p_msm") return w(`${[["SR",8],["STM",28],["LTM",48]].map(([t,y])=>`<rect x="14" y="${y}" width="38" height="12" rx="3" fill="#BBDEFB" stroke="#1565C0"/><text x="33" y="${y+8.5}" text-anchor="middle" font-size="7" font-weight="800" fill="#0D47A1" font-family="system-ui">${t}</text>`).join("")}<path d="M33 20 V27 M33 40 V47" stroke="#1565C0" stroke-width="1.6"/><path d="M30 24 L33 27 L36 24 M30 44 L33 47 L36 44" stroke="#1565C0" stroke-width="1.6" fill="none"/>`+cap("MULTI-STORE"));
+  if(id==="p_neon") return w(`<text x="33" y="34" text-anchor="middle" font-size="15" font-weight="900" fill="none" stroke="#FF4FD8" stroke-width="1.3" font-family="system-ui" class="neon">PSYCH</text><text x="33" y="54" text-anchor="middle" font-size="12" fill="#40E0FF" font-family="system-ui" class="neon">♥ ✦ 🧠</text>`,"#140A2B");
+  if(it[2]==="topic"){ const t=TMAP[it[5]]||{c:"#888",name:""}; return w(`<rect x="3" y="3" width="60" height="72" rx="3" fill="${t.c}"/><circle cx="33" cy="30" r="17" fill="rgba(255,255,255,.92)"/><text x="33" y="37" text-anchor="middle" font-size="19">${TOPIC_EMO[it[5]]||"⭐"}</text><text x="33" y="58" text-anchor="middle" font-size="6.6" font-weight="900" fill="#fff" font-family="system-ui">${esc(t.name.split(" ")[0].toUpperCase())}</text><text x="33" y="69" text-anchor="middle" font-size="8" fill="#FFD54A">★★★</text>`,"#FFD54A"); }
+  return w(`<text x="33" y="44" text-anchor="middle" font-size="9" font-weight="900" fill="#3A2410" font-family="system-ui">${esc(it[3])}</text>`); }
+/* drawn items */
+function denItemHTML(it, cls){ const a=`class="${cls}" data-item="${it[0]}"`, k=it[2];
+  if(k==="lava") return `<span ${a}><i class="lava"><i class="lcap"></i><i class="glass"><b></b><b></b><b></b></i><i class="lbase"></i></i></span>`;
+  if(k==="digits") return `<span ${a}><i class="cards">7 3 9</i></span>`;
+  if(k==="asch") return `<span ${a}><svg viewBox="0 0 30 20" width="30" height="20"><rect width="30" height="20" rx="2" fill="#fff" stroke="#999"/><path d="M5 4V16M15 8V16M20 4V16M25 10V16" stroke="#333" stroke-width="1.6"/></svg></span>`;
+  if(k==="neuron") return `<span ${a}><svg viewBox="0 0 40 26" width="40" height="26"><path d="M4 13H30M30 13l6-6M30 13l6 6M4 13L0 7M4 13L0 19" stroke="#AB47BC" stroke-width="2" fill="none"/><circle cx="8" cy="13" r="5" fill="#CE93D8" stroke="#8E24AA"/>${[14,19,24].map(x=>`<rect x="${x}" y="10.5" width="3.5" height="5" rx="1.5" fill="#FFF59D"/>`).join("")}</svg></span>`;
+  if(k==="shock") return `<span ${a}><svg viewBox="0 0 64 44" width="64" height="44"><rect x="2" y="6" width="60" height="34" rx="3" fill="#78909C"/><rect x="6" y="10" width="52" height="8" fill="#263238"/><text x="32" y="16.5" text-anchor="middle" font-size="5.5" fill="#FFEB3B" font-family="monospace">15V → 450V</text>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${7+i*6.4}" y="23" width="4" height="8" rx="1" fill="${i>5?"#E53935":"#ECEFF1"}"/>`).join("")}<rect x="8" y="40" width="5" height="4" fill="#455A64"/><rect x="51" y="40" width="5" height="4" fill="#455A64"/></svg></span>`;
+  if(k==="trophycab"){ const got=BADGES.filter(b=>G.badges[b[0]]).slice(-9).map(b=>b[1]); return `<span ${a}><i class="cab">${Array.from({length:9},(_,i)=>`<b>${got[i]||""}</b>`).join("")}</i></span>`; }
+  if(k==="cloth") return `<span ${a}><svg viewBox="0 0 60 90" width="40" height="60">${HARLOW_CLOTH.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg></span>`;
+  if(k==="lamp") return `<span ${a}><i class="lampshade"></i><i class="lamppole"></i></span>`;
+  if(k==="goldrat") return `<span ${a}><b class="gold">🐀</b><i class="plinth"></i></span>`;
+  return `<span ${a}>${k}</span>`; }
+const DEN_FACT={
+  w_wheel:"Exercise helps your brain too: a quick walk before revising can boost focus.",
+  p_fount:"The Fount of Knowledge and Wisdom: drink deep, and revise little and often.",
+  p_milgram:"Milgram, 1963: 65% of participants went all the way to 450 volts.",
+  p_hm:"H.M. couldn't form new long-term memories after surgery removed parts of his hippocampi.",
+  p_harlow:"Harlow, 1958: baby monkeys clung to the soft cloth mother, even when the wire one gave milk.",
+  p_sperry:"Sperry, 1968: split-brain patients could name objects shown to the right visual field, but not the left.",
+  p_stats:"p ≤ 0.05 means a 5% or less probability that the results are due to chance.",
+  p_murdock:"Murdock, 1962: we recall the first words (primacy) and the last words (recency) of a list best.",
+  p_strange:"Ainsworth's Strange Situation uses separations and reunions to measure attachment type.",
+  p_bobo:"Bandura, 1961: children copied aggression they watched an adult show to a Bobo doll.",
+  p_asch:"Asch: on the critical trials, participants went along with the wrong answer about 37% of the time.",
+  p_msm:"Multi-store model (Atkinson and Shiffrin, 1968): sensory register → STM → LTM.",
+  p_neon:"A rare neon sign! Only the luckiest mystery boxes have one.",
+  x_stock:"Christmas stockings, hung up and waiting.",
+  s_books:"Bartlett, 1932: people changed the War of the Ghosts story to fit their own schemas.",
+  s_bell:"Pavlov: dogs learned to salivate at the sound of a bell. That's classical conditioning.",
+  s_hour:"Spacing beats cramming: little and often helps memories last.",
+  s_brain:"The hippocampus helps form new memories, and the amygdala is involved in fear.",
+  s_lab:"Lab experiments give high control, but can be low in ecological validity.",
+  b_cab:"Organised storage makes recall easier, in filing cabinets and in long-term memory.",
+  b_tv:"Bandura's research suggests children can imitate aggression they watch.",
+  b_guitar:"Procedural memory: once you've learned to play, you don't think about each chord.",
+  b_desk:"Retrieval practice (testing yourself) beats rereading your notes.",
+  b_couch:"Freud's patients lay on a couch and said whatever came to mind: free association.",
+  x_fire:"Toasty! Feeling calm and comfortable helps you concentrate.",
+  d_bean:"Short breaks help: try 25 minutes of revision, then 5 minutes off.", d_bean2:"Short breaks help: try 25 minutes of revision, then 5 minutes off.",
+  d_chair:"Take a seat: short breaks help you stay focused.",
+  d_bobo:"Bandura, 1961: children who saw an adult hit Bobo were more likely to copy it.",
+  d_bed:"Sleep helps consolidate new memories, so get an early night before a mock.",
+  d_cloth:"Harlow: contact comfort mattered more to the baby monkeys than food.",
+  x_plush:"A cuddly reindeer: perfect for a festive break.",
+  c_cactus:"Ouch! Positive punishment: adding something unpleasant makes a behaviour less likely.",
+  c_candle:"Slow breathing helps you relax: that's your parasympathetic nervous system at work.",
+  c_globe:"Van IJzendoorn and Kroonenberg (1988) compared attachment types across 8 countries.",
+  c_tree:"Festive! The den follows the festivals through the year.", x_bigtree:"Festive! The den follows the festivals through the year.",
+  c_trophy:"Positive reinforcement: rewards make a behaviour more likely to happen again.",
+  c_skinner:"Skinner: rewards on a variable ratio schedule make behaviour very hard to extinguish.",
+  c_plant:"A bit of green makes a room feel calmer.",
+  c_lamp:"Good light helps you stay alert while you revise.",
+  c_goldrat:"Level 50! A golden statue for a true legend.",
+  x_snowman:"Brrr! A snowman has popped in.", x_cookies:"Milk and cookies: a well-earned revision snack.", x_globe:"Shake it and watch the snow fall.",
+  f_lanterns:"Lanterns light up homes during Ramadan.", f_diyas:"Diyas are little oil lamps lit for Diwali, the festival of lights.", f_menorah:"A candle is lit on the menorah each night of Hanukkah, eight nights in all.", f_basket:"An Easter egg basket. How many can you count?",
+  o_lava:"Lava lamps heat wax so it rises, then it cools and sinks again.",
+  o_digits:"Digit span: Jacobs (1887) found people recalled about 9 digits. Miller (1956) said 7 ± 2 items.",
+  o_goose:"Lorenz: goslings imprinted on the first moving thing they saw, and that was him!",
+  o_asch:"Which line matches? Easy, until everyone else gives the wrong answer.",
+  o_puzzle:"Thorndike's cats escaped the puzzle box faster each time: the law of effect.",
+  o_crystal:"A rare crystal brain! The human brain has around 86 billion neurons.",
+  h_plant:"Growing a little every day, just like your knowledge.",
+  h_mobile:"A planet mobile, slowly turning.",
+  h_neuron:"Neurons pass signals across synapses using neurotransmitters.",
+  h_lantern:"A paper lantern: soft light for evening revision.",
+  h_disco:"A rare disco ball! Dopamine is linked to reward and pleasure.",
+  b_shock:"Milgram's 'shock generator' went up to 450 volts. No real shocks were ever given.",
+  r_red:"A cosy rug.", r_blue:"A cosy rug.", r_green:"A cosy rug.", r_rainbow:"A rainbow rug. Lovely!"};
+function denFact(id){ if(id==="b_trophycab") return `Your trophy cabinet: ${denBadgeN()} badge${denBadgeN()===1?"":"s"} earned so far.`;
+  if(/^pt_/.test(id)){ const t=TOPICS[+id.slice(3)]; return t?`${t.name}: mastered ★★★! Keep it topped up to stay a master.`:""; }
+  return DEN_FACT[id]||""; }
+function denTip(el, txt){ const den=el.closest(".den"); if(!den||!txt) return; den.querySelectorAll(".den-tip").forEach(x=>x.remove());
+  const r=el.getBoundingClientRect(), dr=den.getBoundingClientRect(), t=document.createElement("span"); t.className="den-tip"; t.textContent=txt; den.appendChild(t);
+  const cx=r.left-dr.left+r.width/2, w=t.offsetWidth; t.style.left=Math.max(6,Math.min(dr.width-w-6,cx-w/2))+"px"; t.style.top=Math.max(6,r.top-dr.top-t.offsetHeight-6)+"px";
+  if(r.top-dr.top-t.offsetHeight-6<6) t.style.top=(r.bottom-dr.top+6)+"px"; setTimeout(()=>t.remove(),5200); }
+/* visitors from famous studies */
+const DEN_VISITORS=[["🐦","pigeon","Skinner taught pigeons like me to play ping-pong!"],["🪿","goose","Lorenz's goslings followed him everywhere: imprinting!"],["🐕","dog","Ding! That bell makes me drool. Classical conditioning!"],["🐈","cat","Thorndike's puzzle box? I escape faster every time."],["🐒","monkey","Harlow's monkeys chose the cloth mum for comfort."],["🐬","dolphin","Herman's dolphins understood sentences made of gestures!"],["🐀","rat","Tolman's rats learned the maze without rewards: cognitive maps!"]];
+let denVisitT=null;
+function denVisit(){ clearTimeout(denVisitT); const den=document.querySelector(".den"); if(!den || !den.offsetParent || denTOD()==="night" || den.classList.contains("den-water")) return;
+  const pool=DEN_VISITORS.filter(v=>v[1]!==petType()), v=pool[Math.floor(Math.random()*pool.length)], el=document.createElement("span");
+  el.className="den-visitor"; el.innerHTML=`<b>${v[0]}</b>`; den.appendChild(el);
+  setTimeout(()=>{ if(!el.isConnected) return; const b=document.createElement("span"); b.className="den-bub r"; b.textContent=v[2]; el.appendChild(b); },2600);
+  setTimeout(()=>el.remove(),9800); }
+function denVisitLater(){ clearTimeout(denVisitT); denVisitT=setTimeout(denVisit, 14000+Math.random()*16000); }
+/* 📸 snapshot: made on this device with html2canvas, then saved or shared */
+let h2cP=null;
+function denSnap(){ const den=document.querySelector(".den"); if(!den) return; den.querySelectorAll(".den-tip,.den-bub").forEach(x=>x.remove());
+  h2cP=h2cP||new Promise((ok,no)=>{ if(window.html2canvas) return ok(); const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload=()=>ok(); s.onerror=()=>{ h2cP=null; no(); }; document.head.appendChild(s); });
+  toast("📸","Taking a snapshot…","");
+  h2cP.then(()=>html2canvas(den,{backgroundColor:null,scale:2,logging:false})).then(cv=>{
+    const x=cv.getContext("2d"); x.font="bold 22px system-ui"; x.fillStyle="rgba(255,255,255,.85)"; const lab=`${petName()}'s den`; const w=x.measureText(lab).width; x.fillRect(12,cv.height-44,w+20,32); x.fillStyle="#222"; x.fillText(lab,22,cv.height-21);
+    cv.toBlob(b=>{ if(!b) return; const f=new File([b],"my-den.png",{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:lab}).catch(()=>{});
+      else { const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="my-den.png"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
+      toast("📸","Snapshot saved!","It's made on your device: nothing is uploaded."); track("Den snapshot",""); },"image/png"); })
+  .catch(()=>toast("📸","Couldn't take a snapshot","You need to be online the first time. Try again in a moment.")); }
 /* ===== 🎡 exercise wheel: the pet runs while you're actively revising; 20 minutes in a row = 5 minutes of double XP on flashcards ===== */
 const WHEEL_RUN=20*60, WHEEL_BOOST=5*60000, WHEEL_IDLE=120000, WHEEL_BREAK=180000;
 let wheelLastAns=0;
@@ -6009,9 +6252,8 @@ const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|priso
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
 function qSpooky(rng){ const p=spookyPool(), q=qFromCard(p[Math.floor(rng()*p.length)],rng); q.tname="🎃 Spooky Studies · "+q.tname; return q; }
 function modeVis(k){ const m=MODES[k]; if(!m) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; return true; }
-let denOpen=false;
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
-const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO);
+const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO || denUnlocked(it));
 function denLook(slot){ const d=denData(), it=DEN_ITEMS.find(x=>x[0]===d.slots[slot]); return it && denOwned(it) ? it : null; }
 /* the den window follows the festivals (same dates as the festival themes), otherwise the season */
 const DEN_FEST_VIEW={holi:["","🌈"], christmas:["","🎄",1], ramadan:["night","🌙"], eidfitr:["night","🌙✨"], eidadha:["night","🌙✨"], diwali:["night","🪔"], hanukkah:["night","🕎"], lunarny:["","🏮"], easter:["","🐣"], vaisakhi:["","🌾"], halloween:["night","🎃"]};
@@ -6030,7 +6272,7 @@ const DEN_FEST_DECO={
   holi:{hang:["#E53935","#FB8C00","#FDD835","#43A047","#1E88E5","#8E24AA"], sill:"🎨", floor:[], extra:"rainbow"},
   vaisakhi:{hang:"🌼", sill:"🌻", floor:["🌾"]},
   halloween:{hang:"🦇", sill:"🕯️", floor:["🎃","🎃"], extra:"cobweb"}};
-function denDeco(){ const id=(typeof nyWindow==="function" && nyWindow()) ? "newyear" : (festActive().find(x=>DEN_FEST_DECO[x.id])||{}).id; const d=DEN_FEST_DECO[id]; if(!d) return "";
+function denDeco(v){ const id=(typeof nyWindow==="function" && nyWindow()) ? "newyear" : (festActive().find(x=>DEN_FEST_DECO[x.id])||{}).id; const d=DEN_FEST_DECO[id]; if(!d) return "";
   const sag=t=>((1-t)*(1-t)*3+2*t*(1-t)*40+t*t*3)*46/30, N=Array.isArray(d.hang)?13:d.hang==="lights"?15:7;
   const pts=Array.from({length:N},(_,i)=>{ const t=N===7?0.08+i*0.14:0.04+i*(0.92/(N-1)); return [t, sag(t)]; });
   let hang=`<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 3 Q50 40 100 3" fill="none" stroke="#7A5230" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
@@ -6039,33 +6281,47 @@ function denDeco(){ const id=(typeof nyWindow==="function" && nyWindow()) ? "new
   else hang+=pts.map(([t,y],i)=>`<span style="left:${(t*100).toFixed(1)}%;top:${(y-2).toFixed(1)}px;animation-delay:${(i*0.25).toFixed(2)}s">${d.hang}</span>`).join("");
   const floor=d.floor.map((e,i)=>`<span class="den-fdeco" style="left:${[56,64,48][i]||56}%">${e}</span>`).join("");
   const extra=d.extra==="cobweb"?`<span class="den-web">🕸️</span>`:d.extra==="rainbow"?`<span class="den-rainbow">🌈</span>`:d.extra==="sparkle"?`<i class="den-sparkle"></i>`:"";
-  return `<div class="den-garland" aria-hidden="true">${hang}</div><span class="den-sill" aria-hidden="true">${d.sill}</span>${floor}${extra}`; }
-function denWinView(){ if(typeof nyWindow==="function" && nyWindow()) return {cls:"night", html:`<span class="den-wv den-fw">🎆</span>`, fest:1};
-  const f=festActive().find(x=>DEN_FEST_VIEW[x.id]); if(f){ const v=DEN_FEST_VIEW[f.id]; return {cls:v[0], html:(v[2]?`<i class="den-snow"></i>`:"")+`<span class="den-wv">${v[1]}</span>`, fest:1}; }
-  const m=new Date().getMonth(); return m===11||m<=1 ? {cls:"", html:`<i class="den-snow"></i>`} : m===9 ? {cls:"night", html:`<span class="den-wv">🎃</span>`} : m>=2&&m<=4 ? {cls:"", html:`<span class="den-wv">🌸</span>`} : {cls:"", html:`<span class="den-wv">☀️</span>`}; }
-function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"), shelf=denLook("shelf"), big=denLook("big"), bed=denLook("bed"), rug=denLook("rug"), corner=denLook("corner"), coins=G.coins||0;
+  return `<div class="den-garland" aria-hidden="true">${hang}</div>${v&&v.html.includes(d.sill)?"":`<span class="den-sill" aria-hidden="true">${d.sill}</span>`}${floor}${extra}`; }
+function denWinView(){ if(typeof nyWindow==="function" && nyWindow()) return {html:`<span class="den-wv den-fw">🎆</span>`, fest:1};
+  const f=festActive().find(x=>DEN_FEST_VIEW[x.id]); if(f){ const v=DEN_FEST_VIEW[f.id]; return {html:`<span class="den-wv">${v[1]}</span>`, fest:1, snow:!!v[2]}; }
+  const m=new Date().getMonth(); return m===9 ? {html:`<span class="den-wv">🎃</span>`} : m>=2&&m<=4 ? {html:`<span class="den-wv sm">🌸</span>`} : {html:""}; }
+function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=petMood(), messy=denMessy(), coins=G.coins||0; denSetCheck();
+  const L=s=>denLook(s), poster=L("poster"), shelf=L("shelf"), big=L("big"), bed=L("bed"), rug=L("rug"), corner=L("corner"), orn=L("orn"), ceil=L("ceil");
+  const water=["dolphin","squid"].includes(petType()), v=denWinView(), wx=v.snow?"snow":denWeather(), wp=d.wp||"plain", fl=d.fl||"wood";
   const rugBg=rug ? (rug[2]==="rainbow" ? "linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#43A047,#1E88E5,#8E24AA)" : rug[2]) : "";
-  return `<div class="box den-box"><button class="linkbtn" id="denBack" style="font-size:14px">← Back to ${esc(petName())}</button><h3 style="margin:4px 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
-    <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate your pet's room.</p>
+  const books=TOPICS.map(t=>({t, s:mastery(t.key).s})).filter(x=>x.s>0);
+  const sky=night||tod==="evening" ? `<i class="den-moon"></i>` : `<i class="den-sun ${tod}"></i>`;
+  const glows=[corner&&corner[2]==="lamp"?`<i class="den-glow" style="right:-22px;bottom:34%"></i>`:"", orn&&orn[2]==="lava"?`<i class="den-glow lava-g" style="left:calc(8% - 14px);top:36%"></i>`:"", big&&big[2]==="fireplace"?`<i class="den-glow fire-g" style="left:-10px;bottom:4%"></i>`:""].join("");
+  return `<div class="box den-box"><h3 style="margin:0 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">🪙 ${coins}</span></h3>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate. Tap anything in the room to find out about it.</p>
+    ${messy?`<p class="den-note">🧹 It's got a bit messy in here. Answer 10 questions today to tidy up.</p>`:night?`<p class="den-note">🌙 It's night-time, so ${esc(petName())} is having a snooze.</p>`:""}
     ${wheelOwned()?`<p class="den-wheel-info">🎡 <b>Wheel:</b> ${esc(petName())} runs while you're revising. ${Math.floor((G.wheelRun||0)/60)} of 20 minutes in a row so far${Date.now()<(G.wheelBoost||0)?" · ⚡ double XP on flashcards right now!":"; at 20 you get 5 minutes of double XP on flashcards."}</p>`:""}
-    <div class="den ${["dolphin","squid"].includes(petType())?"den-water":""}" style="--wall:${d.wall}">
-      <div class="den-wall"></div><div class="den-floor"></div>${petType()==="monkey"?`<div class="den-mum den-wire" title="Wire mother">${HARLOW_WIRE}</div><div class="den-mum den-cloth" title="Cloth mother">${HARLOW_CLOTH}</div>`:""}${["dolphin","squid"].includes(petType())?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
-      ${(()=>{ const v=denWinView(); return `<div class="den-win ${v.cls} ${v.fest?"fest":""}">${v.html}</div>`; })()}${denDeco()}
-      ${poster?(poster[0]==="x_stock"?`<div class="den-stock">🧦🧦🧦</div>`:`<div class="den-poster">${esc(poster[2]).replace(/\n/g,"<br>")}</div>`):`<div class="den-poster empty">poster</div>`}
-      <div class="den-shelf"><i></i>${shelf?`<span>${shelf[2]}</span>`:""}</div>
-      ${rug?`<div class="den-rug" style="background:${rugBg}"></div>`:""}
-      ${big?(big[2]==="fireplace"?`<div class="den-fire"><i></i><span>🔥</span></div>`:`<span class="den-big">${big[2]}</span>`):""}${bed?(/^beanbag/.test(bed[2])?`<span class="den-bean ${bed[2]==="beanbag2"?"orange":""}"></span>`:`<span class="den-bed">${bed[2]}</span>`):""}${corner?(corner[2]==="skinner"?`<div class="den-skinner" title="Skinner's food dispenser"><i class="sk-hopper"></i><i class="sk-light"></i><button class="sk-lever" aria-label="Press the lever"></button><i class="sk-chute"></i><i class="sk-tray"></i></div>`:`<span class="den-corner ${corner[0]==="x_bigtree"?"giant":""}">${corner[2]}</span>`):""}
-      ${wheelOwned()?`<div class="den-wheel ${wheelRunning()?"on":""}" title="Exercise wheel"><i class="den-wheel-rim"></i><i class="den-wheel-stand"></i><div class="den-wheel-pet">${petSVG(petStage(),"happy",64)}</div></div>`:""}
-      <div class="den-pet ${mood==="sleepy"||mood==="asleep"?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),mood,120)}</div>
+    <div class="den wp-${wp} fl-${fl} tod-${tod} ${water?"den-water":""} ${messy?"messy":""}" style="--wall:${d.wall}">
+      <div class="den-wall"></div><div class="den-floor"></div>${petType()==="monkey"?`<div class="den-mum den-wire" title="Wire mother">${HARLOW_WIRE}</div><div class="den-mum den-cloth" title="Cloth mother">${HARLOW_CLOTH}</div>`:""}${water?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
+      <div class="den-win tod-${tod} ${night?"night":""} ${v.fest?"fest":""}">${sky}${wx?`<i class="den-${wx}"></i>`:""}${v.html}</div>${denDeco(v)}
+      ${poster?(poster[0]==="x_stock"?`<div class="den-stock" data-item="x_stock">🧦🧦🧦</div>`:`<div class="den-poster ${poster[0]==="p_neon"?"neon":""}" data-item="${poster[0]}">${denPosterSVG(poster)}</div>`):""}
+      ${books.length||shelf?`<div class="den-shelf">${books.map(x=>`<button class="den-book" data-book="${esc(x.t.key)}" style="--c:${x.t.c};height:${12+x.s*5}px" aria-label="${esc(x.t.name)} book: ${x.s} star${x.s===1?"":"s"}"></button>`).join("")}<i></i>${shelf?`<span class="${books.length?"side":""}" data-item="${shelf[0]}">${shelf[2]}</span>`:""}</div>`:""}
+      ${orn?`<div class="den-ornshelf"><i></i>${denItemHTML(orn,"den-orn")}</div>`:""}
+      ${ceil?`<div class="den-ceilwrap"><i class="den-string"></i>${denItemHTML(ceil,"den-ceil"+(ceil[0]==="h_disco"?" disco":""))}</div>`:""}
+      ${rug?`<div class="den-rug" style="background:${rugBg}" data-item="${rug[0]}"></div>`:""}
+      ${big?(big[2]==="fireplace"?`<div class="den-fire" data-item="x_fire"><i></i><span>🔥</span></div>`:/^(shock|trophycab)$/.test(big[2])?denItemHTML(big,"den-big drawn"):`<span class="den-big" data-item="${big[0]}">${big[2]}</span>`):""}${bed?(/^beanbag/.test(bed[2])?`<span class="den-bean ${bed[2]==="beanbag2"?"orange":""}" data-item="${bed[0]}"></span>`:bed[2]==="cloth"?denItemHTML(bed,"den-bed drawn"):`<span class="den-bed" data-item="${bed[0]}">${bed[2]}</span>`):""}${corner?(corner[2]==="skinner"?`<div class="den-skinner" title="Skinner's food dispenser" data-item="c_skinner"><i class="sk-hopper"></i><i class="sk-light"></i><button class="sk-lever" aria-label="Press the lever"></button><i class="sk-chute"></i><i class="sk-tray"></i></div>`:/^(lamp|goldrat)$/.test(corner[2])?denItemHTML(corner,"den-corner drawn "+corner[2]):`<span class="den-corner ${corner[0]==="x_bigtree"?"giant":""}" data-item="${corner[0]}">${corner[2]}</span>`):""}
+      ${wheelOwned()?`<div class="den-wheel ${wheelRunning()?"on":""}" title="Exercise wheel" data-item="w_wheel"><i class="den-wheel-rim"></i><i class="den-wheel-stand"></i><div class="den-wheel-pet">${petSVG(petStage(),"happy",64)}</div></div>`:""}
+      ${messy?`<span class="den-mess web l">🕸️</span><span class="den-mess web r">🕸️</span><span class="den-mess" style="left:28%;bottom:5%">📄</span><span class="den-mess" style="left:47%;bottom:2%;rotate:30deg">🧦</span><span class="den-mess" style="left:70%;bottom:9%;rotate:-20deg">📄</span>`:""}
+      <i class="den-dim"></i>${glows}
+      <div class="den-pet ${mood==="sleepy"||mood==="asleep"||night?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),night?"asleep":mood,120)}</div>
     </div>
+    <div class="den-tools"><button class="btn ghost" id="denSnap" type="button">📸 Snapshot</button></div>
     <details class="den-shop"><summary>🛠️ Decorate</summary>
-      <div class="den-row"><b>🎨 Wall</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
-      ${DEN_SLOTS.map(([sl,lab])=>`<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${DEN_ITEMS.filter(x=>x[1]===sl).map(it=>{ const own=denOwned(it), on=d.slots[sl]===it[0], icon=it[0]==="x_stock"?"🧦":it[2]==="skinner"?"🐀":it[2]==="fireplace"?"🔥":sl==="wheel"?"🎡":sl==="poster"?"🖼️":sl==="rug"?"🟫":it[2]==="beanbag"?"🟣":it[2]==="beanbag2"?"🟠":it[2];
-        return own ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${on}">${icon} ${esc(it[3])}</button>`
-          : it[4] ? `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`
-          : it[6] ? `<button class="petbtn" disabled>${icon} ${esc(it[3])} 🔒 <small>${it[6]==="advent"?"Advent calendar prize":it[6]==="win"?"win it: 15 right in a row":"festival prize"}</small></button>`
-          : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
+      <div class="den-row"><b>🎨 Wall colour</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
+      <div class="den-row"><b>🧱 Wallpaper</b>${DEN_WP.map(([id,n,c])=>{ const own=!c||d.own["wp_"+id]||isTeacher()||DEMO; return own?`<button class="petbtn" data-denwp="${id}" aria-pressed="${wp===id}">${esc(n)}</button>`:`<button class="petbtn den-buy" data-denbuyx="wp|${id}|${c}" ${coins<c?"disabled":""}>${esc(n)} · 🪙${c}</button>`; }).join("")}</div>
+      <div class="den-row"><b>🪵 Floor</b>${DEN_FL.map(([id,n,c])=>{ const own=!c||d.own["fl_"+id]||isTeacher()||DEMO; return own?`<button class="petbtn" data-denfl="${id}" aria-pressed="${fl===id}">${esc(n)}</button>`:`<button class="petbtn den-buy" data-denbuyx="fl|${id}|${c}" ${coins<c?"disabled":""}>${esc(n)} · 🪙${c}</button>`; }).join("")}</div>
+      ${DEN_SLOTS.map(([sl,lab])=>{ const its=DEN_ITEMS.filter(x=>x[1]===sl), avail=its.filter(it=>denOwned(it)||it[4]), locked=its.filter(it=>!denOwned(it)&&!it[4]), lockT=locked.filter(it=>it[2]==="topic"), lockO=locked.filter(it=>it[2]!=="topic");
+        const btn=it=>{ const icon=denIcon(it); return denOwned(it) ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${d.slots[sl]===it[0]}">${icon} ${esc(it[3])}</button>` : `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 🪙${it[4]}</button>`; };
+        return `<div class="den-row"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${avail.map(btn).join("")}${locked.length?`<details class="den-locked"><summary>🔒 ${locked.length} more to unlock</summary><ul>${lockO.map(it=>`<li>${denIcon(it)} <b>${esc(it[3])}</b>: ${esc(it[6]?denLockLabel(it):"escape the "+(((ESC_ROOMS.find(r=>r.id===it[5])||{}).name)||"")+" room")}</li>`).join("")}${lockT.length?`<li>🖼️ <b>${lockT.length} topic poster${lockT.length===1?"":"s"}</b>: get ★★★ in a topic to win its poster</li>`:""}</ul></details>`:""}</div>`; }).join("")}
+      <div class="den-row den-sets"><b>🏅 Room sets</b><span class="muted" style="font-size:13px;flex-basis:100%">Collect every item in a set for 🪙${DEN_SET_BONUS}.</span>${DEN_SETS.map(s=>{ const have=s.items.filter(id=>{ const it=DEN_ITEMS.find(x=>x[0]===id); return it&&denOwned(it); }).length, done=(d.sets||{})[s.id]||have===s.items.length;
+        return `<span class="den-set ${done?"done":""}" title="${esc(s.items.map(id=>(DEN_ITEMS.find(x=>x[0]===id)||[])[3]).join(", "))}">${s.name} <small>${done?"✓ complete":`${have}/${s.items.length}`}</small></span>`; }).join("")}</div>
     </details></div>`; }
+function denIcon(it){ const sl=it[1], k=it[2]; return it[0]==="x_stock"?"🧦":k==="skinner"?"🐀":k==="fireplace"?"🔥":sl==="wheel"?"🎡":sl==="poster"?"🖼️":sl==="rug"?"🟫":k==="beanbag"?"🟣":k==="beanbag2"?"🟠":({lava:"🫧",digits:"🔢",asch:"📏",neuron:"⚡",shock:"⚡",trophycab:"🏆",cloth:"🧸",lamp:"💡",goldrat:"🏅"})[k]||k; }
 /* 🐀 Explain it to Squeaks: students explain a missed answer in their own words (elaboration); saved on this device only */
 const SQ_REACT=["Ahh, now I get it!","Ooh, that makes sense!","You explain it better than my textbook!","Squeak! Filed in my long-term memory.","Brilliant, I'll remember that one.","Now THAT is elaboration!"];
 function explSave(d, txt){ txt=(txt||"").trim().replace(/\s+/g," ").slice(0,220); G.expl=G.expl||{}; const prev=(G.expl[d.id]||{}).t||"";
@@ -6129,9 +6385,11 @@ function skinDrop(byPet){ const box=document.querySelector(".den-skinner"); if(!
   clearTimeout(denActT); const r=box.getBoundingClientRect(), dr=den.getBoundingClientRect(), pw=pet.offsetWidth||120;
   if(!pet.classList.contains("acting")){ const pr=pet.getBoundingClientRect(); pet.style.left=(pr.left-dr.left)+"px"; pet.classList.add("acting"); void pet.offsetWidth; }
   pet.setAttribute("data-act","walk"); pet.style.left=Math.max(0,r.left-dr.left-pw*.7)+"px"; pet.style.bottom=(dr.height*.04)+"px"; clearTimeout(pet._t);
-  pet._t=setTimeout(()=>{ pet.setAttribute("data-act","press"); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub r"; b.textContent="🧀 Nom nom!"; pet.appendChild(b); denActT=setTimeout(denAct,5000); },1600); }
+  pet._t=setTimeout(()=>{ pet.setAttribute("data-act","press"); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub r"; b.textContent="🧀 Nom nom!"; pet.appendChild(b); sfx("chomp"); denActT=setTimeout(denAct,5000); },1600); }
 document.addEventListener("click",e=>{ const xd=e.target.closest&&e.target.closest("[data-expldel]"); if(xd){ delete (G.expl||{})[xd.dataset.expldel]; save(); const row=xd.closest(".expl-row"); if(row) row.remove(); const sm=document.querySelector("#explBox h3 small"); if(sm) sm.textContent=Object.keys(G.expl||{}).length; return; }
-  const dp=e.target.closest&&e.target.closest(".den .den-pet"); if(dp){ denAct(); return; } const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); } });
+  const dp=e.target.closest&&e.target.closest(".den .den-pet"); if(dp){ if(dp.classList.contains("napping")&&denTOD()==="night"){ const o=dp.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub zz"; b.textContent="🤫 Shh… fast asleep"; dp.appendChild(b); sfx("snore"); return; } sfx("squeak"); denAct(); return; }
+  const bk=e.target.closest&&e.target.closest(".den [data-book]"); if(bk){ const t=TMAP[bk.dataset.book], m=mastery(bk.dataset.book); denTip(bk,`📚 ${t.name} ${starStr(m.s)}: tap again to revise it`); if(bk.dataset.armed){ store.sel=[bk.dataset.book]; save(); renderChips(); goTab("cards"); setFilter("all"); $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"}); } else { bk.dataset.armed=1; setTimeout(()=>delete bk.dataset.armed,5000); } return; }
+  const di=e.target.closest&&!e.target.closest(".sk-lever")&&e.target.closest(".den [data-item]"); if(di){ const f=denFact(di.dataset.item); if(f){ denTip(di,f); if(di.dataset.item==="w_wheel") sfx("creak"); } return; } const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); } });
 /* 🐀 den life: every few seconds the pet goes and uses one of its den items */
 const DEN_ACT={ // item id: [pose, what the pet says, sit on it (1) or stand by it]
   b_cab:["look","🗂️ Filing my notes"], b_tv:["watch","📺 Watching a documentary"], b_guitar:["play","🎵 Strumming away"], b_desk:["type","💻 Revising hard"], b_couch:["sit","💭 So, about my childhood…",1], x_fire:["warm","🔥 Toasty!"],
@@ -6139,8 +6397,11 @@ const DEN_ACT={ // item id: [pose, what the pet says, sit on it (1) or stand by 
   c_cactus:["sniff","😬 Ouch, prickly!"], c_candle:["look","✨ So calming"], c_globe:["look","🌍 Spinning the globe"], c_tree:["look","✨ So sparkly"], x_bigtree:["look","✨ So sparkly"], c_trophy:["proud","🏆 So proud"], c_skinner:["press","🔴 Press the lever… 🧀!"], x_snowman:["hug","👋 Hi, snowman!"],
   s_books:["look","📖 Reading about Bartlett"], s_bell:["look","🔔 Ding! …why am I drooling?"], s_hour:["look","⏳ Revision o'clock"], s_brain:["look","🧠 Hello, hippocampus"], s_lab:["look","🧪 Running an experiment"],
   x_cookies:["look","🍪 Nom nom"], x_globe:["look","❄️ Shake, shake"], f_lanterns:["look","🏮 Lovely light"], f_diyas:["look","🪔 Glowing"], f_menorah:["look","🕯️ So bright"], f_basket:["look","🥚 Counting eggs"],
-  p_fount:["read","⛲ Drinking from the Fount"], p_milgram:["read","🤔 Shocking stuff"], p_hm:["read","🧠 Poor H.M.'s hippocampus"], p_harlow:["read","🐒 Cloth mum wins"], p_sperry:["read","🧠 Left brain, right brain"], p_stats:["read","📊 Significant!"], x_stock:["look","🧦 Anything in it?"]};
-const DEN_SEL={big:".den-big,.den-fire", bed:".den-bed,.den-bean", rug:".den-rug", corner:".den-corner,.den-skinner", shelf:".den-shelf", poster:".den-poster:not(.empty),.den-stock"};
+  p_fount:["read","⛲ Drinking from the Fount"], p_murdock:["read","📈 Primacy and recency"], p_strange:["read","🚪 Mum's left the room!"], p_bobo:["read","🤸 Monkey see, monkey do"], p_asch:["read","📏 Don't follow the crowd"], p_msm:["read","🧠 Sensory → STM → LTM"], p_neon:["read","✨ Ooh, glowing"],
+  o_lava:["look","🫧 So groovy"], o_digits:["look","🔢 7 ± 2… got it!"], o_goose:["look","🪿 Stop following me!"], o_asch:["look","📏 Line B, obviously"], o_puzzle:["look","📦 Escaping the puzzle box"], o_crystal:["look","💎 Sparkly brain"],
+  h_plant:["water","💧 Watering the plant"], h_mobile:["look","🪐 Round and round"], h_neuron:["look","⚡ Neurons firing"], h_lantern:["look","🏮 So pretty"], h_disco:["bop","🪩 Dance party!"],
+  b_shock:["look","⚡ 450 volts?! No thanks"], b_trophycab:["proud","🏆 Look at all my badges"], d_cloth:["hug","🤗 Comfy cloth mum",0], c_plant:["water","💧 Watering the plant"], c_lamp:["read","📖 Reading by the lamp"], c_goldrat:["proud","✨ Is that… me?"], p_milgram:["read","🤔 Shocking stuff"], p_hm:["read","🧠 Poor H.M.'s hippocampus"], p_harlow:["read","🐒 Cloth mum wins"], p_sperry:["read","🧠 Left brain, right brain"], p_stats:["read","📊 Significant!"], x_stock:["look","🧦 Anything in it?"]};
+const DEN_SEL={big:".den-big,.den-fire", bed:".den-bed,.den-bean", rug:".den-rug", corner:".den-corner,.den-skinner", shelf:".den-shelf", poster:".den-poster,.den-stock", orn:".den-orn", ceil:".den-ceil"};
 let denActT=null, denLast="";
 function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet");
   if(!pet || den.classList.contains("den-water") || pet.classList.contains("den-monkey") || pet.classList.contains("on-wheel")) return;
@@ -6148,7 +6409,7 @@ function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den
   const W=den.clientWidth, H=den.clientHeight, d=denData(), sleepy=pet.classList.contains("napping");
   const opts=[]; for(const sl in DEN_SEL){ const id=d.slots[sl], el=id&&den.querySelector(DEN_SEL[sl]); if(!el) continue;
     const a=DEN_ACT[id] || (sl==="rug"?["roll","🧘 Stretching"]:sl==="poster"?["read","🤓 Interesting…"]:["look","👀 Ooh"]); opts.push([id,el,a]); }
-  let pick; if(sleepy){ pick=opts.find(o=>o[2][0]==="bed"||o[2][0]==="sink"); if(pick) pick=[pick[0],pick[1],[pick[2][0],"💤 Zzz…",1]]; else { pet.removeAttribute("data-act"); return; } }
+  let pick; if(sleepy){ pick=opts.find(o=>o[2][0]==="bed"||o[2][0]==="sink"); if(pick) pick=[pick[0],pick[1],[pick[2][0],"💤 Zzz…",1]]; else { pet.removeAttribute("data-act"); denZzz(pet); return; } }
   else { const pool=opts.filter(o=>o[0]!==denLast); pick=Math.random()<.25||!pool.length ? null : pool[Math.floor(Math.random()*pool.length)]; }
   const pw=pet.offsetWidth||120; let left, bottom=H*.09, act="idle", bub="";
   if(pick){ const [id,el,a]=pick, r=el.getBoundingClientRect(), dr=den.getBoundingClientRect(), cx=r.left-dr.left+r.width/2; denLast=id; act=a[0]; bub=a[1];
@@ -6161,10 +6422,15 @@ function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den
   const prev=parseFloat(pet.style.left)||0; pet.classList.toggle("flip", left>prev+4); pet.setAttribute("data-act","walk");
   pet.style.left=left+"px"; pet.style.bottom=bottom+"px";
   const old=pet.querySelector(".den-bub"); if(old) old.remove();
-  clearTimeout(pet._t); pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("flip"); pet.setAttribute("data-act",act); if(act==="press") skinDrop(true); if(bub){ const b=document.createElement("span"); b.className="den-bub"+(left<W*.2?" l":left>W*.6?" r":""); b.textContent=bub; pet.appendChild(b); } }, 1700); }
-function wireDen(){ setTimeout(denAct,500); const db=$("#denBtn"); if(db) db.onclick=()=>{ denOpen=true; renderTrophies(); const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({block:"nearest"}); }; const bk=$("#denBack"); if(bk) bk.onclick=()=>{ denOpen=false; renderTrophies(); }; document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); renderTrophies(); });
-  document.querySelectorAll("[data-denput]").forEach(b=>b.onclick=()=>{ const [sl,id]=b.dataset.denput.split("|"); denData().slots[sl]=id; save(); renderTrophies(); setTimeout(()=>{ const d=document.querySelector(".den-shop"); if(d) d.open=true; },0); });
-  document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it || (G.coins||0)<it[4]) return; G.coins-=it[4]; const d=denData(); d.own[it[0]]=1; d.slots[it[1]]=it[0]; save(); sfx("badge"); toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🟫":it[2],`New for the den: ${it[3]}!`,`${petName()} loves it.`); track("Den item",it[3]); renderTrophies(); setTimeout(()=>{ const s=document.querySelector(".den-shop"); if(s) s.open=true; },0); }); }
+  clearTimeout(pet._t); pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("flip"); pet.setAttribute("data-act",act); if(act==="press") skinDrop(true); if(pick && !sleepy){ const ue=pick[1]; ue.classList.add("in-use"); setTimeout(()=>ue.classList.remove("in-use"),4200); } if(bub){ const b=document.createElement("span"); b.className="den-bub"+(left<W*.2?" l":left>W*.6?" r":""); b.textContent=bub; pet.appendChild(b); } }, 1700); }
+function denZzz(pet){ const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub zz"; b.textContent="💤 Zzz…"; pet.appendChild(b); }
+function wireDen(){ setTimeout(denAct,500); denVisitLater(); const sn=$("#denSnap"); if(sn) sn.onclick=denSnap;
+  document.querySelectorAll("[data-denwp]").forEach(b=>b.onclick=()=>{ denData().wp=b.dataset.denwp; save(); denReShop(); });
+  document.querySelectorAll("[data-denfl]").forEach(b=>b.onclick=()=>{ denData().fl=b.dataset.denfl; save(); denReShop(); });
+  document.querySelectorAll("[data-denbuyx]").forEach(b=>b.onclick=()=>{ const [k,id,c]=b.dataset.denbuyx.split("|"); if((G.coins||0)<+c) return; G.coins-=+c; const d=denData(); d.own[k+"_"+id]=1; d[k]=id; save(); sfx("badge"); toast(k==="wp"?"🧱":"🪵",`New ${k==="wp"?"wallpaper":"floor"} for the den!`,`${petName()} loves it.`); track("Den item",k+" "+id); denReShop(); }); document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); denReShop(); });
+  document.querySelectorAll("[data-denput]").forEach(b=>b.onclick=()=>{ const [sl,id]=b.dataset.denput.split("|"); denData().slots[sl]=id; save(); denReShop(); });
+  document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it || (G.coins||0)<it[4]) return; G.coins-=it[4]; const d=denData(); d.own[it[0]]=1; d.slots[it[1]]=it[0]; save(); sfx("badge"); toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🟫":it[2],`New for the den: ${it[3]}!`,`${petName()} loves it.`); track("Den item",it[3]); denReShop(); }); }
+function denReShop(){ const y=scrollY; renderTrophies(); const s=document.querySelector(".den-shop"); if(s) s.open=true; scrollTo(0,y); }
 
 /* ===== 🔐 Escape Room: five locks, each opened with psychology. Escape to win coins and a poster for the den ===== */
 const ESC_ROOMS=[
@@ -6849,8 +7115,8 @@ function renderTrophies(){
       <div><h2>${esc(rankFor(n))}</h2><p>Level ${n} · ${G.xp.toLocaleString()} XP total · ${e-G.xp} XP to level ${n+1}</p>
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
     </section>
-<section data-sec="squeaks" class="ts-pet">${denOpen?"":petBoxHTML()}</section>
-<section data-sec="squeaks" class="ts-den">${denOpen?denHTML():""}</section>
+<section data-sec="squeaks" class="ts-pet">${petBoxHTML()}</section>
+<section data-sec="squeaks" class="ts-den">${denHTML()}</section>
 <section data-sec="planner" class="ts-tt">${ttHTML()}</section>
 <section data-sec="planner" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-tiles">
