@@ -407,6 +407,11 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sl-roofs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
 .sl-chim{font:inherit;font-weight:800;font-size:13px;color:#fff;background:var(--c);border:none;border-top:10px solid #8D3B2B;border-radius:4px 4px 0 0;padding:10px 4px;min-height:58px;cursor:pointer}
 .sl-chim .k{display:block;font-size:11px;opacity:.75}.sl-chim:active{transform:translateY(2px)}
+.rev-ex{display:grid;gap:4px;margin:10px 0 0;font-size:14px;font-weight:700;text-align:left}.rev-ex small{font-weight:500;opacity:.7}
+.rev-ex textarea{font:inherit;font-size:15px;font-weight:400;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical;min-height:52px}.rev-ex textarea:focus{outline:none;border-color:var(--c)}
+.why.mine{border-left:3px solid #E0428C;padding-left:8px}
+.expl-list summary{cursor:pointer;font-weight:700;margin-bottom:8px}.expl-row{display:grid;gap:2px;padding:8px 10px;border-left:4px solid var(--c);background:var(--soft);border-radius:8px;margin:6px 0;font-size:14px}.expl-row small{color:var(--c);font-weight:800}.expl-row button{justify-self:end;font-size:13px}
+.sq-tip{font-size:14px;opacity:.92}
 .demobar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:96;background:#18203A;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100vw - 24px);text-align:center}
 .demobar a{color:#FFD54A;margin-left:6px}
 .lb{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
@@ -2450,7 +2455,7 @@ function renderCard(){
           :`<div class="q-small">${esc(d.q)}</div>
           ${cardRes?markHTML(cardRes):""}
           ${cardTyped?`<div class="yours"><b>Your answer:</b> ${esc(cardTyped)}</div>`:""}
-          <div class="a">${fmtAnswer(d.a,d.id)}</div>${d.y?`<p class="why">💡 ${esc(d.y)}</p>`:""}${flagBtn(d.id)}`}
+          <div class="a">${fmtAnswer(d.a,d.id)}</div>${d.y?`<p class="why">💡 ${esc(d.y)}</p>`:""}${(G.expl||{})[d.id]?`<p class="why mine">🐀 In your words: ${esc(G.expl[d.id].t)}</p>`:""}${flagBtn(d.id)}`}
         </div>
       </div>
     </div>
@@ -2921,6 +2926,7 @@ const BADGES = [
   ["l5","⭐","Rising star","Reach level 5",()=>lvlFor(G.xp)>=5],
   ["l10","🌟","Shining","Reach level 10",()=>lvlFor(G.xp)>=10],
   ["l20","🏆","Elite","Reach level 20",()=>lvlFor(G.xp)>=20],
+  ["explain10","🐀","Squeaks' tutor","Explain 10 answers to Professor Squeaks in your own words",()=>(G.st.expl||0)>=10],
   ["star3","🌟","Three-star topic","Get 3 mastery stars in any topic",()=>TOPICS.some(t=>mastery(t.key).s===3)],
   ["starall","✨","Star collector","Get at least 1 mastery star in every topic",()=>TOPICS.every(t=>mastery(t.key).s>=1)],
   ["l50","🎖️","Certified stan","Reach level 100: Dedicated Wakefield Stan",()=>lvlFor(G.xp)>=100],
@@ -3863,11 +3869,13 @@ function revOpen(info, done){
     <p class="rev-q" id="revQ">${esc(String(d?d.q:q.q).replace(/\n/g," "))}</p>
     <div class="rev-a"><span class="rev-lab">Answer</span>${esc(ans)}</div>
     ${tip?`<p class="rev-tip">💡 ${esc(tip)}</p>`:""}${extra?`<p class="rev-tip">${esc(extra)}</p>`:""}
+    ${d?`<label class="rev-ex"><span>🐀 Explain it to Squeaks in your own words <small>(optional)</small></span><textarea id="revEx" rows="2" maxlength="220" placeholder="In my own words, this means…">${esc(((G.expl||{})[d.id]||{}).t||"")}</textarea></label>`:""}
     <p class="rev-note">🔁 This one will come back in a few questions to check it's stuck.</p>
     <button class="btn" id="revGo">Got it<kbd>Enter</kbd></button></div>`;
   document.body.appendChild(ov);
-  const close=()=>{ if(!ov.isConnected) return; ov.remove(); document.removeEventListener("keydown",key,true); done(); };
-  const key=e=>{ if(e.key==="Enter"||e.key===" "||e.key==="Escape"){ e.preventDefault(); close(); } e.stopPropagation(); };
+  const close=()=>{ if(!ov.isConnected) return; const ex=ov.querySelector("#revEx"); if(ex&&d) explSave(d, ex.value); ov.remove(); document.removeEventListener("keydown",key,true); done(); };
+  const key=e=>{ if(e.target&&e.target.id==="revEx"){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); close(); } else if(e.key==="Escape"){ e.preventDefault(); e.target.blur(); } e.stopPropagation(); return; }
+    if(e.key==="Enter"||e.key===" "||e.key==="Escape"){ e.preventDefault(); close(); } e.stopPropagation(); };
   document.addEventListener("keydown",key,true);
   ov.querySelector("#revGo").onclick=close;
   setTimeout(()=>{ const b=ov.querySelector("#revGo"); if(b) b.focus({preventScroll:true}); },30);
@@ -4598,7 +4606,7 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ adventCheck(); psychmasCheck(); try{ ritCheck(); resCheck(); skinCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
+function accCheck(){ adventCheck(); psychmasCheck(); try{ ritCheck(); resCheck(); skinCheck(); starCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in Progress."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
 function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; const out=accAdd(raw, stage, petType()); return stage>=6 ? out.replace('viewBox="0 0 160 120"','viewBox="-10 -22 180 145"') : out; }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
@@ -4995,7 +5003,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${ttPlanLine()}${psychmasLine()}${resLine()}${targetLine()}${festLine()}${classLine()}${examNudge()}</div>${adventHTML()}${festHTML()}`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${ttPlanLine()}${psychmasLine()}${starLine()}${resLine()}${targetLine()}${festLine()}${classLine()}${examNudge()}${tipLine()}</div>${adventHTML()}${festHTML()}`;
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.plan;
@@ -6029,6 +6037,57 @@ function denHTML(){ const d=denData(), mood=petMood(), poster=denLook("poster"),
           : it[6] ? `<button class="petbtn" disabled>${icon} ${esc(it[3])} 🔒 <small>${it[6]==="advent"?"Advent calendar prize":it[6]==="win"?"win it: 15 right in a row":"festival prize"}</small></button>`
           : `<button class="petbtn" disabled title="Escape the ${esc((ESC_ROOMS.find(r=>r.id===it[5])||{}).name||"")} room">${icon} ${esc(it[3])} 🔒 <small>escape room prize</small></button>`; }).join("")}</div>`).join("")}
     </details></div>`; }
+/* 🐀 Explain it to Squeaks: students explain a missed answer in their own words (elaboration); saved on this device only */
+const SQ_REACT=["Ahh, now I get it!","Ooh, that makes sense!","You explain it better than my textbook!","Squeak! Filed in my long-term memory.","Brilliant, I'll remember that one.","Now THAT is elaboration!"];
+function explSave(d, txt){ txt=(txt||"").trim().replace(/\s+/g," ").slice(0,220); G.expl=G.expl||{}; const prev=(G.expl[d.id]||{}).t||"";
+  if(!txt){ if(prev){ delete G.expl[d.id]; save(); } return; } if(txt===prev || txt.length<12) return;
+  G.expl[d.id]={t:txt, at:today()}; if(!G.explDay||G.explDay[0]!==today()) G.explDay=[today(),0]; let extra="";
+  if(G.explDay[1]<5){ G.explDay[1]++; G.coins=(G.coins||0)+2; extra=" +2 coins."; }
+  G.st.expl=(G.st.expl||0)+1; save(); track("Explained a card",d.t); setTimeout(()=>{ sfx("ok"); toast("🐀",`Professor Squeaks: "${SQ_REACT[Math.floor(Math.random()*SQ_REACT.length)]}"`,"Saved to My explanations in Progress."+extra); checkBadges(); },250); }
+function explHTML(){ const E=G.expl||{}, ids=Object.keys(E).filter(id=>BY_ID[id]).sort((a,b)=>(E[b].at||"").localeCompare(E[a].at||""));
+  return `<div class="box" id="explBox"><h3>🐀 My explanations <small>${ids.length}</small></h3>
+    <p class="muted" style="margin:-4px 0 10px;font-size:14px">When you get a card wrong, explain the answer to Professor Squeaks in your own words. Putting it in your own words (elaboration) is one of the best ways to make it stick. They're saved on this device only.</p>
+    ${ids.length?`<details class="expl-list"><summary>Show my explanations</summary>${ids.slice(0,80).map(id=>{ const d=BY_ID[id], t=TMAP[d.t]; return `<div class="expl-row" style="--c:${t.c}"><small>${esc(t.name)}</small><b>${esc(d.q.replace(/\n/g," "))}</b><span>🐀 ${esc(E[id].t)}</span><button class="linkbtn" data-expldel="${id}" aria-label="Delete this explanation">Delete</button></div>`; }).join("")}</details>`:`<p class="muted" style="font-size:14px;margin:0">None yet: get one wrong in a game and you'll see the box.</p>`}</div>`; }
+/* ⭐ mastery stars: celebrate a new star, and nudge towards the closest one */
+function starCheck(){ const now={}; TOPICS.forEach(t=>now[t.key]=mastery(t.key).s); if(!G.mstar){ G.mstar=now; save(); return; }
+  for(const t of TOPICS){ const s=now[t.key], prev=G.mstar[t.key]||0; if(s>prev){ G.mstar[t.key]=s; const c=5*s; G.coins=(G.coins||0)+c; save();
+    setTimeout(()=>{ confetti(s===3?260:150); sfx("badge"); toast("⭐",`New mastery star: ${t.name} ${starStr(s)}`, s===3?`Topic mastered! +${c} coins.`:`+${c} coins. Next star: ${mastery(t.key).need.join(", ")}.`); },700); return; } } }
+function starLine(){ const c=TOPICS.filter(t=>t.key!=="Exam skills"&&topicOpen(t.key)).map(t=>({t, m:mastery(t.key)})).filter(x=>x.m.s<3&&x.m.n>=5);
+  if(!c.length) return ""; c.sort((a,b)=>a.m.need.length-b.m.need.length||b.m.s-a.m.s||b.m.acc-a.m.acc); const x=c[0];
+  return `<p class="plan-nudge">⭐ <b>Closest star:</b> ${esc(x.t.name)} ${starStr(x.m.s+1)}: ${esc(x.m.need.join(", "))}</p>`; }
+/* 🐀 Squeaks' tip of the day */
+const SQ_TIPS=["Spacing beats cramming: 20 minutes a day for a week sticks far better than 2 hours the night before.",
+ "Test yourself instead of rereading. Retrieval practice is one of the best-supported revision methods there is.",
+ "Mix your topics (interleaving). It feels harder, but it helps you tell similar ideas apart in the exam.",
+ "Sleep helps consolidate memories, so an early night before a mock beats a late-night cram.",
+ "For 16-markers, plan your AO3 first: three or four well-developed points beat eight thin ones.",
+ "Use PEEL for evaluation: Point, Evidence, Explain, Link back to the question.",
+ "Learn studies with a number hook: Milgram, 65% to 450 volts; Asch, about 37% conformity on critical trials.",
+ "Got one wrong? Explain the right answer in your own words. That's elaboration, and it makes it stick.",
+ "Read the command word: 'outline' wants description (AO1); 'evaluate' wants strengths and limitations (AO3).",
+ "For application (AO2) questions, use the stem: link every point to the names and details in the scenario.",
+ "Put your phone in another room while you revise. Fewer distractions means better focus.",
+ "Short breaks help: try 25 minutes of revision, then a 5-minute break.",
+ "Teach it: if you can explain a topic to a friend (or to me), you really know it.",
+ "Draw it: diagrams of the multi-store model or the fight or flight response are easier to recall than paragraphs.",
+ "Revisit topics after a day, three days and a week. That's exactly what the 'Due today' pile does for you.",
+ "In research methods, always say why: 'this is a limitation because…' is where the marks are.",
+ "Stats questions: show your working. Even if the final answer is wrong, the method can earn marks.",
+ "Can't remember a study's name? Describe the procedure and findings you do know: it can still earn marks.",
+ "A quick walk before revising can help you feel more alert and focused.",
+ "Stuck on an essay? Write a one-line answer to the question first, then build your points around it.",
+ "Use your 'still learning' pile: spend your time on what you don't know yet, not what you already do.",
+ "Little and often: a Daily 10 every day adds up to well over 1,000 questions by May.",
+ "Practise to time: about 20 minutes for a 16-marker stops you running out of time in the exam.",
+ "Issues and debates make great AO3 for almost any topic: think reductionism, determinism and nature-nurture.",
+ "Feeling stressed is normal. Break revision into small tasks, and talk to someone if it gets too much.",
+ "Make silly mnemonics for lists: the sillier they are, the easier they are to remember.",
+ "Check your Mistakes pile before a mock: it's a personal list of exactly what to fix.",
+ "Start with your hardest topic while you're freshest, then finish with something you enjoy.",
+ "For every strength you learn, learn a limitation too, so you can always argue both sides.",
+ "Highlighting feels productive but does little on its own. Turn your notes into questions instead.",
+ "Look back at how many cards you know now compared with a month ago. Progress is motivating!"];
+function tipLine(){ const t=SQ_TIPS[((dayNum(today())%SQ_TIPS.length)+SQ_TIPS.length)%SQ_TIPS.length]; return `<p class="plan-nudge sq-tip">🐀 <b>Squeaks' tip of the day:</b> ${esc(t)}</p>`; }
 /* 🐀 Skinner's food dispenser: won with 15 right in a row; the lever pays out on a variable ratio schedule */
 let skinTold=false;
 function skinCheck(){ const d=denData(); if((G.st.combo||0)>=15 && !d.own.c_skinner){ d.own.c_skinner=1; save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐀","15 in a row: you won Skinner's food dispenser!",`Put it in ${petName()}'s den (corner) and press the lever. Positive reinforcement in action!`); },1200); } }
@@ -6042,7 +6101,8 @@ function skinDrop(byPet){ const box=document.querySelector(".den-skinner"); if(!
   if(!pet.classList.contains("acting")){ const pr=pet.getBoundingClientRect(); pet.style.left=(pr.left-dr.left)+"px"; pet.classList.add("acting"); void pet.offsetWidth; }
   pet.setAttribute("data-act","walk"); pet.style.left=Math.max(0,r.left-dr.left-pw*.7)+"px"; pet.style.bottom=(dr.height*.04)+"px"; clearTimeout(pet._t);
   pet._t=setTimeout(()=>{ pet.setAttribute("data-act","press"); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub r"; b.textContent="🧀 Nom nom!"; pet.appendChild(b); denActT=setTimeout(denAct,5000); },1600); }
-document.addEventListener("click",e=>{ const dp=e.target.closest&&e.target.closest(".den .den-pet"); if(dp){ denAct(); return; } const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); } });
+document.addEventListener("click",e=>{ const xd=e.target.closest&&e.target.closest("[data-expldel]"); if(xd){ delete (G.expl||{})[xd.dataset.expldel]; save(); const row=xd.closest(".expl-row"); if(row) row.remove(); const sm=document.querySelector("#explBox h3 small"); if(sm) sm.textContent=Object.keys(G.expl||{}).length; return; }
+  const dp=e.target.closest&&e.target.closest(".den .den-pet"); if(dp){ denAct(); return; } const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); } });
 /* 🐀 den life: every few seconds the pet goes and uses one of its den items */
 const DEN_ACT={ // item id: [pose, what the pet says, sit on it (1) or stand by it]
   b_cab:["look","🗂️ Filing my notes"], b_tv:["watch","📺 Watching a documentary"], b_guitar:["play","🎵 Strumming away"], b_desk:["type","💻 Revising hard"], b_couch:["sit","💭 So, about my childhood…",1], x_fire:["warm","🔥 Toasty!"],
@@ -6753,6 +6813,7 @@ function renderTrophies(){
     <div class="box" id="masteryBox"><h3>⭐ Topic mastery <small>${TOPICS.reduce((a,t)=>a+mastery(t.key).s,0)} of ${TOPICS.length*3} stars</small></h3>
     <p class="muted" style="margin:-4px 0 12px;font-size:14px">★ 20 answers at 60% · ★★ 40 answers at 75% and a quarter of cards known · ★★★ 60 answers at 90% and half known. Accuracy is based on your last ${MASTERY_WIN} answers, so keep topics topped up.</p>
     <div class="mastery">${TOPICS.map(t=>{ const m=mastery(t.key); return `<div class="mrow" style="--c:${t.c}"><span class="mdot"></span><b>${esc(t.name)}</b><span class="stars s${m.s}">${starStr(m.s)}</span><small>${m.s===3?"Mastered!":"Next star: "+esc(m.need.join(", "))}</small></div>`; }).join("")}</div></div>
+    ${explHTML()}
     </section>
 <section data-sec="progress" class="ts-profile">
     <div class="profile"><div class="bigring"><svg viewBox="0 0 110 110"><circle class="ring-bg" cx="55" cy="55" r="48" style="stroke-width:9"/><circle class="ring-fg" cx="55" cy="55" r="48" style="stroke-width:9" ${ring(48,frac)}/></svg><b>${n}</b></div>
