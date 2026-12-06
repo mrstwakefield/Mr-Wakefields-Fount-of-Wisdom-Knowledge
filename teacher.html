@@ -140,7 +140,7 @@ function render(){
 /* ---- cards students have reported with ⚑ ---- */
 const FLAG_REASONS=["Answer is wrong","Question unclear","A 'wrong' option is right","Too easy to guess","Something else"];
 let CARD_TEXT=null;
-async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("index.html")).text(); const m=h.match(/const DATA = (\[.*?\]);\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
+async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=1")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
 function flagList(){ const agg={}; rows.forEach(r=>(r.flags||[]).forEach(([id,why])=>{ const a=agg[id]=agg[id]||{id,n:0,why:{},who:[]}; a.n++; a.why[why]=(a.why[why]||0)+1; a.who.push(r.name); }));
   return Object.values(agg).sort((x,y)=>y.n-x.n||x.id-y.id); }
 function flagsBox(){ const L=flagList(); if(!L.length) return `<div class="box"><h2>Reported cards</h2><p class="note">No students have reported a card yet. When they tap ⚑ on a card, it shows up here.</p></div>`;

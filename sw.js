@@ -1,10 +1,17 @@
 /* Offline support for Mr Wakefield's Fount of Knowledge and Wisdom.
    Bump VERSION whenever index.html changes so students get the update. */
-const VERSION = "fount-alevel-v184";
+const VERSION = "fount-alevel-v185";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+/* The question bank is big and rarely changes, so it lives in its own file. Keep this ?v= in step with index.html. */
+const DATA_FILE = "./data.js?v=1";
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(async c => {
+    await c.addAll(CORE);
+    // Reuse the question bank from the previous version's cache instead of downloading it again.
+    const old = await caches.match(DATA_FILE);
+    if (old) await c.put(DATA_FILE, old); else await c.add(DATA_FILE);
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
