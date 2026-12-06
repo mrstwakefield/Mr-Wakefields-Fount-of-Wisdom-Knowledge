@@ -1962,6 +1962,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .den-visitor .diver .dface{position:absolute;left:17px;top:10px;width:20px;height:20px;line-height:20px;text-align:center;font-style:normal;border-radius:50%;overflow:hidden;opacity:.95;display:flex;align-items:center;justify-content:center}.den-visitor .diver .dface>i{font-style:normal;line-height:1;flex:none}
 .den-visitor .vbub{position:absolute;left:48px;top:-46px;width:12px;height:44px;background:radial-gradient(circle,rgba(255,255,255,.8) 0 2px,transparent 3px) 0 0/12px 13px;animation:vBub 1.5s linear infinite}@keyframes vBub{to{background-position:0 -26px}}
 .den-visitor.owl{bottom:auto;top:30%}
+.den-visitor.swim{bottom:30%}.den-visitor.swim>b{animation:swimBob 1.2s ease-in-out infinite alternate}
 /* item animations */
 .den [data-item=b_couch].in-use::after{content:"💭";position:absolute;left:30%;top:-26px;font-size:24px;animation:thinkUp 2.2s ease-out 2}
 @keyframes thinkUp{from{opacity:0;transform:translateY(10px) scale(.6)}30%{opacity:1}to{opacity:0;transform:translateY(-14px) scale(1.1)}}
@@ -6066,8 +6067,8 @@ const DIVE_FACE={dog:["🐶",17,0,0], cat:["🐱",17,0,0], monkey:["🐵",17,0,0
 const DEN_OWL=["🦉","owl",["Hoo! Sleep helps consolidate memories. Time for bed!","Hoo-hoo! An early night before a mock beats a late cram.","Twit-twoo. Your brain sorts today's learning while you sleep."]];
 let denVisitT=null;
 function denVisit(){ clearTimeout(denVisitT); const den=document.querySelector(".den"); if(!den) return; if(!den.offsetParent){ denVisitLater(); return; }
-  const night=denTOD()==="night", water=den.classList.contains("den-water"), pool=DEN_VISITORS.filter(v=>v[1]!==petType()), v=night?DEN_OWL:pool[Math.floor(Math.random()*pool.length)], el=document.createElement("span");
-  el.className="den-visitor"+(water?" scuba":"")+(night?" owl":""); el.dataset.v=night?"owl":v[1]; el.dataset.i=0; el.setAttribute("role","button"); el.setAttribute("aria-label","A visitor: tap to hear more");
+  const night=denTOD()==="night", inWater=den.classList.contains("den-water"), pool=DEN_VISITORS.filter(v=>v[1]!==petType()), v=night?DEN_OWL:pool[Math.floor(Math.random()*pool.length)], water=inWater && v[1]!=="dolphin", el=document.createElement("span");
+  el.className="den-visitor"+(water?" scuba":"")+(inWater&&!water?" swim":"")+(night?" owl":""); el.dataset.v=night?"owl":v[1]; el.dataset.i=0; el.setAttribute("role","button"); el.setAttribute("aria-label","A visitor: tap to hear more");
   const fz=DIVE_FACE[v[1]]||[v[0],17,0,0]; el.innerHTML=water ? `<b class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${fz[1]}px;transform:translate(${fz[2]}px,${fz[3]}px)">${fz[0]}</i></i></b><i class="vbub"></i>` : `<b>${v[0]}</b>`; den.appendChild(el);
   setTimeout(()=>{ if(!el.isConnected) return; denVisitSay(el, v[2][0]); },2600);
   setTimeout(()=>{ el.remove(); denVisitLater(); },12200); }
