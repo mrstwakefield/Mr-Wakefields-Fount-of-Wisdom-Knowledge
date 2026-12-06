@@ -1959,7 +1959,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .den-visitor>b{position:relative}
 .den-visitor.scuba>b{animation:swimBob 1.4s ease-in-out infinite alternate}@keyframes swimBob{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg)}}
 .den-visitor.scuba{bottom:4%}.den-visitor .diver{display:block;position:relative;width:54px;height:83px;line-height:0}.den-visitor .diver svg{display:block;overflow:visible}
-.den-visitor .diver .dface{position:absolute;left:17px;top:9px;width:20px;height:20px;font-size:17px;line-height:20px;text-align:center;font-style:normal;border-radius:50%;overflow:hidden;opacity:.92}
+.den-visitor .diver .dface{position:absolute;left:17px;top:10px;width:20px;height:20px;line-height:20px;text-align:center;font-style:normal;border-radius:50%;overflow:hidden;opacity:.95;display:flex;align-items:center;justify-content:center}.den-visitor .diver .dface>i{font-style:normal;line-height:1;flex:none}
 .den-visitor .vbub{position:absolute;left:48px;top:-46px;width:12px;height:44px;background:radial-gradient(circle,rgba(255,255,255,.8) 0 2px,transparent 3px) 0 0/12px 13px;animation:vBub 1.5s linear infinite}@keyframes vBub{to{background-position:0 -26px}}
 .den-visitor.owl{bottom:auto;top:30%}
 /* item animations */
@@ -6061,12 +6061,14 @@ const DIVE_SUIT=`<svg viewBox="0 0 60 92" width="54" height="83" aria-hidden="tr
   <rect x="40" y="9" width="7" height="6" rx="1.5" fill="#B8860B" stroke="#8D6E1A"/>
   <circle cx="30" cy="23" r="11.5" fill="rgba(255,255,255,.18)"/>
 </svg>`;
+/* what shows in the helmet window: a face emoji, or a zoomed-in head: [emoji, size, x shift, y shift] */
+const DIVE_FACE={dog:["🐶",17,0,0], cat:["🐱",17,0,0], monkey:["🐵",17,0,0], rat:["🐭",17,0,0], owl:["🦉",17,0,1], pigeon:["🐦",34,6,6], goose:["🪿",38,10,15], dolphin:["🐬",36,9,4]};
 const DEN_OWL=["🦉","owl",["Hoo! Sleep helps consolidate memories. Time for bed!","Hoo-hoo! An early night before a mock beats a late cram.","Twit-twoo. Your brain sorts today's learning while you sleep."]];
 let denVisitT=null;
 function denVisit(){ clearTimeout(denVisitT); const den=document.querySelector(".den"); if(!den) return; if(!den.offsetParent){ denVisitLater(); return; }
   const night=denTOD()==="night", water=den.classList.contains("den-water"), pool=DEN_VISITORS.filter(v=>v[1]!==petType()), v=night?DEN_OWL:pool[Math.floor(Math.random()*pool.length)], el=document.createElement("span");
   el.className="den-visitor"+(water?" scuba":"")+(night?" owl":""); el.dataset.v=night?"owl":v[1]; el.dataset.i=0; el.setAttribute("role","button"); el.setAttribute("aria-label","A visitor: tap to hear more");
-  el.innerHTML=water ? `<b class="diver">${DIVE_SUIT}<i class="dface">${v[0]}</i></b><i class="vbub"></i>` : `<b>${v[0]}</b>`; den.appendChild(el);
+  const fz=DIVE_FACE[v[1]]||[v[0],17,0,0]; el.innerHTML=water ? `<b class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${fz[1]}px;transform:translate(${fz[2]}px,${fz[3]}px)">${fz[0]}</i></i></b><i class="vbub"></i>` : `<b>${v[0]}</b>`; den.appendChild(el);
   setTimeout(()=>{ if(!el.isConnected) return; denVisitSay(el, v[2][0]); },2600);
   setTimeout(()=>{ el.remove(); denVisitLater(); },12200); }
 function denVisitSay(el, t){ const o=el.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub r"; b.textContent=t; el.appendChild(b); }
