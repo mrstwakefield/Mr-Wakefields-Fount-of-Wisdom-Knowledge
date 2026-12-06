@@ -15,12 +15,12 @@ Students can switch it off in **Saves → 📊 Anonymous usage stats**.
 
 ## The tabs
 
-- **Summary**: headline numbers, then a chart with its table for each of: daily use (last 30 days), activity by hour, topics, AOs, most played games, % right by game, what gets used, and the hardest and easiest cards. Redrawn every 10 minutes, or straight away from **Fount stats → Refresh summary**.
+- **Summary**: headline numbers, then a chart with its table for each of: daily use (last 30 days), activity by hour, topics, AOs, most played games, % right by game, what gets used, themes and pets in use, and the hardest and easiest cards. Redrawn every 10 minutes, or straight away from **Fount stats → Refresh summary**.
 - **Daily**: one row per date and year group.
 - **Games**: how often each game is started.
 - **Modes**: right/wrong per game.
 - **Cards**: right/wrong per card.
-- **Events**: how often each feature is used (tabs, themes, pets, games finished, levels reached, focus sessions, mock papers, card reports, moving progress).
+- **Events**: how often each feature is used (tabs, themes, pets, games finished, levels reached, focus sessions, mock papers, card reports, moving progress). It also has "Theme in use" and "Pet in use": each device adds 1 the first time it opens the site each day, so these count student-days, defaults included.
 - **Hours**: activity by hour of the day.
 
 The Summary also shows minutes on the site in the last 7 days, average minutes per student-day and the busiest hour.

@@ -146,7 +146,11 @@ function buildSummary_() {
   const topics = group(1), aos = group(7);
   const gameRows = games.slice().sort((a, b) => b[1] - a[1]).slice(0, 15).map(r => [r[0], Number(r[1]) || 0]);
   const modeRows = modes.filter(r => Number(r[3]) > 0).sort((a, b) => a[4] - b[4]).map(r => [r[0], Number(r[4]) || 0, Number(r[3]) || 0]);
-  const feat = events.slice().sort((a, b) => b[2] - a[2]).slice(0, 15).map(r => [r[1] ? r[0] + ": " + r[1] : r[0], Number(r[2]) || 0]);
+  // "Theme in use" / "Pet in use": each device adds 1 the first time it opens the site each day, so these are student-days
+  const inUse = name => { const on = events.filter(r => r[0] === name && Number(r[2]) > 0), tot = sum(on, 2);
+    return on.sort((a, b) => b[2] - a[2]).slice(0, 15).map(r => [String(r[1] || "(unknown)"), Number(r[2]) || 0, pct_(Number(r[2]) || 0, tot)]); };
+  const themesInUse = inUse("Theme in use"), petsInUse = inUse("Pet in use");
+  const feat = events.filter(r => r[0] !== "Theme in use" && r[0] !== "Pet in use").sort((a, b) => b[2] - a[2]).slice(0, 15).map(r => [r[1] ? r[0] + ": " + r[1] : r[0], Number(r[2]) || 0]);
   const enough = cards.filter(r => Number(r[5]) >= MIN_ANSWERS);
   const cardRow = r => ["#" + r[0], Number(r[6]) || 0, Number(r[5]) || 0, r[1], r[2]];
   const hardest = enough.slice().sort((a, b) => a[6] - b[6] || b[5] - a[5]).slice(0, 10).map(cardRow);
@@ -206,6 +210,8 @@ function buildSummary_() {
   section("🕹️ Most played games", ["Game", "Times started"], gameRows, [{ type: C.BAR, title: "Games started", width: 2, colors: ["#1C7F57"] }], "No games yet");
   section("✅ % right by game, weakest first", ["Game", "% right", "Answers"], modeRows, [{ type: C.BAR, title: "% right by game", width: 2, colors: ["#C0392B"], max: true }], "No answers yet");
   section("🖱️ What gets used (top 15)", ["Feature", "Count"], feat, [{ type: C.BAR, title: "Feature use", width: 2, colors: ["#F2C14E"] }], "Nothing yet");
+  section("🎨 Themes in use (student-days)", ["Theme", "Student-days", "% of total"], themesInUse, [{ type: C.BAR, title: "Themes in use", width: 2, colors: ["#7C5CFF"] }], "Nothing yet: this fills in as students open the site");
+  section("🐾 Pets in use (student-days)", ["Pet", "Student-days", "% of total"], petsInUse, [{ type: C.BAR, title: "Pets in use", width: 2, colors: ["#E9954B"] }], "Nothing yet: this fills in as students open the site");
   section("😬 Hardest cards (at least " + MIN_ANSWERS + " answers)", ["Card", "% right", "Answers", "Topic", "Question"], hardest, [{ type: C.BAR, title: "Hardest cards: % right", width: 2, colors: ["#C0392B"], max: true }], "Not enough answers yet");
   section("😎 Easiest cards (at least " + MIN_ANSWERS + " answers)", ["Card", "% right", "Answers", "Topic", "Question"], easiest, [{ type: C.BAR, title: "Easiest cards: % right", width: 2, colors: ["#1C7F57"], max: true }], "Not enough answers yet");
 
