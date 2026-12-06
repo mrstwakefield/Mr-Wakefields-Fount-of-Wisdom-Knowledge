@@ -6304,7 +6304,8 @@ const BUDDY_AT=[5,10,15,20,30,50,75,100], BUDDY_SAY={5:["5 in a row! Squeak!","F
 let buddyLast=0;
 function buddyCheer(){ if(tab!=="cards" || !BUDDY_AT.includes(combo) || Date.now()-buddyLast<90000) return; if(combo<10 && Math.random()<.4) return; buddyLast=Date.now();
   document.querySelectorAll(".buddy").forEach(x=>x.remove()); const el=document.createElement("div"); el.className="buddy"; el.setAttribute("aria-hidden","true");
-  const lines=BUDDY_SAY[combo]||["Keep going!"]; el.innerHTML=`<span class="den-bub r">${esc(lines[Math.floor(Math.random()*lines.length)])}</span>${petSVG(petStage(),"ecstatic",84)}`;
+  const lines=BUDDY_SAY[combo]||["Keep going!"], was=G.petType; let svg=""; G.petType="rat"; try{ svg=petSVG(petStage(),"ecstatic",84); } finally{ G.petType=was; } // the study buddy is always Squeaks, whichever pet is chosen
+  el.innerHTML=`<span class="den-bub r">${esc(lines[Math.floor(Math.random()*lines.length)])}</span>${svg}`;
   document.body.appendChild(el); setTimeout(()=>{ if(!reduced()) confetti(40); sfx("squeak"); },650); setTimeout(()=>el.classList.add("bye"),3600); setTimeout(()=>el.remove(),4300); }
 /* ===== den v4: tricks, feeding, birthday, streak garden, seasonal visitors ===== */
 const TRICKS=[["wave","👋 Wave",100],["spin","🌀 Spin",200],["roll","🔄 Roll over",300],["juggle","🧀 Juggle cheese",400],["bow","🙇 Take a bow",500],["flip","🤸 Backflip",700],["moon","🕺 Moonwalk",1000]];
