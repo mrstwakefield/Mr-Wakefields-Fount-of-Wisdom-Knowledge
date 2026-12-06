@@ -5480,7 +5480,10 @@ function anFlush(beacon){
 if(ANALYTICS_URL){ setTimeout(classFetch,2500); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") anFlush(true); }); setInterval(()=>anFlush(false), 5*60*1000);
   // time on the site: counts 15-second blocks while the page is open and on screen
   setInterval(()=>{ if(anOn() && document.visibilityState==="visible"){ AN.sec+=15; anSave(); } }, 15000);
-  setTimeout(()=>track("Site opened", matchMedia("(pointer:coarse)").matches?"Phone/tablet":"Computer"), 2000); }
+  setTimeout(()=>track("Site opened", matchMedia("(pointer:coarse)").matches?"Phone/tablet":"Computer"), 2000);
+  // once a day per device: which theme and pet are actually in use (anonymous totals, so defaults count too)
+  setTimeout(()=>{ try{ if(!anOn() || localStorage.getItem("fount-al-inuse-day")===today()) return; localStorage.setItem("fount-al-inuse-day",today());
+    const th=store.theme||"auto"; track("Theme in use",(SKINS.find(k=>k.id===th)||{}).name||th); const pt=petType(); track("Pet in use",(PETS[pt]||{}).def||pt); }catch(e){} }, 2500); }
 /* remember the last thing they were doing, for "Carry on" */
 const LAST_TABS={cards:"Flashcards", quiz:"Quiz", writing:"Writing practice"};
 (function(){ const _go=goTab, _arc=startArc;
