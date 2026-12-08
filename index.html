@@ -4943,7 +4943,7 @@ const FESTS=[
 ];
 /* 🎒 end-of-term challenge: revise on EOT_N days in the last two weeks of the Christmas term to win the School's Out for Christmas theme.
    Last day of the autumn term each year (edit here). */
-const EOT_TERMS=[["Christmas","2026-12-18"],["Christmas","2027-12-17"],["Christmas","2028-12-15"]], EOT_N=5;
+const EOT_TERMS=[["Christmas","2026-12-17"],["Christmas","2027-12-17"],["Christmas","2028-12-15"]], EOT_N=5;
 const eotStart=end=>{ const d=new Date(end+"T12:00"); d.setDate(d.getDate()-13); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 function eotNow(){ const t=today(); return EOT_TERMS.find(([,end])=>t>=eotStart(end)&&t<=end)||null; }
 function eotDays(term){ const a=eotStart(term[1]), b=term[1]; return Object.keys(G.hist||{}).filter(k=>G.hist[k]>0&&k>=a&&k<=b).length; }
