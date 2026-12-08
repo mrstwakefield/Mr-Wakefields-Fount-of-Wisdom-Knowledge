@@ -1990,7 +1990,14 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 /* food bowl */
 .den-bowl{position:absolute;left:26%;bottom:5%;width:38px;height:18px;z-index:1;cursor:pointer}
 .den-bowl i{position:absolute;inset:6px 0 0;background:linear-gradient(#E53935,#B71C1C);border-radius:4px 4px 18px 18px;box-shadow:inset 0 3px 0 rgba(255,255,255,.3)}
-.den-bowl b{position:absolute;left:9px;top:-6px;font-size:16px;line-height:1;opacity:0;transition:opacity .4s}.den-bowl.full b{opacity:1}
+.den-bowl b{position:absolute;left:9px;top:-6px;font-size:16px;line-height:1;opacity:0;transition:opacity .4s,clip-path .2s}.den-bowl.full b{opacity:1}
+.den-bowl.bite1 b{clip-path:polygon(0 0,62% 0,52% 22%,64% 42%,54% 64%,66% 100%,0 100%)}
+.den-bowl.bite2 b{clip-path:polygon(0 0,30% 0,22% 30%,34% 52%,24% 76%,32% 100%,0 100%)}
+.den-bowl.bite3 b{opacity:0;clip-path:inset(0 100% 0 0)}
+.den-bowl .crumb{position:absolute;left:16px;top:-2px;width:4px;height:4px;border-radius:1px;background:#F9C74F;animation:crumb .8s ease-out forwards}
+@keyframes crumb{to{transform:translate(var(--dx),var(--dy)) rotate(160deg);opacity:0}}
+.den-pet[data-act=eat] svg{animation:denEat .35s ease-in-out infinite alternate;transform-origin:30% 90%}
+@keyframes denEat{to{rotate:-7deg;translate:0 3px}}
 /* birthday */
 .den-cake{position:absolute;left:40%;bottom:7%;font-size:30px;line-height:1;z-index:1;cursor:pointer;animation:denHop 1.2s ease-in-out infinite alternate}
 .den-banner{position:absolute;left:50%;top:40px;transform:translateX(-50%);background:#fff;color:#C2185B;font:800 13px var(--display),sans-serif;border:2px dashed #F48FB1;border-radius:8px;padding:3px 10px;white-space:nowrap;z-index:3}
@@ -6437,11 +6444,19 @@ function denTrick(id){ const den=document.querySelector(".den"), pet=den&&den.qu
 const FED_FOR=20*3600e3;
 const denHungry=()=>!G.fed || Date.now()-G.fed>FED_FOR;
 const cheeseLeft=()=>Math.max(0, petCheese()-(G.fedDay===today()?(G.fedN||0):0));
-function denFeed(){ if(!cheeseLeft()) return; G.fed=Date.now(); if(G.fedDay!==today()){ G.fedDay=today(); G.fedN=0; } G.fedN++; G.st.fed=(G.st.fed||0)+1; save(); sfx("chomp");
-  renderTrophies(); setTimeout(()=>{ const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet"), bowl=den&&den.querySelector(".den-bowl"); if(!pet||!bowl||pet.classList.contains("napping")) return; clearTimeout(denActT);
+function denFeed(){ if(!cheeseLeft()) return; G.fed=Date.now(); if(G.fedDay!==today()){ G.fedDay=today(); G.fedN=0; } G.fedN++; G.st.fed=(G.st.fed||0)+1; save(); sfx("tick");
+  renderTrophies(); setTimeout(()=>{ const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet"), bowl=den&&den.querySelector(".den-bowl"); if(!pet||!bowl) return;
+    bowl.classList.add("full");   // cheese goes in the bowl
+    if(pet.classList.contains("napping")){ const b=document.createElement("span"); b.className="den-bub"; b.textContent="😴 Saving it for later…"; pet.appendChild(b); setTimeout(()=>{ b.remove(); bowl.classList.remove("full"); },4000); return; }
+    clearTimeout(denActT); clearTimeout(pet._t);
     const r=bowl.getBoundingClientRect(), dr=den.getBoundingClientRect(), pw=pet.offsetWidth||120; if(!pet.classList.contains("acting")){ const pr=pet.getBoundingClientRect(); pet.style.left=(pr.left-dr.left)+"px"; pet.classList.add("acting"); void pet.offsetWidth; }
+    pet.querySelectorAll(".den-bub").forEach(x=>x.remove());
     pet.setAttribute("data-act","walk"); pet.style.left=Math.max(0,r.left-dr.left+r.width/2-pw*.15)+"px"; pet.style.bottom=(dr.height*.05)+"px";
-    pet._t=setTimeout(()=>{ pet.setAttribute("data-act","press"); const b=document.createElement("span"); b.className="den-bub"; b.textContent="🧀 Mmm, delicious!"; pet.appendChild(b); sfx("chomp"); denActT=setTimeout(denAct,5000); },1600); },60); }
+    pet._t=setTimeout(()=>{ pet.setAttribute("data-act","eat"); const bub=document.createElement("span"); bub.className="den-bub"; bub.textContent="Nom nom nom…"; pet.appendChild(bub);
+      // three bites, with crumbs, then an empty bowl
+      [1,2,3].forEach(n=>setTimeout(()=>{ sfx("chomp"); bowl.classList.remove("bite"+(n-1)); bowl.classList.add("bite"+n);
+        for(let k=0;k<5;k++){ const c=document.createElement("i"); c.className="crumb"; c.style.setProperty("--dx",(Math.random()*36-18).toFixed(0)+"px"); c.style.setProperty("--dy",(-8-Math.random()*16).toFixed(0)+"px"); c.style.animationDelay=(k*30)+"ms"; bowl.appendChild(c); setTimeout(()=>c.remove(),900); } },n*700));
+      setTimeout(()=>{ bowl.classList.remove("full","bite1","bite2","bite3"); pet.setAttribute("data-act","press"); bub.textContent="🧀 Mmm, delicious!"; denActT=setTimeout(denAct,4000); },3*700+500); },1600); },60); }
 /* 🎂 den birthday: the anniversary of the first day revising here */
 function denBorn(){ if(!G.born){ const ds=Object.keys(G.hist||{}).filter(k=>G.hist[k]>0).sort(); if(!ds.length) return ""; G.born=ds[0]; save(); } return G.born; }
 function isBday(){ const b=denBorn(), t=today(); return !!b && b.slice(5)===t.slice(5) && t.slice(0,4)>b.slice(0,4); }
@@ -6785,7 +6800,7 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
       ${big?(big[2]==="fireplace"?`<div class="den-fire" data-item="x_fire"><i></i><span>🔥</span></div>`:/^(shock|trophycab)$/.test(big[2])?denItemHTML(big,"den-big drawn"):`<span class="den-big" data-item="${big[0]}">${big[2]}</span>`):""}${bed?(/^beanbag/.test(bed[2])?`<span class="den-bean ${bed[2]==="beanbag2"?"orange":""}" data-item="${bed[0]}"></span>`:bed[2]==="cloth"?denItemHTML(bed,"den-bed drawn"):`<span class="den-bed" data-item="${bed[0]}">${bed[2]}</span>`):""}${corner?(corner[2]==="skinner"?`<div class="den-skinner" title="Skinner's food dispenser" data-item="c_skinner"><i class="sk-hopper"></i><i class="sk-light"></i><button class="sk-lever" aria-label="Press the lever"></button><i class="sk-chute"></i><i class="sk-tray"></i></div>`:/^(lamp|goldrat)$/.test(corner[2])?denItemHTML(corner,"den-corner drawn "+corner[2]):`<span class="den-corner ${corner[0]==="x_bigtree"?"giant":""}" data-item="${corner[0]}">${corner[2]}</span>`):""}
       ${wheelOwned()?`<div class="den-wheel ${wheelRunning()?"on":""}" title="Exercise wheel" data-item="w_wheel"><i class="den-wheel-rim"></i><i class="den-wheel-stand"></i><div class="den-wheel-pet">${petSVG(petStage(),"happy",64)}</div></div>`:""}
       ${messy?`<span class="den-mess web r" data-web="1">🕸️</span>`:""}${messy===2?`<span class="den-mess web l" data-web="1">🕸️</span><span class="den-mess" style="left:30%;bottom:5%">📄</span><span class="den-mess" style="left:68%;bottom:9%;rotate:-20deg">📄</span>`:""}
-      ${water?"":`<span class="den-bowl ${denHungry()?"":"full"}" data-bowl="1"><b>🧀</b><i></i></span>`}${bday?`<span class="den-cake" data-cake="1">🎂</span><div class="den-banner">🎉 Happy den birthday! 🎉</div>`:""}
+      ${water?"":`<span class="den-bowl" data-bowl="1"><b>🧀</b><i></i></span>`}${bday?`<span class="den-cake" data-cake="1">🎂</span><div class="den-banner">🎉 Happy den birthday! 🎉</div>`:""}
       <i class="den-dim"></i>${glows}
       <div class="den-pet ${bday?"party":""} ${mood==="sleepy"||mood==="asleep"||night?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),night?"asleep":mood,120)}</div>
     </div>
@@ -6910,7 +6925,7 @@ function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den
   const old=pet.querySelector(".den-bub"); if(old) old.remove();
   clearTimeout(pet._t); pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("flip"); pet.setAttribute("data-act",act); if(act==="press") skinDrop(true); if(pick && !sleepy){ const ue=pick[1]; ue.classList.add("in-use"); setTimeout(()=>ue.classList.remove("in-use"),4200); } if(bub){ const b=document.createElement("span"); b.className="den-bub"+(left<W*.2?" l":left>W*.6?" r":""); b.textContent=bub; pet.appendChild(b); } }, 1700); }
 function denZzz(pet){ const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub zz"; b.textContent="💤 Zzz…"; pet.appendChild(b); }
-function wireDen(){ setTimeout(denAct,500); denVisitLater(true); const sn=$("#denSnap"); if(sn) sn.onclick=denSnap; const fb=$("#denFeedBtn"); if(fb) fb.onclick=denFeed; document.querySelectorAll("[data-trick]").forEach(b=>b.onclick=()=>denTrick(b.dataset.trick));
+function wireDen(){ clearTimeout(denActT); denActT=setTimeout(denAct,500); denVisitLater(true); const sn=$("#denSnap"); if(sn) sn.onclick=denSnap; const fb=$("#denFeedBtn"); if(fb) fb.onclick=denFeed; document.querySelectorAll("[data-trick]").forEach(b=>b.onclick=()=>denTrick(b.dataset.trick));
   document.querySelectorAll("[data-denwp]").forEach(b=>b.onclick=()=>{ denData().wp=b.dataset.denwp; save(); denReShop(); });
   document.querySelectorAll("[data-denroom]").forEach(b=>b.onclick=()=>{ denData().room=b.dataset.denroom; save(); denReShop(); });
   document.querySelectorAll("[data-denfl]").forEach(b=>b.onclick=()=>{ denData().fl=b.dataset.denfl; save(); denReShop(); });
