@@ -2121,6 +2121,35 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes eotFly{0%{left:-80px;transform:translateY(0) rotate(4deg)}25%{transform:translateY(-26px) rotate(-4deg)}50%{transform:translateY(10px) rotate(6deg)}75%{transform:translateY(-14px) rotate(-2deg)}100%{left:105%;transform:translateY(0) rotate(4deg)}}
 @keyframes eotCap{0%{bottom:-50px;transform:rotate(0)}60%{opacity:.85}100%{bottom:105%;transform:rotate(540deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#tfx-eot *{animation:none!important}#tfx-eot .pl{left:auto;right:12%}#tfx-eot .cap{display:none}}
+
+/* 📜 report card */
+.rep-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rep-box b{font:800 18px var(--display)}.rep-box span{flex:1 1 240px;color:var(--muted);font-size:14.5px}
+.rep{background:#FFFDF6;color:#2B1D0A;width:min(760px,100%);padding:26px 28px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif;border-top:10px solid #1F3B5C;page:rep}
+.rep-h{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #1F3B5C;padding-bottom:10px}
+.rep-kick{letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#8B6914}
+.rep-site{font-family:var(--display);font-weight:800;font-size:clamp(17px,3vw,24px);color:#1F3B5C}
+.rep-crest{font-size:34px;width:58px;height:58px;border-radius:50%;border:3px double #B8860B;display:grid;place-items:center;flex:none}
+.rep-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+.rep-meta div,.rep-topics div{display:flex;flex-direction:column;border-bottom:1px dotted #B8A882;padding-bottom:4px}
+.rep-meta small,.rep-topics small{font-size:12px;color:#7A6A4A;text-transform:uppercase;letter-spacing:.06em;font-family:var(--body)}
+.rep-meta b{font-size:17px}
+.rep-t{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
+.rep-t th{text-align:left;font-family:var(--body);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7A6A4A;border-bottom:2px solid #1F3B5C;padding:6px}
+.rep-t td{border-bottom:1px solid #E6DCC3;padding:8px 6px}
+.rep-g{font:800 20px var(--display);text-align:center;width:60px}
+.g-As{color:#1B7A3E}.g-A{color:#1B7A3E}.g-B{color:#2B6CB0}.g-C{color:#8B6914}.g-D,.g-E{color:#B4531B}.g-n{color:#999}
+.rep-topics{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-bottom:14px}
+.rep-topics b{font-size:16px}.rep-topics b span{font-family:var(--body);font-weight:700;font-size:13px;color:#7A6A4A}
+.rep-c{background:#F6EFDC;border-radius:8px;padding:12px 14px}
+.rep-ch{display:flex;align-items:center;gap:10px;margin-bottom:4px}.rep-ch b{display:block;font-size:16px}.rep-ch small{font-family:var(--body);font-size:12.5px;color:#7A6A4A}
+.rep-pet{flex:none;line-height:0}
+.rep-c p{margin:6px 0;font-style:italic;font-size:15.5px;line-height:1.45}
+.rep-f{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+.rep-f div{display:flex;flex-direction:column;align-items:center;min-width:160px;border-top:1px solid #2B1D0A;padding-top:4px}
+.rep-f small{font-size:12px;color:#7A6A4A;font-family:var(--body)}.rep-f .sig{font-family:"Brush Script MT","Segoe Script",cursive;font-size:24px}
+@media (max-width:520px){.rep{padding:18px 16px}.rep-topics{grid-template-columns:1fr}.rep-t{font-size:13.5px}.rep-t td,.rep-t th{padding:6px 4px}.rep-f div{min-width:120px}}
+@page rep{size:A4 portrait;margin:12mm}
+@media print{.rep{box-shadow:none;width:100%;border-radius:0}}
 </style>
 </head>
 <body>
@@ -2998,7 +3027,7 @@ function cardType(d){
   if(/\(\d{4}\)|stud(y|ies)|research|found|find|procedure|sample|aim|conclu|investigat|experiment/i.test(d.q)) return "Studies";
   return "Concepts";
 }
-function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; anCard(d, ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
+function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; G.accD=G.accD||{}; if(!G.accD[td]){ G.accD[td]={}; Object.keys(G.accD).forEach(k=>{ if(dayNum(td)-dayNum(k)>150) delete G.accD[k]; }); } { const a=G.accD[td][d.t]=G.accD[td][d.t]||[0,0]; if(ok) a[0]++; a[1]++; } anCard(d, ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
   if(s1>s0){ const t=TMAP[d.t]; setTimeout(()=>{ toast("⭐",`${t.name}: ${s1} star${s1>1?"s":""}!`, s1===3?"Topic mastered. Keep it topped up.":"See what's needed for the next star in Progress."); sfx("badge"); checkBadges(); if(typeof renderChips==="function") renderChips(); },500); } }
 const MASTERY_WIN=30;
 function mastery(key){
@@ -3205,7 +3234,7 @@ function answer({ok, el, mode, gold, boost, self}){
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:""));
   if(!ok) floater("+"+xp+" XP for honesty", el, "meh");
   bumpCombo(ok);
-  if(G.hist[t]>=G.goal && G.last!==t){ G.coins=(G.coins||0)+5; goalMet(); }
+  if(G.hist[t]>=goalNow() && G.last!==t){ G.coins=(G.coins||0)+5; goalMet(); }
   checkBadges(); accCheck(); save(); renderHud();
   return xp;
 }
@@ -3344,8 +3373,8 @@ function renderHud(){
   $("#hudStreakN").textContent=live;
   $("#hudStreak").classList.toggle("cold", G.last!==t);
   $("#hudStreak").title = G.last===t ? "Streak extended today" : "Hit your daily goal to extend your streak";
-  $("#hudGoalN").textContent=`${Math.min(done,G.goal)}/${G.goal}`;
-  $("#hudGoalRing").setAttribute("stroke-dashoffset", (2*Math.PI*12*(1-Math.min(1,done/G.goal))).toFixed(1));
+  const gN=goalNow(); $("#hudGoalN").textContent=`${Math.min(done,gN)}/${gN}`; $("#hudGoal").title=holNow()?`🎄 Holiday goal: ${gN} a day keeps your streak going`:"";
+  $("#hudGoalRing").setAttribute("stroke-dashoffset", (2*Math.PI*12*(1-Math.min(1,done/gN))).toFixed(1));
   const nx=nextExam(), he=$("#hudExam");
   if(he){ he.hidden=!nx || store.year==="12"; if(nx && store.year!=="12"){ const dd=daysUntil(nx[1]); $("#hudExamN").textContent=dd; $("#hudExamL").textContent=dd===0?nx[0]+" today!":`day${dd===1?"":"s"} to ${nx[0]}`; he.title=dd===0?`${nx[0]} is today. Good luck!`:`${dd} day${dd===1?"":"s"} until ${nx[0]} (${new Date(nx[1]+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"})})`; } }
   renderPlan(); renderEvents();
@@ -4913,7 +4942,7 @@ function petMood(){
   const away=petDaysAway(), td=(G.hist||{})[today()]||0;
   if(away<0) return "new";
   if(away===0 && td<10 && petGapBeforeToday()>=2) return "missed";   // came back after a gap: 10 answers cheer them up
-  if(away===0) return td>=G.goal ? "ecstatic" : "happy";
+  if(away===0) return td>=goalNow() ? "ecstatic" : "happy";
   if(away===1) return "waiting";
   if(away===2) return "sleepy";
   return "asleep";
@@ -4950,6 +4979,56 @@ function eotDays(term){ const a=eotStart(term[1]), b=term[1]; return Object.keys
 const eotEndTxt=term=>new Date(term[1]+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
 function eotCheck(){ const t=eotNow(); if(!t || G.eotWon) return; if(eotDays(t)>=EOT_N){ G.eotWon=t[0]+" "+t[1].slice(0,4); save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎒","End-of-term challenge complete!","School's Out for Christmas is yours to keep. Find it in the Themes tab. 🎄"); },2200); } }
 function eotLine(){ const t=eotNow(); if(!t || G.eotWon) return ""; const n=eotDays(t); return `<p class="plan-nudge"><b>🎒 School's nearly out for Christmas!</b> Revise on ${EOT_N} different days before term ends on ${eotEndTxt(t)} to win the School's Out for Christmas theme (${n}/${EOT_N}).</p>`; }
+/* 🎄 holiday streak: during the Christmas holidays, 5 questions a day keeps your streak alive (edit the dates here) */
+const HOLS=[["2026-12-18","2027-01-04"],["2027-12-18","2028-01-03"],["2028-12-16","2029-01-02"]], HOL_GOAL=5;
+const holNow=()=>{ const t=today(); return HOLS.find(([a,b])=>t>=a&&t<=b)||null; };
+const goalNow=()=>holNow()?Math.min(G.goal,HOL_GOAL):G.goal;
+function holLine(){ const h=holNow(); if(!h) return ""; const n=G.hist[today()]||0; return `<p class="plan-nudge"><b>🎄 Holiday streak!</b> Over the break, just ${HOL_GOAL} questions a day keeps your streak going${n>=HOL_GOAL?" ✓ done for today":` (${n}/${HOL_GOAL} today)`}. Back to your normal goal of ${G.goal} on ${new Date(h[1]+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"})}.</p>`; }
+/* 📜 end-of-term report card (autumn term, from two weeks before the end until the end of January) */
+function repTerm(){ const t=today(); for(const [nm,end] of EOT_TERMS){ const y=end.slice(0,4), until=(+y+1)+"-01-31"; if(t>=eotStart(end) && t<=until) return {name:"Autumn term "+y, from:y+"-09-01", to:end, y}; } return null; }
+function repStats(T){ const inT=k=>k>=T.from&&k<=T.to, days=Object.keys(G.hist||{}).filter(k=>inT(k)&&G.hist[k]>0).sort(), qs=days.reduce((a,k)=>a+(G.hist[k]||0),0);
+  let best=0, run=0, prev=null; days.forEach(k=>{ run=prev&&dayNum(k)-dayNum(prev)===1?run+1:1; best=Math.max(best,run); prev=k; });
+  const acc={}; Object.keys(G.accD||{}).filter(inT).forEach(k=>{ for(const [tp,[a,n]] of Object.entries(G.accD[k])){ const x=acc[tp]=acc[tp]||[0,0]; x[0]+=a; x[1]+=n; } });
+  const tr=Object.values(acc).reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]), pct=tr[1]>=20?Math.round(tr[0]/tr[1]*100):(G.st.cards?Math.round(G.st.right/G.st.cards*100):0);
+  const ts=topicStats().filter(x=>x.n>=10&&x.key!=="Exam skills"), strong=ts.slice().sort((a,b)=>b.acc-a.acc)[0], weak=ts.length>1?ts.slice().sort((a,b)=>a.acc-b.acc)[0]:null;
+  // most improved: compare the first and second half of the days we have answers for this term
+  const ad=Object.keys(G.accD||{}).filter(inT).sort(); let imp=null;
+  if(ad.length>=4){ const mid=ad[Math.floor(ad.length/2)], h=[{},{}]; ad.forEach(k=>{ const i=k<mid?0:1; for(const [tp,[a,n]] of Object.entries(G.accD[k])){ const x=h[i][tp]=h[i][tp]||[0,0]; x[0]+=a; x[1]+=n; } });
+    let bd=0.05; for(const tp in h[1]){ const A=h[0][tp], B=h[1][tp]; if(!A||!B||A[1]<8||B[1]<8||tp==="Exam skills") continue; const dlt=B[0]/B[1]-A[0]/A[1]; if(dlt>bd){ bd=dlt; imp={key:tp, up:Math.round(dlt*100)}; } } }
+  let most=null; if(!imp){ const c={}; Object.keys(G.tday||{}).filter(inT).forEach(k=>{ for(const [tp,n] of Object.entries(G.tday[k])) c[tp]=(c[tp]||0)+n; }); const k=Object.keys(c).filter(x=>x!=="Exam skills").sort((a,b)=>c[b]-c[a])[0]; if(k) most={key:k, n:c[k]}; }
+  const badges=Object.values(G.badges||{}).filter(v=>typeof v==="string"&&inT(v)).length, writing=(G.st.essays||0)+(G.st.pbs||0);
+  return {qs, days:days.length, best, pct, strong, weak, imp, most, badges, writing, known:knownTotal()}; }
+const repGrade=(v,cuts)=>["A*","A","B","C","D"][cuts.findIndex(c=>v>=c)]||"E";
+function repComments(s,T){ const rng=rngFrom("report-"+T.y+"-"+s.qs), pick=a=>a[Math.floor(rng()*a.length)], nm=petName(), out=[];
+  out.push(s.days>=25?pick(["A delight to have in class. Must stop chewing the textbooks.","Turned up so often I've started saving them a seat next to the cheese.","Attendance is outstanding. I have stopped hiding under the radiator when they arrive."])
+    : s.days>=10?pick(["A solid term. Would be even better if they visited as often as they check their phone.","Good effort this term. My whiskers twitch with pride.","Reliable and hard-working. Occasionally forgets I exist for a few days, which I have forgiven."])
+    : pick(["Shows great potential. Would benefit from opening the website more than once a fortnight.","We have met. I think. Next term, let's make it a regular thing.","Has the makings of a brilliant psychologist. Just needs to turn up a bit more."]));
+  out.push(s.pct>=80?pick(["Answers with the confidence of Milgram's experimenter: “The experiment requires that you continue.”","Recall is excellent. Their long-term memory is clearly not just a multi-store model, it's a warehouse."])
+    : s.pct>=60?pick(["Getting most answers right. A few more retrieval practice sessions and the rest will follow.","Accuracy is improving nicely. Remember: testing yourself beats rereading."])
+    : pick(["Plenty of answers attempted, which is exactly how memories are built. Keep going!","Mistakes are part of learning: every wrong answer is a card that's about to stick."]));
+  if(s.best>=7) out.push(`A ${s.best}-day streak! Even Pavlov's dogs weren't that well conditioned.`);
+  else if(s.writing>=3) out.push("Has been practising essays. AO3 is looking sharp.");
+  else out.push(pick(["Next term's target: a 7-day streak. I believe in you.","Next term: try one essay plan a week. Future you will be grateful."]));
+  return {pet:nm, lines:out}; }
+function repText(s,T){ return `📜 My end-of-term report: ${T.name}\n📚 ${s.qs} questions · 📅 ${s.days} days revised · 🔥 best streak ${s.best}\n✅ ${s.pct}% right${s.strong?` · ⭐ strongest topic: ${s.strong.name}`:""}\n🏅 ${s.badges} badge${s.badges===1?"":"s"} earned\n${SITE_URL}`; }
+function showReport(){ const T=repTerm(); if(!T) return; const s=repStats(T), C=repComments(s,T), o=document.createElement("div"); o.className="cert-ov rep-ov";
+  const grades=[["Attendance","Days revised",s.days,repGrade(s.days,[40,30,20,10,5])],["Effort","Questions answered",s.qs.toLocaleString(),repGrade(s.qs,[2000,1000,500,200,50])],["Accuracy","Answers right",s.pct+"%",repGrade(s.pct,[85,75,65,55,45])],["Consistency","Best streak",s.best+" day"+(s.best===1?"":"s"),repGrade(s.best,[14,10,7,4,2])],["Extended writing","Essays and plans",s.writing,s.writing?repGrade(s.writing,[10,6,3,1,0]):"–"]];
+  const TN=k=>(TMAP[k]||{}).name||k;
+  const render=()=>{ o.innerHTML=`<div class="cert-tools noprint"><input id="repName" class="search" placeholder="Your name" value="${esc(store.reportName||"")}" aria-label="Name on the report"><button class="btn" id="repPrint">🖨️ Print / save as PDF</button>${navigator.share?'<button class="btn ghost" id="repShare">📤 Share</button>':""}<button class="btn ghost" id="repCopy">Copy</button><button class="btn ghost" id="repClose">Close</button></div>
+    <div class="rep"><div class="rep-h"><div><div class="rep-kick">End-of-term report</div><div class="rep-site">Mr Wakefield's Fount of Knowledge and Wisdom</div></div><div class="rep-crest" aria-hidden="true">🐀</div></div>
+      <div class="rep-meta"><div><small>Student</small><b id="repNameOut">${esc(store.reportName||"")||"&nbsp;"}</b></div><div><small>Term</small><b>${esc(T.name)}</b></div><div><small>Subject</small><b>A-level Psychology</b></div></div>
+      <table class="rep-t"><thead><tr><th>Area</th><th>Measure</th><th>Result</th><th>Grade</th></tr></thead><tbody>${grades.map(([a,m,v,g])=>`<tr><td><b>${a}</b></td><td>${m}</td><td>${v}</td><td class="rep-g g-${g.replace("*","s").replace("–","n")}">${g}</td></tr>`).join("")}</tbody></table>
+      <div class="rep-topics"><div><small>⭐ Strongest topic</small><b>${s.strong?esc(s.strong.name)+` <span>${Math.round(s.strong.acc*100)}%</span>`:"Answer 10+ in a topic"}</b></div><div><small>🎯 Needs a bit more work</small><b>${s.weak?esc(s.weak.name)+` <span>${Math.round(s.weak.acc*100)}%</span>`:"–"}</b></div><div><small>${s.imp?"📈 Most improved":"💪 Most practised"}</small><b>${s.imp?esc(TN(s.imp.key))+` <span>+${s.imp.up}%</span>`:s.most?esc(TN(s.most.key))+` <span>${s.most.n} qs</span>`:"–"}</b></div><div><small>🏅 Badges earned this term</small><b>${s.badges}</b></div></div>
+      <div class="rep-c"><div class="rep-ch"><span class="rep-pet">${petSVG(petStage(),"happy",54)}</span><div><b>Form tutor's comments</b><small>${esc(C.pet)}, revision pet</small></div></div>${C.lines.map(l=>`<p>“${esc(l)}”</p>`).join("")}</div>
+      <div class="rep-f"><div><span>${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span><small>Date</small></div><div><span class="sig">Mr Wakefield</span><small>Psychology teacher</small></div></div>
+    </div>`;
+    $("#repName").oninput=e=>{ store.reportName=e.target.value; save(); $("#repNameOut").textContent=e.target.value||"\u00a0"; };
+    $("#repPrint").onclick=()=>window.print(); $("#repClose").onclick=()=>o.remove();
+    const sh=$("#repShare"); if(sh) sh.onclick=()=>navigator.share({text:repText(s,T)}).then(()=>track("Report card shared","")).catch(()=>{});
+    $("#repCopy").onclick=e=>{ try{ navigator.clipboard.writeText(repText(s,T)); e.target.textContent="Copied ✓"; }catch(x){} }; };
+  document.body.appendChild(o); render(); confetti(120); track("Report card",""); if(!G.repSeen||G.repSeen!==T.y){ G.repSeen=T.y; save(); } }
+function repLine(){ const T=repTerm(); if(!T) return ""; return `<p class="plan-nudge"><b>📜 Your end-of-term report is ${today()>T.to?"here":"ready"}!</b> See how your ${T.name.toLowerCase()} went, with grades and comments from ${esc(petName())}. <button class="linkbtn" data-report type="button">Open my report</button></p>`; }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-report]")) showReport(); });
 const ADVENT_N=12;
 function adventDays(){ const y=new Date().getFullYear(); return Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-24`).length; }
 function adventCheck(){ if(new Date().getMonth()===11 && !G.santaHat){ const y=new Date().getFullYear(), n=Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-31`).length; if(n>=5){ G.santaHat=1; save(); } } if(G.santaWon || new Date().getMonth()!==11) return; if(adventDays()>=ADVENT_N){ G.santaWon=1; save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎅","Advent challenge complete!","Santa on Skis is yours to keep. Find it in the Themes tab. Ho ho ho!"); },1800); } }
@@ -5436,7 +5515,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -6338,8 +6417,8 @@ function denVisitSay(el, t){ const o=el.querySelector(".den-bub"); if(o) o.remov
 function denVisitLater(first){ clearTimeout(denVisitT); denVisitT=setTimeout(denVisit, first ? 10000+Math.random()*10000 : 25000+Math.random()*20000); }
 /* 🐀 study buddy: now and then the pet pops onto the flashcards to cheer a run of right answers */
 const BUDDY_AT=[5,10,15,20,30,50,75,100], BUDDY_SAY={5:["5 in a row! Squeak!","Five! You're on fire!"],10:["10 in a row! Amazing!","Ten straight! I'm doing a happy dance!"],15:["15! Brilliant revising!"],20:["20 in a row?! Legend!"],30:["30! Is this a record?"],50:["50 in a row! I'm speechless!"],75:["75! You're unstoppable!"],100:["100 IN A ROW! 🎉"]};
-let buddyLast=0;
-function buddyCheer(){ if(tab!=="cards" || !BUDDY_AT.includes(combo) || Date.now()-buddyLast<90000) return; if(combo<10 && Math.random()<.4) return; buddyLast=Date.now();
+let buddyGot=0;   // the highest milestone cheered in the current run of right answers
+function buddyCheer(){ if(combo<buddyGot) buddyGot=0; if(!["cards","quiz"].includes(tab) || !BUDDY_AT.includes(combo) || combo<=buddyGot) return; buddyGot=combo;
   document.querySelectorAll(".buddy").forEach(x=>x.remove()); const el=document.createElement("div"); el.className="buddy"; el.setAttribute("aria-hidden","true");
   const lines=BUDDY_SAY[combo]||["Keep going!"], was=G.petType; let svg=""; G.petType="rat"; try{ svg=petSVG(petStage(),"ecstatic",84); } finally{ G.petType=was; } // the study buddy is always Squeaks, whichever pet is chosen
   el.innerHTML=`<span class="den-bub r">${esc(lines[Math.floor(Math.random()*lines.length)])}</span>${svg}`;
@@ -6512,7 +6591,7 @@ const crownToday=()=>G.cracker===today();
 /* 🎄 12 Days of Psychmas: 13 to 24 December, one mini-challenge a day */
 const PSYCHMAS=[["Answer 12 questions",()=>tdN(),12],["Finish today's Daily 10",()=>G.daily[today()]&&G.daily[today()].done?1:0,1],["Get 10 right in a row",()=>G.comboDay&&G.comboDay[0]===today()?G.comboDay[1]:0,10],
  ["Answer 12 Memory questions",()=>tdT("Memory"),12],["Play 3 different games",()=>gdN(),3],["Answer 12 Social influence questions",()=>tdT("Social Influence"),12],["Get 15 right in a row",()=>G.comboDay&&G.comboDay[0]===today()?G.comboDay[1]:0,15],
- ["Hit your daily goal",()=>tdN()>=G.goal?1:0,1],["Answer 12 Research methods questions",()=>tdT("RM"),12],["Play 4 different games",()=>gdN(),4],["Answer 50 questions",()=>tdN(),50],["Finish the Daily 10 and hit your daily goal",()=>(G.daily[today()]&&G.daily[today()].done&&tdN()>=G.goal)?1:0,1]];
+ ["Hit your daily goal",()=>tdN()>=goalNow()?1:0,1],["Answer 12 Research methods questions",()=>tdT("RM"),12],["Play 4 different games",()=>gdN(),4],["Answer 50 questions",()=>tdN(),50],["Finish the Daily 10 and hit your daily goal",()=>(G.daily[today()]&&G.daily[today()].done&&tdN()>=G.goal)?1:0,1]];
 const tdN=()=>(G.hist||{})[today()]||0, tdT=t=>(((G.tday||{})[today()]||{})[t]||0), gdN=()=>G.gday&&G.gday[0]===today()?G.gday[1].length:0;
 function psychmasDay(){ const d=decDay(); return isDec()&&d>=13&&d<=24 ? d-12 : 0; }
 function psychmasCheck(){ const n=psychmasDay(); if(!n) return; const y=new Date().getFullYear(); G.pmas=G.pmas||{}; if(G.pmas.y!==y) G.pmas={y, done:{}}; if(G.pmas.done[n]) return;
@@ -6529,7 +6608,7 @@ const RIT={
   hanukkah:{icon:"🕯️", name:"Eight nights", need:10, goal:8, prize:"f_menorah", bg:"linear-gradient(135deg,#0d47a1,#1976d2)", how:"Answer 10 questions on a night of Hanukkah to light a candle. Light all 8 for a menorah in the den."}};
 function ritData(id){ G.rit=G.rit||{}; const k=fKey(id); return G.rit[k]=G.rit[k]||{d:[]}; }
 function ritCheck(){ for(const id in RIT){ if(!fOn(id)) continue; const R=RIT[id], r=ritData(id); if(r.d.includes(today()) || r.d.length>=R.goal) continue;
-  if(!(R.need==="goal" ? tdN()>=G.goal : tdN()>=R.need)) continue; r.d.push(today()); const n=r.d.length, last=n>=R.goal;
+  if(!(R.need==="goal" ? tdN()>=goalNow() : tdN()>=R.need)) continue; r.d.push(today()); const n=r.d.length, last=n>=R.goal;
   G.coins=(G.coins||0)+(last?30:5); if(last) denData().own[R.prize]=1; save();
   setTimeout(()=>{ confetti(last?220:90); sfx("badge"); toast(R.icon, last?`${R.name}: all ${R.goal} lit!`:`${R.name}: ${n} of ${R.goal} lit`, last?`+30 coins and the ${DEN_ITEMS.find(x=>x[0]===R.prize)[3]} for your pet's den!`:"+5 coins. Come back tomorrow to light the next one."); },1000); } }
 function ritHTML(){ return Object.keys(RIT).filter(fOn).map(id=>{ const R=RIT[id], n=ritData(id).d.length, lit=ritData(id).d.includes(today());
@@ -7527,6 +7606,7 @@ function renderTrophies(){
 <section data-sec="squeaks" class="ts-den">${denHTML()}</section>
 <section data-sec="planner" class="ts-tt">${ttHTML()}</section>
 <section data-sec="planner" class="ts-cal">${streakCalHTML()}</section>
+${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box"><b>📜 End-of-term report</b><span>Your ${esc(repTerm().name.toLowerCase())}: grades, best topic and comments from ${esc(petName())}.</span><button class="btn" data-report type="button">Open my report</button></div></section>`:""}
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
       <div class="tile"><b>🔥 ${G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak:0}</b><span>Day streak (best ${G.best})</span></div>
