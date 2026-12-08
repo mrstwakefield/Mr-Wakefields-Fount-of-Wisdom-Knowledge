@@ -2098,6 +2098,29 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .peel .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:800;font-size:13px}
 .peel p{margin:2px 0;font-size:14.5px}
 .peel i{font-style:normal;font-weight:800;display:inline-block;min-width:16px;color:var(--c,var(--ink))}
+
+/* 🎒 School's Out for Christmas (end-of-term challenge) */
+:root[data-skin="eot"]{--paper:#F4F9FC;--card:#FFFFFF;--ink:#16302A;--muted:#4E6560;--line:#D3E3DC;--soft:#E8F3EE;--good:#1F6F4A;--good-bg:#DDF1E3;--warn:#B42318;--warn-bg:#FBE1DE;color-scheme:light;background:linear-gradient(180deg,#B9D7EE 0%,#DCEBF7 35%,#F4F9FC 75%) fixed #F4F9FC}
+:root[data-skin="eot"] body{background:transparent}
+:root[data-skin="eot"] .top h1{color:#1F6F4A}
+:root[data-skin="eot"] .top h1::before{content:"🎒 "}
+:root[data-skin="eot"] .h1t::after{content:" 🎄";-webkit-text-fill-color:initial}
+:root[data-skin="eot"] .hud,:root[data-skin="eot"] .tabs,:root[data-skin="eot"] .topics{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-skin="eot"] .box,:root[data-skin="eot"] .hud,:root[data-skin="eot"] .plan-card,:root[data-skin="eot"] .tabs{border-color:#D3E3DC;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px rgba(244,197,66,.45)}
+:root[data-skin="eot"] .btn{background:#1F6F4A;border-color:#1F6F4A;color:#fff}
+:root[data-skin="eot"] .btn.ghost{background:transparent;color:#1F6F4A}
+:root[data-skin="eot"] .startbtn{background:linear-gradient(135deg,#1F6F4A,#2E8B5E);border-color:#1F6F4A;color:#fff}
+:root[data-skin="eot"] .startbtn small{color:#F4C542;opacity:1}
+:root[data-skin="eot"] .xpbar i{background:repeating-linear-gradient(135deg,#1F6F4A 0 10px,#F4C542 10px 20px)}
+:root[data-skin="eot"] #tfx-eot{display:block}
+#tfx-eot .snow{inset:0;opacity:.9;background-image:radial-gradient(circle,#fff 0 1.8px,transparent 2.6px),radial-gradient(circle,#fff 0 1.2px,transparent 2px);background-size:170px 190px,100px 130px;animation:santaSnow 18s linear infinite}
+#tfx-eot .drift{left:-5%;right:-5%;bottom:-50px;height:120px;background:radial-gradient(ellipse at 30% 100%,#fff 0 60%,transparent 61%),radial-gradient(ellipse at 80% 100%,#F7FBFF 0 55%,transparent 56%)}
+#tfx-eot .pl{left:-80px;opacity:.95;animation:eotFly 22s linear infinite}
+#tfx-eot .pl svg{display:block;filter:drop-shadow(0 3px 2px rgba(22,48,42,.18))}
+#tfx-eot .cap{bottom:-50px;font-size:30px;opacity:.85;animation:eotCap 14s ease-in infinite}
+@keyframes eotFly{0%{left:-80px;transform:translateY(0) rotate(4deg)}25%{transform:translateY(-26px) rotate(-4deg)}50%{transform:translateY(10px) rotate(6deg)}75%{transform:translateY(-14px) rotate(-2deg)}100%{left:105%;transform:translateY(0) rotate(4deg)}}
+@keyframes eotCap{0%{bottom:-50px;transform:rotate(0)}60%{opacity:.85}100%{bottom:105%;transform:rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#tfx-eot *{animation:none!important}#tfx-eot .pl{left:auto;right:12%}#tfx-eot .cap{display:none}}
 </style>
 </head>
 <body>
@@ -2364,6 +2387,7 @@ const SKINS=[
   {id:"vaisakhi", name:"Vaisakhi Harvest", lvl:999, hidden:true, unlock:()=>festNow(festById("vaisakhi"))||DEMO, sw:["#FFF3E0","#1C4E9A"], desc:"Happy Vaisakhi! Celebrating the harvest and the Sikh New Year 🌾"},
   {id:"halloween", name:"Spooky Season", lvl:999, hidden:true, unlock:()=>festNow(festById("halloween"))||DEMO, sw:["#1E1030","#FF9F2E"], desc:"Happy Halloween! Friendly frights only 🎃"},
   {id:"xmas", name:"Christmas Lights", lvl:999, hidden:true, unlock:()=>festNow(festById("christmas"))||DEMO, sw:["#0F3B25","#E53935"], desc:"Merry Christmas! Twinkling lights and snow 🎄"},
+  {id:"eot", name:"School's Out for Christmas", lvl:999, hidden:true, unlock:()=>!!G.eotWon||DEMO, tease:()=>!!eotNow(), lockMsg:()=>{ const t=eotNow(); return t?`🔒 End-of-term challenge: revise on ${EOT_N} different days before term ends on ${eotEndTxt(t)} (${eotDays(t)}/${EOT_N} so far)`:"🔒 Comes back in the last two weeks of the Christmas term"; }, sw:["#1F6F4A","#F4C542"], desc:"Won in the end-of-term challenge: you made it to Christmas! 🎒🎄"},
   {id:"santa", name:"Santa on Skis", lvl:999, hidden:true, unlock:()=>!!G.santaWon||DEMO, tease:()=>new Date().getMonth()===11, lockMsg:()=>`🔒 Advent challenge: revise on ${ADVENT_N} days between 1 and 24 December (${adventDays()}/${ADVENT_N} so far)`, sw:["#B71C1C","#F4F8FB"], desc:"Won in the Advent challenge: ho ho ho, revise as you go 🎅⛷️"},
   {id:"storm500", name:"Synapse Storm", lvl:999, hidden:true, streak:500, sw:["#0A0420","#22D3EE"], desc:"500 right in a row: every neuron firing at once ⚡🧠"},
   {id:"galaxy1000", name:"Galaxy Brain", lvl:999, hidden:true, streak:1000, sw:["#050018","#FF5FD2"], desc:"1,000 right in a row. Officially galaxy-brained 🌌🧠✨"},
@@ -2476,6 +2500,7 @@ const THEME_OV={
   xmas:()=>`<div class="a snow"></div><div class="a wire"></div>${Array.from({length:96},(_,i)=>`<span class="a bulb" style="left:${i*40+16}px;background:${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};box-shadow:0 0 10px ${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};animation-delay:${(i%5)*0.4}s"></span>`).join("")}`,
   halloween:()=>`${[6,20,34,50,64,78,92].map((l,i)=>`<span class="a pk2" style="left:${l}%;animation-delay:${(-i*2.3).toFixed(1)}s;animation-duration:${14+i%3*3}s"><i style="animation-delay:${(i*0.4).toFixed(1)}s">🎃</i></span>`).join("")}<span class="a bat">🦇</span><span class="a bat" style="top:40%;animation-delay:-7s;animation-duration:18s">🦇</span>`,
   chalk:()=>`<div class="a du"></div>`,
+  eot:()=>`<div class="a snow"></div><div class="a drift"></div>`+[[8,0],[30,1],[52,2],[74,3]].map(([t,i])=>`<span class="a pl" style="top:${t}%;animation-delay:${(-i*5.5).toFixed(1)}s;animation-duration:${20+i%2*5}s"><svg viewBox="0 0 60 34" width="60" height="34"><path d="M2 17 L58 2 L22 22Z" fill="#fff" stroke="#1F6F4A" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 22 L58 2 L30 32Z" fill="#DCE9F7" stroke="#1F6F4A" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 22 L26 30" stroke="#1F6F4A" stroke-width="1.2"/></svg></span>`).join("")+[[10,"🎁"],[34,"🎓"],[62,"🎁"],[88,"🎓"]].map(([l,e],i)=>`<span class="a cap" style="left:${l}%;animation-delay:${(-i*3.2).toFixed(1)}s;animation-duration:${13+i%3*2}s">${e}</span>`).join(""),
   santa:()=>`<div class="a hill"></div><div class="a snow"></div><span class="a tr">❄️</span><div class="a sk"><svg viewBox="0 0 96 80"><g stroke="#5A3A20" stroke-width="2.5" stroke-linecap="round"><line x1="20" y1="44" x2="12" y2="74"/><line x1="70" y1="44" x2="80" y2="74"/></g><path d="M6 76 q36 -6 84 -2 l4 -4" stroke="#2E5BD6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 72 q30 -4 70 0" stroke="#2E5BD6" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="34" y="56" width="8" height="15" rx="3" fill="#2A1A10"/><rect x="50" y="56" width="8" height="15" rx="3" fill="#2A1A10"/><path d="M28 60 q-2 -26 18 -28 q22 2 20 28z" fill="#C62828"/><rect x="28" y="52" width="38" height="6" fill="#2A1A10"/><rect x="43" y="51" width="8" height="8" rx="1" fill="#F2C14E"/><path d="M24 44 l-6 6 M70 44 l6 6" stroke="#C62828" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="50" r="4" fill="#fff"/><circle cx="76" cy="50" r="4" fill="#fff"/><circle cx="47" cy="22" r="11" fill="#F6D2B8"/><path d="M34 26 q13 20 26 0 q-2 12 -13 14 q-11 -2 -13 -14z" fill="#fff"/><circle cx="43" cy="20" r="1.6" fill="#2A1A10"/><circle cx="51" cy="20" r="1.6" fill="#2A1A10"/><circle cx="47" cy="24" r="2.2" fill="#E57373"/><path d="M35 15 q12 -16 26 -2 l8 -8" stroke="none" fill="#C62828"/><path d="M34 16 q13 -18 28 -3 l-28 3z" fill="#C62828"/><rect x="33" y="14" width="30" height="5" rx="2.5" fill="#fff"/><circle cx="70" cy="5" r="4" fill="#fff"/><path d="M60 12 q6 -6 10 -7" stroke="#C62828" stroke-width="6" stroke-linecap="round"/></svg></div>`,
   brainscan:()=>`<span class="a sl"></span>`,
   arcade8:()=>`<div class="a pxs"></div>`
@@ -4916,6 +4941,15 @@ const FESTS=[
   {id:"vaisakhi", name:"Vaisakhi", md:["04-09","04-19"]},
   {id:"halloween", name:"Halloween", md:["10-24","10-31"]},
 ];
+/* 🎒 end-of-term challenge: revise on EOT_N days in the last two weeks of the Christmas term to win the School's Out for Christmas theme.
+   Last day of the autumn term each year (edit here). */
+const EOT_TERMS=[["Christmas","2026-12-18"],["Christmas","2027-12-17"],["Christmas","2028-12-15"]], EOT_N=5;
+const eotStart=end=>{ const d=new Date(end+"T12:00"); d.setDate(d.getDate()-13); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function eotNow(){ const t=today(); return EOT_TERMS.find(([,end])=>t>=eotStart(end)&&t<=end)||null; }
+function eotDays(term){ const a=eotStart(term[1]), b=term[1]; return Object.keys(G.hist||{}).filter(k=>G.hist[k]>0&&k>=a&&k<=b).length; }
+const eotEndTxt=term=>new Date(term[1]+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+function eotCheck(){ const t=eotNow(); if(!t || G.eotWon) return; if(eotDays(t)>=EOT_N){ G.eotWon=t[0]+" "+t[1].slice(0,4); save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎒","End-of-term challenge complete!","School's Out for Christmas is yours to keep. Find it in the Themes tab. 🎄"); },2200); } }
+function eotLine(){ const t=eotNow(); if(!t || G.eotWon) return ""; const n=eotDays(t); return `<p class="plan-nudge"><b>🎒 School's nearly out for Christmas!</b> Revise on ${EOT_N} different days before term ends on ${eotEndTxt(t)} to win the School's Out for Christmas theme (${n}/${EOT_N}).</p>`; }
 const ADVENT_N=12;
 function adventDays(){ const y=new Date().getFullYear(); return Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-24`).length; }
 function adventCheck(){ if(new Date().getMonth()===11 && !G.santaHat){ const y=new Date().getFullYear(), n=Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-31`).length; if(n>=5){ G.santaHat=1; save(); } } if(G.santaWon || new Date().getMonth()!==11) return; if(adventDays()>=ADVENT_N){ G.santaWon=1; save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎅","Advent challenge complete!","Santa on Skis is yours to keep. Find it in the Themes tab. Ho ho ho!"); },1800); } }
@@ -4976,7 +5010,7 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ adventCheck(); psychmasCheck(); try{ ritCheck(); resCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
+function accCheck(){ adventCheck(); try{ eotCheck(); }catch(e){} psychmasCheck(); try{ ritCheck(); resCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
 function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; const out=accAdd(raw, stage, petType()); return stage>=6 ? out.replace('viewBox="0 0 160 120"','viewBox="-10 -22 180 145"') : out; }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
@@ -5402,7 +5436,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
