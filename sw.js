@@ -1,6 +1,6 @@
 /* Offline support for Mr Wakefield's Fount of Knowledge and Wisdom.
    Bump VERSION whenever index.html changes so students get the update. */
-const VERSION = "fount-alevel-v203";
+const VERSION = "fount-alevel-v204";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 /* The question bank is big and rarely changes, so it lives in its own file. Keep this ?v= in step with index.html. */
 const DATA_FILE = "./data.js?v=1";
