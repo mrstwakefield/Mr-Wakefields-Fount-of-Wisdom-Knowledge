@@ -1413,7 +1413,20 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 :root[data-skin="xmas"] .btn.ghost{background:transparent;color:#FFD6D2}
 :root[data-skin="xmas"] .startbtn{background:linear-gradient(135deg,#C62828,#E53935);border-color:#FFD6D2;color:#fff}
 :root[data-skin="xmas"] .xpbar i{background:repeating-linear-gradient(90deg,#E53935 0 12px,#FFFFFF 12px 16px,#2E7D32 16px 28px,#FFFFFF 28px 32px)}
-:root[data-skin="xmas"] #tfx-xmas,:root[data-skin="halloween"] #tfx-halloween{display:block}
+:root[data-skin="xmas"] #tfx-xmas,:root[data-skin="halloween"] #tfx-halloween,:root[data-skin="bonfire"] #tfx-bonfire{display:block}
+/* 🎆 Bonfire Night */
+:root[data-skin="bonfire"]{--paper:#14122B;--card:#1F1C3D;--ink:#FFF4E8;--muted:#C9C2E6;--line:#38325F;--soft:#2A2650;--good:#FFB74D;--good-bg:#3D2A12;--warn:#FF7A59;--warn-bg:#4A1E1E;color-scheme:dark}
+:root[data-skin="bonfire"] body{background-image:radial-gradient(circle,rgba(255,215,64,.55) 0 1.2px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.4) 0 1px,transparent 1.6px);background-size:140px 160px,90px 110px}
+:root[data-skin="bonfire"] .top h1::before{content:"🎆 "}
+:root[data-skin="bonfire"] .startbtn{background:linear-gradient(135deg,#E65100,#FF8F00);border-color:#FFD180;color:#fff}
+:root[data-skin="bonfire"] .xpbar i{background:linear-gradient(90deg,#FF5252,#FFD740,#69F0AE,#40C4FF,#FF80AB,#FF5252);background-size:200% 100%;animation:fountShine 4s linear infinite}
+#tfx-bonfire .fw{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 -22px 0 -1px var(--c),0 22px 0 -1px var(--c),22px 0 0 -1px var(--c),-22px 0 0 -1px var(--c),16px 16px 0 -1px var(--c),-16px 16px 0 -1px var(--c),16px -16px 0 -1px var(--c),-16px -16px 0 -1px var(--c);opacity:0;animation:fwBurst 5.4s ease-out infinite}
+@keyframes fwBurst{0%{opacity:0;transform:scale(.1)}6%{opacity:1}22%{opacity:.9;transform:scale(1.4)}34%,100%{opacity:0;transform:scale(1.7)}}
+#tfx-bonfire .rk{bottom:-10px;width:3px;height:16px;border-radius:2px;background:linear-gradient(#FFF59D,rgba(255,152,0,0));animation:rkUp 3.4s ease-in infinite}
+@keyframes rkUp{0%{bottom:-10px;opacity:0}10%{opacity:1}60%{bottom:70%;opacity:1}61%,100%{bottom:70%;opacity:0}}
+#tfx-bonfire .glow{left:0;right:0;bottom:0;height:90px;background:radial-gradient(ellipse at 50% 120%,rgba(255,120,30,.45),transparent 70%);animation:fireGlow 2.4s ease-in-out infinite alternate}
+@keyframes fireGlow{from{opacity:.6}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#tfx-bonfire *{animation:none!important}#tfx-bonfire .fw{opacity:.7}}
 #tfx-xmas .wire{left:0;right:0;top:4px;height:40px;background:radial-gradient(ellipse 40px 18px at 20px -6px,transparent 17px,#5D7A63 18px 19.5px,transparent 20.5px) 0 0/40px 40px repeat-x}
 #tfx-xmas .bulb{top:14px;width:9px;height:13px;border-radius:50% 50% 45% 45%;animation:twinkleBulb 2s ease-in-out infinite}
 #tfx-xmas .snow{inset:0;opacity:.8;background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.4px),radial-gradient(circle,#fff 0 1.1px,transparent 1.8px);background-size:180px 200px,110px 140px;animation:santaSnow 16s linear infinite}
@@ -2469,6 +2482,7 @@ const SKINS=[
   {id:"easter", name:"Spring Chicks", lvl:999, hidden:true, unlock:()=>festNow(festById("easter"))||DEMO, sw:["#FFF9E3","#2E7D32"], desc:"Happy Easter! Spring into revision 🐣"},
   {id:"vaisakhi", name:"Vaisakhi Harvest", lvl:999, hidden:true, unlock:()=>festNow(festById("vaisakhi"))||DEMO, sw:["#FFF3E0","#1C4E9A"], desc:"Happy Vaisakhi! Celebrating the harvest and the Sikh New Year 🌾"},
   {id:"halloween", name:"Spooky Season", lvl:999, hidden:true, unlock:()=>festNow(festById("halloween"))||DEMO, sw:["#1E1030","#FF9F2E"], desc:"Happy Halloween! Friendly frights only 🎃"},
+  {id:"bonfire", name:"Bonfire Night", lvl:999, hidden:true, unlock:()=>festNow(festById("bonfire"))||DEMO, sw:["#14122B","#FF7A1A"], desc:"Remember, remember the fifth of November! Fireworks over the Fount 🎆"},
   {id:"xmas", name:"Christmas Lights", lvl:999, hidden:true, unlock:()=>festNow(festById("christmas"))||DEMO, sw:["#0F3B25","#E53935"], desc:"Merry Christmas! Twinkling lights and snow 🎄"},
   {id:"eot", name:"School's Out for Christmas", lvl:999, hidden:true, unlock:()=>!!G.eotWon||DEMO, tease:()=>!!eotNow(), lockMsg:()=>{ const t=eotNow(); return t?`🔒 End-of-term challenge: revise on ${EOT_N} different days before term ends on ${eotEndTxt(t)} (${eotDays(t)}/${EOT_N} so far)`:"🔒 Comes back in the last two weeks of the Christmas term"; }, sw:["#1F6F4A","#F4C542"], desc:"Won in the end-of-term challenge: you made it to Christmas! 🎒🎄"},
   {id:"santa", name:"Santa on Skis", lvl:999, hidden:true, unlock:()=>!!G.santaWon||DEMO, tease:()=>new Date().getMonth()===11, lockMsg:()=>`🔒 Advent challenge: revise on ${ADVENT_N} days between 1 and 24 December (${adventDays()}/${ADVENT_N} so far)`, sw:["#B71C1C","#F4F8FB"], desc:"Won in the Advent challenge: ho ho ho, revise as you go 🎅⛷️"},
@@ -2581,6 +2595,7 @@ const THEME_OV={
   terminal:()=>Array.from({length:16},(_,i)=>`<span class="a cr" style="left:${2+i*6.2}%;animation-delay:${(-Math.random()*9).toFixed(1)}s;animation-duration:${(7+Math.random()*6).toFixed(1)}s">${Array.from({length:40},()=>Math.random()<.5?"0":"1").join("")}</span>`).join(""),
   sd365:()=>[[16,22,"#FF5FD2",0],[78,16,"#FFE38A",0.9],[46,34,"#22D3EE",1.7],[86,48,"#A3E635",2.4],[24,52,"#FFB86B",1.3],[60,12,"#7C5CFF",2.9]].map(([l,t,c,d])=>`<div class="fw" style="left:${l}%;top:${t}%;--fc:${c};animation-delay:${d}s"><s style="animation-delay:${d}s"></s><b style="animation-delay:${d}s"></b>${Array.from({length:12},(_,k)=>`<span style="transform:rotate(${k*30}deg)"><i style="animation-delay:${d}s"></i></span>`).join("")}</div>`).join(""),
   xmas:()=>`<div class="a snow"></div><div class="a wire"></div>${Array.from({length:96},(_,i)=>`<span class="a bulb" style="left:${i*40+16}px;background:${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};box-shadow:0 0 10px ${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};animation-delay:${(i%5)*0.4}s"></span>`).join("")}`,
+  bonfire:()=>[[12,18,"#FF5252"],[34,10,"#FFD740"],[58,22,"#69F0AE"],[80,12,"#40C4FF"],[22,36,"#FF80AB"],[70,34,"#FFAB40"]].map(([l,t,c],i)=>`<span class="a fw" style="left:${l}%;top:${t}%;--c:${c};animation-delay:${(i*0.9).toFixed(1)}s"></span>`).join("")+`<span class="a rk" style="left:28%"></span><span class="a rk" style="left:66%;animation-delay:-1.7s"></span><div class="a glow"></div>`,
   halloween:()=>`${[6,20,34,50,64,78,92].map((l,i)=>`<span class="a pk2" style="left:${l}%;animation-delay:${(-i*2.3).toFixed(1)}s;animation-duration:${14+i%3*3}s"><i style="animation-delay:${(i*0.4).toFixed(1)}s">🎃</i></span>`).join("")}<span class="a bat">🦇</span><span class="a bat" style="top:40%;animation-delay:-7s;animation-duration:18s">🦇</span>`,
   chalk:()=>`<div class="a du"></div>`,
   eot:()=>`<div class="a snow"></div><div class="a drift"></div>`+[[8,0],[30,1],[52,2],[74,3]].map(([t,i])=>`<span class="a pl" style="top:${t}%;animation-delay:${(-i*5.5).toFixed(1)}s;animation-duration:${20+i%2*5}s"><svg viewBox="0 0 60 34" width="60" height="34"><path d="M2 17 L58 2 L22 22Z" fill="#fff" stroke="#1F6F4A" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 22 L58 2 L30 32Z" fill="#DCE9F7" stroke="#1F6F4A" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 22 L26 30" stroke="#1F6F4A" stroke-width="1.2"/></svg></span>`).join("")+[[10,"🎁"],[34,"🎓"],[62,"🎁"],[88,"🎓"]].map(([l,e],i)=>`<span class="a cap" style="left:${l}%;animation-delay:${(-i*3.2).toFixed(1)}s;animation-duration:${13+i%3*2}s">${e}</span>`).join(""),
@@ -3233,6 +3248,7 @@ function secretOnAnswer(t){
   if(h>=21) sc.owl=1;
   if(md==="12-25") sc.xmas=1;
   if(md==="10-31") sc.spooky=1;
+  if(md==="11-05") sc.bonfire=1;
   if(md==="03-14") sc.pi=1;
   if(dow===5 && now.getDate()===13) sc.f13=1;
   if(["2027-05-17","2027-05-24","2027-06-08"].includes(t)) sc.eve=1;
@@ -3371,6 +3387,7 @@ const BADGES = [
   ["recall","🧠","Total recall","Answer 100 questions in one day",()=>!!G.sec.recall, true, "Three figures. One day."],
   ["welcome","👋","Welcome back","Come back after 7 days away",()=>!!G.sec.welcome, true, "Long time no see"],
   ["spooky","🎃","Spooky scholar","Revise on Halloween",()=>!!G.sec.spooky, true, "Trick or treat… or revise"],
+  ["bonfire","🎆","Remember, remember","Revise on Bonfire Night (5 November)",()=>!!G.sec.bonfire, true, "Revision with a bang"],
   ["f13","🐈‍⬛","Unlucky for some","Revise on a Friday the 13th",()=>!!G.sec.f13, true, "Not everyone's lucky day"],
   ["pi","🥧","Pi day","Revise on 14 March",()=>!!G.sec.pi, true, "3.14…"],
   ["keeper","📜","Keeper of the Scrolls","Find all the secret scrolls",()=>allScrolls(), true, "Collect them all"],
@@ -5039,6 +5056,7 @@ const FESTS=[
   {id:"easter", name:"Easter", win:[["2027-03-21", "2027-04-04"], ["2028-04-09", "2028-04-23"]]},
   {id:"vaisakhi", name:"Vaisakhi", md:["04-09","04-19"]},
   {id:"halloween", name:"Halloween", md:["10-24","10-31"]},
+  {id:"bonfire", name:"Bonfire Night", md:["11-01","11-07"]},
 ];
 /* 🎒 end-of-term challenge: revise on EOT_N days in the last two weeks of the Christmas term to win the School's Out for Christmas theme.
    Last day of the autumn term each year (edit here). */
@@ -5148,7 +5166,8 @@ const ACCS=[
   ["fest_lunarny","🧧","Red envelope","Revise during Lunar New Year",()=>!!(G.festAccs||{}).lunarny],
   ["fest_easter","🐣","Spring chick","Revise during Easter",()=>!!(G.festAccs||{}).easter],
   ["fest_vaisakhi","🌾","Harvest sheaf","Revise during Vaisakhi",()=>!!(G.festAccs||{}).vaisakhi],
-  ["fest_halloween","🎃","Pumpkin","Revise during Halloween",()=>!!(G.festAccs||{}).halloween]
+  ["fest_halloween","🎃","Pumpkin hat","Revise during Halloween",()=>!!(G.festAccs||{}).halloween],
+  ["fest_bonfire","🎇","Sparkler","Revise during Bonfire Night week",()=>!!(G.festAccs||{}).bonfire]
 ];
 /* New Year: answering a question between 31 Dec and 7 Jan earns that year's glasses (2027, 2028, …) for good */
 const nyWindow=()=>{ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day===31)||(m===0&&day<=7); };
@@ -5161,13 +5180,13 @@ const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
 function accCheck(){ adventCheck(); try{ eotCheck(); }catch(e){} psychmasCheck(); try{ ritCheck(); resCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🥳",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
-function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; const out=accAdd(raw, stage, petType()); return stage>=6 ? out.replace('viewBox="0 0 160 120"','viewBox="-10 -22 180 145"') : out; }
+function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||sp==="pumpkin"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers","pumpkin"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; const out=accAdd(raw, stage, petType()); return stage>=6 ? out.replace('viewBox="0 0 160 120"','viewBox="-10 -22 180 145"') : out; }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
   hans:{f:[45,37,1],h:[45,26],c:[60,66]}, basa:{f:[42,66,1],h:[48,50],c:[82,80]}, sheep:{f:[46,62],h:[46,42],c:[62,86]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
 /* where each accessory goes (like the GCSE site): [spot, dx, dy, size, rotation] in the pet's own drawing coordinates */
-function crownAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A || typeof crownToday!=="function" || !crownToday()) return svg; const a=accOn(); if(a && ["head","santahat","antlers","ears"].includes(ACC_SPOT[a[0]])) return svg;
+function crownAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A || typeof crownToday!=="function" || !crownToday()) return svg; const a=accOn(); if(a && ["head","santahat","antlers","ears","pumpkin"].includes(ACC_SPOT[a[0]])) return svg;
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, cx=X(A.h[0]), cy=Y(A.h[1]+2), w=24*sc, h=10*sc, L=v=>v.toFixed(1);
   const g=`<path d="M${L(cx-w/2)} ${L(cy)} l0 ${L(-h)} l${L(w/6)} ${L(h*0.55)} l${L(w/6)} ${L(-h*0.55)} l${L(w/6)} ${L(h*0.55)} l${L(w/6)} ${L(-h*0.55)} l${L(w/6)} ${L(h*0.55)} l${L(w/6)} ${L(-h*0.55)} l0 ${L(h)}z" fill="${G.crownColor||"#FDD835"}" stroke="rgba(0,0,0,.25)" stroke-width="${L(0.8*sc)}"/>`;
   return svg.includes("<!--acc-->") ? svg.replace("<!--acc-->", g+"<!--acc-->") : svg; }
@@ -5176,11 +5195,13 @@ const ACC_POS={goggles:["eyes",0,0,32,0], shades:["eyes",0,1,30,0], crown:["head
   brain:["chest",0,0,16,0], star:["chest",0,0,16,0], fest_eidfitr:["float",0,0,22,0],
   coat:["body",0,0,38,0], tube:["paw",0,-4,22,-25], magnet:["paw",0,-2,22,-35], clip:["paw",-2,0,24,-10], teddy:["paw",0,-2,24,-10], bottle:["paw",0,-2,22,-20],
   cheese:["paw",0,0,20,-10], watch:["paw",0,0,20,0], coffee:["paw",0,0,22,0], key:["paw",0,0,20,-30], fest_eidadha:["paw",0,0,22,0], fest_hanukkah:["paw",0,0,22,0],
-  fest_lunarny:["paw",0,-2,22,-10], fest_vaisakhi:["paw",0,-6,26,-15],
+  fest_lunarny:["paw",0,-2,22,-10], fest_bonfire:["paw",0,-8,26,-20], fest_vaisakhi:["paw",0,-6,26,-15],
   micro:["front",0,0,30,0], fest_diwali:["front",0,0,30,0], fest_easter:["front",0,0,28,0],
-  flask:["side",0,0,26,0], books:["side",0,0,28,0], couch:["side",0,4,34,0], trophy:["side",0,0,28,0], fest_halloween:["side",0,0,28,0],
+  flask:["side",0,0,26,0], books:["side",0,0,28,0], couch:["side",0,4,34,0], trophy:["side",0,0,28,0], fest_halloween:["pumpkin",0,0,0,0],
   dna:["float",0,0,22,15], puzzle:["float",0,0,20,10], bulb:["float",0,-4,22,0], fest_ramadan:["float",0,0,24,-15],
   antlers:["antlers",0,0,0,0], jumper:["jumper",0,0,0,0], santahat:["santahat",0,0,0,0], nyglasses:["ny",0,0,0,0]};
+/* where each pet's tummy is, for the Christmas jumper: [x, y, half-width, half-height] in the pet's own drawing coordinates */
+const PET_BODY={rat:[60,87,25,19], dog:[60,87,24,19], cat:[60,88,24,19], monkey:[60,87,22,19], dolphin:[86,80,24,11], squid:[80,58,20,16], basa:[80,80,28,12], bobo:[80,84,26,18], goose:[70,80,22,17], pigeon:[78,80,26,16], peacock:[64,80,18,18], hans:[97,76,32,16], sheep:[90,77,27,15]};
 const ACC_SPOT=Object.fromEntries(Object.entries(ACC_POS).map(([k,v])=>[k, v[0]==="eyes"?"face":v[0]==="head"&&k!=="phones"?"head":k==="phones"?"ears":v[0]]));
 const accAdd=(svg, stage, pt)=>{ svg=crownAdd(svg,stage,pt); const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg; const P=ACC_POS[a[0]]||["chest",0,0,16,0];
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, em=a[1], side=!!A.f[2];
@@ -5192,8 +5213,22 @@ const accAdd=(svg, stage, pt)=>{ svg=crownAdd(svg,stage,pt); const a=accOn(), A=
   else if(P[0]==="antlers"){ const L=v=>v.toFixed(1), br="#8D5A2B", w=2.8*sc, ax=X(hx), ay=Y(hy+6);
     const one=d=>`<path d="M${L(ax+d*6*sc)} ${L(ay)} q${L(d*4*sc)} ${L(-12*sc)} ${L(d*12*sc)} ${L(-20*sc)} M${L(ax+d*10*sc)} ${L(ay-7*sc)} q${L(d*6*sc)} ${L(-2*sc)} ${L(d*10*sc)} ${L(-7*sc)} M${L(ax+d*14*sc)} ${L(ay-14*sc)} q${L(d*2*sc)} ${L(-6*sc)} ${L(d*-1*sc)} ${L(-10*sc)}" stroke="${br}" stroke-width="${L(w)}" fill="none" stroke-linecap="round"/>`;
     out=one(-1)+one(1)+`<circle cx="${L(X(fx+(side?-9:0)))}" cy="${L(Y(fy+11))}" r="${L(3.6*sc)}" fill="#E53935"/>`; }
+  else if(P[0]==="jumper" && PET_BODY[pt]){ const L=v=>v.toFixed(1), [bx,by,brx,bry]=PET_BODY[pt], cx=X(bx), cy=Y(by), rx=brx*sc, ry=bry*sc, id="jc"+Math.random().toString(36).slice(2,8);
+    const shape=`M${L(cx-rx*0.8)} ${L(cy-ry)} Q${L(cx)} ${L(cy-ry*1.18)} ${L(cx+rx*0.8)} ${L(cy-ry)} Q${L(cx+rx*1.05)} ${L(cy-ry*0.2)} ${L(cx+rx*0.95)} ${L(cy+ry)} L${L(cx-rx*0.95)} ${L(cy+ry)} Q${L(cx-rx*1.05)} ${L(cy-ry*0.2)} ${L(cx-rx*0.8)} ${L(cy-ry)}Z`;
+    const zig=Array.from({length:10},(_,i)=>`l${L(rx/5/2)} ${L(i%2?-3.2*sc:3.2*sc)} l${L(rx/5/2)} ${L(i%2?3.2*sc:-3.2*sc)}`).join(" ");
+    out=`<g><clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#C62828"/><g clip-path="url(#${id})">`
+      +`<rect x="${L(cx-rx*1.2)}" y="${L(cy-ry*0.62)}" width="${L(rx*2.4)}" height="${L(ry*0.36)}" fill="#F2F4F6"/><path d="M${L(cx-rx*1.2)} ${L(cy-ry*0.44)} ${zig} ${zig}" stroke="#2E7D32" stroke-width="${L(1.5*sc)}" fill="none"/>`
+      +`<path d="M${L(cx)} ${L(cy-ry*0.12)} l${L(4.5*sc)} ${L(7*sc)} h${L(-9*sc)}z M${L(cx)} ${L(cy+ry*0.12)} l${L(5.5*sc)} ${L(7.5*sc)} h${L(-11*sc)}z" fill="#2E7D32"/><circle cx="${L(cx)}" cy="${L(cy-ry*0.15)}" r="${L(1.6*sc)}" fill="#FDD835"/>`
+      +[-0.6,0.6].map(k=>`<circle cx="${L(cx+rx*k)}" cy="${L(cy+ry*0.25)}" r="${L(1.7*sc)}" fill="#fff"/>`).join("")
+      +`<rect x="${L(cx-rx*1.2)}" y="${L(cy+ry*0.74)}" width="${L(rx*2.4)}" height="${L(ry*0.3)}" fill="#8E1B1B"/>${Array.from({length:9},(_,i)=>`<path d="M${L(cx-rx+i*rx/4)} ${L(cy+ry*0.76)} v${L(ry*0.24)}" stroke="#6E1414" stroke-width="${L(0.8*sc)}"/>`).join("")}</g>`
+      +`<path d="${shape}" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="${L(1*sc)}"/></g>`; }
   else if(P[0]==="jumper"){ const L=v=>v.toFixed(1), jx=X(nx), jy=Y(ny-1), w=50*sc, h=30*sc;
-    out=`<g><rect x="${L(jx-w/2)}" y="${L(jy)}" width="${L(w)}" height="${L(h)}" rx="${L(7*sc)}" fill="#C62828"/><path d="M${L(jx-w/2+2*sc)} ${L(jy+7*sc)} ${Array.from({length:8},(_,i)=>`l${L(w/8.5/2)} ${L(i%2?-4*sc:4*sc)} l${L(w/8.5/2)} ${L(i%2?4*sc:-4*sc)}`).join(" ")}" stroke="#fff" stroke-width="${L(1.6*sc)}" fill="none"/><text x="${L(jx)}" y="${L(jy+17*sc)}" text-anchor="middle" dominant-baseline="central" font-size="${L(10*sc)}">🎄</text><rect x="${L(jx-w/2)}" y="${L(jy+h-4*sc)}" width="${L(w)}" height="${L(4*sc)}" rx="${L(2*sc)}" fill="#2E7D32"/></g>`; }
+    out=`<g><rect x="${L(jx-w/2)}" y="${L(jy)}" width="${L(w)}" height="${L(h)}" rx="${L(7*sc)}" fill="#C62828"/><rect x="${L(jx-w/2)}" y="${L(jy+h-4*sc)}" width="${L(w)}" height="${L(4*sc)}" rx="${L(2*sc)}" fill="#8E1B1B"/></g>`; }
+  else if(P[0]==="pumpkin"){ const L=v=>v.toFixed(1), cx=X(hx), cy=Y(hy), w=16*sc, h=11*sc;
+    out=`<g><path d="M${L(cx)} ${L(cy-h)} q${L(1*sc)} ${L(-5*sc)} ${L(4*sc)} ${L(-6*sc)}" stroke="#558B2F" stroke-width="${L(2.6*sc)}" fill="none" stroke-linecap="round"/>`
+      +`<ellipse cx="${L(cx-w*0.5)}" cy="${L(cy)}" rx="${L(w*0.55)}" ry="${L(h)}" fill="#EF6C00"/><ellipse cx="${L(cx+w*0.5)}" cy="${L(cy)}" rx="${L(w*0.55)}" ry="${L(h)}" fill="#EF6C00"/><ellipse cx="${L(cx)}" cy="${L(cy)}" rx="${L(w*0.6)}" ry="${L(h*1.05)}" fill="#FB8C00"/>`
+      +`<path d="M${L(cx-w*0.62)} ${L(cy-h*0.25)} l${L(2.4*sc)} ${L(-3.4*sc)} l${L(2.4*sc)} ${L(3.4*sc)}z M${L(cx+w*0.14)} ${L(cy-h*0.25)} l${L(2.4*sc)} ${L(-3.4*sc)} l${L(2.4*sc)} ${L(3.4*sc)}z" fill="#FFD54F"/>`
+      +`<path d="M${L(cx-w*0.6)} ${L(cy+h*0.3)} q${L(w*0.6)} ${L(h*0.6)} ${L(w*1.2)} 0 l${L(-w*0.2)} ${L(h*0.1)} l${L(-w*0.2)} ${L(-h*0.15)} l${L(-w*0.2)} ${L(h*0.15)} l${L(-w*0.2)} ${L(-h*0.15)} l${L(-w*0.2)} ${L(h*0.1)}z" fill="#FFD54F"/></g>`; }
   else if(P[0]==="phones"){ const L=v=>v.toFixed(1), band="#2A2A3A", cup="#E53935";
     if(!side){ const x1=X(fx-21), x2=X(fx+21), yc=Y(fy-3), top=Y(hy-6), cw=8*sc, ch=13*sc;
       out=`<path d="M${L(x1)} ${L(yc)} Q${L(X(hx))} ${L(top-12*sc)} ${L(x2)} ${L(yc)}" stroke="${band}" stroke-width="${L(3.6*sc)}" fill="none" stroke-linecap="round"/>`
@@ -5565,10 +5600,10 @@ function examNudge(){ const nx=typeof nextExam==="function"&&nextExam(); if(!nx 
 let classWeek=null; try{ classWeek=JSON.parse(localStorage.getItem("fount-classweek")||"null"); }catch(e){}
 function classFetch(){ if(!ANALYTICS_URL || DEMO || !navigator.onLine) return; if(classWeek && classWeek.day===today() && Date.now()-classWeek.at<3*3600e3) return;
   fetch(ANALYTICS_URL+"?week=1").then(r=>r.json()).then(j=>{ if(!j||!j.y12) return; classWeek={day:today(), at:Date.now(), ...j}; try{ localStorage.setItem("fount-classweek",JSON.stringify(classWeek)); }catch(e){} renderPlan(); }).catch(()=>{}); }
-const FEST_HI={"holi":"🌈 Happy Holi!","ramadan": "🌙 Ramadan Mubarak!", "eidfitr": "🌟 Eid Mubarak!", "eidadha": "💝 Eid al-Adha Mubarak!", "diwali": "🪔 Happy Diwali!", "hanukkah": "🕎 Happy Hanukkah!", "christmas": "🎄 Merry Christmas!", "lunarny": "🧧 Happy Lunar New Year!", "easter": "🐣 Happy Easter!", "vaisakhi": "🌾 Happy Vaisakhi!", "halloween": "🎃 Happy Halloween!"};
+const FEST_HI={"holi":"🌈 Happy Holi!","ramadan": "🌙 Ramadan Mubarak!", "eidfitr": "🌟 Eid Mubarak!", "eidadha": "💝 Eid al-Adha Mubarak!", "diwali": "🪔 Happy Diwali!", "hanukkah": "🕎 Happy Hanukkah!", "christmas": "🎄 Merry Christmas!", "lunarny": "🧧 Happy Lunar New Year!", "easter": "🐣 Happy Easter!", "vaisakhi": "🌾 Happy Vaisakhi!", "halloween": "🎃 Happy Halloween!", "bonfire": "🎆 Happy Bonfire Night!"};
 function ttPlanLine(){ const xs=ttToday(); if(!xs.length) return ""; return `<p class="plan-nudge">📅 <b>Timetable today:</b> ${xs.map((x,i)=>{ const t=TMAP[x.t], done=ttSessionDone(x); return `${done?"✅ ":""}${t?esc(t.name):"Mixed review"} (${x.m} min)${done?"":` <button class="linkbtn" data-ttplan="${i}">Start ▸</button>`}`; }).join(" · ")}</p>`; }
 function festLine(){ return festActive().slice(0,2).map(festLine1).join(""); }
-function festLine1(f){ if(f.id==="christmas" && !G.santaWon && new Date().getDate()<=24) return `<p class="plan-nudge"><b>🎄 Merry Christmas!</b> 🎅 Advent challenge: revise on ${ADVENT_N} days before Christmas to win the Santa on Skis theme (${adventDays()}/${ADVENT_N}). You'll earn the 🧣 festive scarf for your pet too.</p>`; const a=ACCS.find(x=>x[0]==="fest_"+f.id), sk=SKINS.find(k=>k.id===f.id)||(f.id==="christmas"?SKINS.find(k=>k.id==="xmas"):null); return `<p class="plan-nudge"><b>${FEST_HI[f.id]||""}</b> ${a?`Revise today to earn the ${a[1]} ${esc(a[2].replace(/^(Crescent|Diya|Pumpkin|Spring|Harvest|Red|Festive)/,m=>m.toLowerCase()))} for your pet`:""}${sk?`, and try the ${esc(sk.name)} theme`:""}.</p>`; }
+function festLine1(f){ if(f.id==="christmas" && !G.santaWon && new Date().getDate()<=24) return `<p class="plan-nudge"><b>🎄 Merry Christmas!</b> 🎅 Advent challenge: revise on ${ADVENT_N} days before Christmas to win the Santa on Skis theme (${adventDays()}/${ADVENT_N}). You'll earn the 🧣 festive scarf for your pet too.</p>`; const a=ACCS.find(x=>x[0]==="fest_"+f.id), sk=SKINS.find(k=>k.id===f.id)||(f.id==="christmas"?SKINS.find(k=>k.id==="xmas"):null); return `<p class="plan-nudge"><b>${FEST_HI[f.id]||""}</b> ${a?`Revise today to earn the ${a[1]} ${esc(a[2].replace(/^(Crescent|Diya|Pumpkin|Spring|Harvest|Red|Festive|Sparkler)/,m=>m.toLowerCase()))} for your pet`:""}${sk?`, and try the ${esc(sk.name)} theme`:""}.</p>`; }
 function classLine(){ const y=store.year==="12"?"y12":store.year==="13"?"y13":""; if(!y || !classWeek || !classWeek[y]) return ""; const c=classWeek[y], now=c.this||0, last=c.last||0;
   const goal=Math.max(500, Math.ceil(Math.max(last*1.1, now+100)/100)*100);
   return `<p class="plan-nudge">👥 <b>This week Year ${y.slice(1)} has answered ${now.toLocaleString()} questions together.</b> ${now>=goal?"Target smashed!":`Can we reach ${goal.toLocaleString()}?`}${last?` <span class="muted">(Last week: ${last.toLocaleString()})</span>`:""}</p>`; }
@@ -5742,6 +5777,7 @@ const XP_EVENTS = [
   {name:"Double XP weekend", icon:"⚡", mult:2, rule:"firstWeekend", desc:"Every first weekend of the month"},
   {name:"Final countdown", icon:"⏳", mult:1.5, from:"2027-04-18", to:"2027-05-17", desc:"×1.5 XP for the 30 days before Paper 1"},
   {name:"New Year, new grades", icon:"🎆", mult:1.5, from:"01-01", to:"01-07", yearly:true, desc:"×1.5 XP all week"},
+  {name:"Bonfire Night sparkle", icon:"🎆", mult:1.5, from:"11-05", to:"11-05", yearly:true, desc:"×1.5 XP on Bonfire Night"},
   {name:"Halloween Boss Rush", icon:"🎃", mult:2, from:"10-25", to:"10-31", yearly:true, scope:"boss", desc:"Double XP in boss battles"},
   {name:"Advent of revision", icon:"🎄", mult:1, from:"12-01", to:"12-24", yearly:true, scope:"gold", desc:"Golden cards are twice as common"}
 ];
@@ -6576,7 +6612,7 @@ const DIVE_SUIT=`<svg viewBox="0 0 60 92" width="54" height="83" aria-hidden="tr
   <circle cx="30" cy="23" r="11.5" fill="rgba(255,255,255,.18)"/>
 </svg>`;
 /* what shows in the helmet window: a face emoji, or a zoomed-in head: [emoji, size, x shift, y shift] */
-const DIVE_FACE={santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], reindeer:["🦌",32,7,8], chick:["🐥",17,0,0], dog:["🐶",17,0,0], cat:["🐱",17,0,0], monkey:["🐵",17,0,0], rat:["🐭",17,0,0], owl:["🦉",17,0,1], pigeon:["🐦",34,6,6], goose:["🪿",38,10,15], dolphin:["🐬",36,9,4]};
+const DIVE_FACE={hedgehog:["🦔",17,0,0], santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], reindeer:["🦌",32,7,8], chick:["🐥",17,0,0], dog:["🐶",17,0,0], cat:["🐱",17,0,0], monkey:["🐵",17,0,0], rat:["🐭",17,0,0], owl:["🦉",17,0,1], pigeon:["🐦",34,6,6], goose:["🪿",38,10,15], dolphin:["🐬",36,9,4]};
 const DEN_SQUID=["🦑","squid",["Giant squid here! Hodgkin and Huxley used a squid's giant axon to work out how neurons fire.","Our nerve fibres are so wide you can see them. Handy for neuroscientists!","Action potentials were first measured in squid. You're welcome, biopsychology."]];
 const DEN_OWL=["🦉","owl",["Hoo! Sleep helps consolidate memories. Time for bed!","Hoo-hoo! An early night before a mock beats a late cram.","Twit-twoo. Your brain sorts today's learning while you sleep."]];
 let denVisitT=null;
@@ -6636,6 +6672,7 @@ function gardenHTML(){ const s=streakLive(), wilt=s>0 && G.last!==today(), F=["�
   return `<div class="den-garden ${wilt?"wilt":""}" data-garden="1" title="Streak garden"><span class="fl">${n?Array.from({length:n},(_,i)=>`<b style="animation-delay:${(i*.3).toFixed(1)}s">${F[i%F.length]}</b>`).join(""):"<b>🌱</b>"}</span>${s>7?`<small>${s}</small>`:""}<i class="gbox"></i></div>`; }
 /* seasonal visitors */
 const SEASON_VIS={
+  bonfire:["🦔","hedgehog",["Check bonfires for hedgehogs before you light them, please!","Remember, remember the fifth of November: rhyme makes it a great mnemonic.","BANG! A sudden noise triggers the startle reflex and fight or flight."]],
   halloween:["🎃","pumpkin",["Boo! Did I make your amygdala fire?","Phobias can be learned through classical conditioning. Please don't learn to fear pumpkins!","Fight or flight! That's your sympathetic nervous system kicking in."]],
   christmas:["🦌","reindeer",["Revising over the holidays? Little and often beats cramming!","Rudolph won everyone round by being consistent: that's minority influence.","Ho ho ho! Ten questions a day and you'll be on the nice list."]],
   easter:["🐥","chick",["Cheep! Lorenz's goslings imprinted on him. Don't imprint on me!","Spring clean your notes: turn them into questions to test yourself.","Hatching a plan? Make it a revision timetable!"]]};
@@ -6918,7 +6955,7 @@ function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.sl
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO || denUnlocked(it));
 function denLook(slot){ const d=denData(), it=DEN_ITEMS.find(x=>x[0]===d.slots[slot]); return it && denOwned(it) ? it : null; }
 /* the den window follows the festivals (same dates as the festival themes), otherwise the season */
-const DEN_FEST_VIEW={holi:["","🌈"], christmas:["","🎄",1], ramadan:["night","🌙"], eidfitr:["night","🌙✨"], eidadha:["night","🌙✨"], diwali:["night","🪔"], hanukkah:["night","🕎"], lunarny:["","🏮"], easter:["","🐣"], vaisakhi:["","🌾"], halloween:["night","🎃"]};
+const DEN_FEST_VIEW={bonfire:["night","🎆"], holi:["","🌈"], christmas:["","🎄",1], ramadan:["night","🌙"], eidfitr:["night","🌙✨"], eidadha:["night","🌙✨"], diwali:["night","🪔"], hanukkah:["night","🕎"], lunarny:["","🏮"], easter:["","🐣"], vaisakhi:["","🌾"], halloween:["night","🎃"]};
 /* one festival decoration added to every den automatically: a garland strung across the wall, or something on the floor */
 /* festival decorations added to every den automatically: something hanging, something on the windowsill, things on the floor */
 const DEN_FEST_DECO={
@@ -6933,7 +6970,8 @@ const DEN_FEST_DECO={
   easter:{hang:["#F8BBD0","#B3E5FC","#FFF59D","#C8E6C9"], sill:"🐣", floor:["🥚","🥚"]},
   holi:{hang:["#E53935","#FB8C00","#FDD835","#43A047","#1E88E5","#8E24AA"], sill:"🎨", floor:[], extra:"rainbow"},
   vaisakhi:{hang:"🌼", sill:"🌻", floor:["🌾"]},
-  halloween:{hang:"🦇", sill:"🕯️", floor:["🎃","🎃"], extra:"cobweb"}};
+  halloween:{hang:"🦇", sill:"🕯️", floor:["🎃","🎃"], extra:"cobweb"},
+  bonfire:{hang:["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"], sill:"🍎", floor:["🌭","🍎"], extra:"sparkle"}};
 function denDeco(v){ const id=(typeof nyWindow==="function" && nyWindow()) ? "newyear" : (festActive().find(x=>DEN_FEST_DECO[x.id])||{}).id; const d=DEN_FEST_DECO[id]; if(!d) return "";
   const sag=t=>((1-t)*(1-t)*3+2*t*(1-t)*40+t*t*3)*46/30, N=Array.isArray(d.hang)?13:d.hang==="lights"?15:7;
   const pts=Array.from({length:N},(_,i)=>{ const t=N===7?0.08+i*0.14:0.04+i*(0.92/(N-1)); return [t, sag(t)]; });
