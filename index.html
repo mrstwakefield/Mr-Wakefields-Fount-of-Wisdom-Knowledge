@@ -2217,6 +2217,27 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .den-pet[data-act=t_rocket] svg{animation:tRocket 3s ease-in 1}@keyframes tRocket{0%,10%{transform:translateY(0)}15%,25%{transform:translateX(-2px)}20%,30%{transform:translateX(2px)}60%{transform:translateY(-260px)}61%{transform:translateY(-260px);opacity:0}75%{transform:translateY(-120px);opacity:0}76%{opacity:1}100%{transform:translateY(0)}}
 .den-pet[data-act=t_rocket]::after{content:"🔥";left:42%;bottom:-18px;font-size:22px;rotate:180deg;animation:tRocketF 3s ease-in 1 forwards}@keyframes tRocketF{0%,10%{opacity:0}12%{opacity:1;transform:translateY(0)}60%{opacity:1;transform:translateY(260px)}61%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.den-pet[data-act^=t_] svg,.den-pet[data-act^=t_]::after{animation:none!important}}
+
+/* 🖨️ mistakes sheet */
+.misprint{display:none;margin-left:6px}#p-cards:has([data-filter="mistakes"][aria-pressed="true"]) .misprint{display:inline-block}
+.mis{background:#fff;color:#1E2233;width:min(820px,100%);padding:24px 26px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-size:13.5px;line-height:1.4;page:mis}
+.mis-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #1E2233;padding-bottom:8px;margin-bottom:10px}
+.mis-kick{font-family:var(--display);font-weight:800;font-size:24px}.mis-site{font-size:12px;color:#5A6072}
+.mis-meta{text-align:right;font-size:13px}.mis-meta b{font-size:20px}.mis-meta small{display:block;color:#5A6072}
+.mis-how{background:#F4F6FA;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px}
+.mis h3{margin:14px 0 6px;font-size:15px;border-left:6px solid var(--c);padding-left:8px;break-after:avoid}.mis h3 small{font-weight:600;color:#5A6072;font-size:12px}
+.mis-t{width:100%;border-collapse:collapse;table-layout:fixed}
+.mis-t td{border-bottom:1px solid #DDE1EA;padding:6px 8px;vertical-align:top}
+.mis-t tr{break-inside:avoid}
+.mis-n{width:30px;color:#5A6072;font-weight:700}.mis-q{width:50%;font-weight:600}
+.mis-a{border-left:2px dashed #9AA3B2;color:#2C3550;position:relative}
+.mis-t tr:first-child .mis-a::before{content:"✂ fold";position:absolute;top:-17px;left:-16px;font-size:10px;color:#9AA3B2;background:#fff;padding:0 3px}
+.mis-qz{padding:6px 0 4px;break-inside:avoid;font-weight:600}.mis-qz i{display:block;border-bottom:1px solid #C9CED9;height:22px}
+.mis-key{break-before:page;margin-top:18px}.mis-key ol{margin:0;padding-left:26px;columns:2;column-gap:24px;font-size:12.5px}.mis-key li{break-inside:avoid;margin-bottom:5px}
+.mis-empty{font-size:16px;text-align:center;padding:30px 10px}
+@page mis{size:A4 portrait;margin:12mm}
+@media print{.mis{box-shadow:none;width:100%;border-radius:0;padding:0}}
+@media (max-width:520px){.mis{padding:16px 12px;font-size:12.5px}.mis-kick{font-size:19px}.mis-n{width:22px}.mis-key ol{columns:1}}
 </style>
 </head>
 <body>
@@ -2286,7 +2307,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
         <button aria-pressed="true" data-filter="all">All cards</button>
         <button aria-pressed="false" data-filter="notknown">Not known yet</button>
         <button aria-pressed="false" data-filter="learning">Still learning</button>
-      </div>
+      </div><button class="linkbtn misprint" data-missheet type="button">🖨️ Print my mistakes</button>
       <button class="btn ghost gapbtn" id="styleBtn" style="padding:8px 14px">🔘 Multiple choice</button><button class="btn ghost gapbtn" id="gapBtn" aria-pressed="false" style="padding:8px 14px">✏️ Gap fill</button>
       <span class="spacer"></span>
       <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">🔀 Shuffle</button>
@@ -5117,6 +5138,27 @@ function showReport(){ const T=repTerm(); if(!T) return; const s=repStats(T), C=
   document.body.appendChild(o); render(); confetti(120); track("Report card",""); if(!G.repSeen||G.repSeen!==T.y){ G.repSeen=T.y; save(); } }
 function repLine(){ const T=repTerm(); if(!T) return ""; return `<p class="plan-nudge"><b>📜 Your end-of-term report is ${today()>T.to?"here":"ready"}!</b> See how your ${T.name.toLowerCase()} went, with grades and comments from ${esc(petName())}. <button class="linkbtn" data-report type="button">Open my report</button></p>`; }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-report]")) showReport(); });
+/* 🖨️ printable mistakes sheet: questions on the left and answers on the right (fold down the middle to test yourself), or a quiz sheet with the answers at the end */
+const MIS_MAX=200;
+function misItems(src){ const ids=new Set(mistakeIds()); if(src==="plus") DATA.forEach(d=>{ if(status(d.id)==="l") ids.add(d.id); });
+  const order=Object.fromEntries(TOPICS.map((t,i)=>[t.key,i])); return [...ids].map(id=>BY_ID[id]).filter(d=>d&&topicOpen(d.t)).sort((a,b)=>(order[a.t]??99)-(order[b.t]??99)||a.id-b.id); }
+function showMisSheet(){ const o=document.createElement("div"); o.className="cert-ov mis-ov";
+  const render=()=>{ const src=store.misSrc||"bank", mode=store.misMode||"fold", all=misItems(src), items=all.slice(0,MIS_MAX), byT=[]; let n=0;
+    items.forEach(d=>{ let g=byT.find(x=>x.t===d.t); if(!g){ g={t:d.t, ds:[]}; byT.push(g); } g.ds.push([++n,d]); });
+    const TN=k=>(TMAP[k]||{}).name||k, TC=k=>(TMAP[k]||{}).c||"#555";
+    const body=!items.length?`<p class="mis-empty">${src==="bank"?"🎉 Your mistakes bank is empty! Try “Mistakes + still learning”, or come back after your next revision session.":"🎉 Nothing to print: no mistakes and nothing marked still learning."}</p>`
+      : mode==="fold" ? byT.map(g=>`<h3 style="--c:${TC(g.t)}">${esc(TN(g.t))} <small>${g.ds.length}</small></h3><table class="mis-t"><tbody>${g.ds.map(([i,d])=>`<tr><td class="mis-n">${i}</td><td class="mis-q">${esc(d.q)}</td><td class="mis-a">${esc(d.a)}</td></tr>`).join("")}</tbody></table>`).join("")
+      : byT.map(g=>`<h3 style="--c:${TC(g.t)}">${esc(TN(g.t))} <small>${g.ds.length}</small></h3>${g.ds.map(([i,d])=>`<div class="mis-qz"><b>${i}.</b> ${esc(d.q)}<i></i><i></i></div>`).join("")}`).join("")
+        +`<div class="mis-key"><h3 style="--c:#2B1D0A">Answers</h3><ol>${items.map(d=>`<li>${esc(d.a)}</li>`).join("")}</ol></div>`;
+    o.innerHTML=`<div class="cert-tools noprint"><select id="misSrc" class="search" aria-label="Which cards"><option value="bank">🩹 Mistakes bank</option><option value="plus">🩹 Mistakes + still learning</option></select><select id="misMode" class="search" aria-label="Layout"><option value="fold">Fold-and-test (answers alongside)</option><option value="quiz">Quiz sheet (answers at the end)</option></select><button class="btn" id="misPrint" ${items.length?"":"disabled"}>🖨️ Print / save as PDF</button><button class="btn ghost" id="misClose">Close</button></div>
+      <div class="mis"><div class="mis-h"><div><div class="mis-kick">🩹 My mistakes sheet</div><div class="mis-site">Mr Wakefield's Fount of Knowledge and Wisdom · A-level Psychology</div></div><div class="mis-meta"><b>${items.length}</b> question${items.length===1?"":"s"}<small>${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</small></div></div>
+        ${items.length?`<p class="mis-how">${mode==="fold"?"✂️ <b>Fold the page along the dotted line</b> so you can only see the questions. Answer each one out loud or on paper, then unfold to check. Tick the ones you got right.":"✏️ <b>Answer each question in the space below it</b>, then check with the answers at the end. Get one right twice and it leaves your mistakes bank."}${all.length>MIS_MAX?` Showing the first ${MIS_MAX} of ${all.length}.`:""}</p>`:""}
+        ${body}</div>`;
+    $("#misSrc").value=src; $("#misMode").value=mode;
+    $("#misSrc").onchange=e=>{ store.misSrc=e.target.value; save(); render(); }; $("#misMode").onchange=e=>{ store.misMode=e.target.value; save(); render(); };
+    $("#misPrint").onclick=()=>{ track("Mistakes sheet printed",String(items.length)); window.print(); }; $("#misClose").onclick=()=>o.remove(); };
+  document.body.appendChild(o); render(); track("Mistakes sheet",""); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-missheet]")) showMisSheet(); });
 const ADVENT_N=12;
 function adventDays(){ const y=new Date().getFullYear(); return Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-24`).length; }
 function adventCheck(){ if(new Date().getMonth()===11 && !G.santaHat){ const y=new Date().getFullYear(), n=Object.keys(G.hist||{}).filter(k=>G.hist[k]>0 && k>=`${y}-12-01` && k<=`${y}-12-31`).length; if(n>=5){ G.santaHat=1; save(); } } if(G.santaWon || new Date().getMonth()!==11) return; if(adventDays()>=ADVENT_N){ G.santaWon=1; save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast("🎅","Advent challenge complete!","Santa on Skis is yours to keep. Find it in the Themes tab. Ho ho ho!"); },1800); } }
@@ -7961,7 +8003,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
 <section data-sec="weak" class="ts-weak">
     ${(()=>{ const ts=topicStats().filter(x=>x.n>0).sort((a,b)=>a.acc-b.acc), ys=Object.entries(G.acc.y).filter(([,v])=>v[1]>0).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
       const bar=(name,acc,n,c)=>`<div class="wrow"><span class="wl">${esc(name)}</span><span class="wb"><i style="width:${Math.round(acc*100)}%;background:${c}"></i></span><span class="wv">${Math.round(acc*100)}% <small>(${n})</small></span></div>`;
-      return `<div class="box" id="weakBox"><h3>Weak spots <small>How often you get each topic right</small></h3>${ts.length?ts.map(x=>bar(x.name,x.acc,x.n,x.c)).join("")+(ys.length?`<h4 class="wh">By type of question</h4>`+ys.map(([k,v])=>bar(k,v[0]/v[1],v[1],"var(--ink)")).join(""):"")+(weakest(1).length?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="weakGo">🎯 Fix my weak spots</button></div>`:`<p class="muted" style="margin:10px 0 0;font-size:14px">Answer at least ${WEAK_MIN} questions in a topic to unlock Fix my weak spots.</p>`):`<p class="muted" style="margin:0">Answer some flashcards, quizzes or Arcade questions and your strongest and weakest topics will appear here.</p>`}</div>`; })()}
+      return `<div class="box" id="weakBox"><h3>Weak spots <small>How often you get each topic right</small></h3>${ts.length?ts.map(x=>bar(x.name,x.acc,x.n,x.c)).join("")+(ys.length?`<h4 class="wh">By type of question</h4>`+ys.map(([k,v])=>bar(k,v[0]/v[1],v[1],"var(--ink)")).join(""):"")+(weakest(1).length?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="weakGo">🎯 Fix my weak spots</button>${mistakeIds().length?`<button class="btn ghost" data-missheet type="button">🖨️ Print my mistakes (${mistakeIds().length})</button>`:""}</div>`:`<p class="muted" style="margin:10px 0 0;font-size:14px">Answer at least ${WEAK_MIN} questions in a topic to unlock Fix my weak spots.</p>`):`<p class="muted" style="margin:0">Answer some flashcards, quizzes or Arcade questions and your strongest and weakest topics will appear here.</p>`}</div>`; })()}
     </section>
 <section data-sec="themes" class="ts-themes">
     <div class="box"><h3>Themes <small>A new one every 4 levels, bonus themes hidden in the secret scrolls, and three for your year group</small></h3>${(()=>{ const vis=SKINS.filter(k=>!k.hidden||k.streak||k.streakDays||(k.tease&&k.tease())||(k.unlock?k.unlock():allScrolls())), isOk=k=>k.tease?(k.unlock()||store.theme===k.id):k.streakDays?dayStreakOk(k):k.streak?streakOk(k):k.hidden?true:(n>=k.lvl||store.theme===k.id||trialOk(k.id));
