@@ -4919,7 +4919,7 @@ const PETS={
     fact:"Louis Herman taught dolphins an artificial sign language. They understood that word order changes meaning, e.g. 'hoop fetch surfboard' versus 'surfboard fetch hoop': evidence about language and cognition in animals."},
   squid:{lvl:0,bonus:true,emo:"🦑",noun:"giant squid",label:"The giant squid",def:"The Giant Squid",treat:"🦐",treatName:"Shrimp",stages:["Squid hatchling","Young squid","Lab squid","Research squid","Wise squid","Professor squid"],
     fact:"Squid have a giant axon up to 1 mm wide. Hodgkin and Huxley used it to record the action potential for the first time, showing how neurons fire (Nobel Prize, 1963)."},
-  basa:{lvl:0,bonus:true,emo:"🐟",noun:"basa catfish",label:"The basa catfish",def:"Basa the Catfish",treat:"🪱",treatName:"Worms",stages:["Catfish fry","Young catfish","Lab catfish","Research catfish","Wise catfish","Professor catfish"],
+  basa:{lvl:0,bonus:true,emo:"🐟",noun:"basa catfish",label:"Billy Basa",def:"Billy Basa",treat:"🪱",treatName:"Worms",stages:["Catfish fry","Young catfish","Lab catfish","Research catfish","Wise catfish","Professor catfish"],
     fact:"One bad fish supper can put you off that food for years: one-trial learning. Garcia found rats learned to avoid a taste after a single pairing with sickness, which suggests we are biologically prepared to learn some associations very quickly."}
 };
 const BOBO_N=50; /* bonus pet: after a wrong answer, get the next BOBO_N right in a row */
@@ -4939,7 +4939,7 @@ const BASA_N=50; /* bonus pet: 50 Approaches questions right in a row (other top
 function basaTrack(ok){
   if(!ok){ G.ba=0; return; }
   G.ba=(G.ba||0)+1; if(G.ba>(G.baBest||0)) G.baBest=G.ba;
-  if(G.ba>=BASA_N && !G.basa){ G.basa=1; G.basaLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐟","Bonus pet unlocked: Basa the Catfish!",`${BASA_N} Approaches questions right in a row. Pick your catfish in the 🐀 Squeaks tab.`); },1100); }
+  if(G.ba>=BASA_N && !G.basa){ G.basa=1; G.basaLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐟","Bonus pet unlocked: Billy Basa!",`${BASA_N} Approaches questions right in a row. Pick Billy in the 🐀 Squeaks tab.`); },1100); }
 }
 function boboTrack(ok){
   if(!ok){ G.bb=0; return; }
@@ -5408,7 +5408,7 @@ function petBoxHTML(){
       ${petOpen("bobo")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🎈 <b>Bonus pet challenge: Bounce back.</b> Like a Bobo doll, after you get a question wrong, get the next ${BOBO_N} right in a row. Best so far: ${Math.min(G.bbBest||0,BOBO_N)}/${BOBO_N}</p>`}
       ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 in a row.</b> Get 500 answers right in a row for Herman's dolphin. Best so far: ${Math.min(G.hsBest||0,500)}/500</p>`}
       ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 in a row.</b> The rarest pet of all: the giant squid. Best so far: ${Math.min(G.hsBest||0,1000)}/1,000</p>`}
-      ${petOpen("basa")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐟 <b>Bonus pet challenge: Approaches.</b> Get ${BASA_N} Approaches questions right in a row for Basa the Catfish. Best so far: ${Math.min(G.baBest||0,BASA_N)}/${BASA_N}</p>`}
+      ${petOpen("basa")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐟 <b>Bonus pet challenge: Approaches.</b> Get ${BASA_N} Approaches questions right in a row for Billy Basa the catfish. Best so far: ${Math.min(G.baBest||0,BASA_N)}/${BASA_N}</p>`}
       ${petOpen("hans")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐴 <b>Bonus pet challenge: 100 in a row.</b> Get ${HANS_N} answers right in a row without a single mistake. Best so far: ${Math.min(G.hsBest||0,HANS_N)}/${HANS_N}</p>`}
       </details>
     </div></div>`;
