@@ -3164,7 +3164,7 @@ function renderWeak(){
   const w=weakest(2);
   if(filter==="weak"){ el.innerHTML=w.length?`<div class="weaknudge on"><span>🎯</span><div><b>Fixing your weak spots</b><span>${w.map(x=>`${esc(x.name)} (${Math.round(x.acc*100)}% right)`).join(" and ")}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`:""; }
   else if(rfFrom){ el.innerHTML=`<div class="weaknudge on" style="border-left-color:${TMAP[rfFrom.t].c}"><span>📖</span><div><b>Testing you on what you just read</b><span>${esc(TMAP[rfFrom.t].name)}, section ${rfFrom.sec+1}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`; }
-  else if(rfNew()){ const t=rfNew(); el.innerHTML=`<div class="weaknudge" style="border-left-color:${TMAP[t].c}"><span>📖</span><div><b>New to ${esc(TMAP[t].name)}?</b><span>Skim the first section for 2 minutes, then test yourself on it.</span></div><button class="btn" data-readfirst="${esc(t)}">Read first</button><button class="linkbtn" id="rfNo">Not now</button></div>`;
+  else if(rfNew()){ const t=rfNew(); el.innerHTML=`<div class="weaknudge" style="border-left-color:${TMAP[t].c}"><span>📖</span><div><b>New to ${esc(TMAP[t].name)}?</b><span>Skim the first section for 1 minute, then test yourself on it.</span></div><button class="btn" data-readfirst="${esc(t)}">Read first</button><button class="linkbtn" id="rfNo">Not now</button></div>`;
     $("#rfNo").onclick=()=>{ store.rfNo=store.rfNo||{}; store.rfNo[t]=1; save(); renderWeak(); }; }
   else el.innerHTML=w.length&&w[0].acc<0.85?`<div class="weaknudge"><span>🎯</span><div><b>Weak spot: ${esc(w[0].name)}</b><span>You've got ${Math.round(w[0].acc*100)}% right in this topic so far.</span></div><button class="btn" id="weakOn">Fix my weak spots</button></div>`:"";
   const on=$("#weakOn"); if(on) on.onclick=()=>setFilter("weak");
@@ -5186,7 +5186,7 @@ function showMisSheet(){ const o=document.createElement("div"); o.className="cer
   document.body.appendChild(o); render(); track("Mistakes sheet",""); }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-missheet]")) showMisSheet(); });
 /* ---------- Read first: skim a short section of a topic (2 min timer), then test yourself on exactly those cards ---------- */
-const RF_N=12, RF_SECS=120;
+const RF_N=12, RF_SECS=60;
 let rfTimer=null, rfFrom=null;
 const rfSecs=t=>{ const ds=DATA.filter(d=>d.t===t), out=[]; for(let i=0;i<ds.length;i+=RF_N) out.push(ds.slice(i,i+RF_N)); return out; };
 const rfDone=(t,i)=>((store.rf||{})[t]||[]).includes(i);
@@ -5212,8 +5212,8 @@ function showReadFirst(t,sec){ const open=TOPICS.filter(x=>topicOpen(x.key)); if
   const timeUp=()=>{ if(!o.isConnected) return; toast("⏰","Time's up!","Now see what stuck: testing yourself is what makes it go in."); sfx("chime"); test(); };
   const render=()=>{ const secs=rfSecs(t), cur=secs[sec]||[], c=TMAP[t].c, first=sec*RF_N+1;
     o.innerHTML=`<div class="rf" style="--c:${c}">
-      <div class="rf-top"><h2>📖 Read first</h2><select class="search" id="rfTopic" aria-label="Topic">${open.map(x=>`<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("")}</select><span class="rf-timer" aria-live="off">⏱ 2:00</span><button class="btn ghost" id="rfClose">Close</button></div>
-      <p class="muted" style="margin:0 0 6px">You've got 2 minutes to skim these ${cur.length} cards. When the timer runs out, you'll be tested on them.</p>
+      <div class="rf-top"><h2>📖 Read first</h2><select class="search" id="rfTopic" aria-label="Topic">${open.map(x=>`<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("")}</select><span class="rf-timer" aria-live="off">⏱ 1:00</span><button class="btn ghost" id="rfClose">Close</button></div>
+      <p class="muted" style="margin:0 0 6px">You've got 1 minute to skim these ${cur.length} cards. When the timer runs out, you'll be tested on them.</p>
       <div class="rf-dots" aria-label="Sections">${secs.map((_,i)=>`<button data-rfsec="${i}" class="${rfDone(t,i)?"read":""}" aria-current="${i===sec}" title="Section ${i+1}${rfDone(t,i)?" (done)":""}">${i+1}</button>`).join("")}</div>
       <div class="rf-head"><b>${esc(TMAP[t].name)} · section ${sec+1} of ${secs.length}</b><span>Cards ${first}–${first+cur.length-1}</span></div>
       <div class="rf-body"><ol class="rf-list">${cur.map(d=>`<li><div class="rf-q">${esc(d.q)}</div><div class="rf-a">${esc(d.a)}</div>${d.y?`<div class="rf-y">💡 ${esc(d.y)}</div>`:""}</li>`).join("")}</ol></div>
