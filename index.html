@@ -2142,6 +2142,39 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes eotCap{0%{bottom:-50px;transform:rotate(0)}60%{opacity:.85}100%{bottom:105%;transform:rotate(540deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#tfx-eot *{animation:none!important}#tfx-eot .pl{left:auto;right:12%}#tfx-eot .cap{display:none}}
 
+
+/* 🐶 Romeo (very, very secret) */
+:root[data-skin="romeo"]{--paper:#FFF5EA;--card:#FFFFFF;--ink:#3B2314;--muted:#7A5A45;--line:#EED8C3;--soft:#FBE8D6;--good:#A84E17;--good-bg:#FCE4D2;--warn:#C62828;--warn-bg:#FDE0DE;color-scheme:light}
+:root[data-skin="romeo"] body{background-color:#FFF5EA}
+:root[data-skin="romeo"] .top h1{color:#7A3A12}
+:root[data-skin="romeo"] .h1t::after{content:" ❤️";-webkit-text-fill-color:initial}
+:root[data-skin="romeo"] .btn{background:#B85A22;border-color:#B85A22;color:#fff}
+:root[data-skin="romeo"] .btn.ghost{background:transparent;color:#8A4119}
+:root[data-skin="romeo"] .startbtn{background:linear-gradient(135deg,#B85A22,#DC8A48);border-color:#B85A22;color:#fff}
+:root[data-skin="romeo"] .xpbar i{background:repeating-linear-gradient(135deg,#CF7535 0 10px,#C62828 10px 20px)}
+:root[data-skin="romeo"] .hud,:root[data-skin="romeo"] .tabs,:root[data-skin="romeo"] .topics{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-skin="romeo"] #tfx-romeo{display:block}
+#tfx-romeo .rf2{opacity:.38;animation:romeoDrift 24s ease-in-out infinite alternate,romeoSpin 16s linear infinite}
+#tfx-romeo .rf2 svg{display:block}
+#tfx-romeo .rp{font-size:24px;opacity:.28;animation:romeoBob 6s ease-in-out infinite}
+#tfx-romeo .rpk{right:2%;bottom:-34px;transform-origin:50% 90%;animation:romeoTilt 9s ease-in-out infinite}
+#tfx-romeo .rpk.tilt{animation:romeoTiltNow .9s ease-in-out,romeoTilt 9s ease-in-out .9s infinite}
+@keyframes romeoSpin{to{rotate:360deg}}
+@keyframes romeoDrift{0%{translate:0 0}50%{translate:40px -30px}100%{translate:-30px 20px}}
+@keyframes romeoBob{50%{transform:translateY(-14px)}}
+@keyframes romeoTilt{0%,62%,100%{transform:rotate(0)}68%,80%{transform:rotate(-16deg)}86%{transform:rotate(4deg)}}
+@keyframes romeoTiltNow{0%{transform:rotate(0)}30%{transform:rotate(18deg)}60%{transform:rotate(-12deg)}100%{transform:rotate(0)}}
+@media (max-width:560px){#tfx-romeo .rpk svg{width:96px;height:auto}}
+@media (prefers-reduced-motion:reduce){#tfx-romeo *{animation:none!important}}
+.romeo-say{background:linear-gradient(135deg,#FFF1E2,#FBD9B8);border-color:#B85A22;color:#3B2314}
+.rmo{cursor:text}
+.romeo-card{width:min(420px,100%);background:#FFF5EA;color:#3B2314;border:3px solid #B85A22;border-radius:22px;padding:22px 22px 18px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.4);animation:unroll .6s cubic-bezier(.2,1,.3,1)}
+.romeo-card .kick{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#A84E17;font-weight:800}
+.romeo-card h3{font-family:var(--display);font-size:26px;margin:4px 0 8px}
+.romeo-card p{margin:0 0 10px;line-height:1.45}
+.romeo-big{animation:romeoTilt 4s ease-in-out infinite;transform-origin:50% 85%}
+@media (prefers-reduced-motion:reduce){.romeo-big{animation:none}}
+
 /* 📜 report card */
 .rep-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rep-box b{font:800 18px var(--display)}.rep-box span{flex:1 1 240px;color:var(--muted);font-size:14.5px}
 .rep{background:#FFFDF6;color:#2B1D0A;width:min(760px,100%);padding:26px 28px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif;border-top:10px solid #1F3B5C;page:rep}
@@ -2525,6 +2558,7 @@ const SKINS=[
   {id:"easter", name:"Spring Chicks", lvl:999, hidden:true, unlock:()=>festNow(festById("easter"))||DEMO, sw:["#FFF9E3","#2E7D32"], desc:"Happy Easter! Spring into revision 🐣"},
   {id:"vaisakhi", name:"Vaisakhi Harvest", lvl:999, hidden:true, unlock:()=>festNow(festById("vaisakhi"))||DEMO, sw:["#FFF3E0","#1C4E9A"], desc:"Happy Vaisakhi! Celebrating the harvest and the Sikh New Year 🌾"},
   {id:"halloween", name:"Spooky Season", lvl:999, hidden:true, unlock:()=>festNow(festById("halloween"))||DEMO, sw:["#1E1030","#FF9F2E"], desc:"Happy Halloween! Friendly frights only 🎃"},
+  {id:"romeo", name:"Romeo", lvl:999, hidden:true, unlock:()=>!!G.romeo||DEMO, sw:["#FFF5EA","#CF7535"], desc:"Very, very secret: Mr W's Brussels griffon has chosen you 🐾"},
   {id:"bonfire", name:"Bonfire Night", lvl:999, hidden:true, unlock:()=>festNow(festById("bonfire"))||DEMO, sw:["#14122B","#FF7A1A"], desc:"Remember, remember the fifth of November! Fireworks over the Fount 🎆"},
   {id:"xmas", name:"Christmas Lights", lvl:999, hidden:true, unlock:()=>festNow(festById("christmas"))||DEMO, sw:["#0F3B25","#E53935"], desc:"Merry Christmas! Twinkling lights and snow 🎄"},
   {id:"eot", name:"School's Out for Christmas", lvl:999, hidden:true, unlock:()=>!!G.eotWon||DEMO, tease:()=>!!eotNow(), lockMsg:()=>{ const t=eotNow(); return t?`🔒 End-of-term challenge: revise on ${EOT_N} different days before term ends on ${eotEndTxt(t)} (${eotDays(t)}/${EOT_N} so far)`:"🔒 Comes back in the last two weeks of the Christmas term"; }, sw:["#1F6F4A","#F4C542"], desc:"Won in the end-of-term challenge: you made it to Christmas! 🎒🎄"},
@@ -2638,6 +2672,9 @@ const THEME_OV={
   terminal:()=>Array.from({length:16},(_,i)=>`<span class="a cr" style="left:${2+i*6.2}%;animation-delay:${(-Math.random()*9).toFixed(1)}s;animation-duration:${(7+Math.random()*6).toFixed(1)}s">${Array.from({length:40},()=>Math.random()<.5?"0":"1").join("")}</span>`).join(""),
   sd365:()=>[[16,22,"#FF5FD2",0],[78,16,"#FFE38A",0.9],[46,34,"#22D3EE",1.7],[86,48,"#A3E635",2.4],[24,52,"#FFB86B",1.3],[60,12,"#7C5CFF",2.9]].map(([l,t,c,d])=>`<div class="fw" style="left:${l}%;top:${t}%;--fc:${c};animation-delay:${d}s"><s style="animation-delay:${d}s"></s><b style="animation-delay:${d}s"></b>${Array.from({length:12},(_,k)=>`<span style="transform:rotate(${k*30}deg)"><i style="animation-delay:${d}s"></i></span>`).join("")}</div>`).join(""),
   xmas:()=>`<div class="a snow"></div><div class="a wire"></div>${Array.from({length:96},(_,i)=>`<span class="a bulb" style="left:${i*40+16}px;background:${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};box-shadow:0 0 10px ${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};animation-delay:${(i%5)*0.4}s"></span>`).join("")}`,
+  romeo:()=>[[6,8,0],[30,58,1],[58,18,2],[82,64,3],[44,84,4]].map(([l,t,i])=>`<span class="a rf2" style="left:${l}%;top:${t}%;animation-delay:${(-i*4.3).toFixed(1)}s,${(-i*2.1).toFixed(1)}s;animation-duration:${22+i%3*5}s,${14+i%2*6}s">${romeoFace(56+i%2*20)}</span>`).join("")
+    +[[18,30,"🐾"],[70,10,"❤️"],[88,40,"🐾"],[12,72,"❤️"],[52,44,"🐾"]].map(([l,t,e],i)=>`<span class="a rp" style="left:${l}%;top:${t}%;animation-delay:${(-i*1.7).toFixed(1)}s">${e}</span>`).join("")
+    +`<span class="a rpk">${romeoFace(130,true)}</span>`,
   bonfire:()=>[[12,18,"#FF5252"],[34,10,"#FFD740"],[58,22,"#69F0AE"],[80,12,"#40C4FF"],[22,36,"#FF80AB"],[70,34,"#FFAB40"]].map(([l,t,c],i)=>`<span class="a fw" style="left:${l}%;top:${t}%;--c:${c};animation-delay:${(i*0.9).toFixed(1)}s"></span>`).join("")+`<span class="a rk" style="left:28%"></span><span class="a rk" style="left:66%;animation-delay:-1.7s"></span><div class="a glow"></div>`,
   halloween:()=>`${[6,20,34,50,64,78,92].map((l,i)=>`<span class="a pk2" style="left:${l}%;animation-delay:${(-i*2.3).toFixed(1)}s;animation-duration:${14+i%3*3}s"><i style="animation-delay:${(i*0.4).toFixed(1)}s">🎃</i></span>`).join("")}<span class="a bat">🦇</span><span class="a bat" style="top:40%;animation-delay:-7s;animation-duration:18s">🦇</span>`,
   chalk:()=>`<div class="a du"></div>`,
@@ -4472,7 +4509,7 @@ function showScroll(id, reread){
   const o=document.createElement("div"); o.className="overlay scroll-ov";
   o.innerHTML=`<div class="parch ${blues?"blues":""}" role="dialog" aria-modal="true" aria-labelledby="scT"><div class="rod"></div><div class="pbody">
     <div class="kick">📜 Secret scroll · ${found} of ${SECRET_SCROLLS.length} found${first?" · +30 XP":""}</div>
-    <h3 id="scT">${esc(sc.title)}</h3><p>${esc(sc.text)}</p>
+    <h3 id="scT">${esc(sc.title)}</h3><p>${id===3?esc(sc.text).replace(/Romeo/g,'<span class="rmo">Romeo</span>'):esc(sc.text)}</p>
     ${chal&&SEALS[id]?`<p class="unlock">🎨 To unlock the <b>${esc(themeName)}</b> theme: <b>${esc(SEALS[id].txt)}</b>${prog[1]>1?` (${prog[0]}/${prog[1]})`:""}.</p>`:""}
     ${first&&allScrolls()?`<p class="unlock">✦ You found every scroll! The secret <b>Wakefield Mode</b> theme is now in the Themes tab.</p>`:""}
     ${chal?`<div class="chal-btns"><button class="btn" id="scGo">Let's go</button><button class="btn ghost" id="scOk">Later</button></div>`:`<button class="btn" id="scOk">Roll it up</button>`}</div><div class="rod"></div></div>`;
@@ -4483,6 +4520,7 @@ function showScroll(id, reread){
     else if((e.key==="Enter"||e.key===" ") && !(chal && document.activeElement && document.activeElement.closest(".scroll-ov button"))){ e.preventDefault(); close(); } };
   document.addEventListener("keydown",k2,true);
   o.onclick=e=>{ if(e.target===o||e.target.id==="scOk") close(); else if(e.target.id==="scGo"){ close(); setTimeout(()=>sealGo(id),first?250:0); } };
+  { const rt=tapCounter(3,2500,()=>{ close(); setTimeout(romeoFound,300); }); o.querySelectorAll(".rmo").forEach(x=>x.addEventListener("click",e=>{ e.stopPropagation(); rt(); })); }
   (chal?$("#scGo"):$("#scOk")).focus();
   if(first){ addXP(30,false); checkBadges(); if(inTrophies()) setTimeout(renderTrophies,50); }
 }
@@ -4512,8 +4550,49 @@ document.addEventListener("keydown",e=>{
   keyBuf.push(String(e.key).toLowerCase()); if(keyBuf.length>12) keyBuf.shift();
   const tail=n=>keyBuf.slice(-n);
   if(tail(KONAMI.length).join(",")===KONAMI.join(",")){ keyBuf=[]; showScroll(6); return; }
+  if(tail(5).join("")==="romeo" && G.scrolls[3]){ keyBuf=[]; romeoFound(); return; }
   for(const [w,id] of Object.entries(WORDS)){ if(tail(w.length).join("")===w){ keyBuf=[]; showScroll(id); return; } }
 });
+
+
+/* 🐶 Romeo: Mr W's short-haired red Brussels griffon. A very, very secret theme (not a scroll, not counted anywhere). */
+function romeoFace(w,collar){ return `<svg viewBox="0 0 120 ${collar?132:120}" width="${w}" height="${Math.round(w*(collar?132:120)/120)}" aria-hidden="true">
+  <path d="M20 52 Q12 30 22 22 Q34 18 48 34Z" fill="#A9531F"/><path d="M100 52 Q108 30 98 22 Q86 18 72 34Z" fill="#A9531F"/>
+  <path d="M24 44 Q20 32 26 28 Q34 28 42 36Z" fill="#6E3214"/><path d="M96 44 Q100 32 94 28 Q86 28 78 36Z" fill="#6E3214"/>
+  <path d="M22 22 Q34 18 42 28 Q34 34 26 34 Q18 30 22 22Z" fill="#8A4119"/><path d="M98 22 Q86 18 78 28 Q86 34 94 34 Q102 30 98 22Z" fill="#8A4119"/>
+  ${collar?`<path d="M30 100 Q60 122 90 100 L92 110 Q60 132 28 110Z" fill="#C62828"/><path d="M60 114 l-6 -6 a4 4 0 0 1 6 -5 a4 4 0 0 1 6 5z" fill="#F4C542" stroke="#B8860B" stroke-width="1"/>`:""}
+  <ellipse cx="60" cy="64" rx="44" ry="40" fill="#CF7535"/>
+  <ellipse cx="60" cy="44" rx="30" ry="18" fill="#DC8A48"/>
+  <path d="M60 30 Q56 44 60 56 Q64 44 60 30Z" fill="#B8622A" opacity=".6"/>
+  <ellipse cx="60" cy="84" rx="26" ry="19" fill="#3A2418"/>
+  <ellipse cx="60" cy="96" rx="15" ry="7" fill="#2A1A10"/>
+  <path d="M52 99 Q60 104 68 99 L66 104 Q60 107 54 104Z" fill="#fff"/>
+  <ellipse cx="60" cy="101" rx="5" ry="3.4" fill="#E8697A"/>
+  <circle cx="38" cy="62" r="13" fill="#3A2418"/><circle cx="82" cy="62" r="13" fill="#3A2418"/>
+  <circle cx="38" cy="62" r="10.5" fill="#160C06"/><circle cx="82" cy="62" r="10.5" fill="#160C06"/>
+  <circle cx="34" cy="57" r="3.6" fill="#fff"/><circle cx="78" cy="57" r="3.6" fill="#fff"/>
+  <circle cx="41" cy="66" r="1.6" fill="#fff" opacity=".7"/><circle cx="85" cy="66" r="1.6" fill="#fff" opacity=".7"/>
+  <path d="M28 47 Q37 42 46 47" stroke="#6E3214" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M74 47 Q83 42 92 47" stroke="#6E3214" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M52 76 Q60 70 68 76 Q66 83 60 84 Q54 83 52 76Z" fill="#120A06"/><ellipse cx="57" cy="76" rx="2.4" ry="1.4" fill="#fff" opacity=".55"/>
+  <path d="M60 84 L60 90 M60 90 Q54 94 49 91 M60 90 Q66 94 71 91" stroke="#120A06" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <g stroke="#1A0F08" stroke-width="1.2" stroke-linecap="round" opacity=".7"><path d="M44 86 L32 84 M44 89 L33 91 M76 86 L88 84 M76 89 L87 91"/></g>
+</svg>`; }
+const ROMEO_SAYS=["Woof! 🐾","Romeo believes in you","Snort. (That means well done.)","Romeo is supervising","Treat after 10 more?","Good human. Keep going.","Romeo approves of this revision","Zzz… Romeo fell asleep on your notes 💤"];
+let romeoLast=-1;
+function romeoSay(){ const top=document.querySelector(".top"); if(!top) return; let i; do{ i=Math.floor(Math.random()*ROMEO_SAYS.length); }while(i===romeoLast); romeoLast=i;
+  top.querySelectorAll(".mrw-say").forEach(x=>x.remove()); const b=document.createElement("div"); b.className="mrw-say romeo-say"; b.setAttribute("role","status"); b.textContent=ROMEO_SAYS[i]; top.appendChild(b); setTimeout(()=>b.remove(),2600);
+  const pk=document.querySelector("#tfx-romeo .rpk"); if(pk){ pk.classList.remove("tilt"); void pk.offsetWidth; pk.classList.add("tilt"); } }
+document.querySelector(".top h1").addEventListener("click",()=>{ if(document.documentElement.dataset.skin==="romeo"){ romeoSay(); confetti(60,["#CF7535","#C62828","#F4C542","#FFFFFF"]); } });
+function romeoFound(){ if(G.romeo) return; G.romeo=today(); save(); track("Romeo found","");
+  const o=document.createElement("div"); o.className="overlay romeo-ov";
+  o.innerHTML=`<div class="romeo-card" role="dialog" aria-modal="true" aria-labelledby="roT"><div class="romeo-big">${romeoFace(150,true)}</div>
+    <div class="kick">🐾 Very, very secret</div><h3 id="roT">You found Romeo</h3>
+    <p>Almost nobody finds this. Romeo is Mr W's Brussels griffon, and the true boss of the house. He has decided you are worthy of his very own theme.</p><p>Use it wisely. Tap the title for a word from Romeo. — Romeo (and Mr W)</p>
+    <div class="chal-btns"><button class="btn" id="roWear">Wear Romeo's theme</button><button class="btn ghost" id="roLater">Later</button></div></div>`;
+  document.body.appendChild(o); sfx("lvl"); confetti(220,["#CF7535","#C62828","#F4C542","#FFFFFF","#3A2418"]);
+  const close=()=>{ o.remove(); if(inTrophies()) renderTrophies(); };
+  o.onclick=e=>{ if(e.target===o||e.target.id==="roLater") close(); else if(e.target.id==="roWear"){ store.theme="romeo"; if(!G.themesTried.includes("romeo")) G.themesTried.push("romeo"); applySkin("romeo"); save(); close(); setTimeout(romeoSay,500); } };
+  $("#roWear").focus(); }
 
 /* ===== ✍️ ESSAY BANK: 16- and 8-mark questions with a plan to self-mark against.
    t = topic key, m = marks, sc = scenario (stem) or "", a1 = AO1 to cover, a2 = how to apply the stem, a3 = AO3 points.
