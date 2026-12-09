@@ -434,10 +434,10 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .psy-kb{display:grid;gap:6px;max-width:560px;margin:0 auto}.psy-kr{display:flex;gap:4px;justify-content:center}
 .psy-k{flex:1;min-width:0;max-width:44px;height:48px;border:0;border-radius:8px;background:var(--soft);font-weight:800;font-size:15px;color:var(--ink)}.psy-k.wide{max-width:72px;flex:1.6;font-size:13px}
 .psy-end{text-align:center}.psy-end h3{margin:4px 0 6px}
-.conn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.conn-t{min-height:64px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:var(--soft);font-weight:700;font-size:14px;line-height:1.25;color:var(--ink)}
+.conn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.conn-t{min-height:64px;padding:8px 6px;hyphens:auto;overflow-wrap:break-word;border-radius:12px;border:2px solid var(--line);background:var(--soft);font-weight:700;font-size:14px;line-height:1.25;color:var(--ink)}
 .conn-t.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-@media (max-width:520px){.conn-t{font-size:12px;min-height:58px;padding:6px 4px}}
+@media (max-width:520px){.conn-t{font-size:12px;min-height:58px;padding:6px 4px}.conn-t.lw{font-size:10.5px}}
 .conn-solved{border-radius:12px;padding:10px 12px;margin:0 0 8px;color:#1B1B1B;text-align:center;display:grid;gap:2px}.conn-solved small{opacity:.75}.conn-solved span{font-size:14px}
 .conn-solved.missed{background:var(--soft);color:var(--ink);border:2px dashed var(--line)}
 .conn-dots{letter-spacing:4px;font-size:18px}.conn-msg{text-align:center;min-height:1.4em;font-weight:700;margin:10px 0 0}
@@ -6104,6 +6104,76 @@ const HILO=[
  ["Arnett (2008): participants from Western industrialised countries",96,"Issues and Debates part I"]
 ];
 
+/* ---- extra game content ---- */
+STUDIES.push(
+  {who:"Zimbardo et al (1973)", t:"Social Influence", m:"Controlled observation", p:"24 male student volunteers judged to be emotionally stable", d:"Students were randomly given the role of prisoner or guard in a mock prison in the basement of Stanford University.", f:"Guards became increasingly brutal and prisoners became passive and distressed, so the study was stopped after 6 days instead of 14.", c:"Banuazizi and Movahedi argued participants were acting out stereotypes they'd seen in films, not really conforming to roles.", x:"My mock prison showed how quickly people conform to social roles."},
+  {who:"Siffre (1975)", t:"Biopsychology", m:"Case study", p:"Michel Siffre himself", d:"Siffre spent six months living in a cave in Texas with no daylight, clocks or other time cues.", f:"His sleep-wake cycle settled at just over 24 hours, around 25, showing it is free-running without zeitgebers.", c:"There was only one participant, so the findings may not generalise to other people.", x:"I lived underground with no clocks to test my body's own rhythm."},
+  {who:"Aschoff and Wever (1976)", t:"Biopsychology", m:"Lab experiment", p:"A group of volunteers", d:"Participants lived in an underground bunker for four weeks with no natural light.", f:"Most had circadian rhythms of between 24 and 25 hours, but one had a rhythm of 29 hours.", c:"Artificial light was still used, which may have acted as a zeitgeber and affected the rhythms.", x:"We studied the body clock in a bunker with no daylight."},
+  {who:"Dion et al (1972)", t:"Relationships", m:"Lab experiment", p:"60 university students", d:"Participants rated photos of people who were attractive, average-looking or unattractive on a range of personality traits.", f:"Attractive people were rated as kinder, more sociable and more successful: the halo effect.", c:"Rating photos is artificial, so it may not reflect real-life attraction (low ecological validity).", x:"'What is beautiful is good.' I found the halo effect."}
+);
+TIMELINES.push(
+  {t:"Social Influence", title:"Obedience research", items:[["Adorno's F-scale",1950],["Milgram's obedience study",1963],["Holland's locus of control replication",1967],["Bickman's uniform study",1974],["Rank and Jacobson's hospital study",1977],["Burger's partial replication",2009]]},
+  {t:"Social Influence", title:"Conformity and minority influence", items:[["Sherif's autokinetic effect study",1935],["Asch's line study",1951],["Moscovici's blue-green slides",1969],["Zimbardo's prison study",1973],["Lucas et al's maths problems",2006]]},
+  {t:"Memory", title:"Forgetting and eyewitness research", items:[["McGeoch and McDonald's interference study",1931],["Tulving and Pearlstone's cue study",1966],["Loftus and Palmer's car crash study",1974],["Godden and Baddeley's divers",1975],["Fisher's cognitive interview field test",1987],["Gabbert's post-event discussion study",2003]]},
+  {t:"Attachment", title:"Later attachment research", items:[["Ainsworth's Strange Situation",1970],["Hazan and Shaver's love quiz",1987],["Takahashi's Japanese Strange Situation",1990],["Zeanah's Bucharest study",2005],["Rutter's ERA study findings",2011]]},
+  {t:"Approaches", title:"Learning theory research", items:[["Pavlov's salivating dogs",1897],["Thorndike's puzzle box",1898],["Watson and Rayner's Little Albert",1920],["Skinner's The Behavior of Organisms",1938],["Bandura's Bobo doll study",1961]]},
+  {t:"Approaches", title:"Milestones of the approaches", items:[["Wundt opens the first psychology lab",1879],["Freud publishes The Interpretation of Dreams",1900],["Watson launches behaviourism",1913],["Rogers' Client-Centred Therapy",1951],["Neisser's Cognitive Psychology",1967]]},
+  {t:"Biopsychology", title:"Plasticity research", items:[["Maguire's taxi drivers",2000],["Davidson's meditating monks",2004],["Tajiri's stem cells in rats",2010],["Danelli's EB case study",2013],["Kühn's video game study",2014]]},
+  {t:"Schizophrenia", title:"Schizophrenia research", items:[["Bleuler names schizophrenia",1911],["Chlorpromazine first used",1952],["Bateson's double bind theory",1956],["Gottesman's family studies",1991],["Tienari's Finnish adoption study",2004],["Leucht's antipsychotic meta-analysis",2012]]},
+  {t:"Forensic Psychology", title:"Offending and profiling research", items:[["Lombroso's L'uomo delinquente",1876],["Brunner's MAOA family study",1993],["Palmer and Hollin's moral reasoning study",1998],["Lundrigan and Canter's spatial study",2001],["Canter's bottom-up profiling study",2004]]},
+  {t:"Relationships", title:"Attraction and relationships research", items:[["Walster's computer dance",1966],["Dion's halo effect study",1972],["Rusbult's student couples",1983],["Sprecher and Hendrick's self-disclosure study",2004],["Maltby's celebrity worship study",2005]]},
+  {t:"Issues and Debates part I", title:"Issues and debates research", items:[["Freud's Little Hans",1909],["Gilligan's In a Different Voice",1982],["Libet's free will study",1983],["Arnett's 'neglected 95%'",2008]]}
+);
+SEQUENCES.push(
+  {t:"Psychopathology", title:"Mowrer's two-process model of phobias", steps:["A neutral stimulus is paired with a frightening experience","The stimulus now triggers fear (classical conditioning)","The person avoids the stimulus","Avoiding it reduces anxiety (negative reinforcement)","The phobia is maintained (operant conditioning)"]},
+  {t:"Biopsychology", title:"A sleep cycle (ultradian rhythm)", steps:["Stage 1: light sleep","Stage 2: light sleep with sleep spindles","Stage 3: deep sleep with delta waves","Stage 4: the deepest slow-wave sleep","REM sleep: rapid eye movements and dreaming"]},
+  {t:"Relationships", title:"Thibaut and Kelley's stages of relationship development", steps:["Sampling","Bargaining","Commitment","Institutionalisation"]},
+  {t:"Forensic Psychology", title:"Restorative justice", steps:["The offender and victim both agree to take part","A trained mediator sets up the meeting","The victim explains the impact of the crime","The offender takes responsibility and apologises","They agree how the offender can make amends"]},
+  {t:"Forensic Psychology", title:"A token economy in prison", steps:["Target behaviours are identified","Tokens are given straight after good behaviour","Tokens are swapped for rewards","Good behaviour is reinforced and repeated"]},
+  {t:"RM", title:"Carrying out a content analysis", steps:["Decide on the research question","Choose a sample of material, e.g. adverts","Create coding categories","Go through the material and tally each category","Analyse the tallies"]},
+  {t:"Social Influence", title:"How minority influence leads to social change", steps:["A minority draws attention to an issue","The majority experience cognitive conflict","The minority stay consistent and committed","More people convert: the snowball effect","The change is accepted but its source is forgotten (social cryptomnesia)"]},
+  {t:"Social Influence", title:"Asch's procedure", steps:["A participant joins a group of confederates","Everyone is shown a standard line and three comparison lines","Each person says aloud which line matches","The participant answers last or second to last","On 12 of the 18 trials, the confederates all give the same wrong answer"]},
+  {t:"Attachment", title:"Schaffer's stages of attachment", steps:["Asocial stage","Indiscriminate attachment","Specific attachment","Multiple attachments"]},
+  {t:"Memory", title:"Godden and Baddeley's divers", steps:["Divers learn a list of words on land or underwater","They recall the words either in the same place or the other place","Recall is lower when the places don't match","This supports context-dependent forgetting"]}
+);
+SORT_SETS.push(
+  {t:"Social Influence", title:"Compliance, identification or internalisation?", b:["Compliance","Identification","Internalisation"], items:[["Agreeing publicly but not privately",0],["Stops when the group isn't there",0],["The most superficial type",0],["Fitting in with a group you value",1],["Wanting to be like the group",1],["Genuinely accepting the group's views",2],["A permanent change in private views",2],["Continues even without the group",2]]},
+  {t:"Memory", title:"Episodic, semantic or procedural memory?", b:["Episodic","Semantic","Procedural"], items:[["Remembering your last birthday",0],["Your first day at school",0],["Personal events with a time stamp",0],["Knowing Paris is in France",1],["Knowing what a dog is",1],["Facts and general knowledge",1],["Riding a bike",2],["Touch-typing without thinking",2],["Recalled without conscious effort",2]]},
+  {t:"Attachment", title:"Reciprocity or interactional synchrony?", b:["Reciprocity","Interactional synchrony"], items:[["Turn-taking, like a conversation",0],["Baby signals an alert phase, carer responds",0],["Feldman and Eidelman: alert phases",0],["Each one responds to the other's signals",0],["Mirroring each other's actions",1],["Moving in the same pattern at the same time",1],["Meltzoff and Moore: babies copied faces",1],["Isabella et al: linked to secure attachment",1]]},
+  {t:"Approaches", title:"Id, ego or superego?", b:["Id","Ego","Superego"], items:[["Pleasure principle",0],["Present from birth",0],["Demands instant gratification",0],["Reality principle",1],["Mediates between the other two",1],["Uses defence mechanisms",1],["Morality principle",2],["Forms at the end of the phallic stage",2],["Punishes us with guilt",2]]},
+  {t:"Approaches", title:"Which defence mechanism?", b:["Repression","Denial","Displacement"], items:[["Forcing a distressing memory out of awareness",0],["Being unable to recall a traumatic event",0],["Refusing to accept reality",1],["Still going to a job you've lost",1],["Refusing to accept a relationship has ended",1],["Taking out feelings on a substitute target",2],["Slamming a door after a row with your boss",2],["Snapping at a sibling after a bad day",2]]},
+  {t:"Biopsychology", title:"Circadian, ultradian or infradian?", b:["Circadian","Ultradian","Infradian"], items:[["The sleep-wake cycle",0],["Body temperature over a day",0],["Siffre's cave study",0],["Stages of sleep",1],["Repeats more than once a day",1],["Cycles of about 90 minutes",1],["The menstrual cycle",2],["Seasonal affective disorder",2],["Lasts longer than a day",2]]},
+  {t:"Biopsychology", title:"Endogenous pacemaker or exogenous zeitgeber?", b:["Endogenous pacemaker","Exogenous zeitgeber"], items:[["Suprachiasmatic nucleus",0],["Pineal gland",0],["Internal body clock",0],["Releases melatonin",0],["Light",1],["Social cues like mealtimes",1],["An external cue that resets the clock",1],["Changes in these cause jet lag",1]]},
+  {t:"Psychopathology", title:"Behavioural, emotional or cognitive characteristic of phobias?", b:["Behavioural","Emotional","Cognitive"], items:[["Avoidance",0],["Panic, e.g. crying or running away",0],["Endurance",0],["Anxiety",1],["Fear",1],["A response out of proportion to the danger",1],["Selective attention to the phobic stimulus",2],["Irrational beliefs",2],["Cognitive distortions",2]]},
+  {t:"Schizophrenia", title:"Typical or atypical antipsychotic?", b:["Typical","Atypical"], items:[["Chlorpromazine",0],["Older, first-generation drugs",0],["Mainly block dopamine D2 receptors",0],["Higher risk of tardive dyskinesia",0],["Clozapine",1],["Risperidone",1],["Also act on serotonin",1],["Newer, second-generation drugs",1]]},
+  {t:"Forensic Psychology", title:"Top-down or bottom-up profiling?", b:["Top-down","Bottom-up"], items:[["Organised and disorganised types",0],["The US (FBI) approach",0],["Fits offenders into existing types",0],["Based on interviews with 36 murderers",0],["Investigative psychology",1],["Geographical profiling",1],["Data-driven, using statistics",1],["Canter's circle theory",1]]},
+  {t:"Relationships", title:"Intrasexual or intersexual selection?", b:["Intrasexual","Intersexual"], items:[["Males compete with each other",0],["Favours size and strength",0],["Leads to males being bigger than females",0],["Mate competition",0],["Female choice",1],["The peacock's tail",1],["Females are choosy",1],["Quality over quantity",1]]},
+  {t:"Issues and Debates part I", title:"Free will or determinism?", b:["Free will","Determinism"], items:[["The humanistic approach",0],["We are self-determining",0],["Rogers and Maslow",0],["Fits our legal idea of moral responsibility",0],["Behaviour is caused by internal or external forces",1],["The behaviourist approach",1],["The psychodynamic approach",1],["Libet's brain activity study",1]]},
+  {t:"RM", title:"Positive, negative or no correlation?", b:["Positive","Negative","None"], items:[["As one goes up, so does the other",0],["A coefficient of +0.8",0],["Revision hours and exam scores",0],["As one goes up, the other goes down",1],["A coefficient of -0.7",1],["Hours awake and alertness",1],["A coefficient close to 0",2],["Dots scattered at random",2],["Shoe size and IQ in adults",2]]}
+);
+HILO.push(
+  ["Loftus and Palmer (1974): 'smashed' group who said they saw broken glass",32,"Memory"],
+  ["Loftus and Palmer (1974): 'hit' group who said they saw broken glass",14,"Memory"],
+  ["Loftus and Palmer (1974): control group who said they saw broken glass",12,"Memory"],
+  ["Peterson and Peterson (1959): trigrams recalled after 3 seconds",80,"Memory"],
+  ["Peterson and Peterson (1959): trigrams recalled after 18 seconds (about)",10,"Memory"],
+  ["Godden and Baddeley (1975): how much lower recall was when places didn't match",40,"Memory"],
+  ["Takahashi (1990): Japanese infants whose 'alone' episode had to be stopped",90,"Attachment"],
+  ["Milgram (variation): obedience when two other 'teachers' refused",10,"Social Influence"]
+);
+FLAWS.push(
+  ["A questionnaire about revision asks, 'Don't you agree that cramming is a bad idea?'","Leading question",["Order effects","Volunteer bias","No counterbalancing"],"The wording pushes people towards one answer. Questions should be neutral."],
+  ["Everyone in a trial of a new anxiety drug takes the drug, and most say they feel calmer.","No placebo (control) group",["Order effects","Volunteer bias","Low inter-observer reliability"],"They may feel calmer just because they expect to. Compare them with a group given a placebo."],
+  ["A researcher secretly films couples arguing in their own homes without asking them.","Invasion of privacy (no consent)",["Order effects","Demand characteristics","Low test-retest reliability"],"People expect privacy at home. Observations should be in public places or have consent."],
+  ["One observer tries to write down everything 30 children do in a playground for an hour.","No sampling method, so behaviour will be missed",["Order effects","Leading questions","No debrief"],"It's impossible to record everything. Use time sampling or event sampling with clear behavioural categories."],
+  ["A researcher wants to compare anxiety levels between two groups but only asks open questions.","Qualitative data is hard to compare",["Volunteer bias","Order effects","Investigator effects"],"Open answers are hard to compare statistically. Closed questions or rating scales give quantitative data."],
+  ["In a repeated measures study, participants learn the same word list with music and then again in silence.","The same materials are used in both conditions",["Volunteer bias","Social desirability bias","Observer bias"],"They'll remember the list better the second time (practice). Use two different but equally hard lists."],
+  ["A researcher asks the first 20 people she sees in the canteen at lunchtime to take part.","Opportunity sample may be unrepresentative",["Order effects","Leading questions","Investigator effects"],"People in the canteen at that time may not represent the target population, e.g. those who bring packed lunches."],
+  ["A new questionnaire is sent to 500 people, and many of them misunderstand two of the questions.","No pilot study",["Order effects","Matched pairs problem","Demand characteristics"],"A small trial run first would have shown which questions were unclear so they could be fixed."],
+  ["A study's hypothesis is: 'Music affects memory.'","The variables aren't operationalised",["The sample is biased","There are order effects","It has no control group"],"It should say exactly what will be measured, e.g. 'Words recalled from a list of 20 with or without classical music.'"],
+  ["In a drug trial, the doctors who rate patients' symptoms know which patients had the real drug.","Not double-blind (investigator effects)",["Volunteer bias","Order effects","Lack of a hypothesis"],"The doctors' expectations could bias their ratings. Neither the doctors nor the patients should know who has the real drug."]
+);
+
 /* Build the Paragraph: AO3 paragraphs in Point, Evidence, Explanation, Link order */
 const PARAGRAPHS=[
  {t:"Social Influence", title:"A limitation of Milgram's research", steps:["A limitation of Milgram's research is that participants may not have believed the shocks were real.","Orne and Holland argued that many participants guessed the set-up, and later analysis of the recordings suggested only about half believed the shocks were real.","If participants knew the learner wasn't really being hurt, they may have been playing along rather than genuinely obeying.","This reduces the internal validity of the study, so it may not tell us much about real obedience."]},
@@ -7065,16 +7135,112 @@ document.addEventListener("keydown",e=>{ if(tab!=="arcade" || arc.phase!=="mini"
   const k=e.key.toLowerCase(); if(k==="enter"){ e.preventDefault(); psyKey("enter"); } else if(k==="backspace"){ e.preventDefault(); psyKey("back"); } else if(/^[a-z]$/.test(k)){ e.preventDefault(); psyKey(k); } });
 
 /* ---- 🔗 Connections: four hidden groups of four ---- */
+/* hand-picked Connections groups (four of each group's terms are picked at random each time) */
+const CONN_SETS=[
+  {t:"Social Influence", label:"Minority influence", items:["Consistency","Commitment","Flexibility","Augmentation principle","Snowball effect","Social cryptomnesia"]},
+  {t:"Social Influence", label:"Traits of the authoritarian personality", items:["Hostility to 'inferiors'","Respect for status","Fixed stereotypes","Conventional values","Black-and-white thinking","Obedience to authority"]},
+  {t:"Social Influence", label:"Types of conformity (Kelman)", items:["Compliance","Identification","Internalisation","Conformity to social roles"]},
+  {t:"Social Influence", label:"Resisting social influence", items:["Social support","Locus of control","Disobedient models","Internal locus","External locus","Dissenting peer"]},
+  {t:"Social Influence", label:"Milgram's variations", items:["Touch proximity","Orders by phone","Run-down office block","Experimenter in ordinary clothes","Two rebel 'teachers'"]},
+  {t:"Social Influence", label:"Explanations for conformity", items:["Normative social influence","Informational social influence","Need to be liked","Need to be right","Ambiguous situations"]},
+  {t:"Social Influence", label:"Social change", items:["Drawing attention to an issue","Cognitive conflict","Social cryptomnesia","Social norms interventions","Disobedient role models","Snowball effect"]},
+  {t:"Social Influence", label:"Criticisms of Milgram's research", items:["Deception","Psychological harm","Pressure not to withdraw","Shocks may have seemed fake"]},
+  {t:"Social Influence", label:"Zimbardo's prison study", items:["Mock prison","Guards","Prisoners","Uniforms","De-individuation","Stopped after 6 days"]},
+  {t:"Memory", label:"Retrieval failure research", items:["Tulving","Godden and Baddeley","Carter and Cassaday","Cue-dependent forgetting","Context","State"]},
+  {t:"Memory", label:"Working memory model", items:["Central executive","Phonological loop","Visuospatial sketchpad","Episodic buffer","Articulatory process","Phonological store","Inner scribe","Visual cache"]},
+  {t:"Memory", label:"Multi-store model", items:["Sensory register","Short-term memory","Long-term memory","Maintenance rehearsal","Attention","Retrieval","Encoding"]},
+  {t:"Memory", label:"Explanations for forgetting", items:["Proactive interference","Retroactive interference","Retrieval failure","Context-dependent forgetting","State-dependent forgetting","Encoding specificity"]},
+  {t:"Memory", label:"Eyewitness testimony", items:["Leading questions","Post-event discussion","Anxiety","Weapon focus","Memory conformity","Response bias","Substitution explanation","Yerkes-Dodson law"]},
+  {t:"Memory", label:"Cognitive interview techniques", items:["Report everything","Reinstate the context","Reverse the order","Change perspective"]},
+  {t:"Memory", label:"Types of long-term memory", items:["Episodic memory","Semantic memory","Procedural memory","Declarative memory"]},
+  {t:"Attachment", label:"Schaffer's stages of attachment", items:["Asocial stage","Indiscriminate attachment","Specific attachment","Multiple attachments"]},
+  {t:"Attachment", label:"Measured in the Strange Situation", items:["Proximity seeking","Exploration","Secure-base behaviour","Stranger anxiety","Separation anxiety","Reunion behaviour"]},
+  {t:"Attachment", label:"Caregiver-infant interaction", items:["Reciprocity","Interactional synchrony","Alert phases","Mirroring","Active involvement"]},
+  {t:"Attachment", label:"Bowlby's monotropic theory", items:["Monotropy","Critical period","Internal working model","Social releasers","Law of continuity","Law of accumulated separation"]},
+  {t:"Attachment", label:"Effects of institutionalisation", items:["Disinhibited attachment","Intellectual disability","Physical underdevelopment","Deprivation dwarfism","Poor parenting later"]},
+  {t:"Attachment", label:"Animal studies of attachment", items:["Imprinting","Sexual imprinting","Contact comfort","Wire mother","Cloth mother","Goslings","Rhesus monkeys"]},
+  {t:"Attachment", label:"Types of attachment", items:["Secure","Insecure-avoidant","Insecure-resistant","Disorganised"]},
+  {t:"Psychopathology", label:"Definitions of abnormality", items:["Statistical infrequency","Deviation from social norms","Failure to function adequately","Deviation from ideal mental health"]},
+  {t:"Psychopathology", label:"Jahoda's ideal mental health", items:["Self-actualisation","Resistance to stress","Accurate perception of reality","Autonomy","Environmental mastery","Positive self-attitude"]},
+  {t:"Psychopathology", label:"Behavioural treatment of phobias", items:["Systematic desensitisation","Flooding","Anxiety hierarchy","Relaxation techniques","Reciprocal inhibition","Exposure"]},
+  {t:"Psychopathology", label:"Beck's cognitive theory of depression", items:["Negative self-schemas","Faulty information processing","Negative view of the self","Negative view of the world","Negative view of the future"]},
+  {t:"Psychopathology", label:"Ellis's ABC model", items:["Activating event","Beliefs","Consequences","Mustabatory thinking","Utopianism","I-can't-stand-it-itis","Disputing"]},
+  {t:"Psychopathology", label:"Biological explanations of OCD", items:["COMT gene","SERT gene","Low serotonin","Polygenic","Worry circuit","Orbitofrontal cortex"]},
+  {t:"Approaches", label:"Psychodynamic approach", items:["Id","Ego","Superego","Repression","Denial","Displacement","Oedipus complex","Electra complex"]},
+  {t:"Approaches", label:"Freud's psychosexual stages", items:["Oral","Anal","Phallic","Latency","Genital"]},
+  {t:"Approaches", label:"Humanistic psychology", items:["Hierarchy of needs","Congruence","Conditions of worth","Unconditional positive regard","Free will","Client-centred therapy","Self-actualisation"]},
+  {t:"Approaches", label:"Social learning theory", items:["Imitation","Identification","Modelling","Vicarious reinforcement","Attention","Retention","Motor reproduction","Motivation"]},
+  {t:"Approaches", label:"Cognitive approach", items:["Schema","Inference","Computer models","Theoretical models","Cognitive neuroscience","Internal mental processes"]},
+  {t:"Approaches", label:"Biological approach", items:["Genotype","Phenotype","Neurochemistry","Evolution","Natural selection","Twin studies","Concordance rate"]},
+  {t:"Approaches", label:"Behaviourist approach", items:["Classical conditioning","Operant conditioning","Positive reinforcement","Negative reinforcement","Punishment","Skinner box","Unconditioned stimulus"]},
+  {t:"Approaches", label:"Origins of psychology", items:["Wundt","Introspection","Structuralism","Leipzig","1879","Standardised instructions"]},
+  {t:"Biopsychology", label:"Divisions of the nervous system", items:["Central nervous system","Peripheral nervous system","Somatic nervous system","Autonomic nervous system","Sympathetic division","Parasympathetic division"]},
+  {t:"Biopsychology", label:"Parts of a neuron", items:["Dendrites","Axon","Myelin sheath","Cell body","Nodes of Ranvier","Terminal buttons"]},
+  {t:"Biopsychology", label:"Endocrine glands", items:["Pituitary gland","Adrenal gland","Thyroid gland","Pineal gland","Ovaries","Testes"]},
+  {t:"Biopsychology", label:"Hormones", items:["Adrenaline","Cortisol","Melatonin","Oxytocin","Testosterone","Thyroxine"]},
+  {t:"Biopsychology", label:"Ways of studying the brain", items:["fMRI","EEG","ERPs","Post-mortem examinations"]},
+  {t:"Biopsychology", label:"Biological rhythms", items:["Circadian rhythm","Ultradian rhythm","Infradian rhythm","Menstrual cycle","Sleep-wake cycle","Seasonal affective disorder","Stages of sleep"]},
+  {t:"Biopsychology", label:"Controlling biological rhythms", items:["Suprachiasmatic nucleus","Pineal gland","Melatonin","Light","Social cues","Endogenous pacemakers","Exogenous zeitgebers"]},
+  {t:"Biopsychology", label:"Localisation of function", items:["Motor area","Somatosensory area","Visual area","Auditory area","Broca's area","Wernicke's area"]},
+  {t:"Biopsychology", label:"Plasticity and functional recovery", items:["Axonal sprouting","Synaptic pruning","Denervation supersensitivity","Recruitment of homologous areas","Neural unmasking","Stem cells"]},
+  {t:"Biopsychology", label:"Split-brain research", items:["Sperry","Corpus callosum","Hemispheric lateralisation","Left visual field","Right visual field","Commissurotomy"]},
+  {t:"RM", label:"Sampling methods", items:["Random","Systematic","Stratified","Opportunity","Volunteer"]},
+  {t:"RM", label:"Experimental design", items:["Independent groups","Repeated measures","Matched pairs","Counterbalancing","Order effects","Random allocation"]},
+  {t:"RM", label:"Types of experiment", items:["Lab experiment","Field experiment","Natural experiment","Quasi-experiment"]},
+  {t:"RM", label:"Descriptive statistics", items:["Mean","Median","Mode","Range","Standard deviation"]},
+  {t:"RM", label:"Statistical tests", items:["Sign test","Wilcoxon","Mann-Whitney","Chi-squared","Spearman's rho","Pearson's r","Related t-test","Unrelated t-test"]},
+  {t:"RM", label:"Ethical issues", items:["Informed consent","Deception","Protection from harm","Privacy","Confidentiality","Right to withdraw"]},
+  {t:"RM", label:"Types of validity", items:["Face validity","Concurrent validity","Ecological validity","Temporal validity","Internal validity"]},
+  {t:"RM", label:"Types of observation", items:["Naturalistic","Controlled","Covert","Overt","Participant","Non-participant"]},
+  {t:"RM", label:"Sections of a scientific report", items:["Abstract","Introduction","Method","Results","Discussion","References"]},
+  {t:"RM", label:"Ways to display data", items:["Histogram","Bar chart","Scattergram","Line graph","Table"]},
+  {t:"RM", label:"Features of science", items:["Empiricism","Objectivity","Replicability","Falsifiability","Paradigm shift","Theory construction","Hypothesis testing"]},
+  {t:"Issues and Debates part I", label:"Gender bias", items:["Alpha bias","Beta bias","Androcentrism","Universality"]},
+  {t:"Issues and Debates part I", label:"Culture bias", items:["Ethnocentrism","Cultural relativism","Etic approach","Emic approach","Imposed etic"]},
+  {t:"Issues and Debates part I", label:"Free will and determinism", items:["Hard determinism","Soft determinism","Biological determinism","Environmental determinism","Psychic determinism","Free will"]},
+  {t:"Issues and Debates part I", label:"The nature-nurture debate", items:["Heritability coefficient","Interactionist approach","Diathesis-stress","Epigenetics","Nativist","Empiricist"]},
+  {t:"Issues and Debates part I", label:"Holism and reductionism", items:["Biological reductionism","Environmental reductionism","Levels of explanation","Holism"]},
+  {t:"Relationships", label:"Theories of romantic relationships", items:["Social exchange theory","Equity theory","Investment model","Phase model of breakdown","Filter theory"]},
+  {t:"Relationships", label:"Rusbult's investment model", items:["Satisfaction level","Comparison with alternatives","Investment size","Commitment"]},
+  {t:"Relationships", label:"Factors affecting attraction", items:["Self-disclosure","Physical attractiveness","Matching hypothesis","Halo effect","Social demography","Similarity in attitudes","Complementarity"]},
+  {t:"Relationships", label:"Virtual relationships", items:["Reduction of cues theory","Hyperpersonal model","Gating","Absence of gating","Selective self-presentation"]},
+  {t:"Relationships", label:"Parasocial relationships", items:["Entertainment-social","Intense-personal","Borderline-pathological","Absorption-addiction model","Attachment theory explanation"]},
+  {t:"Relationships", label:"Duck's phases of breakdown", items:["Intra-psychic phase","Dyadic phase","Social phase","Grave-dressing phase","Resurrection phase"]},
+  {t:"Relationships", label:"Sexual selection", items:["Anisogamy","Intrasexual selection","Intersexual selection","Sexy sons hypothesis"]},
+  {t:"Relationships", label:"Social exchange theory", items:["Rewards","Costs","Profit","Comparison level","Comparison level for alternatives"]},
+  {t:"Schizophrenia", label:"Symptoms of schizophrenia", items:["Hallucinations","Delusions","Speech poverty","Avolition"]},
+  {t:"Schizophrenia", label:"Biological explanations of schizophrenia", items:["Genetics","Dopamine hypothesis","Hyperdopaminergia","Hypodopaminergia","Neural correlates","Enlarged ventricles"]},
+  {t:"Schizophrenia", label:"Psychological explanations of schizophrenia", items:["Family dysfunction","Double bind","Expressed emotion","Schizophrenogenic mother","Dysfunctional thinking","Metarepresentation"]},
+  {t:"Schizophrenia", label:"Antipsychotic drugs", items:["Chlorpromazine","Clozapine","Risperidone","Typical antipsychotics","Atypical antipsychotics"]},
+  {t:"Schizophrenia", label:"Psychological therapies for schizophrenia", items:["CBTp","Family therapy","Token economies","Psychoeducation"]},
+  {t:"Schizophrenia", label:"Classification and diagnosis", items:["Reliability","Validity","Co-morbidity","Symptom overlap","Gender bias in diagnosis","Culture bias in diagnosis","DSM-5","ICD-10"]},
+  {t:"Forensic Psychology", label:"Offender profiling", items:["Top-down approach","Bottom-up approach","Organised offender","Disorganised offender","Investigative psychology","Geographical profiling"]},
+  {t:"Forensic Psychology", label:"Bottom-up profiling", items:["Interpersonal coherence","Forensic awareness","Smallest space analysis","Circle theory","Marauder","Commuter"]},
+  {t:"Forensic Psychology", label:"Biological explanations of offending", items:["Atavistic form","MAOA gene","CDH13 gene","Prefrontal cortex","Mirror neurons","Twin studies of offending"]},
+  {t:"Forensic Psychology", label:"Lombroso's atavistic features", items:["Narrow sloping brow","Strong prominent jaw","High cheekbones","Facial asymmetry","Extra toes or nipples","Insensitivity to pain"]},
+  {t:"Forensic Psychology", label:"Eysenck's criminal personality", items:["Extraversion","Neuroticism","Psychoticism","EPQ","Nervous system type"]},
+  {t:"Forensic Psychology", label:"Cognitive explanations of offending", items:["Hostile attribution bias","Minimalisation","Moral reasoning","Cognitive distortions","Pre-conventional level","Kohlberg"]},
+  {t:"Forensic Psychology", label:"Psychodynamic explanations of offending", items:["Inadequate superego","Weak superego","Deviant superego","Over-harsh superego","Maternal deprivation","Affectionless psychopathy"]},
+  {t:"Forensic Psychology", label:"Dealing with offending", items:["Custodial sentencing","Behaviour modification","Anger management","Restorative justice","Token economy"]},
+  {t:"Forensic Psychology", label:"Aims of custodial sentencing", items:["Deterrence","Incapacitation","Retribution","Rehabilitation"]}
+];
+/* each game keeps a short list of what you've seen recently, so the next round picks something fresh first */
+function freshOrder(key, list, id){ const seen=((G.mgSeen||{})[key])||[]; return shuffle(list.filter(x=>!seen.includes(id(x)))).concat(list.filter(x=>seen.includes(id(x))).sort((a,b)=>seen.indexOf(id(a))-seen.indexOf(id(b)))); }
+function freshSaw(key, ids){ G.mgSeen=G.mgSeen||{}; G.mgSeen[key]=(G.mgSeen[key]||[]).filter(k=>!ids.includes(k)).concat(ids).slice(-120); }
+/* two groups clash if a tile shown for one could also belong to the other, e.g. 'Pineal gland' in both Endocrine glands and Biological rhythms */
+function fitsBoth(a,b){ const A=new Set(a.all.map(x=>x.toLowerCase())), B=new Set(b.all.map(x=>x.toLowerCase())); const lab=(g,h)=>{ const L=g.label.toLowerCase().replace(/\s*\(.*?\)/g,""); return h.items.some(i=>{ const x=i.toLowerCase(); return x===L || (x.length>4 && L.includes(x)) || (L.length>4 && x.includes(L)); }); };
+  return a.items.some(i=>B.has(i.toLowerCase())) || b.items.some(i=>A.has(i.toLowerCase())) || lab(a,b) || lab(b,a); }
 function connGroups(rng){
   const cands=[];
-  TOPICS.forEach(t=>{ if(!topicOpen(t.key)) return; const names=[...new Set(STUDIES.filter(x=>x.t===t.key).map(x=>x.who.replace(/\s*\(\d{4}\)/,"").replace(/ et al\.?$/,"").trim()))]; /* one entry per researcher, e.g. Bandura only once */ if(names.length>=4) cands.push({label:t.name+" researchers", t:t.key, src:"st-"+t.key, items:shuffleR(names,rng).slice(0,4)}); });
-  SORT_SETS.forEach((set,si)=>{ if(!topicOpen(set.t)) return; set.b.forEach((b,bi)=>{ const its=set.items.filter(i=>i[1]===bi && i[0].length<=34).map(i=>i[0]); if(its.length>=4) cands.push({label:b, sub:set.title, t:set.t, src:"set-"+si, items:shuffleR(its,rng).slice(0,4)}); }); });
+  TOPICS.forEach(t=>{ if(!topicOpen(t.key)) return; const names=[...new Set(STUDIES.filter(x=>x.t===t.key).map(x=>x.who.replace(/\s*\(\d{4}\)/,"").replace(/ et al\.?$/,"").trim()))]; /* one entry per researcher, e.g. Bandura only once */ if(names.length>=4) cands.push({label:t.name+" researchers", t:t.key, src:"st-"+t.key, all:names, items:shuffleR(names,rng).slice(0,4)}); });
+  CONN_SETS.forEach((c,ci)=>{ if(topicOpen(c.t) && c.items.length>=4) cands.push({label:c.label, t:c.t, src:"cs-"+ci, all:c.items, items:shuffleR(c.items,rng).slice(0,4)}); });
+  SORT_SETS.forEach((set,si)=>{ if(!topicOpen(set.t)) return; set.b.forEach((b,bi)=>{ const its=set.items.filter(i=>i[1]===bi && i[0].length<=34).map(i=>i[0]); if(its.length>=4) cands.push({label:b, sub:set.title, t:set.t, src:"set-"+si, all:its, items:shuffleR(its,rng).slice(0,4)}); }); });
   const out=[], used=new Set(), srcs=new Set(), perTopic={};
-  for(const c of shuffleR(cands,rng)){ if(out.length===4) break; if(srcs.has(c.src) || (perTopic[c.t]||0)>=2 || (c.src.startsWith("st-") && [...srcs].filter(x=>x.startsWith("st-")).length>=2) || c.items.some(i=>used.has(i.toLowerCase()))) continue; out.push(c); srcs.add(c.src); perTopic[c.t]=(perTopic[c.t]||0)+1; c.items.forEach(i=>used.add(i.toLowerCase())); }
+  for(const c of freshOrder("conn",cands,c=>c.label+"|"+(c.sub||""))){ if(out.length===4) break; if(srcs.has(c.src) || (perTopic[c.t]||0)>=2 || (c.src.startsWith("st-") && [...srcs].filter(x=>x.startsWith("st-")).length>=2) || c.items.some(i=>used.has(i.toLowerCase())) || out.some(o=>fitsBoth(o,c))) continue; out.push(c); srcs.add(c.src); perTopic[c.t]=(perTopic[c.t]||0)+1; c.items.forEach(i=>used.add(i.toLowerCase())); }
   return out;
 }
 function startConnections(){ const g=connGroups(Math.random); if(g.length<4){ toast("🔗","Not enough topics unlocked yet","Try again later in the year."); return; }
-  mg.cg=g; mg.tiles=shuffle(g.flatMap((x,gi)=>x.items.map(it=>({it,gi})))); mg.sel=new Set(); mg.solved=[]; mg.miss=0; mg.xp=0; mg.msg=""; mg.phase="connections"; arc.phase="mini"; arc.mode="connections"; renderArcade(); }
+  freshSaw("conn",g.map(c=>c.label+"|"+(c.sub||""))); mg.cg=g; mg.tiles=shuffle(g.flatMap((x,gi)=>x.items.map(it=>({it,gi})))); mg.sel=new Set(); mg.solved=[]; mg.miss=0; mg.xp=0; mg.msg=""; mg.phase="connections"; arc.phase="mini"; arc.mode="connections"; renderArcade(); }
 function connSubmit(){ const picked=[...mg.sel].map(i=>mg.tiles[i]), gi=picked[0].gi;
   if(picked.every(p=>p.gi===gi)){ mg.solved.push(gi); mg.tiles=mg.tiles.filter(t=>t.gi!==gi); mg.sel=new Set(); mg.msg=""; const xp=10; mg.xp+=xp; addXP(xp,false); sfx("ok"); G.hist[today()]=(G.hist[today()]||0)+1; if(mg.solved.length===4) return connEnd(true); }
   else { const counts={}; picked.forEach(p=>counts[p.gi]=(counts[p.gi]||0)+1); mg.miss++; sfx("no"); mg.msg=Math.max(...Object.values(counts))===3?"So close: one away!":"Not a group. Try again."; if(mg.miss>=4) return connEnd(false); }
@@ -7102,7 +7268,7 @@ function renderPsychleOrConn(area){
       $("#connAgain").onclick=startConnections; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return true; }
     area.innerHTML=`<div class="arc-top"><span class="big">🔗 Connections</span><span class="spacer"></span><span>Mistakes left</span><span class="conn-dots">${"●".repeat(4-mg.miss)}${"○".repeat(mg.miss)}</span></div>
       <p class="arc-note" style="margin:0 0 10px">Find four groups of four. Tap four terms that go together, then Submit.</p>
-      ${solved}<div class="conn-grid">${mg.tiles.map((t,i)=>`<button class="conn-t ${mg.sel.has(i)?"on":""}" data-ct="${i}">${esc(t.it)}</button>`).join("")}</div>
+      ${solved}<div class="conn-grid">${mg.tiles.map((t,i)=>`<button class="conn-t ${mg.sel.has(i)?"on":""} ${Math.max(...t.it.split(/[\s-]/).map(w=>w.length))>=11?"lw":""}" data-ct="${i}">${esc(t.it)}</button>`).join("")}</div>
       <p class="conn-msg" aria-live="polite">${esc(mg.msg)}</p>
       <div class="card-actions"><button class="btn ghost" id="connShuf">Shuffle</button><button class="btn ghost" id="connClear">Deselect</button><button class="btn" id="connGo" ${mg.sel.size===4?"":"disabled"}>Submit</button></div>
       <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
@@ -7114,7 +7280,7 @@ function renderPsychleOrConn(area){
   return false;
 }
 function startParagraph(){ const all=PARAGRAPHS.filter(x=>topicOpen(x.t)), sel=new Set(store.sel); let s=all.filter(x=>sel.has(x.t)); if(s.length<4) s=all;
-  mg.seqs=shuffle(s).slice(0,4).map(x=>({t:x.t, title:x.title, steps:x.steps})); mg.tl=false; mg.par=true; mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="paragraph"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
+  mg.seqs=freshOrder("par",s,x=>x.title).slice(0,4).map(x=>({t:x.t, title:x.title, steps:x.steps})); freshSaw("par",mg.seqs.map(x=>x.title)); mg.tl=false; mg.par=true; mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="paragraph"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
 
 /* ===== broader question base (Nov 2026) ===== */
 PSY_WORDS.push(
@@ -7257,12 +7423,12 @@ const mg={phase:"", pairs:[], round:0, left:[], right:[], sel:null, matched:new 
 function startMatch(){ mg.pairs=matchPairs(); mg.round=0; mg.wrong=0; mg.xp=0; mg.t0=Date.now(); mg.phase="match"; arc.phase="mini"; arc.mode="match"; setupRound(); renderArcade(); }
 function setupRound(){ const r=mg.pairs.slice(mg.round*5, mg.round*5+5); mg.left=shuffle(r); mg.right=shuffle(r); mg.sel=null; mg.matched=new Set(); }
 function startTimeline(){ const sel=new Set(store.sel), all=TIMELINES.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<4) s=all;
-  mg.seqs=shuffle(s).slice(0,4).map(x=>({t:x.t, title:x.title, steps:x.items.map(i=>i[0]), years:Object.fromEntries(x.items)}));
+  mg.seqs=freshOrder("tl",s,x=>x.title).slice(0,4).map(x=>({t:x.t, title:x.title, steps:x.items.map(i=>i[0]), years:Object.fromEntries(x.items)})); freshSaw("tl",mg.seqs.map(x=>x.title));
   mg.tl=true; mg.par=false; mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="timeline"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
 function startSort(){ const sel=new Set(store.sel), all=SORT_SETS.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<3) s=all;
-  mg.sets=shuffle(s).slice(0,3); mg.si=0; mg.items=shuffle(mg.sets[0].items); mg.ii=0; mg.right2=0; mg.total=mg.sets.reduce((a,x)=>a+x.items.length,0); mg.xp=0; mg.last=null; mg.busy=false;
+  mg.sets=freshOrder("sort",s,x=>x.title).slice(0,3); freshSaw("sort",mg.sets.map(x=>x.title)); mg.si=0; mg.items=shuffle(mg.sets[0].items); mg.ii=0; mg.right2=0; mg.total=mg.sets.reduce((a,x)=>a+x.items.length,0); mg.xp=0; mg.last=null; mg.busy=false;
   mg.phase="sort"; arc.phase="mini"; arc.mode="sort"; renderArcade(); }
-function startOrder(){ mg.tl=false; mg.par=false; const sel=new Set(store.sel), all=SEQUENCES.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<5) s=all; mg.seqs=shuffle(s).slice(0,5); mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="order"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
+function startOrder(){ mg.tl=false; mg.par=false; const sel=new Set(store.sel), all=SEQUENCES.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<5) s=all; mg.seqs=freshOrder("order",s,x=>x.title).slice(0,5); freshSaw("order",mg.seqs.map(x=>x.title)); mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="order"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
 function renderMini(area){
   if(mg.phase==="deep"){ renderDeep(area); return; }
   if(mg.phase==="escape"){ renderEscape(area); return; }
