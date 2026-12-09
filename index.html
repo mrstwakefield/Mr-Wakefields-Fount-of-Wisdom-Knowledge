@@ -2157,14 +2157,21 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 #tfx-romeo .rf2{opacity:.38;animation:romeoDrift 24s ease-in-out infinite alternate,romeoSpin 16s linear infinite}
 #tfx-romeo .rf2 svg{display:block}
 #tfx-romeo .rp{font-size:24px;opacity:.28;animation:romeoBob 6s ease-in-out infinite}
-#tfx-romeo .rpk{right:2%;bottom:-34px;transform-origin:50% 90%;animation:romeoTilt 9s ease-in-out infinite}
-#tfx-romeo .rpk.tilt{animation:romeoTiltNow .9s ease-in-out,romeoTilt 9s ease-in-out .9s infinite}
 @keyframes romeoSpin{to{rotate:360deg}}
 @keyframes romeoDrift{0%{translate:0 0}50%{translate:40px -30px}100%{translate:-30px 20px}}
 @keyframes romeoBob{50%{transform:translateY(-14px)}}
 @keyframes romeoTilt{0%,62%,100%{transform:rotate(0)}68%,80%{transform:rotate(-16deg)}86%{transform:rotate(4deg)}}
 @keyframes romeoTiltNow{0%{transform:rotate(0)}30%{transform:rotate(18deg)}60%{transform:rotate(-12deg)}100%{transform:rotate(0)}}
-@media (max-width:560px){#tfx-romeo .rpk svg{width:96px;height:auto}}
+.romeo-peek{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:-14px;width:96px;z-index:41;background:none;border:0;padding:0;cursor:pointer;line-height:0;animation:romeoPeek 7s ease-in-out infinite;transform-origin:50% 100%}
+.romeo-peek svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 6px rgba(74,36,16,.25))}
+.romeo-peek .romeo-eyes{animation:romeoBlink 5s infinite;transform-origin:60px 53px}
+.romeo-peek.wag{animation:romeoWag .18s ease-in-out 6 alternate}
+@keyframes romeoPeek{0%,100%{transform:translateY(18px)}12%,70%{transform:translateY(0)}40%{transform:translateY(0) rotate(-6deg)}55%{transform:translateY(0) rotate(5deg)}}
+@keyframes romeoWag{from{transform:translateY(-4px) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
+@keyframes romeoBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.romeo-bub{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:96px;z-index:42;max-width:min(260px,70vw);padding:10px 14px;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#FFF1E2,#FBD9B8);color:#3B2314;border:2px solid #B85A22;font-weight:800;font-size:15px;line-height:1.3;box-shadow:0 8px 22px rgba(74,36,16,.3);pointer-events:none;animation:mrwPop 3.4s ease-out forwards}
+@media (max-width:560px){.romeo-peek{width:72px}.romeo-bub{bottom:74px}}
+@media (prefers-reduced-motion:reduce){.romeo-peek,.romeo-peek .romeo-eyes,.romeo-bub{animation:none}}
 @media (prefers-reduced-motion:reduce){#tfx-romeo *{animation:none!important}}
 .romeo-say{background:linear-gradient(135deg,#FFF1E2,#FBD9B8);border-color:#B85A22;color:#3B2314}
 .rmo{cursor:text}
@@ -2673,8 +2680,7 @@ const THEME_OV={
   sd365:()=>[[16,22,"#FF5FD2",0],[78,16,"#FFE38A",0.9],[46,34,"#22D3EE",1.7],[86,48,"#A3E635",2.4],[24,52,"#FFB86B",1.3],[60,12,"#7C5CFF",2.9]].map(([l,t,c,d])=>`<div class="fw" style="left:${l}%;top:${t}%;--fc:${c};animation-delay:${d}s"><s style="animation-delay:${d}s"></s><b style="animation-delay:${d}s"></b>${Array.from({length:12},(_,k)=>`<span style="transform:rotate(${k*30}deg)"><i style="animation-delay:${d}s"></i></span>`).join("")}</div>`).join(""),
   xmas:()=>`<div class="a snow"></div><div class="a wire"></div>${Array.from({length:96},(_,i)=>`<span class="a bulb" style="left:${i*40+16}px;background:${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};box-shadow:0 0 10px ${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};animation-delay:${(i%5)*0.4}s"></span>`).join("")}`,
   romeo:()=>[[6,8,0],[30,58,1],[58,18,2],[82,64,3],[44,84,4]].map(([l,t,i])=>`<span class="a rf2" style="left:${l}%;top:${t}%;animation-delay:${(-i*4.3).toFixed(1)}s,${(-i*2.1).toFixed(1)}s;animation-duration:${22+i%3*5}s,${14+i%2*6}s">${romeoFace(56+i%2*20)}</span>`).join("")
-    +[[18,30,"🐾"],[70,10,"❤️"],[88,40,"🐾"],[12,72,"❤️"],[52,44,"🐾"]].map(([l,t,e],i)=>`<span class="a rp" style="left:${l}%;top:${t}%;animation-delay:${(-i*1.7).toFixed(1)}s">${e}</span>`).join("")
-    +`<span class="a rpk">${romeoFace(130,true)}</span>`,
+    +[[18,30,"🐾"],[70,10,"❤️"],[88,40,"🐾"],[12,72,"❤️"],[52,44,"🐾"]].map(([l,t,e],i)=>`<span class="a rp" style="left:${l}%;top:${t}%;animation-delay:${(-i*1.7).toFixed(1)}s">${e}</span>`).join(""),
   bonfire:()=>[[12,18,"#FF5252"],[34,10,"#FFD740"],[58,22,"#69F0AE"],[80,12,"#40C4FF"],[22,36,"#FF80AB"],[70,34,"#FFAB40"]].map(([l,t,c],i)=>`<span class="a fw" style="left:${l}%;top:${t}%;--c:${c};animation-delay:${(i*0.9).toFixed(1)}s"></span>`).join("")+`<span class="a rk" style="left:28%"></span><span class="a rk" style="left:66%;animation-delay:-1.7s"></span><div class="a glow"></div>`,
   halloween:()=>`${[6,20,34,50,64,78,92].map((l,i)=>`<span class="a pk2" style="left:${l}%;animation-delay:${(-i*2.3).toFixed(1)}s;animation-duration:${14+i%3*3}s"><i style="animation-delay:${(i*0.4).toFixed(1)}s">🎃</i></span>`).join("")}<span class="a bat">🦇</span><span class="a bat" style="top:40%;animation-delay:-7s;animation-duration:18s">🦇</span>`,
   chalk:()=>`<div class="a du"></div>`,
@@ -2700,8 +2706,9 @@ function voltShow(){ const t=document.getElementById("voltTxt"); if(!t) return; 
 function themeHit(ok){ const sk=document.documentElement.dataset.skin;
   if(sk==="volts"){ voltV=ok?Math.min(450,voltV+15):Math.max(15,voltV-45); voltShow(); }
   else if(sk==="petdog" && ok){ const b=document.querySelector("#hudFx .pb"); if(b){ b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring"); } }
+  else if(sk==="romeo" && ok){ romeoWag(); if(combo>0 && combo%10===0) romeoBubble(pickR(["*happy snort* "+combo+" in a row!","Woof! "+combo+" in a row! Romeo is impressed 🧡","Boop! "+combo+" in a row 🐾"],Math.random)); } 
   else if(sk==="bullring" && ok && combo>0 && combo%5===0) confetti(170,["#1E5FAF","#FFFFFF","#8DB8FF","#0A3D8F"]); }
-function applySkin(id){ setTimeout(()=>{ themeOvMake(id); hudFxSet(id); },0); setTimeout(()=>skinFxMake(id),0); if(id==="petmonkey") setTimeout(harlowMake,0); if(id==="fount") setTimeout(fountStart,0); else fountStop(); if(id==="petpigeon") setTimeout(pongMake,0); if(id==="arcade8" && !document.getElementById("pixelCss")){ const l=document.createElement("link"); l.id="pixelCss"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"; document.head.appendChild(l); } const r=document.documentElement; r.removeAttribute("data-skin"); r.removeAttribute("data-theme"); if(id==="light"||id==="dark") r.setAttribute("data-theme",id); else if(id && id!=="auto") r.setAttribute("data-skin",id); }
+function applySkin(id){ setTimeout(()=>{ themeOvMake(id); hudFxSet(id); romeoPeekSync(id); },0); setTimeout(()=>skinFxMake(id),0); if(id==="petmonkey") setTimeout(harlowMake,0); if(id==="fount") setTimeout(fountStart,0); else fountStop(); if(id==="petpigeon") setTimeout(pongMake,0); if(id==="arcade8" && !document.getElementById("pixelCss")){ const l=document.createElement("link"); l.id="pixelCss"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"; document.head.appendChild(l); } const r=document.documentElement; r.removeAttribute("data-skin"); r.removeAttribute("data-theme"); if(id==="light"||id==="dark") r.setAttribute("data-theme",id); else if(id && id!=="auto") r.setAttribute("data-skin",id); }
 if(store.theme==="sunset"){ store.theme="tamworth"; save(); }
 if(store.theme==="graph"){ store.theme="slime"; save(); }
 if(store.theme==="postit"||store.theme==="highlighter"){ store.theme=store.theme==="postit"?"lanyard":"senior"; save(); } // replaced by the lanyard themes // Sunset became Tamworth Castle
@@ -4556,39 +4563,53 @@ document.addEventListener("keydown",e=>{
 
 
 /* 🐶 Romeo: Mr W's short-haired red Brussels griffon. A very, very secret theme (not a scroll, not counted anywhere). */
-function romeoFace(w,collar){ const u="r"+(romeoFace.n=(romeoFace.n||0)+1); return `<svg viewBox="0 0 120 ${collar?132:120}" width="${w}" height="${Math.round(w*(collar?132:120)/120)}" aria-hidden="true">
-  <defs><radialGradient id="${u}e" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#D08A4A"/><stop offset=".55" stop-color="#9A531F"/><stop offset="1" stop-color="#4A2610"/></radialGradient></defs>
-  ${collar?`<path d="M28 102 Q60 124 92 102 L94 112 Q60 134 26 112Z" fill="#C62828"/><path d="M60 117 l-6 -6 a4 4 0 0 1 6 -5 a4 4 0 0 1 6 5z" fill="#F4C542" stroke="#B8860B" stroke-width="1"/>`:""}
-  <path d="M18 44 Q8 30 16 22 Q28 14 44 26 Q34 30 24 46Z" fill="#2B1C14"/><path d="M102 44 Q112 30 104 22 Q92 14 76 26 Q86 30 96 46Z" fill="#2B1C14"/>
-  <path d="M16 23 Q26 17 38 24 Q28 30 22 36 Q14 32 16 23Z" fill="#3E2A1F"/><path d="M104 23 Q94 17 82 24 Q92 30 98 36 Q106 32 104 23Z" fill="#3E2A1F"/>
-  <ellipse cx="60" cy="63" rx="44" ry="42" fill="#A4501E"/>
-  <ellipse cx="60" cy="40" rx="31" ry="18" fill="#B9622A"/>
-  <path d="M46 24 Q60 18 74 24 Q68 40 60 50 Q52 40 46 24Z" fill="#5A2C12" opacity=".45"/>
-  <ellipse cx="40" cy="45" rx="9" ry="4.5" fill="#C9783C" transform="rotate(-12 40 45)"/><ellipse cx="80" cy="45" rx="9" ry="4.5" fill="#C9783C" transform="rotate(12 80 45)"/>
-  <ellipse cx="60" cy="80" rx="28" ry="23" fill="#1E1410"/>
-  <ellipse cx="38" cy="60" rx="15" ry="14" fill="#2A1A12"/><ellipse cx="82" cy="60" rx="15" ry="14" fill="#2A1A12"/>
-  <ellipse cx="34" cy="71" rx="11" ry="5" fill="#9E958E" opacity=".45"/><ellipse cx="86" cy="71" rx="11" ry="5" fill="#9E958E" opacity=".45"/>
-  <circle cx="38" cy="60" r="10.5" fill="url(#${u}e)"/><circle cx="82" cy="60" r="9.5" fill="url(#${u}e)"/>
-  <circle cx="38" cy="60.5" r="5.2" fill="#0E0805"/><circle cx="82" cy="60.5" r="4.8" fill="#0E0805"/>
-  <circle cx="34.5" cy="56.5" r="2.6" fill="#fff"/><circle cx="78.5" cy="56.5" r="2.4" fill="#fff"/>
-  <path d="M56 50 Q58 54 57 58 M64 50 Q62 54 63 58" stroke="#140C08" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
-  <path d="M47 68 Q60 58 73 68 Q73 79 60 80 Q47 79 47 68Z" fill="#433B37"/><ellipse cx="54" cy="72" rx="3.2" ry="2.2" fill="#0A0807"/><ellipse cx="66" cy="72" rx="3.2" ry="2.2" fill="#0A0807"/><path d="M60 66 L60 80" stroke="#1A1513" stroke-width="1"/><ellipse cx="57" cy="64.5" rx="4.5" ry="1.6" fill="#fff" opacity=".3"/>
-  <path d="M60 80 L60 86 M52 90 Q60 87 68 90" stroke="#0A0807" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <ellipse cx="60" cy="96" rx="18" ry="8" fill="#6E655F" opacity=".55"/>
-  <ellipse cx="60" cy="97" rx="12" ry="5.5" fill="#DCD6D0"/>
-  <g stroke="#CFC8C2" stroke-width="1" stroke-linecap="round" opacity=".8"><path d="M42 84 L28 80 M42 88 L29 90 M78 84 L92 80 M78 88 L91 90"/></g>
+function romeoFace(w,collar){ const u="r"+(romeoFace.n=(romeoFace.n||0)+1); return `<svg viewBox="0 0 120 112" width="${w}" height="${Math.round(w*112/120)}" aria-hidden="true">
+  <defs><radialGradient id="${u}rmCoat" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#C46A2A"/><stop offset=".7" stop-color="#A8551F"/><stop offset="1" stop-color="#8E4418"/></radialGradient>
+    <radialGradient id="${u}rmEye" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8742E"/><stop offset=".75" stop-color="#8A4A1E"/><stop offset="1" stop-color="#4A240E"/></radialGradient></defs>
+  <ellipse cx="60" cy="116" rx="46" ry="24" fill="#A8551F"/><path d="M38 104 q8 -6 14 2 M72 102 q8 -4 12 4" stroke="#5A2E14" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+  <path d="M12 42 C4 26 10 10 26 10 C36 12 40 22 38 34Z" fill="#3A2418"/><path d="M108 42 C116 26 110 10 94 10 C84 12 80 22 82 34Z" fill="#3A2418"/>
+  <path d="M26 10 C35 11 41 18 36 27 C31 23 27 18 26 10Z" fill="#241510"/><path d="M94 10 C85 11 79 18 84 27 C89 23 93 18 94 10Z" fill="#241510"/>
+  <ellipse cx="60" cy="56" rx="47" ry="40" fill="url(#${u}rmCoat)"/>
+  <path d="M50 22 q5 6 3 13 M70 22 q-5 6 -3 13" stroke="#5A2E14" stroke-width="2.4" fill="none" opacity=".22" stroke-linecap="round"/>
+  <path d="M60 41 C53 41 49 48 45 52 C35 56 30 65 33 75 C36 86 47 93 60 93 C73 93 84 86 87 75 C90 65 85 56 75 52 C71 48 67 41 60 41Z" fill="#9A9590" opacity=".8"/>
+  <path d="M60 44 C54 44 50 50 46 54 C38 58 34 66 36 74 C38 84 48 90 60 90 C72 90 82 84 84 74 C86 66 82 58 74 54 C70 50 66 44 60 44Z" fill="#1E1612"/>
+  <path d="M28 46 C24 54 28 62 36 62 C30 58 28 52 28 46Z M92 46 C96 54 92 62 84 62 C90 58 92 52 92 46Z" fill="#2A1A12" opacity=".6"/>
+  <g class="romeo-eyes">
+    <circle cx="35" cy="52" r="12.5" fill="#E9DCCB"/><circle cx="85" cy="52" r="12.5" fill="#E9DCCB"/>
+    <circle cx="36" cy="52.5" r="11.6" fill="url(#${u}rmEye)"/><circle cx="84" cy="52.5" r="11.6" fill="url(#${u}rmEye)"/>
+    <circle cx="36.5" cy="53" r="5.2" fill="#0E0806"/><circle cx="83.5" cy="53" r="5.2" fill="#0E0806"/>
+    <ellipse cx="32" cy="48.5" rx="3.2" ry="2.4" fill="#fff" opacity=".9"/><ellipse cx="80" cy="48.5" rx="3.2" ry="2.4" fill="#fff" opacity=".9"/>
+    <circle cx="35" cy="52" r="12.5" fill="none" stroke="#2A1A12" stroke-width="1.6"/><circle cx="85" cy="52" r="12.5" fill="none" stroke="#2A1A12" stroke-width="1.6"/>
+  </g>
+  <path d="M22 40 C28 38 36 36 45 33 C44 37 38 39 22 42Z M98 40 C92 38 84 36 75 33 C76 37 82 39 98 42Z" fill="#2A1A12" opacity=".85"/>
+  <path d="M23 39 C30 37 37 35 44 32.5 M97 39 C90 37 83 35 76 32.5" stroke="#B7B0A8" stroke-width="1" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M49 60 q11 -9 22 0 q0 8 -11 9 q-11 -1 -11 -9z" fill="#0A0605"/><path d="M53.5 62 q2.5 2.4 5 0 M61.5 62 q2.5 2.4 5 0" stroke="#3A2A24" stroke-width="1.8" fill="none"/><ellipse cx="56" cy="58" rx="3.4" ry="1.4" fill="#fff" opacity=".22"/>
+  <path d="M60 69 v5" stroke="#3A2A24" stroke-width="1.6"/><path d="M50 76 q10 -2.5 20 0" stroke="#3A2A24" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <defs><radialGradient id="${u}rmChin" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#D9D3CB"/><stop offset=".6" stop-color="#B9B2AA" stop-opacity=".8"/><stop offset="1" stop-color="#9A9590" stop-opacity="0"/></radialGradient></defs>
+  <path d="M44 86 C50 93 70 93 76 86 C70 90 50 90 44 86Z" fill="#CFC9C1" opacity=".85"/><ellipse cx="60" cy="91" rx="13" ry="3.6" fill="url(#${u}rmChin)"/>
+  <g stroke="#E8E3DC" stroke-width=".8" opacity=".75" stroke-linecap="round"><path d="M44 70 L22 66 M44 73 L24 74 M76 70 L98 66 M76 73 L96 74"/></g>
+${collar?`<path d="M26 99 Q60 113 94 99 L95 106 Q60 121 25 106Z" fill="#C62828"/><path d="M60 114 l-5 -5 a3.5 3.5 0 0 1 5 -4.5 a3.5 3.5 0 0 1 5 4.5z" fill="#F4C542" stroke="#B8860B" stroke-width="1"/>`:""}
 </svg>`; }
-const ROMEO_SAYS=["Woof! 🐾","Romeo believes in you","Snort. (That means well done.)","Romeo is supervising","Treat after 10 more?","Good human. Keep going.","Romeo approves of this revision","Zzz… Romeo fell asleep on your notes 💤"];
+const ROMEO_SAYS=["Woof! Romeo thinks you're doing brilliantly 🧡","Romeo would like a biscuit. You'd like an A*. Everybody wins.","*happy snort* Keep going!","Romeo has reviewed your revision. Verdict: very good human.","Romeo: small dog, big ambitions. Just like you.","Boop! That's for luck in your exams 🐾","Romeo is supervising. Carry on.","Snort. (That means well done.)","Romeo fell asleep on your notes 💤 He still believes in you.","Treat after 10 more questions? Romeo is counting.","Romeo says: AO1, AO2, AO3. Then biscuits.","Romeo has never heard of Milgram. He would definitely not obey."]
 let romeoLast=-1;
+function romeoPeekSync(id){ let b=document.getElementById("romeoPeek"); if(id!=="romeo"){ if(b) b.remove(); return; } if(b) return;
+  b=document.createElement("button"); b.id="romeoPeek"; b.className="romeo-peek"; b.type="button"; b.setAttribute("aria-label","Romeo"); b.innerHTML=romeoFace(96);
+  b.onclick=()=>{ romeoWag(); romeoBubble(); sfx("squeak"); const r=b.getBoundingClientRect(); confetti(40,["#CF7535","#C62828","#F4C542","#FFFFFF"]); };
+  document.body.appendChild(b); setTimeout(()=>romeoBubble("Woof! Tap me any time 🐾"),1500); }
+function romeoWag(){ const b=document.getElementById("romeoPeek"); if(!b) return; b.classList.remove("wag"); void b.offsetWidth; b.classList.add("wag"); }
+let romeoBubT=null;
+function romeoBubble(txt){ document.querySelectorAll(".romeo-bub").forEach(x=>x.remove()); clearTimeout(romeoBubT);
+  if(!txt){ let i; do{ i=Math.floor(Math.random()*ROMEO_SAYS.length); }while(i===romeoLast && ROMEO_SAYS.length>1); romeoLast=i; txt=ROMEO_SAYS[i]; }
+  const d=document.createElement("div"); d.className="romeo-bub"; d.setAttribute("role","status"); d.textContent=txt; document.body.appendChild(d); romeoBubT=setTimeout(()=>d.remove(),3400); }
 function romeoSay(){ const top=document.querySelector(".top"); if(!top) return; let i; do{ i=Math.floor(Math.random()*ROMEO_SAYS.length); }while(i===romeoLast); romeoLast=i;
   top.querySelectorAll(".mrw-say").forEach(x=>x.remove()); const b=document.createElement("div"); b.className="mrw-say romeo-say"; b.setAttribute("role","status"); b.textContent=ROMEO_SAYS[i]; top.appendChild(b); setTimeout(()=>b.remove(),2600);
-  const pk=document.querySelector("#tfx-romeo .rpk"); if(pk){ pk.classList.remove("tilt"); void pk.offsetWidth; pk.classList.add("tilt"); } }
+  romeoWag(); }
 document.querySelector(".top h1").addEventListener("click",()=>{ if(document.documentElement.dataset.skin==="romeo"){ romeoSay(); confetti(60,["#CF7535","#C62828","#F4C542","#FFFFFF"]); } });
 function romeoFound(){ if(G.romeo) return; G.romeo=today(); save(); track("Romeo found","");
   const o=document.createElement("div"); o.className="overlay romeo-ov";
   o.innerHTML=`<div class="romeo-card" role="dialog" aria-modal="true" aria-labelledby="roT"><div class="romeo-big">${romeoFace(150,true)}</div>
     <div class="kick">🐾 Very, very secret</div><h3 id="roT">You found Romeo</h3>
-    <p>Almost nobody finds this. Romeo is Mr W's Brussels griffon, and the true boss of the house. He has decided you are worthy of his very own theme.</p><p>Use it wisely. Tap the title for a word from Romeo. — Romeo (and Mr W)</p>
+    <p>Almost nobody finds this. Romeo is Mr W's Brussels griffon, and the true boss of the house. He has decided you are worthy of his very own theme.</p><p>Use it wisely. Tap Romeo in the corner and he will tell you what he thinks. — Romeo (and Mr W)</p>
     <div class="chal-btns"><button class="btn" id="roWear">Wear Romeo's theme</button><button class="btn ghost" id="roLater">Later</button></div></div>`;
   document.body.appendChild(o); sfx("lvl"); confetti(220,["#CF7535","#C62828","#F4C542","#FFFFFF","#3A2418"]);
   const close=()=>{ o.remove(); if(inTrophies()) renderTrophies(); };
