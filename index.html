@@ -2165,6 +2165,23 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes sleighFly{from{right:-170px}to{right:115%}}
 @keyframes sleighBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.den-visitor.sleigh>b{animation:none}}
+
+/* Asch's sheep: a hay bale and two lambs in the den */
+.den-hay{position:absolute;left:5%;bottom:7%;width:70px;height:44px;z-index:1;cursor:pointer}
+.den-hay i{position:absolute;inset:8px 0 0;border-radius:8px;background:repeating-linear-gradient(90deg,#E9C46A 0 6px,#D9AE4E 6px 8px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 3px 0 rgba(0,0,0,.12)}
+.den-hay i::before,.den-hay i::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:#A0522D;left:22%}.den-hay i::after{left:auto;right:22%}
+.den-hay span{position:absolute;left:18px;top:-14px;font-size:24px;rotate:-12deg}
+.den-hay .hay-top{position:absolute;left:12%;bottom:calc(100% - 9px);width:76%;height:82%}.den-hay .hay-top i{inset:0}.den-hay.rt{left:auto;right:4%;bottom:5%;z-index:1}
+.den.den-farm .den-floor{background:repeating-linear-gradient(115deg,rgba(150,100,25,.35) 0 2px,transparent 2px 9px),repeating-linear-gradient(62deg,rgba(255,244,190,.45) 0 2px,transparent 2px 12px),repeating-linear-gradient(160deg,rgba(185,135,45,.3) 0 1px,transparent 1px 7px),linear-gradient(180deg,#E7C46A,#D3A646)!important}
+.den-lamb{position:absolute;bottom:5%;font-size:26px;z-index:2;cursor:pointer;animation:lambGambol 5s ease-in-out infinite}
+.den-lamb.a{left:15%;bottom:22%;font-size:23px}.den-lamb.b{right:20%;animation-delay:-2.2s;font-size:22px}
+.den-lamb.b{transform:scaleX(-1)}
+.den-lamb.zz{animation:none;opacity:.85}
+.den-lamb.hop{animation:lambHop .5s ease-out 2}
+@keyframes lambGambol{0%,40%,100%{translate:0 0}45%{translate:-8px -12px}50%{translate:-16px 0}55%{translate:-22px -10px}60%,85%{translate:-28px 0}}
+@keyframes lambHop{50%{translate:0 -16px}}
+@media (max-width:560px){.den-hay{width:52px;height:34px}.den-hay span{font-size:18px;top:-11px;left:12px}.den-lamb{font-size:21px}.den-lamb.b{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.den-lamb{animation:none}}
 </style>
 </head>
 <body>
@@ -3042,7 +3059,7 @@ function cardType(d){
   if(/\(\d{4}\)|stud(y|ies)|research|found|find|procedure|sample|aim|conclu|investigat|experiment/i.test(d.q)) return "Studies";
   return "Concepts";
 }
-function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; G.accD=G.accD||{}; if(!G.accD[td]){ G.accD[td]={}; Object.keys(G.accD).forEach(k=>{ if(dayNum(td)-dayNum(k)>150) delete G.accD[k]; }); } { const a=G.accD[td][d.t]=G.accD[td][d.t]||[0,0]; if(ok) a[0]++; a[1]++; } anCard(d, ok); if(d.t==="Approaches") basaTrack(ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
+function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; G.accD=G.accD||{}; if(!G.accD[td]){ G.accD[td]={}; Object.keys(G.accD).forEach(k=>{ if(dayNum(td)-dayNum(k)>150) delete G.accD[k]; }); } { const a=G.accD[td][d.t]=G.accD[td][d.t]||[0,0]; if(ok) a[0]++; a[1]++; } anCard(d, ok); if(d.t==="Approaches") basaTrack(ok); if(d.t==="Social Influence") sheepTrack(ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
   if(s1>s0){ const t=TMAP[d.t]; setTimeout(()=>{ toast("⭐",`${t.name}: ${s1} star${s1>1?"s":""}!`, s1===3?"Topic mastered. Keep it topped up.":"See what's needed for the next star in Progress."); sfx("badge"); checkBadges(); if(typeof renderChips==="function") renderChips(); },500); } }
 const MASTERY_WIN=30;
 function mastery(key){
@@ -4920,7 +4937,9 @@ const PETS={
   squid:{lvl:0,bonus:true,emo:"🦑",noun:"giant squid",label:"The giant squid",def:"The Giant Squid",treat:"🦐",treatName:"Shrimp",stages:["Squid hatchling","Young squid","Lab squid","Research squid","Wise squid","Professor squid"],
     fact:"Squid have a giant axon up to 1 mm wide. Hodgkin and Huxley used it to record the action potential for the first time, showing how neurons fire (Nobel Prize, 1963)."},
   basa:{lvl:0,bonus:true,emo:"🐟",noun:"basa catfish",label:"Billy Basa",def:"Billy Basa",treat:"🪱",treatName:"Worms",stages:["Catfish fry","Young catfish","Lab catfish","Research catfish","Wise catfish","Professor catfish"],
-    fact:"One bad fish supper can put you off that food for years: one-trial learning. Garcia found rats learned to avoid a taste after a single pairing with sickness, which suggests we are biologically prepared to learn some associations very quickly."}
+    fact:"One bad fish supper can put you off that food for years: one-trial learning. Garcia found rats learned to avoid a taste after a single pairing with sickness, which suggests we are biologically prepared to learn some associations very quickly."},
+  sheep:{lvl:0,bonus:true,emo:"🐑",noun:"sheep",label:"Asch's sheep",def:"Asch's Sheep",treat:"🌾",treatName:"Hay",stages:["Lamb","Young sheep","Lab sheep","Research sheep","Wise sheep","Professor sheep"],
+    fact:"In Asch's line study, participants went along with a unanimous wrong majority on about a third of the critical trials. When just one confederate gave the right answer, conformity fell to around 5%: social support helps us resist."}
 };
 const BOBO_N=50; /* bonus pet: after a wrong answer, get the next BOBO_N right in a row */
 const petOpen=k=>!!PETS[k] && (PETS[k].bonus ? !!G[k] : lvlFor(G.xp)>=PETS[k].lvl) || (!!PETS[k] && (isTeacher()||DEMO));
@@ -4940,6 +4959,12 @@ function basaTrack(ok){
   if(!ok){ G.ba=0; return; }
   G.ba=(G.ba||0)+1; if(G.ba>(G.baBest||0)) G.baBest=G.ba;
   if(G.ba>=BASA_N && !G.basa){ G.basa=1; G.basaLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐟","Bonus pet unlocked: Billy Basa!",`${BASA_N} Approaches questions right in a row. Pick Billy in the 🐀 Squeaks tab.`); },1100); }
+}
+const SHEEP_N=50; /* bonus pet: 50 Social Influence questions right in a row (other topics don't break the run) */
+function sheepTrack(ok){
+  if(!ok){ G.sh=0; return; }
+  G.sh=(G.sh||0)+1; if(G.sh>(G.shBest||0)) G.shBest=G.sh;
+  if(G.sh>=SHEEP_N && !G.sheep){ G.sheep=1; G.sheepLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐑","Bonus pet unlocked: Asch's Sheep!",`${SHEEP_N} Social Influence questions right in a row. You didn't just follow the flock! Pick your sheep in the 🐀 Squeaks tab.`); },1300); }
 }
 function boboTrack(ok){
   if(!ok){ G.bb=0; return; }
@@ -5118,7 +5143,7 @@ function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
-  hans:{f:[45,37,1],h:[45,26],c:[60,66]}, basa:{f:[42,66,1],h:[48,50],c:[82,80]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
+  hans:{f:[45,37,1],h:[45,26],c:[60,66]}, basa:{f:[42,66,1],h:[48,50],c:[82,80]}, sheep:{f:[46,62],h:[46,42],c:[62,86]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
 /* where each accessory goes (like the GCSE site): [spot, dx, dy, size, rotation] in the pet's own drawing coordinates */
 function crownAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A || typeof crownToday!=="function" || !crownToday()) return svg; const a=accOn(); if(a && ["head","santahat","antlers","ears"].includes(ACC_SPOT[a[0]])) return svg;
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, cx=X(A.h[0]), cy=Y(A.h[1]+2), w=24*sc, h=10*sc, L=v=>v.toFixed(1);
@@ -5315,6 +5340,21 @@ const PET_ART={
       ${petEye(70,66,mood,"#FFE08A")}${petEye(90,66,mood,"#FFE08A")}
       ${petMouth(80,78,mood)}
       ${petGlasses(stage,[[70,66],[90,66]])}${petCap(stage,80,14)}${petTag(stage,80,86)}`,[110,26]); },
+  sheep:(stage,mood,px)=>{ const W="#FBFAF6", S="#D9D4CA", F="#F3E3D3", E="#E8B9AA", L="#5A4E48";
+    const wool=(c)=>c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("");
+    return petWrap("sheep",stage,mood,px,`
+      <g fill="${L}"><rect x="64" y="88" width="7" height="20" rx="3"/><rect x="76" y="90" width="7" height="18" rx="3"/><rect x="98" y="90" width="7" height="18" rx="3"/><rect x="109" y="88" width="7" height="20" rx="3"/></g>
+      <g class="pet-tail" fill="${W}" stroke="${S}" stroke-width="1.5"><circle cx="126" cy="70" r="7"/></g>
+      <g fill="${W}" stroke="${S}" stroke-width="1.5">${wool([[70,70,14],[86,61,15],[103,64,14],[114,77,12],[98,86,14],[78,87,13],[63,80,11]])}</g>
+      <g fill="${W}">${wool([[88,76,18],[76,74,12],[102,76,12]])}</g>
+      ${stage===3?`<path d="M80 72 h18 v12 h-18z" fill="#fff" stroke="#9AA3B2" stroke-width="1.4" rx="2"/><path d="M83 76 h12 M83 80 h8" stroke="#9AA3B2" stroke-width="1.4"/>`:""}
+      <ellipse cx="33" cy="58" rx="8" ry="4" fill="${E}" transform="rotate(-25 33 58)"/><ellipse cx="59" cy="58" rx="8" ry="4" fill="${E}" transform="rotate(25 59 58)"/>
+      <ellipse cx="46" cy="64" rx="13" ry="16" fill="${F}"/>
+      <g fill="${W}" stroke="${S}" stroke-width="1.2">${wool([[40,48,6],[47,45,6.5],[53,48,5.5]])}</g>
+      ${petEye(41,62,mood)}${petEye(51,62,mood)}
+      <ellipse cx="46" cy="72" rx="4" ry="2.6" fill="${E}"/>
+      ${petMoodFlags(mood).happy?`<path d="M41 75 q5 5 10 0" stroke="#2A2230" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M42 77 h8" stroke="#2A2230" stroke-width="2" stroke-linecap="round"/>`}
+      ${petGlasses(stage,[[41,62],[51,62]])}${petCap(stage,46,42)}${petTag(stage,62,88)}`,[104,36]); },
   basa:(stage,mood,px)=>{ const B="#7D8A96", D="#4E5A66", L="#E8EEF2";
     return petWrap("basa",stage,mood,px,`
       <g fill="#B9A88E"><ellipse cx="44" cy="110" rx="9" ry="4"/><ellipse cx="118" cy="111" rx="7" ry="3.4"/><ellipse cx="62" cy="112" rx="5" ry="2.6"/></g>
@@ -5409,6 +5449,7 @@ function petBoxHTML(){
       ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 in a row.</b> Get 500 answers right in a row for Herman's dolphin. Best so far: ${Math.min(G.hsBest||0,500)}/500</p>`}
       ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 in a row.</b> The rarest pet of all: the giant squid. Best so far: ${Math.min(G.hsBest||0,1000)}/1,000</p>`}
       ${petOpen("basa")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐟 <b>Bonus pet challenge: Approaches.</b> Get ${BASA_N} Approaches questions right in a row for Billy Basa the catfish. Best so far: ${Math.min(G.baBest||0,BASA_N)}/${BASA_N}</p>`}
+      ${petOpen("sheep")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐑 <b>Bonus pet challenge: Social Influence.</b> Get ${SHEEP_N} Social Influence questions right in a row for Asch's sheep. Best so far: ${Math.min(G.shBest||0,SHEEP_N)}/${SHEEP_N}</p>`}
       ${petOpen("hans")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐴 <b>Bonus pet challenge: 100 in a row.</b> Get ${HANS_N} answers right in a row without a single mistake. Best so far: ${Math.min(G.hsBest||0,HANS_N)}/${HANS_N}</p>`}
       </details>
     </div></div>`;
@@ -5437,6 +5478,7 @@ const PET_SAYS={
   dolphin:["Click click! That's dolphin for 'well done'.","Herman's dolphins knew word order matters. So do you.","Five hundred in a row. Fin-tastic.","Another one right! Time for a celebration leap."],
   squid:["A thousand in a row! My giant axon is buzzing.","Hodgkin and Huxley studied my axons. Action potentials, go!","All or nothing, just like a neuron firing.","Eight arms, two tentacles, one brilliant revision partner."],
   basa:["I'm gonna make you sick! One dodgy fish supper and you'll never order me again.","One-trial learning: it only takes one bad basa.","Feel ill after eating me once and you'll avoid me for years. Taste aversion!","Garcia's rats learned to avoid a taste after one go. Biological preparedness!","Fifty Approaches questions in a row? You've got a taste for this."],
+  sheep:["Baa! Everyone else said line B, so…","Normative or informational? I just want to fit in with the flock.","One dissenter and conformity drops to about 5%. Be the black sheep!","Follow the flock? Only if they're revising.","Fifty in a row! You didn't just go along with the crowd."],
   hans:["Neigh! Two plus two? Tap, tap, tap, tap.","I'm not reading your face. Honest.","Investigator effects? Never heard of them.","A hundred in a row. Clever, eh?"],
   bobo:["Boing! I always bounce back. So can you.","Watch a model, copy the model. Social learning!","See someone rewarded? Copy them! Vicarious reinforcement.","Knocked down? Bounce back up. That's the rule."]
 };
@@ -6894,8 +6936,8 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
     <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate. Tap anything in the room to find out about it.</p>
     ${messy?`<p class="den-note">${messy===1?"🕸️ A cobweb has appeared. Answer a question today to sweep it away.":"🧹 Cobwebs everywhere! Answer a question today and the den gets tidied up."}</p>`:night?`<p class="den-note">🌙 It's night-time, so ${esc(petName())} is having a snooze.</p>`:hungry&&!water?`<p class="den-note">🧀 ${esc(petName())} is peckish. ${chz?"Tap Feed below!":"Answer 10 questions to earn some cheese."}</p>`:""}
     ${wheelOwned()?`<p class="den-wheel-info">🎡 <b>Wheel:</b> ${esc(petName())} runs while you're revising. ${Math.floor((G.wheelRun||0)/60)} of 20 minutes in a row so far${Date.now()<(G.wheelBoost||0)?" · ⚡ double XP on flashcards right now!":"; at 20 you get 5 minutes of double XP on flashcards."}</p>`:""}
-    <div class="den ${room==="classic"?`wp-${wp} fl-${fl}`:`room-${room}`} tod-${tod} ${water?"den-water":""} ${messy===2?"messy":""} ${(G.hist||{})[today()]>0&&!night?"hoppy":""}" style="--wall:${d.wall}">
-      <div class="den-wall"></div><div class="den-floor"></div>${petType()==="monkey"?`<div class="den-mum den-wire" title="Wire mother">${HARLOW_WIRE}</div><div class="den-mum den-cloth" title="Cloth mother">${HARLOW_CLOTH}</div>`:""}${water?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
+    <div class="den ${room==="classic"?`wp-${wp} fl-${fl}`:`room-${room}`} tod-${tod} ${water?"den-water":""} ${petType()==="sheep"&&!water?"den-farm":""} ${messy===2?"messy":""} ${(G.hist||{})[today()]>0&&!night?"hoppy":""}" style="--wall:${d.wall}">
+      <div class="den-wall"></div><div class="den-floor"></div>${petType()==="monkey"?`<div class="den-mum den-wire" title="Wire mother">${HARLOW_WIRE}</div><div class="den-mum den-cloth" title="Cloth mother">${HARLOW_CLOTH}</div>`:""}${petType()==="sheep"&&!water?`<div class="den-hay" data-hay="1" role="button" aria-label="Hay bales"><i></i><b class="hay-top"><i></i><span>🌾</span></b></div><div class="den-hay rt" data-hay="1" role="button" aria-label="Hay bale"><i></i><span>🌾</span></div><span class="den-lamb a ${night?"zz":""}" data-lamb="0" role="button" aria-label="A lamb">🐑</span><span class="den-lamb b ${night?"zz":""}" data-lamb="1" role="button" aria-label="A lamb">🐑</span>`:""}${water?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
       <div class="den-win tod-${tod} ${night?"night":""} ${v.fest?"fest":""}">${space?`<i class="den-earth"></i>`:`${sky}${room==="beach"?`<i class="den-sea"></i>`:""}${denSeasonHTML()}${wx?`<i class="den-${wx}"></i>`:""}${v.html}${room==="lab"?`<i class="den-blinds"></i>`:""}`}</div>${denDeco(v)}${water?"":gardenHTML()}
       ${poster?(poster[0]==="x_stock"?`<div class="den-stock" data-item="x_stock">🧦🧦🧦</div>`:`<div class="den-poster ${poster[0]==="p_neon"?"neon":""}" data-item="${poster[0]}">${denPosterSVG(poster)}</div>`):""}
       ${books.length||shelf?`<div class="den-shelf">${books.map(x=>`<button class="den-book" data-book="${esc(x.t.key)}" style="--c:${x.t.c};height:${12+x.s*5}px" aria-label="${esc(x.t.name)} book: ${x.s} star${x.s===1?"":"s"}"></button>`).join("")}<i></i>${shelf?`<span class="${books.length?"side":""}" data-item="${shelf[0]}">${shelf[2]}</span>`:""}</div>`:""}
@@ -6992,6 +7034,8 @@ document.addEventListener("click",e=>{ const xd=e.target.closest&&e.target.close
   const bk=e.target.closest&&e.target.closest(".den [data-book]"); if(bk){ const t=TMAP[bk.dataset.book], m=mastery(bk.dataset.book); denTip(bk,`📚 ${t.name} ${starStr(m.s)}: tap again to revise it`); if(bk.dataset.armed){ store.sel=[bk.dataset.book]; save(); renderChips(); goTab("cards"); setFilter("all"); $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"}); } else { bk.dataset.armed=1; setTimeout(()=>delete bk.dataset.armed,5000); } return; }
   const vz=e.target.closest&&e.target.closest(".den-visitor"); if(vz){ const v=denVisitorBy(vz.dataset.v); if(v){ const n=(+vz.dataset.i+1)%v[2].length; vz.dataset.i=n; denVisitSay(vz,v[2][n]); } return; }
   const gd=e.target.closest&&e.target.closest(".den [data-garden]"); if(gd){ const st=streakLive(); denTip(gd, st===0?"🌱 Your streak garden. Revise today and a flower grows!":G.last!==today()?`🥀 Your ${st}-day streak garden is drooping. Revise today to perk it up!`:`🌷 Your streak garden: ${st} day${st===1?"":"s"}. A new flower grows every day you revise.`); return; }
+  const lb=e.target.closest&&e.target.closest(".den [data-lamb]"); if(lb){ const L=["Baa! I'm copying the big sheep. Conformity or social learning?","Lambs follow the flock: majority influence!","Baa-sic revision tip: little and often!","When I grow up, I want to be a consistent minority.","Baa! Is it Paper 1 yet?"]; lb.classList.remove("hop"); void lb.offsetWidth; lb.classList.add("hop"); denTip(lb, L[Math.floor(Math.random()*L.length)]); sfx("squeak"); return; }
+  const hy=e.target.closest&&e.target.closest(".den [data-hay]"); if(hy){ denTip(hy, "🌾 A bale of fresh hay. The flock's favourite snack."); return; }
   const bw=e.target.closest&&e.target.closest(".den [data-bowl]"); if(bw){ denTip(bw, denHungry()?(cheeseLeft()?"🧀 The bowl's empty. Tap Feed below!":"🧀 The bowl's empty. Every 10 answers earns a piece of cheese."):"🧀 Full of cheese. Yum!"); return; }
   const ck=e.target.closest&&e.target.closest(".den [data-cake]"); if(ck){ denTip(ck,`🎂 Happy den birthday! You started revising here on ${new Date(G.born+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}.`); return; }
   const wb=e.target.closest&&e.target.closest(".den [data-web]"); if(wb){ denTip(wb,"🕸️ Answer a question today and Squeaks will sweep the cobwebs away."); return; }
@@ -7950,7 +7994,7 @@ if(DEMO){ const t=today();
   SECRET_SCROLLS.forEach(x=>{ G.scrolls[x.id]=t; G.chal[x.id]=t; });
   G.st.bossesHard=G.st.bossesHard||{}; G.rec=G.rec||{};
   TOPICS.forEach(tp=>{ G.st.bosses[tp.key]=t; G.st.bossesHard[tp.key]=t; G.rec[tp.key]="1".repeat(30); G.acc.t[tp.key]=[90,100]; });
-  G.st.right=15000; G.st.cards=16000; G.petName="Professor Squeaks"; G.petS={stage:5, mood:"ecstatic", by:{rat:5,pigeon:5,monkey:5,goose:5,dog:5,peacock:5,bobo:5,hans:5,basa:5,cat:5,dolphin:5,squid:5}}; G.pg={pigeon:2000,monkey:2000,goose:2000,dog:2000,peacock:2000,bobo:2000,hans:2000,cat:2000,dolphin:2000,squid:2000};
+  G.st.right=15000; G.st.cards=16000; G.petName="Professor Squeaks"; G.petS={stage:5, mood:"ecstatic", by:{rat:5,pigeon:5,monkey:5,goose:5,dog:5,peacock:5,bobo:5,hans:5,basa:5,sheep:5,cat:5,dolphin:5,squid:5}}; G.pg={pigeon:2000,monkey:2000,goose:2000,dog:2000,peacock:2000,bobo:2000,hans:2000,cat:2000,dolphin:2000,squid:2000};
   BADGES.forEach(b=>{ G.badges[b[0]]=t; });
   store.seenNew=WHATS_NEW_ID; G.lastBackup=t; save();
   const bar=document.createElement("div"); bar.className="demobar"; bar.innerHTML=`🎓 <b>Demo mode</b>: everything is unlocked. Nothing here affects anyone's real progress. <a href="${location.pathname}">Leave demo</a>`; document.body.appendChild(bar);
