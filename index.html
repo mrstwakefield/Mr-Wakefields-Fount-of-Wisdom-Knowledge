@@ -2157,6 +2157,14 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @media (max-width:520px){.rep{padding:18px 16px}.rep-topics{grid-template-columns:1fr}.rep-t{font-size:13.5px}.rep-t td,.rep-t th{padding:6px 4px}.rep-f div{min-width:120px}}
 @page rep{size:A4 portrait;margin:12mm}
 @media print{.rep{box-shadow:none;width:100%;border-radius:0}}
+
+.den-visitor.sleigh{bottom:auto;top:6%;font-size:28px;animation:sleighFly 11s linear forwards;z-index:4}
+.den-visitor.sleigh>b{display:flex;align-items:flex-end;gap:2px;animation:sleighBob 1s ease-in-out infinite alternate}
+.den-visitor.sleigh .sled{position:relative;font-size:34px}.den-visitor.sleigh .sled i{position:absolute;left:8px;top:-14px;font-size:24px;font-style:normal}
+.den-visitor.sleigh .den-bub{bottom:auto;top:115%}
+@keyframes sleighFly{from{right:-170px}to{right:115%}}
+@keyframes sleighBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.den-visitor.sleigh>b{animation:none}}
 </style>
 </head>
 <body>
@@ -6410,14 +6418,14 @@ const DIVE_SUIT=`<svg viewBox="0 0 60 92" width="54" height="83" aria-hidden="tr
   <circle cx="30" cy="23" r="11.5" fill="rgba(255,255,255,.18)"/>
 </svg>`;
 /* what shows in the helmet window: a face emoji, or a zoomed-in head: [emoji, size, x shift, y shift] */
-const DIVE_FACE={pumpkin:["🎃",17,0,0], reindeer:["🦌",32,7,8], chick:["🐥",17,0,0], dog:["🐶",17,0,0], cat:["🐱",17,0,0], monkey:["🐵",17,0,0], rat:["🐭",17,0,0], owl:["🦉",17,0,1], pigeon:["🐦",34,6,6], goose:["🪿",38,10,15], dolphin:["🐬",36,9,4]};
+const DIVE_FACE={santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], reindeer:["🦌",32,7,8], chick:["🐥",17,0,0], dog:["🐶",17,0,0], cat:["🐱",17,0,0], monkey:["🐵",17,0,0], rat:["🐭",17,0,0], owl:["🦉",17,0,1], pigeon:["🐦",34,6,6], goose:["🪿",38,10,15], dolphin:["🐬",36,9,4]};
 const DEN_SQUID=["🦑","squid",["Giant squid here! Hodgkin and Huxley used a squid's giant axon to work out how neurons fire.","Our nerve fibres are so wide you can see them. Handy for neuroscientists!","Action potentials were first measured in squid. You're welcome, biopsychology."]];
 const DEN_OWL=["🦉","owl",["Hoo! Sleep helps consolidate memories. Time for bed!","Hoo-hoo! An early night before a mock beats a late cram.","Twit-twoo. Your brain sorts today's learning while you sleep."]];
 let denVisitT=null;
 function denVisit(){ clearTimeout(denVisitT); const den=document.querySelector(".den"); if(!den) return; if(!den.offsetParent){ denVisitLater(); return; }
-  const night=denTOD()==="night", inWater=den.classList.contains("den-water"), pool=DEN_VISITORS.filter(v=>v[1]!==petType() && (inWater || v[1]!=="dolphin")).concat(inWater&&petType()!=="squid"?[DEN_SQUID,DEN_SQUID]:[], seasonVis().flatMap(v=>[v,v,v])), v=night?DEN_OWL:pool[Math.floor(Math.random()*pool.length)], water=inWater && v[1]!=="dolphin" && v[1]!=="squid", el=document.createElement("span");
-  el.className="den-visitor"+(water?" scuba":"")+(inWater&&!water?" swim":"")+(night?" owl":""); el.dataset.v=night?"owl":v[1]; el.dataset.i=0; el.setAttribute("role","button"); el.setAttribute("aria-label","A visitor: tap to hear more");
-  const fz=DIVE_FACE[v[1]]||[v[0],17,0,0]; el.innerHTML=water ? `<b class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${fz[1]}px;transform:translate(${fz[2]}px,${fz[3]}px)">${fz[0]}</i></i></b><i class="vbub"></i>` : `<b>${v[0]}</b>`; den.appendChild(el);
+  const night=denTOD()==="night", inWater=den.classList.contains("den-water"), pool=DEN_VISITORS.filter(v=>v[1]!==petType() && (inWater || v[1]!=="dolphin")).concat(inWater&&petType()!=="squid"?[DEN_SQUID,DEN_SQUID]:[], seasonVis(inWater).flatMap(v=>[v,v])), v=night?DEN_OWL:pool[Math.floor(Math.random()*pool.length)], water=inWater && v[1]!=="dolphin" && v[1]!=="squid", el=document.createElement("span");
+  const sleigh=!night&&v[1]==="sleigh"; el.className="den-visitor"+(sleigh?" sleigh":water?" scuba":"")+(inWater&&!water?" swim":"")+(night?" owl":""); el.dataset.v=night?"owl":v[1]; el.dataset.i=0; el.setAttribute("role","button"); el.setAttribute("aria-label","A visitor: tap to hear more");
+  const fz=DIVE_FACE[v[1]]||[v[0],17,0,0]; el.innerHTML=water ? `<b class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${fz[1]}px;transform:translate(${fz[2]}px,${fz[3]}px)">${fz[0]}</i></i></b><i class="vbub"></i>` : sleigh ? `<b class="sl"><span>🦌</span><span>🦌</span><span class="sled">🛷<i>🎅</i></span></b>` : `<b>${v[0]}</b>`; den.appendChild(el);
   setTimeout(()=>{ if(!el.isConnected) return; denVisitSay(el, v[2][0]); },2600);
   setTimeout(()=>{ el.remove(); denVisitLater(); },12200); }
 function denVisitSay(el, t){ const o=el.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub r"; b.textContent=t; el.appendChild(b); }
@@ -6471,8 +6479,11 @@ const SEASON_VIS={
   halloween:["🎃","pumpkin",["Boo! Did I make your amygdala fire?","Phobias can be learned through classical conditioning. Please don't learn to fear pumpkins!","Fight or flight! That's your sympathetic nervous system kicking in."]],
   christmas:["🦌","reindeer",["Revising over the holidays? Little and often beats cramming!","Rudolph won everyone round by being consistent: that's minority influence.","Ho ho ho! Ten questions a day and you'll be on the nice list."]],
   easter:["🐥","chick",["Cheep! Lorenz's goslings imprinted on him. Don't imprint on me!","Spring clean your notes: turn them into questions to test yourself.","Hatching a plan? Make it a revision timetable!"]]};
-function seasonVis(){ const ids=festActive().map(f=>f.id); return Object.keys(SEASON_VIS).filter(k=>ids.includes(k)).map(k=>SEASON_VIS[k]); }
-function denVisitorBy(id){ return id==="owl"?DEN_OWL : id==="squid"?DEN_SQUID : Object.values(SEASON_VIS).find(v=>v[1]===id) || DEN_VISITORS.find(v=>v[1]===id); }
+/* extra Christmas visitors: Santa on foot, and Santa flying past in his sleigh */
+const SEASON_VIS2={christmas:[["🎅","santa",["Ho ho ho! Checking my list: spaced revision gets you on the nice list.","How do I remember every child's name? Chunking and lots of rehearsal!","Mince pie break? Short breaks help you stay focused."]],
+  ["🛷","sleigh",["Ho ho ho! Just passing through. Keep revising!","Rudolph's nose is a great retrieval cue. What's yours?","Dashing through the syllabus! Little and often, all the way."]]]};
+function seasonVis(water){ const ids=festActive().map(f=>f.id); return Object.keys(SEASON_VIS).filter(k=>ids.includes(k)).map(k=>SEASON_VIS[k]).concat(...Object.keys(SEASON_VIS2).filter(k=>ids.includes(k)).map(k=>SEASON_VIS2[k].filter(v=>!(water&&v[1]==="sleigh")))); }
+function denVisitorBy(id){ return id==="owl"?DEN_OWL : id==="squid"?DEN_SQUID : Object.values(SEASON_VIS).find(v=>v[1]===id) || Object.values(SEASON_VIS2).flat().find(v=>v[1]===id) || DEN_VISITORS.find(v=>v[1]===id); }
 /* 📸 snapshot: made on this device with html2canvas, then saved or shared */
 let h2cP=null;
 function denSnap(){ const den=document.querySelector(".den"); if(!den) return; den.querySelectorAll(".den-tip,.den-bub").forEach(x=>x.remove());
