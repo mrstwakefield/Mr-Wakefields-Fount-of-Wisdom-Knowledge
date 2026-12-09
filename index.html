@@ -2182,6 +2182,28 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes lambHop{50%{translate:0 -16px}}
 @media (max-width:560px){.den-hay{width:52px;height:34px}.den-hay span{font-size:18px;top:-11px;left:12px}.den-lamb{font-size:21px}.den-lamb.b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.den-lamb{animation:none}}
+
+/* more tricks */
+.den-pet[data-act^=t_]::after{position:absolute;pointer-events:none}
+.den-pet[data-act=t_dance] svg{animation:tDance .4s ease-in-out 7 alternate;transform-origin:50% 100%}@keyframes tDance{from{transform:translateX(-10px) rotate(-8deg)}to{transform:translateX(10px) translateY(-8px) rotate(8deg)}}
+.den-pet[data-act=t_dance]::after{content:"🎶";left:70%;top:-6px;font-size:16px;animation:tNote 1.2s ease-out infinite}
+.den-pet[data-act=t_book] svg{animation:tWob 1s ease-in-out 3;transform-origin:50% 100%}@keyframes tWob{25%{rotate:-4deg}75%{rotate:4deg}}
+.den-pet[data-act=t_book]::after{content:"📚";left:30%;top:0;font-size:24px;z-index:2;animation:tBook 1s ease-in-out 3;transform-origin:50% 100%}@keyframes tBook{25%{rotate:12deg;translate:4px 0}75%{rotate:-12deg;translate:-4px 0}}
+.den-pet[data-act=t_skate] svg{animation:tSkate 3s ease-in-out 1}@keyframes tSkate{0%,100%{transform:translateX(0)}40%{transform:translateX(-60px) translateY(-3px)}50%{transform:translateX(-60px) translateY(-14px) rotate(-10deg)}60%{transform:translateX(-60px)}}
+.den-pet[data-act=t_skate]::after{content:"";left:22%;bottom:2px;width:64px;height:16px;background:radial-gradient(circle at 12px 12px,#333 0 4px,transparent 4.5px),radial-gradient(circle at 52px 12px,#333 0 4px,transparent 4.5px),linear-gradient(#E0533D,#E0533D) 0 2px/100% 6px no-repeat;border-radius:4px;animation:tSkateB 3s ease-in-out 1}@keyframes tSkateB{0%,100%{transform:translateX(0)}40%{transform:translateX(-60px)}50%{transform:translateX(-60px) translateY(-11px) rotate(-10deg)}60%{transform:translateX(-60px)}}
+.den-pet[data-act=t_sing] svg{animation:tWob 1.2s ease-in-out 2;transform-origin:50% 100%}
+.den-pet[data-act=t_sing]::after{content:"🎤 🎵";left:8%;top:10%;font-size:16px;animation:tNote 1.4s ease-out infinite}
+@keyframes tNote{0%{opacity:0;translate:0 6px}30%{opacity:1}100%{opacity:0;translate:10px -26px}}
+.den-pet[data-act=t_magic] svg{animation:tMagic 2.4s ease-in-out 1}@keyframes tMagic{0%,20%{opacity:1;transform:scale(1)}35%,60%{opacity:0;transform:scale(.3)}80%,100%{opacity:1;transform:scale(1)}}
+.den-pet[data-act=t_magic]::after{content:"🎩";left:35%;top:30%;font-size:30px;animation:tHat 2.4s ease-in-out 1 forwards}@keyframes tHat{0%{opacity:0;translate:0 -30px}20%,70%{opacity:1;translate:0 0}75%{content:"✨"}100%{opacity:0;translate:0 -20px}}
+.den-pet[data-act=t_headspin] svg{animation:tHead 2.6s ease-in-out 1;transform-origin:50% 50%}@keyframes tHead{0%{transform:none}15%{transform:translateY(-20px) rotate(180deg)}85%{transform:translateY(-20px) rotate(1260deg)}100%{transform:rotate(1440deg)}}
+.den-pet[data-act=t_balloon] svg{animation:tFloat 3s ease-in-out 1}@keyframes tFloat{0%,100%{transform:translateY(0)}45%,60%{transform:translateY(-70px) rotate(-6deg)}}
+.den-pet[data-act=t_balloon]::after{content:"🎈";left:42%;top:-30px;font-size:26px;animation:tFloat 3s ease-in-out 1}
+.den-pet[data-act=t_fireworks] svg{animation:tJump .5s ease-out 4 alternate}@keyframes tJump{to{transform:translateY(-22px)}}
+.den-pet[data-act=t_fireworks]::after{content:"🎆";left:20%;top:-50px;font-size:34px;animation:tBurst .8s ease-out 3}@keyframes tBurst{0%{opacity:0;transform:scale(.2)}40%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+.den-pet[data-act=t_rocket] svg{animation:tRocket 3s ease-in 1}@keyframes tRocket{0%,10%{transform:translateY(0)}15%,25%{transform:translateX(-2px)}20%,30%{transform:translateX(2px)}60%{transform:translateY(-260px)}61%{transform:translateY(-260px);opacity:0}75%{transform:translateY(-120px);opacity:0}76%{opacity:1}100%{transform:translateY(0)}}
+.den-pet[data-act=t_rocket]::after{content:"🔥";left:42%;bottom:-18px;font-size:22px;rotate:180deg;animation:tRocketF 3s ease-in 1 forwards}@keyframes tRocketF{0%,10%{opacity:0}12%{opacity:1;transform:translateY(0)}60%{opacity:1;transform:translateY(260px)}61%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.den-pet[data-act^=t_] svg,.den-pet[data-act^=t_]::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6575,14 +6597,16 @@ function buddyCheer(){ if(combo<buddyGot) buddyGot=0; if(!["cards","quiz"].inclu
   el.innerHTML=`<span class="den-bub r">${esc(lines[Math.floor(Math.random()*lines.length)])}</span>${svg}`;
   document.body.appendChild(el); setTimeout(()=>{ if(!reduced()) confetti(40); sfx("squeak"); },650); setTimeout(()=>el.classList.add("bye"),3600); setTimeout(()=>el.remove(),4300); }
 /* ===== den v4: tricks, feeding, birthday, streak garden, seasonal visitors ===== */
-const TRICKS=[["wave","👋 Wave",100],["spin","🌀 Spin",200],["roll","🔄 Roll over",300],["juggle","🧀 Juggle cheese",400],["bow","🙇 Take a bow",500],["flip","🤸 Backflip",700],["moon","🕺 Moonwalk",1000]];
+const TRICKS=[["wave","👋 Wave",100],["spin","🌀 Spin",200],["roll","🔄 Roll over",300],["juggle","🧀 Juggle cheese",400],["bow","🙇 Take a bow",500],["flip","🤸 Backflip",700],["moon","🕺 Moonwalk",1000],
+  ["dance","💃 Dance",1250],["book","📚 Balance a book",1500],["skate","🛹 Skateboard",2000],["sing","🎤 Sing a song",2500],["magic","🎩 Magic trick",3000],
+  ["headspin","🌀 Headspin",4000],["balloon","🎈 Float away",5000],["fireworks","🎆 Fireworks",7500],["rocket","🚀 Blast off",10000]];
 const trickN=()=>TRICKS.filter(t=>(G.st.right||0)>=t[2]).length;
 function trickCheck(){ const n=trickN(); if(G.tricks==null){ G.tricks=n; save(); return; } if(n>G.tricks){ G.tricks=n; save(); const t=TRICKS[n-1]; setTimeout(()=>{ confetti(120); sfx("badge"); toast("🎪",`${petName()} learned a new trick: ${t[1]}!`,`That's ${t[2].toLocaleString()} right answers. Show it off in the den. Positive reinforcement works!`); },900); } }
 function denTrick(id){ const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet"); if(!pet) return;
   if(pet.classList.contains("napping")){ denTip(pet,"🤫 Too sleepy for tricks right now."); return; }
   if(den.classList.contains("den-water")||pet.classList.contains("den-monkey")||pet.classList.contains("on-wheel")){ denTip(pet,"Tricks work best on dry land!"); return; }
   clearTimeout(denActT); clearTimeout(pet._t); const t=TRICKS.find(x=>x[0]===id); if(!pet.classList.contains("acting")){ const r=pet.getBoundingClientRect(), dr=den.getBoundingClientRect(); pet.style.left=(r.left-dr.left)+"px"; pet.classList.add("acting"); }
-  pet.style.bottom=(den.clientHeight*.09)+"px"; pet.setAttribute("data-act","t_"+id); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=t[1]+"!"; pet.appendChild(b); sfx(id==="flip"||id==="spin"?"lvl":"squeak");
+  pet.style.bottom=(den.clientHeight*.09)+"px"; pet.setAttribute("data-act","t_"+id); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=t[1]+"!"; pet.appendChild(b); sfx(["flip","spin","magic","fireworks","rocket","headspin"].includes(id)?"lvl":id==="sing"?"chime":"squeak");
   denActT=setTimeout(denAct,3200); }
 /* 🧀 feeding: cheese is earned by revising (one per 10 answers, up to 3 a day) */
 const FED_FOR=20*3600e3;
