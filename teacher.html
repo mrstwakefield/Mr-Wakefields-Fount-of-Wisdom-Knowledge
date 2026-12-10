@@ -8,10 +8,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* Older Windows can't draw newer emoji (they show as squares). On Windows only, load a colour emoji font that is used just for the emoji the computer is missing. */
+try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); } }catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#EEF1F7;--card:#FFFFFF;--ink:#18203A;--muted:#566082;--line:#D3D9E6;--soft:#E3E8F2;--good:#1C8A5E;--warn:#B4531B;--warn-bg:#FBE7D9;color-scheme:light;
-  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121829;--card:#1B233B;--ink:#E9EDF7;--muted:#9CA6C2;--line:#2B3557;--soft:#232C49;--good:#4CC896;--warn:#F39A63;--warn-bg:#3E2616;color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#121829;--card:#1B233B;--ink:#E9EDF7;--muted:#9CA6C2;--line:#2B3557;--soft:#232C49;--good:#4CC896;--warn:#F39A63;--warn-bg:#3E2616;color-scheme:dark}
 *{box-sizing:border-box}
