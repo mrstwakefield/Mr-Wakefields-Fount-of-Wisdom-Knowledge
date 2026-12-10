@@ -562,6 +562,17 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .order-done li.no button{border-color:var(--warn);background:var(--warn-bg)}
 .order-done li small{display:block;color:var(--warn-ink);font-size:13px;margin-top:2px}
 .order-avail{display:grid;gap:8px}
+.sk-sc{background:var(--soft);border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:15px;font-style:italic}
+.sk-row{display:flex;gap:8px;align-items:stretch}.sk-row .opt{flex:1;margin:0}
+.sk-del{flex:none;width:48px;border:2px solid var(--line);background:var(--card);border-radius:12px;font-size:20px}
+.sk-del:hover{border-color:var(--warn);background:var(--warn-bg)}
+.sk-bin{border:2px dashed var(--warn);border-radius:12px;padding:8px 10px;margin:0 0 12px;display:grid;gap:6px}.sk-bin > b{font-size:14px;color:var(--warn-ink)}
+.sk-binned{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--muted)}
+.sk-binned.ok{border-color:var(--good);background:var(--good-bg)}.sk-binned.no{border-color:var(--warn);background:var(--warn-bg);color:var(--ink)}.sk-binned.no s{text-decoration:none}
+.sk-role{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--rc);margin-bottom:2px;text-decoration:none}
+.sk-fb{border-radius:12px;padding:10px 14px;margin:12px 0 0;border:2px solid var(--warn);background:var(--warn-bg)}.sk-fb.ok{border-color:var(--good);background:var(--good-bg)}
+.sk-fb p{margin:6px 0 0;font-size:14.5px}.sk-model{border-top:1px solid var(--line);padding-top:6px}
+
 .mock-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;position:sticky;top:76px;z-index:5}
 .mock-head b{font-family:var(--display);font-size:18px}
 .mock-clock{margin-left:auto;font-family:var(--display);font-weight:800;font-size:20px}
@@ -4114,6 +4125,7 @@ const MODES = {
   tf:{icon:"👆", name:"True or False", c:"#0EA5E9", kind:"blitz", src:"tf", desc:"Is the answer shown right or wrong? Swipe right for true, left for false (or use the arrow keys). 60 seconds."},
   hilo:{icon:"📈", name:"Higher or Lower", c:"#F59E0B", kind:"round", n:10, src:"hilo", desc:"Real findings from key studies. Is the next percentage higher or lower? Learn the numbers that make evaluation points sharp."},
   paragraph:{icon:"🧱", name:"Build the Paragraph", c:"#0F766E", kind:"mini", src:"paragraph", desc:"Put the sentences of a top AO3 paragraph in order: Point, Evidence, Explanation, Link."},
+  skeleton:{icon:"🦴", name:"Essay Skeleton", c:"#7C3AED", kind:"mini", src:"skeleton", desc:"Put the paragraphs of a 16-mark essay in the best order, and bin the one that doesn't belong."},
   examiner:{icon:"🎯", name:"Be the Examiner", c:"#B45309", kind:"round", n:8, src:"examiner", desc:"Read a student's answer and decide how many marks it gets, then see why."},
   sort:{icon:"🗂️", name:"Sort It", c:"#0F766E", kind:"mini", src:"sort", desc:"Tap each card into the right box: NSI or ISI, STM or LTM, positive or negative symptoms and more. Three quick sets."},
   timeline:{icon:"📅", name:"Timeline", c:"#C2410C", kind:"mini", src:"timeline", desc:"Tap famous studies and theories into date order, from oldest to newest. The years are revealed when you check."},
@@ -4129,7 +4141,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["skeleton","paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4154,6 +4166,7 @@ function bestLabel(k){
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
   if(k==="tf") return st.tfBest?`Best: ${st.tfBest} right`:"No score yet";
+  if(k==="skeleton") return st.skelBest!=null?`Best: ${st.skelBest}/3 essays`:"New! 🦴";
   if(k==="paragraph") return st.parBest?`Best: ${st.parBest}/4 paragraphs`:"No score yet";
   if(k==="truths"||k==="hilo"||k==="examiner") return st[k+"Best"]!=null?`Best: ${st[k+"Best"]}/${MODES[k].n}`:"No score yet";
   if(k==="sort") return st.sortBest?`Best: ${st.sortBest}% sorted`:"No score yet";
@@ -4187,7 +4200,7 @@ function renderArcade(){
         const dis = (m.src==="cards" && !nCards) || (m.src==="gap" && nGap<4) || (m.src==="mistakes" && !mistakeIds().filter(id=>mcOK(BY_ID[id])&&topicOpen(BY_ID[id].t)).length)
           || ((k==="detective"||k==="whoami") && !STUDIES.some(x=>topicOpen(x.t))) || (k==="sort" && !SORT_SETS.some(x=>topicOpen(x.t))) || (k==="timeline" && !TIMELINES.some(x=>topicOpen(x.t)))
           || (k==="order" && !SEQUENCES.some(x=>topicOpen(x.t))) || (k==="match" && matchPairs().length<5)
-          || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t)))
+          || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t))) || (k==="skeleton" && skelPool().length<1)
           || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="spooky" && spookyPool().length<10) || (isMHD() && MHD_TIMED.includes(k)) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
         const tag = k===gotd() ? `<span class="new gotd">🎲 Today 2×</span>` : m.featured ? `<span class="new">2× XP</span>` : (k==="daily"&&!(dd&&dd.done)) ? '<span class="new">NEW</span>' : "";
         return `<button class="mode ${m.featured?"featured":""} ${k===gotd()?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}${m.featured?' <small>Featured</small>':""}</h3><p>${m.desc}</p><span class="best">${bestLabel(k)}</span></button>`; };
@@ -4200,7 +4213,7 @@ function renderArcade(){
     $("#weekBan").onclick=()=>startArc("weekly");
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
     return;
   }
   if(arc.phase==="bossmenu"){
@@ -5964,6 +5977,7 @@ const LAST_TABS={cards:"Flashcards", quiz:"Quiz", writing:"Writing practice"};
   startPsychle=(f=>function(){ anGame("psychle"); return f.apply(this,arguments); })(startPsychle);
   startConnections=(f=>function(){ anGame("connections"); return f.apply(this,arguments); })(startConnections);
   startParagraph=(f=>function(){ anGame("paragraph"); return f.apply(this,arguments); })(startParagraph);
+  startSkeleton=(f=>function(){ anGame("skeleton"); return f.apply(this,arguments); })(startSkeleton);
   arcFinish=(f=>function(){ const was=arc.phase; const r=f.apply(this,arguments); if(was==="play" && arc.phase==="done") track("Game finished",(MODES[arc.mode]||{}).name||arc.mode); return r; })(arcFinish);
   finishMini=(f=>function(){ track("Game finished",anMode); return f.apply(this,arguments); })(finishMini);
   levelUp=(f=>function(n){ track("Level reached","Level "+n); return f.apply(this,arguments); })(levelUp);
@@ -7600,6 +7614,62 @@ function renderPsychleOrConn(area){
 function startParagraph(){ const all=PARAGRAPHS.filter(x=>topicOpen(x.t)), sel=new Set(store.sel); let s=all.filter(x=>sel.has(x.t)); if(s.length<4) s=all;
   mg.seqs=freshOrder("par",s,x=>x.title).slice(0,4).map(x=>({t:x.t, title:x.title, steps:x.steps})); freshSaw("par",mg.seqs.map(x=>x.title)); mg.tl=false; mg.par=true; mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="paragraph"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
 
+/* ---- 🦴 Essay Skeleton: order the paragraphs of a 16-mark essay (AO1 → AO2 → AO3 → conclusion) and bin the one that doesn't belong.
+   Built from ESSAY_BANK, so every 16-mark question there becomes a round. AO1 and AO2 can mix (apply as you describe); AO3 comes after; the conclusion goes last. ---- */
+const SKEL_ROLE={ao1:{n:"AO1 · describe",r:1,c:"#2563EB"}, ao2:{n:"AO2 · apply to the scenario",r:1,c:"#0F766E"}, ao3:{n:"AO3 · evaluate",r:2,c:"#B45309"}, end:{n:"Conclusion",r:3,c:"#7C3AED"}, bin:{n:"Doesn't belong",r:0,c:"#B91C1C"}};
+const SKEL_END=["Conclusion: weigh up the strengths and limitations, then give a balanced final answer to the question","Conclusion: decide how far the evidence supports the theory overall, linking back to the question","Conclusion: sum up which evaluation points matter most and answer the question directly"];
+const skelPool=()=>ESSAY_BANK.filter(e=>e.m===16 && topicOpen(e.t) && (e.a1||[]).length && (e.a3||[]).length>=2);
+function skelBuild(e){ const pick=(a,n)=>shuffle(a).slice(0,n), cards=[];
+  e.a1.slice(0,2).forEach(x=>cards.push({txt:x, role:"ao1"}));
+  if(e.sc && e.a2) pick(e.a2,2).forEach(x=>cards.push({txt:"Apply: "+x, role:"ao2"}));
+  pick(e.a3,3).forEach(x=>cards.push({txt:x, role:"ao3"}));
+  cards.push({txt:pickR(SKEL_END,Math.random), role:"end"});
+  const others=ESSAY_BANK.filter(o=>o.t!==e.t && (o.a1||[]).length), o=pickR(others,Math.random);
+  cards.push({txt:pickR(o.a1,Math.random), role:"bin", from:o.t});
+  return shuffle(cards.map((c,i)=>({...c, id:i}))); }
+function startSkeleton(){ const all=skelPool(), sel=new Set(store.sel); let s=all.filter(e=>sel.has(e.t)); if(s.length<3) s=all;
+  mg.essays=freshOrder("skel",s,e=>e.q).slice(0,3); freshSaw("skel",mg.essays.map(e=>e.q));
+  mg.si=0; mg.right2=0; mg.xp=0; mg.par=false; mg.tl=false; mg.phase="skel"; arc.phase="mini"; arc.mode="skeleton"; skelRound(); renderArcade(); }
+function skelRound(){ mg.cards=skelBuild(mg.essays[mg.si]); mg.picked=[]; mg.binned=[]; mg.checked=false; mg.res=null; }
+function skelCheck(){ const C=id=>mg.cards.find(c=>c.id===id), placed=mg.picked.map(C), dis=mg.cards.find(c=>c.role==="bin");
+  const binOk=mg.binned.length===1 && C(mg.binned[0]).role==="bin";
+  let mx=0; const bad=new Set(); placed.forEach(c=>{ if(c.role==="bin"){ bad.add(c.id); return; } const r=SKEL_ROLE[c.role].r; if(r<mx) bad.add(c.id); mx=Math.max(mx,r); });
+  mg.binned.forEach(id=>{ if(C(id).role!=="bin") bad.add(id); });
+  const ok=binOk && !bad.size, notes=[];
+  if(!binOk) notes.push(`🗑️ The paragraph that doesn't belong is about <b>${esc((TMAP[dis.from]||{}).name||dis.from)}</b>, not this question: “${esc(dis.txt)}”. Everything you write has to answer the question asked.`);
+  mg.binned.map(C).filter(c=>c.role!=="bin").forEach(c=>notes.push(`↩️ You binned a paragraph the essay needs (${SKEL_ROLE[c.role].n}): “${esc(c.txt)}”.`));
+  if(placed.some(c=>c.role==="ao3") && placed.findIndex(c=>c.role==="ao3")<placed.map(c=>c.role).lastIndexOf("ao1")) notes.push("📘 Describe first (AO1), then evaluate (AO3). The examiner needs to see you know the theory before you judge it.");
+  if(mg.essays[mg.si].sc && placed.some(c=>c.role==="ao2") && placed.findIndex(c=>c.role==="ao3")>-1 && placed.findIndex(c=>c.role==="ao3")<placed.map(c=>c.role).lastIndexOf("ao2")) notes.push("🔗 Apply to the scenario (AO2) alongside your description, before you move on to evaluation.");
+  if(placed.length && placed[placed.length-1].role!=="end" && placed.some(c=>c.role==="end")) notes.push("🏁 The conclusion goes last: it pulls your evaluation together and answers the question.");
+  mg.res={ok, bad, notes}; mg.checked=true; if(ok) mg.right2++; return ok; }
+function renderSkel(area){
+  if(mg.phase==="skeldone"){ area.innerHTML=`<div class="empty"><h3>🦴 Essay Skeleton over</h3><p class="score">${mg.right2}/${mg.essays.length}</p><p class="muted">essays with a perfect structure</p><p style="margin-top:10px">+${mg.xp} XP earned</p><button class="btn" id="mgAgain">Play again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
+    $("#mgAgain").onclick=startSkeleton; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+  const e=mg.essays[mg.si], t=TMAP[e.t], sp=aoSplit(e), C=id=>mg.cards.find(c=>c.id===id), R=mg.res;
+  const avail=mg.cards.filter(c=>!mg.picked.includes(c.id) && !mg.binned.includes(c.id));
+  const tagFor=c=>mg.checked?`<span class="sk-role" style="--rc:${SKEL_ROLE[c.role].c}">${SKEL_ROLE[c.role].n}</span>`:"";
+  area.innerHTML=`<div class="arc-top"><span class="big">🦴 Essay Skeleton</span><span class="spacer"></span><span>Essay</span><span class="big">${mg.si+1}/${mg.essays.length}</span></div>
+    <div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} · 16 marks</div>
+    ${e.sc?`<p class="sk-sc">${esc(e.sc)}</p>`:""}<div class="q" style="font-size:clamp(19px,2.4vw,24px);margin:8px 0 10px">${esc(e.q)}</div>
+    <p class="muted" style="margin:0 0 10px">${mg.checked?"":"Tap the paragraphs in the order you'd write them. One doesn't belong: bin it with 🗑️. Tap a placed paragraph to take it back."}</p>
+    <ol class="order-done sk-done">${mg.picked.map((id,i)=>{ const c=C(id); return `<li class="${mg.checked?(R.bad.has(id)?"no":"ok"):""}"><button data-un="${i}" ${mg.checked?"disabled":""}>${tagFor(c)}${esc(c.txt)}</button></li>`; }).join("")}</ol>
+    ${mg.binned.length?`<div class="sk-bin"><b>🗑️ Binned</b>${mg.binned.map((id,i)=>{ const c=C(id); return `<button class="sk-binned ${mg.checked?(R.bad.has(id)?"no":"ok"):""}" data-unbin="${i}" ${mg.checked?"disabled":""}>${tagFor(c)}<s>${esc(c.txt)}</s></button>`; }).join("")}</div>`:""}
+    <div class="order-avail">${avail.map(c=>`<div class="sk-row"><button class="opt" data-sk="${c.id}">${esc(c.txt)}</button><button class="sk-del" data-skbin="${c.id}" aria-label="Doesn't belong: bin it" title="Doesn't belong">🗑️</button></div>`).join("")}</div>
+    ${!avail.length&&!mg.checked?`<div class="card-actions"><button class="btn" id="skCheck">Check my essay</button></div>`:""}
+    ${mg.checked?`<div class="sk-fb ${R.ok?"ok":"no"}"><b>${R.ok?"🎯 Perfect structure!":"Not quite. Here's what to fix:"}</b>${R.notes.map(n=>`<p>${n}</p>`).join("")}
+      <p class="sk-model"><b>The skeleton:</b> AO1 describe (${sp[0]} marks)${sp[1]?` → AO2 apply to the scenario (${sp[1]} marks)`:""} → AO3 evaluate (${sp[2]} marks) → conclusion. ${sp[2]>=sp[0]?"AO3 is worth the most, so spend the most time there.":""}</p></div>
+      <div class="card-actions"><button class="btn" id="skNext">${mg.si+1>=mg.essays.length?"See results":"Next essay"}</button></div>`:""}</div>
+    <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
+  area.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ mg.picked.push(+b.dataset.sk); renderArcade(); });
+  area.querySelectorAll("[data-skbin]").forEach(b=>b.onclick=()=>{ mg.binned.push(+b.dataset.skbin); renderArcade(); });
+  area.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{ mg.picked.splice(+b.dataset.un,1); renderArcade(); });
+  area.querySelectorAll("[data-unbin]").forEach(b=>b.onclick=()=>{ mg.binned.splice(+b.dataset.unbin,1); renderArcade(); });
+  const ck=$("#skCheck"); if(ck) ck.onclick=()=>{ const ok=skelCheck(); mg.xp+=answer({ok, el:ck, mode:"quiz"}); renderArcade(); };
+  const nx=$("#skNext"); if(nx) nx.onclick=()=>{ mg.si++; if(mg.si>=mg.essays.length) return finishSkel(); skelRound(); renderArcade(); window.scrollTo({top:$("#p-arcade").offsetTop-10,behavior:"smooth"}); };
+  $("#mgQuit").onclick=finishSkel; }
+function finishSkel(){ const bonus=mg.right2*15; mg.xp+=bonus; if(bonus) addXP(bonus,false); G.st.skelBest=Math.max(G.st.skelBest||0,mg.right2); G.st.skels=(G.st.skels||0)+1;
+  try{ track("Game finished","Essay Skeleton"); }catch(x){} mg.phase="skeldone"; if(mg.xp>0) confetti(90); palCheck(); checkBadges(); save(); renderArcade(); }
+
 /* ===== broader question base (Nov 2026) ===== */
 PSY_WORDS.push(
  ["COMPLIANCE","Social Influence","Going along with the group in public while privately disagreeing"],
@@ -7752,6 +7822,7 @@ function renderMini(area){
   if(mg.phase==="escape"){ renderEscape(area); return; }
   if(mg.phase==="sleigh"){ renderSleigh(area); return; }
   if(mg.phase==="fmini"){ renderFm(area); return; }
+  if(mg.phase==="skel"||mg.phase==="skeldone"){ renderSkel(area); return; }
   if(renderPsychleOrConn(area)) return;
   if(mg.phase==="sort"){
     const set=mg.sets[mg.si], t=TMAP[set.t], it=mg.items[mg.ii];
