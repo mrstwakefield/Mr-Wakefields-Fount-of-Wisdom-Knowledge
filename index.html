@@ -2239,6 +2239,28 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .tn-opts{display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){.grad-pet,.grad-cap,.tn-ball{animation:none!important}}
 
+/* 🌿 calm mode */
+.hubrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calmbtn{font:700 13px var(--body);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;line-height:1.3}
+.calmbtn:hover,.calmbtn:focus-visible{color:var(--ink);border-color:var(--ink)}
+.calmbtn[aria-pressed="true"]{background:var(--good-bg);color:var(--good);border-color:var(--good)}
+:root[data-calm="1"] *,:root[data-calm="1"] *::before,:root[data-calm="1"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root[data-calm="1"] .tfx,:root[data-calm="1"] [id^="fx-"],:root[data-calm="1"] #fountFx,:root[data-calm="1"] .tbg,:root[data-calm="1"] #vegPile,:root[data-calm="1"] .buddy,:root[data-calm="1"] .noir-stamp,:root[data-calm="1"] .floater,:root[data-calm="1"] #fx{display:none!important}
+:root[data-calm="1"] body::before,:root[data-calm="1"] body::after{content:none!important;display:none!important}
+:root[data-calm="1"] body{background-image:none!important}
+:root[data-calm="1"] .h1t{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;filter:none!important;text-shadow:none!important}
+:root[data-calm="1"] .top h1{text-shadow:none!important}
+
+.calm-more-tab{display:none}
+:root[data-calm="1"] .calm-more-tab{display:inline-flex;align-items:center;font:700 15px var(--display);color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+:root[data-calm="1"]:not(.calm-all) :is(#tab-browse,#tab-squeaks,#tab-planner,#tab-weak,#tab-badges,#tab-scrolls,#tab-themes,#tab-saves,#tab-leaderboard):not([aria-selected="true"]){display:none!important}
+:root[data-calm="1"] :is(#evBanner,#festZone,#weakNudge,.plan-nudge,.plan-more,.tabsticky){display:none!important}
+:root[data-calm="1"] #arcArea :is(.weekban,.gotdban,.focus,.yearnote,.arc-note,.mode .new){display:none!important}
+:root[data-calm="1"] #arcArea .modes-grouped{display:none!important}
+:root[data-calm="1"] #arcArea .modes-flat{display:grid!important}
+:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]){display:none!important}
+.calm-games{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:15px}
+
 /* 🎨 more themes (Dec 2026) */
 :root[data-skin="splitbrain"] #tfx-splitbrain,:root[data-skin="noir"] #tfx-noir,:root[data-skin="normal"] #tfx-normal,:root[data-skin="rosenhan"] #tfx-rosenhan,:root[data-skin="strange"] #tfx-strange,:root[data-skin="lastpush"] #tfx-lastpush,:root[data-skin="squeaksbday"] #tfx-squeaksbday,:root[data-skin="inkblot"] #tfx-inkblot,:root[data-skin="retro"] #tfx-retro,:root[data-skin="lovelab"] #tfx-lovelab,:root[data-skin="pancake"] #tfx-pancake,:root[data-skin="piday"] #tfx-piday{display:block}
 :root[data-skin="splitbrain"]{--paper:#F3F5FA;--card:#FFFFFF;--ink:#1B2240;--muted:#58607E;--line:#D6DBEA;--soft:#E7EBF5;--good:#2E7D5B;--good-bg:#DDF2E8;--warn:#B4531B;--warn-bg:#FBE7D9;color-scheme:light}
@@ -2506,7 +2528,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="hubrow"><a class="hublink" href="https://arodker.github.io/history-revision/">← Hub</a></div>
+    <div class="hubrow"><a class="hublink" href="https://arodker.github.io/history-revision/">← Hub</a><button class="calmbtn" id="calmBtn" type="button" aria-pressed="false">🌿 Calm mode</button></div>
     <button class="pressbtn" id="pressBtn" type="button">🔘 Press here</button>
     <h1><em class="h1t">Mr Wakefield's Fount of Knowledge and Wisdom</em><span>A-level psychology revision, <b id="totalQ"></b> questions</span></h1>
     <div class="meter" aria-live="polite">
@@ -2548,6 +2570,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <button role="tab" aria-selected="false" data-tab="themes" id="tab-themes" aria-controls="p-trophies">🎨 Themes</button>
     <button role="tab" aria-selected="false" data-tab="leaderboard" id="tab-leaderboard" aria-controls="p-trophies" hidden>🏆 Leaderboard</button>
     <button role="tab" aria-selected="false" data-tab="saves" id="tab-saves" aria-controls="p-trophies">💾 Saves</button>
+    <button type="button" class="calm-more-tab" id="calmMoreTab" aria-expanded="false">⋯ More</button>
   </div>
 
   <section class="topics shut" id="topicsBox" aria-labelledby="topicsTitle">
@@ -2664,7 +2687,7 @@ store.sr = store.sr || {};
 /* ---------- accessibility: easy-read font and text size ---------- */
 store.a11y = Object.assign({font:"std", size:1}, store.a11y||{});
 function applyA11y(){
-  const r=document.documentElement; r.dataset.font=store.a11y.font; r.style.setProperty("--zoom", store.a11y.size);
+  const r=document.documentElement; r.dataset.font=store.a11y.font; r.dataset.calm=store.a11y.calm?"1":"0"; { const cb=document.getElementById("calmBtn"); if(cb){ cb.setAttribute("aria-pressed",String(!!store.a11y.calm)); cb.textContent=store.a11y.calm?"🌿 Calm mode: on":"🌿 Calm mode"; } } r.style.setProperty("--zoom", store.a11y.size);
   if(store.a11y.font==="lexend" && !document.getElementById("lexendCss")){ const l=document.createElement("link"); l.id="lexendCss"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; document.head.appendChild(l); }
 }
 applyA11y();
@@ -3470,7 +3493,7 @@ function lvlFor(xp){ let n=1; while(xp>=lvlStart(n+1)) n++; return n; }
 function rankFor(n){ let r=RANKS[0][1]; RANKS.forEach(([l,name])=>{ if(n>=l) r=name; }); return r; }
 const comboMult = () => combo>=20?3 : combo>=10?2 : combo>=5?1.5 : 1;
 const knownTotal = () => DATA.reduce((n,d)=>n+(store.p[d.id]==="k"?1:0),0);
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => document.documentElement.dataset.calm==="1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---- sound ---- */
 let actx;
@@ -8132,6 +8155,20 @@ function finishTennis(){ const T=mg.tn, bonus=Math.floor(T.shots/4)*5; T.xp+=bon
   const best=T.shots>(G.st.tennisBest||0); G.st.tennisBest=Math.max(G.st.tennisBest||0,T.shots); G.st.tennis=(G.st.tennis||0)+1;
   try{ track("Game finished","Evaluation Tennis"); }catch(x){} mg.phase="tennisdone"; if(best&&T.shots) { confetti(120); toast("🎾","New longest rally!",`${T.shots} evaluation points in a row.`); } checkBadges(); save(); renderArcade(); }
 
+/* 🌿 calm mode: no animation, confetti or moving decorations; theme colours stay */
+function calmSet(on){ store.a11y.calm=!!on; applyA11y(); save(); if(inTrophies()) renderTrophies(); try{ track("Calm mode",on?"on":"off"); }catch(e){}
+  if(!on) document.documentElement.classList.remove("calm-all"); if(tab==="arcade") renderArcade();
+  toast("🌿", on?"Calm mode on":"Calm mode off", on?"Less on screen, nothing moving, no confetti. Tap ⋯ More to find everything else.":"Full fun is back! ✨"); }
+document.getElementById("calmBtn").onclick=()=>calmSet(!store.a11y.calm);
+
+/* calm mode also declutters: fewer tabs, a short games list, no banners. "More" shows everything again (just for this visit). */
+const CALM_GAMES=["daily","exam","mistakes","casefile","tennis","skeleton"];
+function calmAll(on){ document.documentElement.classList.toggle("calm-all",on); const b=document.getElementById("calmMoreTab"); if(b){ b.setAttribute("aria-expanded",String(on)); b.textContent=on?"Fewer tabs":"⋯ More"; } if(tab==="arcade") renderArcade(); }
+document.getElementById("calmMoreTab").onclick=()=>calmAll(!document.documentElement.classList.contains("calm-all"));
+renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ if(document.documentElement.dataset.calm==="1" && arc.phase==="menu"){ const area=$("#arcArea"), all=document.documentElement.classList.contains("calm-all");
+  const n=Object.keys(MODES).filter(k=>modeVis(k)).length; const d=document.createElement("p"); d.className="calm-games"; d.innerHTML=all?`<button class="btn ghost" type="button">Show fewer games</button>`:`<span>🌿 Calm mode is showing ${CALM_GAMES.length} games.</span> <button class="btn ghost" type="button">Show all ${n} games</button>`;
+  d.querySelector("button").onclick=()=>calmAll(!all); const m=area.querySelector(".modes-flat"); if(m) m.before(d); } }catch(e){} return r; })(renderArcade);
+
 /* ===== 🎨 more themes (Dec 2026): each unlocks a different way ===== */
 const valNow=()=>{ const m=today().slice(5); return m>="02-07" && m<="02-14"; };
 const pancakeNow=()=>{ const t=today(); return [["2027-02-08","2027-02-10"],["2028-02-28","2028-03-01"],["2029-02-12","2029-02-14"]].some(([a,b])=>t>=a&&t<=b); };
@@ -8792,6 +8829,8 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
     <div class="box" id="a11yBox"><h3>Reading and accessibility</h3>
       <div class="bar-row" style="margin:0"><div class="seg" role="group" aria-label="Font">${[["std","Standard font"],["lexend","Easy-read font (Lexend)"]].map(([v,l])=>`<button aria-pressed="${store.a11y.font===v}" data-font="${v}">${l}</button>`).join("")}</div>
       <div class="seg" role="group" aria-label="Text size">${[[0.9,"A−"],[1,"A"],[1.15,"A+"],[1.3,"A++"]].map(([v,l])=>`<button aria-pressed="${store.a11y.size===v}" data-size="${v}" aria-label="Text size ${l}">${l}</button>`).join("")}</div></div>
+      <div class="bar-row" style="margin:10px 0 0"><div class="seg" role="group" aria-label="Calm mode"><button aria-pressed="${!store.a11y.calm}" data-calm="0">✨ Full fun</button><button aria-pressed="${!!store.a11y.calm}" data-calm="1">🌿 Calm mode</button></div></div>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">Calm mode stops all the moving, flashing and confetti, and keeps your theme's colours. Sound has its own 🔊 button.</p>
       <p class="muted" style="margin:10px 0 0;font-size:14px">${canSpeak?"Tap 🔈 on a flashcard or quiz question to hear it read aloud.":"Read aloud isn't available in this browser."}</p></div>
     </section>
 <section data-sec="saves" class="ts-report">
@@ -8838,6 +8877,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
   document.querySelectorAll(".skin[data-skin]").forEach(b=>b.onclick=()=>{ store.theme=b.dataset.skin; track("Theme picked",(SKINS.find(k=>k.id===store.theme)||{}).name||store.theme); if(!G.themesTried.includes(store.theme)) G.themesTried.push(store.theme); applySkin(store.theme); save(); checkBadges(); renderTrophies(); });
   wireBackup();
   ta.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ badgeFilter=b.dataset.bf; renderTrophies(); });
+  document.querySelectorAll("#a11yBox [data-calm]").forEach(b=>b.onclick=()=>calmSet(b.dataset.calm==="1"));
   document.querySelectorAll("button[data-font]").forEach(b=>b.onclick=()=>{ store.a11y.font=b.dataset.font; applyA11y(); save(); renderTrophies(); });
   document.querySelectorAll("#a11yBox [data-size]").forEach(b=>b.onclick=()=>{ store.a11y.size=+b.dataset.size; applyA11y(); save(); renderTrophies(); });
   $("#repName").oninput=e=>{ store.reportName=e.target.value; save(); };
