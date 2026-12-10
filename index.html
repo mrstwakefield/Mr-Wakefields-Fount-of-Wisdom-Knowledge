@@ -2334,6 +2334,17 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 #tfx-piday .pidig{left:14px;bottom:12px;right:14px;font:700 15px ui-monospace,Consolas,monospace;color:#FFC857;opacity:.7;word-break:break-all}
 @media (prefers-reduced-motion:reduce){#tfx-splitbrain *,#tfx-noir *,#tfx-normal *,#tfx-rosenhan *,#tfx-strange *,#tfx-lastpush *,#tfx-squeaksbday *,#tfx-inkblot *,#tfx-retro *,#tfx-lovelab *,#tfx-pancake *,#tfx-piday *,.noir-stamp{animation:none!important}}
 
+:root[data-skin="missjones"] #tfx-missjones{display:block}
+:root[data-skin="missjones"]{--paper:#FFF8E7;--card:#FFFFFF;--ink:#2A2233;--muted:#6B6076;--line:#F0DFC0;--soft:#FFF0CC;--good:#2E7D5B;--good-bg:#DDF2E8;--warn:#C0392B;--warn-bg:#FBE1DE;color-scheme:light}
+:root[data-skin="missjones"] body{background-color:#FFF8E7;background-image:repeating-linear-gradient(180deg,transparent 0 29px,rgba(100,150,220,.16) 29px 30px)}
+:root[data-skin="missjones"] .top .h1t,:root[data-skin="missjones"] [role="tab"]{text-decoration:underline wavy #E04848;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-skip-ink:none}
+:root[data-skin="missjones"] .btn{background:#E04848;border-color:#E04848;color:#fff}:root[data-skin="missjones"] .btn.ghost{background:transparent;color:#C0392B}
+#tfx-missjones .mjn{transform:rotate(var(--r));background:#FFF59D;color:#3A3A3A;padding:6px 10px 8px;border-radius:2px;box-shadow:2px 3px 6px rgba(0,0,0,.12);font:600 15px "Segoe Print","Bradley Hand","Comic Sans MS",cursive;opacity:.55;display:flex;flex-direction:column;align-items:center;line-height:1.2;animation:mjWob 7s ease-in-out infinite}
+#tfx-missjones .mjn s{text-decoration-color:#E04848;text-decoration-thickness:2px}#tfx-missjones .mjn b{color:#2E7D5B;font-weight:700}
+@keyframes mjWob{50%{transform:rotate(calc(var(--r) * -1)) translateY(-6px)}}
+.mj-say{background:#FFF59D;border-color:#E04848;color:#2A2233;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+@media (prefers-reduced-motion:reduce){#tfx-missjones .mjn{animation:none}}
+
 /* 🐶 Romeo (very, very secret) */
 :root[data-skin="romeo"]{--paper:#FFF5EA;--card:#FFFFFF;--ink:#3B2314;--muted:#7A5A45;--line:#EED8C3;--soft:#FBE8D6;--good:#A84E17;--good-bg:#FCE4D2;--warn:#C62828;--warn-bg:#FDE0DE;color-scheme:light}
 :root[data-skin="romeo"] body{background-color:#FFF5EA}
@@ -2765,6 +2776,7 @@ const SKINS=[
   {id:"squeaksbday", name:"Squeaks' Birthday", lvl:999, hidden:true, tease:()=>!!bdayFirst(), unlock:()=>!!(G.thx||{}).squeaksbday||DEMO, lockMsg:()=>`🔒 Arrives on your revision anniversary: ${bdayNextTxt()}`, sw:["#FFF6FB","#8E44AD"], desc:"One year of revising together. Party time! 🎂"},
   {id:"inkblot", name:"Inkblot", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).inkblot||DEMO, sw:["#FBF9F4","#151515"], desc:"Secret: what do you see? Tap the title and find out 🖤"},
   {id:"retro", name:"Retro Mr W", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).retro||DEMO, sw:["#008080","#C0C0C0"], desc:"Secret: welcome to the information superhighway 📼"},
+  {id:"missjones", name:"Miss Jones", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).missjones||DEMO, sw:["#FFF8E7","#E04848"], desc:"Secret: unlocked by making a typo. Everyone makes them! ✏️"},
   {id:"lovelab", name:"Love Lab", lvl:999, hidden:true, unlock:()=>valNow()||DEMO, sw:["#FFF0F4","#C2185B"], desc:"Valentine's week: hearts pair up by the matching hypothesis 💘"},
   {id:"pancake", name:"Flip It!", lvl:999, hidden:true, unlock:()=>pancakeNow()||DEMO, sw:["#FFF7E0","#C77D0A"], desc:"Pancake Day: every right answer flips a pancake 🥞"},
   {id:"piday", name:"Pi Day", lvl:999, hidden:true, unlock:()=>piNow()||DEMO, sw:["#0E1A33","#FFC857"], desc:"14 March: each right answer adds a digit of π 🥧"},
@@ -2876,6 +2888,7 @@ const THEME_OV={
   lastpush:()=>`<div class="a sun"></div><div class="a lp-msg">${esc(pickR(["You've done the work. Trust it. — Mr W","Little and often beats long and late.","Calm is a revision skill too.","One more question than yesterday.","Breathe. Read the question twice. Then write.","You know more than you think you do."],Math.random))}</div>`,
   squeaksbday:()=>`<div class="a bunting"></div>`+[[6,"🎈"],[22,"🎈"],[40,"🎉"],[60,"🎈"],[78,"🎁"],[92,"🎈"]].map(([l,e],i)=>`<span class="a bal" style="left:${l}%;animation-delay:${-i*2.3}s">${e}</span>`).join("")+`<span class="a cake">🎂</span>`,
   inkblot:()=>[[6,10,1],[70,8,2],[38,40,3],[4,66,4],[74,64,5]].map(([l,t,n])=>`<span class="a blot" style="left:${l}%;top:${t}%;animation-delay:${-n*2.5}s">${inkBlot(n)}</span>`).join(""),
+  missjones:()=>[["Knowlegde","Knowledge",6,14,-6],["recieve","receive",72,10,5],["pyschology","psychology",8,58,4],["teh","the",80,48,-8],["definately","definitely",60,80,3],["seperate","separate",14,86,-4],["Sorry, typo!","",44,30,6]].map(([a,b,l,t,r],i)=>`<span class="a mjn" style="left:${l}%;top:${t}%;--r:${r}deg;animation-delay:${-i*1.7}s"><s>${a}</s>${b?`<b>${b}</b>`:""}</span>`).join(""),
   retro:()=>`<div class="a marq"><span>✨ Welcome to Mr W's Fount of Knowledge!!! ✨ You are visitor number ${String(1000+(G.st.right||0)).padStart(6,"0")} ✨ Best viewed at 800×600 ✨ Sign my guestbook!!! ✨ Under construction ✨</span></div><div class="a uc">🚧 UNDER CONSTRUCTION 🚧</div>`,
   lovelab:()=>[[10,0],[34,1],[58,2],[80,3]].map(([l,i])=>`<span class="a hp" style="left:${l}%;animation-delay:${-i*3.5}s;font-size:${20+i%2*10}px"><i>💗</i><i>💗</i></span>`).join(""),
   pancake:()=>`<span class="a stack">🥞</span><span class="a lemon">🍋</span><span class="a flip" id="pcFlip">🥞</span>`,
@@ -8138,18 +8151,33 @@ function nthCheck(){ G.thx=G.thx||{}; let any=false;
   Object.entries(NTH).forEach(([k,[ok,ic,a,b]])=>{ if(!G.thx[k] && ok()){ G.thx[k]=today(); any=true; setTimeout(()=>{ toast(ic,a,b+" Find it in the Themes tab."); sfx("badge"); confetti(120); },700); } });
   const y=today().slice(0,4); [["lovelab",valNow,"💘","Love Lab theme is here for Valentine's week"],["pancake",pancakeNow,"🥞","It's Pancake Day! Flip It! theme unlocked"],["piday",piNow,"🥧","Happy Pi Day! The π theme is here"]].forEach(([k,f,ic,a])=>{ const key="f_"+k+y; if(f() && !G.thx[key]){ G.thx[key]=1; any=true; setTimeout(()=>toast(ic,a,"Find it in the Themes tab. Only here for a few days!"),900); } });
   if(any) save(); }
+const NTH_SECRET={inkblot:["🖤","Secret theme: Inkblot","Freud would be proud. Find it in the Themes tab."],retro:["📼","Secret theme: Retro Mr W","Dial-up noises not included. Find it in the Themes tab."],missjones:["✏️","Secert thmee unlokced: Miss Jones!","You made a typo, so you've unlocked a theme full of them. Find it in the Themes tab."]};
 function nthSecret(k){ G.thx=G.thx||{}; if(G.thx[k]) return; G.thx[k]=today(); save(); track("Secret theme",k); confetti(200); sfx("lvl");
-  toast(k==="inkblot"?"🖤":"📼", k==="inkblot"?"Secret theme: Inkblot":"Secret theme: Retro Mr W", k==="inkblot"?"Freud would be proud. Find it in the Themes tab.":"Dial-up noises not included. Find it in the Themes tab."); if(inTrophies()) renderTrophies(); }
+  const m=NTH_SECRET[k]; setTimeout(()=>toast(m[0],m[1],m[2]),k==="missjones"?1200:0); if(inTrophies()) renderTrophies(); }
 document.addEventListener("click",e=>{ const h=e.target.closest('[data-sec="themes"] h3'); if(h) nthTap7(); const s=e.target.closest('#scrollBox h3'); if(s) nthTap5(); });
 const nthTap7=tapCounter(7,4000,()=>nthSecret("retro")), nthTap5=tapCounter(5,3000,()=>nthSecret("inkblot"));
 function inkBlot(n){ let r=(n*9301+49297)%233280; const rnd=()=>(r=(r*9301+49297)%233280)/233280; let c="";
   for(let i=0;i<9;i++){ const x=8+rnd()*34, y=10+rnd()*80, rr=5+rnd()*14; c+=`<circle cx="${50-x}" cy="${y}" r="${rr}"/><circle cx="${50+x}" cy="${y}" r="${rr}"/>`; }
   return `<svg viewBox="0 0 100 100" width="150" height="150"><g fill="#151515">${c}<ellipse cx="50" cy="50" rx="10" ry="34"/></g></svg>`; }
 const INK_SEE=["A butterfly revising for its A-levels","Two psychologists arguing about free will","Romeo wearing a very small hat","Your id asking for a snack","A bat holding a highlighter","Professor Squeaks in disguise","Freud's moustache. Definitely Freud's moustache","A defence mechanism (you're in denial about it)"];
+/* ✏️ Miss Jones: typos in the site's own labels only (never in questions or answers). Unlocked by a typo in a typed answer. */
+gapVerdict=(f=>function(){ const r=f.apply(this,arguments); try{ if(r && r[0]==="close") nthSecret("missjones"); }catch(e){} return r; })(gapVerdict);
+const MJ_WORDS={"Wakefield's":"Wakefeild's","Knowledge":"Knowlegde","and Wisdom":"adn Wisdom","Flashcards":"Flashcrads","Quiz":"Quizz","Arcade":"Arcdae","Browse":"Brwose","Writing":"Wrting","Progress":"Progrses","Squeaks":"Sqeuaks","Planner":"Plannner","Weak spots":"Waek spots","Badges":"Badegs","Secret scrolls":"Secert scrolls","Themes":"Thmees","Saves":"Svaes","psychology revision":"pyschology revison","questions":"quetsions","Leaderboard":"Leaderbaord"};
+const MJ_SEL='.top .h1t, .top h1 span, [role="tab"]';
+function mjApply(on){ document.querySelectorAll(MJ_SEL).forEach(el=>{
+  if(on){ if(el.dataset.mj) return; const label=el.textContent.replace(/\s+/g," ").trim(); let changed=false;
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n=>{ let t=n.nodeValue; for(const [a,b] of Object.entries(MJ_WORDS)) t=t.split(a).join(b); if(t!==n.nodeValue){ n.__mj=n.nodeValue; n.nodeValue=t; changed=true; } });
+    if(changed){ el.dataset.mj="1"; if(!el.hasAttribute("aria-label")){ el.setAttribute("aria-label",label); el.dataset.mjAria="1"; } } }
+  else if(el.dataset.mj){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); while(w.nextNode()){ const n=w.currentNode; if(n.__mj!=null){ n.nodeValue=n.__mj; delete n.__mj; } }
+    delete el.dataset.mj; if(el.dataset.mjAria){ el.removeAttribute("aria-label"); delete el.dataset.mjAria; } } }); }
+const MJ_SAYS=["Oops, tpyo! It happens to the best of us.","Spelling is hard. Psychology is harder. You're doing both!","I meant to do that. 😅","Proofreading is a skill. So is laughing at yourself.","Freudian slip? Or just fast fingers?","Teh. The. Close enough.","Retrieval practice: 10/10. Spelling: we'll work on it."];
+
 function topSay(txt,cls){ const top=document.querySelector(".top"); if(!top) return; top.querySelectorAll(".mrw-say").forEach(x=>x.remove()); const b=document.createElement("div"); b.className="mrw-say "+(cls||""); b.setAttribute("role","status"); b.textContent=txt; top.appendChild(b); setTimeout(()=>b.remove(),2800); }
 document.querySelector(".top h1").addEventListener("click",()=>{ const sk=document.documentElement.dataset.skin;
   if(sk==="inkblot") topSay("What do you see? … "+pickR(INK_SEE,Math.random),"ink-say");
   else if(sk==="squeaksbday"){ topSay("🎂 Happy birthday, Professor Squeaks!","bday-say"); confetti(120,["#8E44AD","#F472B6","#FBBF24","#34D399","#60A5FA"]); }
+  else if(sk==="missjones") topSay(pickR(MJ_SAYS,Math.random),"mj-say");
   else if(sk==="retro") topSay(pickR(["You've got mail! (It's revision)","Please wait… loading brain.exe","Best viewed in Netscape Navigator","*dial-up noises*"],Math.random),"retro-say"); });
 const PI_D="1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
 let piN=0;
@@ -8161,9 +8189,10 @@ function nthHit(sk,ok){ if(!ok) return;
   else if(sk==="pancake"){ const f=document.getElementById("pcFlip"); if(f){ f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); } }
   else if(sk==="lovelab" && combo>0 && combo%5===0) confetti(80,["#C2185B","#F48FB1","#FFFFFF","#E91E63"]);
   else if(sk==="piday"){ const el=document.getElementById("piDig"); if(el && piN<PI_D.length){ piN++; el.textContent="3."+PI_D.slice(0,piN); if(piN%10===0) toast("🥧",`π to ${piN} decimal places!`,"Keep going…"); } }
+  else if(sk==="missjones" && combo>0 && combo%5===0) toast("✏️",`${combo} in a row! Grate work`,"(Sorry. *Great work.)");
   else if(sk==="rosenhan" && combo>0 && combo%10===0) toast("📋",`${combo} in a row`,"Notes reviewed. Diagnosis: excellent revision.");
 }
-function nthSkin(id){ if(id==="strange" && (window.fountGap||0)>=1) setTimeout(()=>topSay(`👋 Reunion! You're back after ${window.fountGap} day${window.fountGap>1?"s":""}. The toys missed you.`,"strange-say"),900);
+function nthSkin(id){ try{ mjApply(id==="missjones"); }catch(e){} if(id==="strange" && (window.fountGap||0)>=1) setTimeout(()=>topSay(`👋 Reunion! You're back after ${window.fountGap} day${window.fountGap>1?"s":""}. The toys missed you.`,"strange-say"),900);
   if(id==="squeaksbday" && bdayNow()) setTimeout(()=>{ topSay("🎂 Happy revision anniversary!","bday-say"); confetti(200); },900); }
 
 /* ===== broader question base (Nov 2026) ===== */
