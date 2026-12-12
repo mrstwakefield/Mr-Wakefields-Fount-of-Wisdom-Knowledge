@@ -2248,6 +2248,23 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 :root[data-calm="1"] .tfx,:root[data-calm="1"] [id^="fx-"],:root[data-calm="1"] #fountFx,:root[data-calm="1"] .tbg,:root[data-calm="1"] #vegPile,:root[data-calm="1"] .buddy,:root[data-calm="1"] .noir-stamp,:root[data-calm="1"] .floater,:root[data-calm="1"] #fx{display:none!important}
 :root[data-calm="1"] body::before,:root[data-calm="1"] body::after{content:none!important;display:none!important}
 :root[data-calm="1"] body{background-image:none!important}
+/* psychologist bobbleheads on some themes: wobble, boing on right answers, talk when tapped */
+.bobble{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:100px;height:140px;z-index:41;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.bobble svg{position:absolute;display:block;overflow:visible}
+.bobble .bb-body{left:6px;bottom:0;width:88px;height:50px}
+.bobble .bb-spring{left:45px;bottom:40px;width:10px;height:20px}
+.bobble .bb-head{left:0;top:0;width:100px;height:100px;transform-origin:50% 92%;animation:bbIdle 1.9s ease-in-out infinite;pointer-events:auto;cursor:pointer}
+.bobble.boing .bb-head{animation:bbBoing 1.3s cubic-bezier(.3,.6,.4,1)}
+.bobble .bb-tag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:800 9.5px/1 var(--display,system-ui);letter-spacing:.6px;color:#fff;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:6px;white-space:nowrap}
+.bobble .bb-say{position:absolute;left:84px;top:-6px;width:max-content;max-width:220px;background:#fff;color:#1A1A1A;font:700 13.5px/1.3 var(--body,system-ui);padding:8px 11px;border-radius:14px 14px 14px 4px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transform:scale(.6);transform-origin:0 100%;transition:opacity .2s,transform .2s;pointer-events:none}
+.bobble .bb-say.on{opacity:1;transform:none}
+@keyframes bbIdle{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-3px)}}
+@keyframes bbBoing{0%{transform:rotate(0) translateY(0) scale(1)}8%{transform:rotate(-24deg) translateY(-10px) scale(1.1)}22%{transform:rotate(19deg) translateY(-4px)}36%{transform:rotate(-13deg)}50%{transform:rotate(9deg)}64%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@media (min-width:1241px){.bobble{transform:scale(1.35);transform-origin:0 100%}}
+@media (max-width:1240px){.bobble .bb-head{pointer-events:none}}
+@media (max-width:700px){.bobble{transform:scale(.62);transform-origin:0 100%}}
+@media (prefers-reduced-motion:reduce){.bobble .bb-head{animation:none}}
+:root[data-calm="1"] .bobble{display:none!important}
 :root[data-calm="1"] .h1t{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;filter:none!important;text-shadow:none!important}
 :root[data-calm="1"] .top h1{text-shadow:none!important}
 
@@ -2955,12 +2972,62 @@ function themeOvMake(id){ const f=THEME_OV[id]; if(!f || document.getElementById
 /* reactions to answers: Pavlov's bell, the 450 Volts dial, Bullring streak confetti */
 let voltV=15;
 function voltShow(){ const t=document.getElementById("voltTxt"); if(!t) return; t.textContent=voltV>=450?"450V XXX":voltV+"V"; const n=document.querySelector("#hudFx .nd"); if(n) n.style.transform=`rotate(${-90+180*(voltV-15)/435}deg)`; }
-function themeHit(ok){ const sk=document.documentElement.dataset.skin; try{ nthHit(sk,ok); }catch(e){}
+/* Psychologist bobbleheads: cartoon heads built from parts (face, hair, beard, glasses) */
+function bbHead(o){ const sk=o.skin||"#F1C8A4", ln="#8A5A3C", h=o.hairC||"#9A9590", b=o.beardC||h; let g="";
+  if(o.hair==="curly"){ g+=`<g fill="${h}">`+[[30,30,10],[40,20,11],[52,17,11],[63,21,11],[71,31,10],[27,42,8],[74,42,8]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join("")+`</g>`; }
+  if(o.hair==="sides"||o.hair==="fringe") g+=`<g fill="${h}"><ellipse cx="29" cy="42" rx="6" ry="12"/><ellipse cx="71" cy="42" rx="6" ry="12"/></g>`;
+  g+=`<circle cx="28" cy="52" r="5" fill="${sk}" stroke="${ln}" stroke-width="1.5"/><circle cx="72" cy="52" r="5" fill="${sk}" stroke="${ln}" stroke-width="1.5"/><ellipse cx="50" cy="45" rx="21" ry="27" fill="${sk}" stroke="${ln}" stroke-width="1.5"/>`;
+  if(o.hair==="full") g+=`<path d="M28.5 46 Q26 16 50 15 Q74 16 71.5 46 Q69 30 60 26 Q50 31 36 27 Q30 32 28.5 46Z" fill="${h}"/>`;
+  if(o.hair==="part") g+=`<path d="M28.5 46 Q26 16 50 15 Q74 16 71.5 46 Q70 28 58 25 Q44 23 34 30 Q30 36 28.5 46Z" fill="${h}"/><path d="M58 17 Q55 21 58 25" stroke="rgba(0,0,0,.2)" stroke-width="1.3" fill="none"/>`;
+  if(o.hair==="fringe") g+=`<path d="M31 32 Q38 20 50 20 Q62 20 69 32 Q60 26 50 27 Q40 26 31 32Z" fill="${h}"/>`;
+  g+=`<ellipse cx="42" cy="28" rx="7" ry="4" fill="#fff" opacity=".4"/>`;
+  if(o.beard==="full") g+=`<path d="M29 50 Q31 82 50 96 Q69 82 71 50 Q62 66 50 66 Q38 66 29 50Z" fill="${b}"/>`;
+  if(o.beard==="short") g+=`<path d="M30 52 Q33 76 50 81 Q67 76 70 52 Q62 65 50 65 Q38 65 30 52Z" fill="${b}"/>`;
+  if(o.beard==="stubble") g+=`<path d="M31 54 Q35 74 50 78 Q65 74 69 54 Q62 64 50 64 Q38 64 31 54Z" fill="${b}" opacity=".85"/>`;
+  g+=`<path d="M36 ${o.glasses?38:40} L46 ${o.glasses?39:42} M54 ${o.glasses?39:42} L64 ${o.glasses?38:40}" stroke="${o.browC||"#4A3A2E"}" stroke-width="2.6" stroke-linecap="round"/>`;
+  g+=`<circle cx="42" cy="47" r="2.8" fill="#2A1A10"/><circle cx="58" cy="47" r="2.8" fill="#2A1A10"/><circle cx="43" cy="46" r=".9" fill="#fff"/><circle cx="59" cy="46" r=".9" fill="#fff"/>`;
+  if(o.glasses==="round") g+=`<g fill="rgba(255,255,255,.18)" stroke="#2A2A2A" stroke-width="1.8"><circle cx="42" cy="47" r="6.5"/><circle cx="58" cy="47" r="6.5"/></g><path d="M48.5 47 h3 M35.5 46 L29 45 M64.5 46 L71 45" stroke="#2A2A2A" stroke-width="1.6"/>`;
+  if(o.glasses==="square") g+=`<g fill="rgba(255,255,255,.18)" stroke="#2A2A2A" stroke-width="2.2"><rect x="34.5" y="41.5" width="14" height="11" rx="2.5"/><rect x="51.5" y="41.5" width="14" height="11" rx="2.5"/></g><path d="M48.5 46 h3 M34.5 45 L29 44 M65.5 45 L71 44" stroke="#2A2A2A" stroke-width="1.8"/>`;
+  g+=`<path d="M50 47 Q47 54 50 56 Q53 56 54 54" fill="none" stroke="${ln}" stroke-width="1.6" stroke-linecap="round"/>`;
+  if(o.tache) g+=`<path d="M38 61 Q44 56 50 60 Q56 56 62 61 Q56 65 50 63 Q44 65 38 61Z" fill="${o.tache}"/>`;
+  if(o.beard!=="full") g+=`<path d="M43 ${o.tache?66:63} Q50 ${o.tache?70:68} 57 ${o.tache?66:63}" fill="none" stroke="#7A3A2A" stroke-width="2" stroke-linecap="round"/>`;
+  return g; }
+function bbBody(c,tie,coat){ return `<path d="M3 50 Q5 14 44 9 Q83 14 85 50Z" fill="${c}"/><path d="M33 11 L44 32 L55 11Z" fill="${coat?"#DDE6EE":"#fff"}"/><path d="M33 11 L40 30 L30 26Z M55 11 L48 30 L58 26Z" fill="rgba(0,0,0,.2)"/>`+(tie==="bow"?`<path d="M37 15 L44 18 L51 15 L51 22 L44 19 L37 22Z" fill="${tie==="bow"?"#B22222":tie}"/>`:`<path d="M41 13 L47 13 L45.5 17 L48 30 L44 34 L40 30 L42.5 17Z" fill="${tie||"#B22222"}"/>`); }
+const BOBS={
+  inkblot:{who:"FREUD", head:{hair:"sides",hairC:"#B9B4AC",beard:"short",beardC:"#C9C4BC",tache:"#B0AAA2",glasses:"round",browC:"#8E8880"}, body:["#2B2B2B","bow"],
+    say:["Tell me about your mother.","Id, ego, superego. Keep them balanced!","Repression: pushing it out of awareness.","Was that a Freudian slip?","What did you dream about last night?","Oral, anal, phallic, latency, genital."]},
+  petpigeon:{who:"SKINNER", head:{hair:"sides",hairC:"#A8A29A",glasses:"square",browC:"#8A847C"}, body:["#3E5C76","#1F3A52"],
+    say:["Correct answer? That's positive reinforcement!","Negative reinforcement removes something unpleasant.","Shaping: one small step at a time.","My pigeons could play ping pong, you know.","Behaviour that's rewarded gets repeated."]},
+  petdog:{who:"PAVLOV", head:{hair:"sides",hairC:"#E8E6E1",beard:"full",beardC:"#F3F1EC",tache:"#E2DFD8",browC:"#C9C5BD"}, body:["#3A3A3A","#6B4E2E"],
+    say:["Ding! Are you salivating yet?","Bell + food = conditioned response.","UCS → UCR. Easy!","Extinction: the bell without the food.","Spontaneous recovery! It's back!"]},
+  petgoose:{who:"LORENZ", head:{hair:"sides",hairC:"#D8D4CC",beard:"short",beardC:"#ECEAE4",tache:"#E2DFD8",browC:"#BDB8AF"}, body:["#4F6B3A","#2F4A22"],
+    say:["Imprinting! They follow the first moving thing.","Honk honk. Follow me!","Critical period: just a few hours after hatching.","Careful generalising from geese to humans!","Imprinting is fast and long-lasting."]},
+  petbobo:{who:"BANDURA", head:{hair:"part",hairC:"#8E8A86",glasses:"square",browC:"#6E6A66"}, body:["#7A2E2E","#1F2F5A"],
+    say:["Attention, retention, reproduction, motivation!","Vicarious reinforcement: learning from others' rewards.","Role models matter. Choose good ones!","Identification: I want to be like them.","Poor Bobo. He always bounces back."]},
+  volts:{who:"MILGRAM", head:{hair:"full",hairC:"#2E2620",beard:"short",beardC:"#3A3029",browC:"#2E2620"}, body:["#ECEFF2","#3B4A5A",1],
+    say:["The experiment requires that you continue.","65% went all the way to 450 volts.","Agentic state: just following orders.","Legitimate authority makes people obey.","Don't worry, the shocks weren't real!"]},
+  sky:{who:"BOWLBY", head:{hair:"part",hairC:"#A9A49E",browC:"#7E7973"}, body:["#6B5A45","#3E5C76"],
+    say:["Monotropy: one special attachment.","Internal working model: your template for relationships.","Critical period: around 2½ years.","Maternal deprivation can have lasting effects.","Attachment is innate. Babies are born ready!"]},
+  strange:{who:"AINSWORTH", head:{hair:"curly",hairC:"#B7B2AC",glasses:"round",browC:"#8E8984"}, body:["#6A4C93","#F2D06B"],
+    say:["Secure, insecure-avoidant, insecure-resistant.","Eight episodes, about three minutes each.","Separation anxiety, stranger anxiety, reunion behaviour.","Secure base: explore, then come back.","About two thirds were securely attached."]},
+  y13actual:{who:"MASLOW", head:{hair:"sides",hairC:"#3A3029",tache:"#2E2620",browC:"#2E2620"}, body:["#4A4A5A","#2E7D5B"],
+    say:["Self-actualisation: be the best you can be!","Physiological needs first. Have you eaten?","Climb the hierarchy of needs!","Esteem: you're doing great.","Humanism: you have free will."]}
+};
+BOBS.pavlov=BOBS.petdog;
+let bobSay=null, bobSi=0;
+function bobSync(id){ const old=document.getElementById("bobble"), P=BOBS[id];
+  if(old && old.dataset.k===id) return; if(old) old.remove(); if(!P) return;
+  const d=document.createElement("div"); d.id="bobble"; d.className="bobble"; d.dataset.k=id; d.setAttribute("aria-hidden","true");
+  d.innerHTML=`<svg class="bb-body" viewBox="0 0 88 50">${bbBody(...P.body)}</svg><span class="bb-tag">${P.who}</span><svg class="bb-spring" viewBox="0 0 10 20"><path d="M5 0 L1 3 L9 6 L1 9 L9 12 L1 15 L9 18 L5 20" stroke="#9A9A9A" fill="none" stroke-width="1.8"/></svg><svg class="bb-head" viewBox="0 0 100 100">${bbHead(P.head)}</svg><div class="bb-say"></div>`;
+  document.body.appendChild(d); bobSi=Math.floor(Math.random()*P.say.length);
+  d.querySelector(".bb-head").addEventListener("click",()=>{ bobBoing(); const s=d.querySelector(".bb-say"); s.textContent=P.say[bobSi++%P.say.length]; s.classList.add("on"); clearTimeout(bobSay); bobSay=setTimeout(()=>s.classList.remove("on"),2800); try{ sfx("tick"); }catch(e){} }); }
+function bobBoing(){ const b=document.getElementById("bobble"); if(!b) return; b.classList.remove("boing"); void b.offsetWidth; b.classList.add("boing"); }
+function themeHit(ok){ const sk=document.documentElement.dataset.skin; try{ nthHit(sk,ok); }catch(e){} if(ok) bobBoing();
   if(sk==="volts"){ voltV=ok?Math.min(450,voltV+15):Math.max(15,voltV-45); voltShow(); }
   else if(sk==="petdog" && ok){ const b=document.querySelector("#hudFx .pb"); if(b){ b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring"); } }
   else if(sk==="romeo" && ok){ romeoWag(); if(combo>0 && combo%10===0) romeoBubble(pickR(["*happy snort* "+combo+" in a row!","Woof! "+combo+" in a row! Romeo is impressed 🧡","Boop! "+combo+" in a row 🐾"],Math.random)); } 
   else if(sk==="bullring" && ok && combo>0 && combo%5===0) confetti(170,["#1E5FAF","#FFFFFF","#8DB8FF","#0A3D8F"]); }
-function applySkin(id){ setTimeout(()=>{ themeOvMake(id); hudFxSet(id); romeoPeekSync(id); try{ nthSkin(id); }catch(e){} },0); setTimeout(()=>skinFxMake(id),0); if(id==="petmonkey") setTimeout(harlowMake,0); if(id==="fount") setTimeout(fountStart,0); else fountStop(); if(id==="petpigeon") setTimeout(pongMake,0); if(id==="arcade8" && !document.getElementById("pixelCss")){ const l=document.createElement("link"); l.id="pixelCss"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"; document.head.appendChild(l); } const r=document.documentElement; r.removeAttribute("data-skin"); r.removeAttribute("data-theme"); if(id==="light"||id==="dark") r.setAttribute("data-theme",id); else if(id && id!=="auto") r.setAttribute("data-skin",id); }
+function applySkin(id){ setTimeout(()=>{ themeOvMake(id); hudFxSet(id); romeoPeekSync(id); try{ nthSkin(id); }catch(e){} try{ bobSync(id); }catch(e){} },0); setTimeout(()=>skinFxMake(id),0); if(id==="petmonkey") setTimeout(harlowMake,0); if(id==="fount") setTimeout(fountStart,0); else fountStop(); if(id==="petpigeon") setTimeout(pongMake,0); if(id==="arcade8" && !document.getElementById("pixelCss")){ const l=document.createElement("link"); l.id="pixelCss"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"; document.head.appendChild(l); } const r=document.documentElement; r.removeAttribute("data-skin"); r.removeAttribute("data-theme"); if(id==="light"||id==="dark") r.setAttribute("data-theme",id); else if(id && id!=="auto") r.setAttribute("data-skin",id); }
 if(store.theme==="sunset"){ store.theme="tamworth"; save(); }
 if(store.theme==="graph"){ store.theme="slime"; save(); }
 if(store.theme==="postit"||store.theme==="highlighter"){ store.theme=store.theme==="postit"?"lanyard":"senior"; save(); } // replaced by the lanyard themes // Sunset became Tamworth Castle
