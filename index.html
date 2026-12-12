@@ -2799,7 +2799,7 @@ const SKINS=[
   {id:"squeaksbday", name:"Squeaks' Birthday", lvl:999, hidden:true, tease:()=>!!bdayFirst(), unlock:()=>!!(G.thx||{}).squeaksbday||DEMO, lockMsg:()=>`🔒 Arrives on your revision anniversary: ${bdayNextTxt()}`, sw:["#FFF6FB","#8E44AD"], desc:"One year of revising together. Party time! 🎂"},
   {id:"inkblot", name:"Inkblot", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).inkblot||DEMO, sw:["#FBF9F4","#151515"], desc:"Secret: what do you see? Tap the title and find out 🖤"},
   {id:"retro", name:"Retro Mr W", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).retro||DEMO, sw:["#008080","#C0C0C0"], desc:"Secret: welcome to the information superhighway 📼"},
-  {id:"missjones", name:"Miss Jones", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).missjones||DEMO, sw:["#FFF8E7","#E04848"], desc:"Secret: unlocked by making a typo. Everyone makes them! ✏️"},
+  {id:"missjones", name:"Miss Jones", lvl:999, hidden:true, tease:()=>true, lockMsg:()=>"🔒 Secret: make a tpyo... I mean typo 😉 Misspell any word when you type.", unlock:()=>!!(G.thx||{}).missjones||DEMO, sw:["#FFF8E7","#E04848"], desc:"Secret: unlocked by making a typo. Everyone makes them! ✏️"},
   {id:"lovelab", name:"Love Lab", lvl:999, hidden:true, unlock:()=>valNow()||DEMO, sw:["#FFF0F4","#C2185B"], desc:"Valentine's week: hearts pair up by the matching hypothesis 💘"},
   {id:"pancake", name:"Flip It!", lvl:999, hidden:true, unlock:()=>pancakeNow()||DEMO, sw:["#FFF7E0","#C77D0A"], desc:"Pancake Day: every right answer flips a pancake 🥞"},
   {id:"piday", name:"Pi Day", lvl:999, hidden:true, unlock:()=>piNow()||DEMO, sw:["#0E1A33","#FFC857"], desc:"14 March: each right answer adds a digit of π 🥧"},
@@ -4808,6 +4808,28 @@ $("#hudLvl").addEventListener("click", tapCounter(10, 4000, ()=>{ G.sec.ring=1; 
 const KONAMI=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];
 const WORDS={wakefield:3, milgram:4, stan:5, blues:7, kro:7, error:11, tamworth:12};
 let keyBuf=[];
+/* Miss Jones unlock: classic misspellings, typed on the page or in any text box */
+const MJ_MISS=["teh","pyschology","psycology","phsychology","psychlogy","pschology","psychologey","physcology","recieve","definately","seperate","becuase","beacuse","thier","untill","occured","enviroment","arguement","beleive","freind","alot","mispell","tpyo","miss jnoes"];
+const MJ_MISS_RE=new RegExp("(^|[^a-z])("+MJ_MISS.map(w=>w.replace(/ /g,"\\s+")).join("|")+")(?=[^a-z]|$)","i");
+/* Any misspelling counts: a finished word that isn't in the site's vocabulary but is one slip away from a word that is */
+let mjVoc=null; const mjChecked=new Set();
+function mjVocab(){ if(mjVoc) return mjVoc; mjVoc=new Set(); const add=t=>String(t||"").toLowerCase().replace(/[^a-z' -]+/g," ").split(/[\s-]+/).forEach(w=>{ w=w.replace(/^'+|'+$/g,"").replace(/'s$/,""); if(w.length>=3) mjVoc.add(w); });
+  try{ (typeof DATA!=="undefined"?DATA:[]).forEach(d=>Object.values(d).forEach(v=>typeof v==="string"&&add(v))); }catch(e){}
+  try{ add(document.body.innerText); }catch(e){}
+  add("about above after again against already although always another answer around because before being believe between both could different does doing during each early enough every example first friend going great having important instead little might never other people perhaps probably really received receive separate should since something still their there these thing think though thought through together tomorrow until very weather which while whole would write writing written wrong years yesterday");
+  return mjVoc; }
+function mjKnown(w){ const V=mjVocab(); if(V.has(w)) return true;
+  for(const [a,b] of [["ies","y"],["ied","y"],["ing",""],["ing","e"],["ed",""],["ed","e"],["es",""],["s",""],["ly",""],["er",""],["ers",""],["est",""],["ness",""],["ment",""]]) if(w.endsWith(a) && w.length-a.length>=3 && V.has(w.slice(0,-a.length)+b)) return true;
+  return false; }
+function mjTypo(w){ if(w.length<5 || mjKnown(w)) return false; const V=mjVocab(), L="abcdefghijklmnopqrstuvwxyz", near=c=>c.length>=4 && V.has(c);
+  for(let i=0;i<=w.length;i++){ if(i<w.length && near(w.slice(0,i)+w.slice(i+1))) return true; if(i<w.length-1 && near(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2))) return true;
+    for(const c of L){ if(i<w.length && c!==w[i] && near(w.slice(0,i)+c+w.slice(i+1))) return true; if(near(w.slice(0,i)+c+w.slice(i))) return true; } }
+  return false; }
+function mjScan(txt){ if(MJ_MISS_RE.test(txt)) return true; const words=(String(txt).match(/[A-Za-z']+(?=[^A-Za-z']|$)/g)||[]).slice(-400);
+  const done=/[^A-Za-z']$/.test(txt)?words:words.slice(0,-1);
+  for(let w of done){ if(/^[A-Z]{2,}$/.test(w)) continue; w=w.toLowerCase().replace(/^'+|'+$/g,"").replace(/'s$/,""); if(mjChecked.has(w)) continue; mjChecked.add(w); if(mjTypo(w)) return true; }
+  return false; }
+document.addEventListener("input",e=>{ const tg=e.target; if(!tg || !tg.matches || !tg.matches("input[type=text],input[type=search],input:not([type]),textarea") || tg.matches("[id*=code i],[name*=code i],[placeholder*=code i],[id*=name i]")) return; if((G.thx||{}).missjones) return; if(sqSafe(()=>mjScan(tg.value||""))===true) sqSafe(()=>nthSecret("missjones")); });
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const tg=e.target; if(tg && (tg.matches("input,textarea,select") || tg.isContentEditable)) return;
@@ -4817,6 +4839,7 @@ document.addEventListener("keydown",e=>{
   if(tail(KONAMI.length).join(",")===KONAMI.join(",")){ keyBuf=[]; showScroll(6); return; }
   if(tail(5).join("")==="freud"){ keyBuf=[]; nthSecret("inkblot"); return; }
   if(tail(5).join("")==="retro"){ keyBuf=[]; nthSecret("retro"); return; }
+  { const t=keyBuf.join(""); if(MJ_MISS.some(w=>t.endsWith(w))){ keyBuf=[]; nthSecret("missjones"); return; } }
   if(tail(5).join("")==="romeo" && G.scrolls[3]){ keyBuf=[]; romeoFound(); return; }
   for(const [w,id] of Object.entries(WORDS)){ if(tail(w.length).join("")===w){ keyBuf=[]; showScroll(id); return; } }
 });
