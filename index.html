@@ -4716,8 +4716,8 @@ function arcPick(i){
     if(recheckDue()) return;
     arcNewQ(); renderArcade();
   };
-  // wrong answer: show the revision card, and ask it again a few questions later
-  if(!ok){ recheckAdd(q); revShow(q, advance); return; }
+  // wrong answer: show the revision card, and (in practice games only) ask it again a few questions later. Scored challenges like the Daily 10 never repeat a question.
+  if(!ok){ if(!["daily","weekly","boss","blitz","surv"].includes(m.kind)) recheckAdd(q); revShow(q, advance); return; }
   if(m.kind==="round" || (m.kind==="daily" && q.explain && (q.tname.startsWith("Exam")||q.tname.startsWith("Stats")))){
     const fb=$("#fb"); arc.fb=advance;
     fb.innerHTML=`<div class="explain ${ok?"ok":"no"}"><b>${ok?"✓ Correct":"✗ Not quite"}</b> ${esc(q.explain||"")}</div>${q.id?flagBtn(q.id):""}<div class="card-actions"><button class="btn" id="nextQ">${(m.kind==="round"&&arc.i+1>=m.n)||(m.kind==="daily"&&arc.i+1>=10)?"See results":"Next question"}<kbd>Enter</kbd></button></div>`;
