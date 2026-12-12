@@ -206,14 +206,14 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 }
 
 /* ================= GAME LAYER ================= */
-.hud{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;margin:0 0 18px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px}
+.hud{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 10px;padding:10px 12px;margin:0 0 18px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px}
 .hud .lvl{position:relative;width:50px;height:50px;border:0;background:none;padding:0;flex:none}
 .hud .lvl svg{width:50px;height:50px;transform:rotate(-90deg)}
 .hud .lvl b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:19px;line-height:1}
 .hud .lvl small{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;letter-spacing:.06em;background:var(--ink);color:var(--paper);border-radius:5px;padding:0 4px}
 .ring-bg{fill:none;stroke:var(--soft);stroke-width:5}
 .ring-fg{fill:none;stroke:url(#xpGrad);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,.7,.2,1)}
-.xpbox{flex:1 1 180px;min-width:150px}
+.xpbox{flex:1 1 170px;min-width:150px}
 .xprow{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .xprow b{font-family:var(--display);font-size:16px}
 .xprow span{color:var(--muted);white-space:nowrap}
@@ -224,6 +224,9 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .hud-stat .ico{font-size:22px}
 .hud-stat.cold .ico{filter:grayscale(1);opacity:.5}
 .goalring{width:30px;height:30px;transform:rotate(-90deg);flex:none}
+.wkdots{display:grid;grid-template-columns:repeat(7,7px);gap:3px;flex:none}.wkdots i{width:7px;height:16px;border-radius:3px;background:var(--line);display:block}.wkdots i.on{background:var(--good,#2E7D5B)}.wkdots i.td{box-shadow:0 0 0 1.5px var(--ink) inset}.wkdots i.td.on{box-shadow:0 0 0 1.5px var(--good,#2E7D5B)}.wkdots i.fut{opacity:.45}
+.wkst.done #hudWeekN{color:var(--good,#2E7D5B)}.hud .wkst{gap:7px}.hud .wkst .wkdots{grid-template-columns:repeat(7,5px);gap:2px}.hud .wkst .wkdots i{width:5px}
+@media (max-width:420px){.wkdots{grid-template-columns:repeat(7,4px);gap:2px}.wkdots i{width:4px;height:14px}}
 .goalring .ring-fg{stroke:var(--good)}
 .goalring .ring-bg{stroke:var(--line)}
 .combo{pointer-events:none;display:none;align-items:center;gap:6px;font-family:var(--display);font-weight:800;font-size:18px;color:#fff;background:linear-gradient(135deg,#F39A3C,#E0533D);border-radius:12px;padding:8px 12px;white-space:nowrap}
@@ -2559,6 +2562,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <button class="lvl" id="hudLvl" aria-label="Your level. Open Progress"><svg viewBox="0 0 50 50"><circle class="ring-bg" cx="25" cy="25" r="20"/><circle class="ring-fg" id="hudLvlRing" cx="25" cy="25" r="20" stroke-dasharray="125.7" stroke-dashoffset="125.7"/></svg><b id="hudLvlNum">1</b><small>LVL</small></button>
     <div class="xpbox"><div class="xprow"><b id="rankName">Lab Rat</b><span id="xpText"></span></div><div class="xpbar"><i id="xpFill"></i></div></div>
     <div class="hud-stat" id="hudStreak"><span class="ico">🔥</span><span><span id="hudStreakN">0</span><span class="lab">streak</span></span></div>
+    <button class="hud-stat wkst" id="hudWeek" aria-label="Revision days this week"><span class="wkdots" id="hudWeekDots" aria-hidden="true"></span><span><span id="hudWeekN">0/4</span><span class="lab">days/week</span></span></button>
     <button class="hud-stat" id="hudGoal" aria-label="Today's goal. Open Progress"><svg class="goalring" viewBox="0 0 30 30"><circle class="ring-bg" cx="15" cy="15" r="12" style="stroke-width:4"/><circle class="ring-fg" id="hudGoalRing" cx="15" cy="15" r="12" style="stroke-width:4" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg><span><span id="hudGoalN">0/30</span><span class="lab">today</span></span></button>
     <button class="hud-stat knownst" id="hudKnown" aria-label="Cards known. Open Progress"><span class="ico">✅</span><span><span id="hudKnownN">0</span><span class="lab">known</span></span></button>
     <button class="hud-stat examc" id="hudExam" aria-label="Exam countdown" hidden><span class="ico">⏳</span><span><span id="hudExamN">0</span><span class="lab" id="hudExamL">days</span></span></button>
@@ -3707,6 +3711,7 @@ function answer({ok, el, mode, gold, boost, self}){
   const already=G.hist[t]||0; if(already>=XP_FULL_DAY) mult*=0.5;   // spacing beats cramming: full XP for the first 60 answers a day
   const xp=Math.max(1,Math.round(base*mult));
   G.hist[t]=already+1;
+  if(G.hist[t]===WK_MIN) setTimeout(wkBank,700);
   if(ok && already<XP_FULL_DAY) G.coins=(G.coins||0)+1;   // 💰 one coin per right answer (first 60 a day)
   if(G.hist[t]===XP_FULL_DAY) setTimeout(()=>toast("🌙","That's today's full XP","You've answered 60 today, so XP is halved for the rest of the day. Little and often beats cramming: come back tomorrow for full XP!"),900);
   secretOnAnswer(t);
@@ -3719,6 +3724,23 @@ function answer({ok, el, mode, gold, boost, self}){
   return xp;
 }
 const XP_FULL_DAY=60;
+/* Days count more than questions: a revision day = 10+ answers. Aim for 4 days a week (Mon to Sun). */
+const WK_MIN=10, WK_TARGET=4;
+function wkPlus(d,n){ const x=new Date(d+"T12:00"); x.setDate(x.getDate()+n); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); }
+function wkStart(d){ d=d||today(); return wkPlus(d,-((new Date(d+"T12:00").getDay()+6)%7)); }
+function wkDays(d){ const s=wkStart(d); return [0,1,2,3,4,5,6].map(i=>wkPlus(s,i)); }
+function wkCount(d){ return wkDays(d).filter(x=>((G.hist||{})[x]||0)>=WK_MIN).length; }
+function spwCount(){ const w={}; Object.keys(G.hist||{}).forEach(d=>{ if(G.hist[d]>=WK_MIN){ const k=wkStart(d); w[k]=(w[k]||0)+1; } }); return Object.values(w).filter(n=>n>=WK_TARGET).length; }
+function wkBank(){ const n=wkCount(), ws=wkStart(); G.spwk=G.spwk||{};
+  addXP(30,false); sfx("chime");
+  if(n>=WK_TARGET && !G.spwk[ws]){ G.spwk[ws]=1; addXP(150,false); confetti(180);
+    setTimeout(()=>toast("🧠",`Spaced week! ${n} revision days this week. +150 XP`,"That's the spacing effect: little and often beats cramming. Squeaks is proud of you."),300); }
+  else toast("📆",`Revision day banked! +30 XP`, n<WK_TARGET?`That's ${n} of ${WK_TARGET} days this week. ${WK_TARGET-n===1?"One more day":`${WK_TARGET-n} more days`} for a spaced week bonus.`:`That's ${n} days this week. Little and often!`);
+  save(); try{ checkBadges(); }catch(e){} renderHud(); }
+function wkHud(){ const el=document.getElementById("hudWeekDots"); if(!el) return; const t=today(), n=wkCount();
+  el.innerHTML=wkDays().map(d=>`<i class="${((G.hist||{})[d]||0)>=WK_MIN?"on":""}${d===t?" td":""}${d>t?" fut":""}"></i>`).join("");
+  document.getElementById("hudWeekN").textContent=`${Math.min(n,7)}/${WK_TARGET}`; const b=document.getElementById("hudWeek"); b.classList.toggle("done",n>=WK_TARGET);
+  const left=Math.max(0,WK_MIN-((G.hist||{})[t]||0)); b.title=`Revision days this week: ${n}. A day counts when you answer ${WK_MIN} questions${left?` (${left} more today)`:""}. Aim for ${WK_TARGET} days a week.`; }
 function resetCombo(){ combo=0; bumpCombo(false); }
 function bumpCombo(ok){
   const c=$("#combo"); if(!c) return;
@@ -3739,6 +3761,9 @@ function onKnown(id, prevPct){
 /* ---- badges ---- */
 const BADGES = [
   ["first","🌱","First steps","Answer your first question",()=>G.st.cards>=1],
+  ["spw1","📆","Spaced out","Revise on 4 days in one week (10+ questions a day)",()=>spwCount()>=1],
+  ["spw4","🗓️","Distributed practice","Have 4 spaced weeks (4+ revision days each)",()=>spwCount()>=4],
+  ["spw10","🧠","Little and often","Have 10 spaced weeks (4+ revision days each)",()=>spwCount()>=10],
   ["resolution","🎆","Resolution kept","Keep a New Year revision resolution through January",()=>!!(G.res&&G.res.done)],
   ["psychmas","🎄","Psychmas legend","Complete all 12 Days of Psychmas",()=>!!(G.pmas&&Object.keys(G.pmas.done||{}).length>=12)],
   ["escape1","🔐","Escape artist","Escape any escape room",()=>Object.keys(G.esc||{}).length>=1],
@@ -3858,6 +3883,7 @@ function renderHud(){
   $("#hudGoalRing").setAttribute("stroke-dashoffset", (2*Math.PI*12*(1-Math.min(1,done/gN))).toFixed(1));
   const nx=nextExam(), he=$("#hudExam");
   if(he){ he.hidden=!nx || store.year==="12"; if(nx && store.year!=="12"){ const dd=daysUntil(nx[1]); $("#hudExamN").textContent=dd; $("#hudExamL").textContent=dd===0?nx[0]+" today!":`day${dd===1?"":"s"} to ${nx[0]}`; he.title=dd===0?`${nx[0]} is today. Good luck!`:`${dd} day${dd===1?"":"s"} until ${nx[0]} (${new Date(nx[1]+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"})})`; } }
+  try{ wkHud(); }catch(e){}
   renderPlan(); renderEvents();
   $("#soundBtn").textContent=G.sound?"🔊":"🔇";
   $("#soundBtn").setAttribute("aria-label", G.sound?"Mute sounds":"Turn sounds on");
@@ -3865,7 +3891,7 @@ function renderHud(){
 $("#soundBtn").onclick=()=>{ G.sound=!G.sound; save(); renderHud(); if(G.sound) sfx("ok"); };
 $("#hudLvl").onclick=()=>goTab("progress");
 $("#petStrip").onclick=()=>goTab("squeaks");
-$("#hudGoal").onclick=()=>goTab("planner"); $("#hudKnown").onclick=()=>goTab("progress");
+$("#hudGoal").onclick=()=>goTab("planner"); $("#hudWeek").onclick=()=>{ const n=wkCount(), left=Math.max(0,WK_MIN-(G.hist[today()]||0)); toast("📆",`${n} of ${WK_TARGET} revision days this week`,`A day counts when you answer ${WK_MIN} questions${left?` (${left} more today)`:" (today counts ✓)"}. ${WK_TARGET} days a week beats one big cram: that's the spacing effect. Bonus XP for every day, and a big bonus at ${WK_TARGET}.`); }; $("#hudKnown").onclick=()=>goTab("progress");
 $("#hudExam").onclick=()=>{ goTab("planner"); setTimeout(()=>{ const b=$("#examBox"); if(b) b.scrollIntoView({behavior:reduced()?"auto":"smooth"}); },50); };
 $("#hudDue").onclick=()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); document.querySelector("#p-cards").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
 
@@ -9049,7 +9075,7 @@ function lbLoadSdk(){
 function lbPush(now){
   if(!lb.user || DEMO) return;
   clearTimeout(lb.pushT);
-  const go=()=>{ lb.lastPush=Date.now(); lb.db.collection("players").doc(lb.user.uid).set({name:lbName(lb.user), xp:Math.floor(G.xp), level:lvlFor(G.xp), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}); };
+  const go=()=>{ lb.lastPush=Date.now(); lb.db.collection("players").doc(lb.user.uid).set({name:lbName(lb.user), xp:Math.floor(G.xp), level:lvlFor(G.xp), days:wkCount(), wk:wkStart(), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}); };
   if(now || Date.now()-lb.lastPush>60000) go(); else lb.pushT=setTimeout(go, 60000-(Date.now()-lb.lastPush));
 }
 function lbListen(){
@@ -9065,11 +9091,11 @@ function lbHTML(){
   if(!lb.ready) return h+`<p class="muted">${lb.err?esc(lb.err):"Loading the leaderboard…"}</p>`;
   if(!lb.user) return h+`<p>Sign in with your school Microsoft account to join the leaderboard and see how you compare with the class.</p>
     ${lb.err?`<p class="savemsg no">${esc(lb.err)}</p>`:""}<button class="btn" id="lbIn">Sign in with Microsoft</button>
-    <p class="muted" style="font-size:13px;margin-top:10px">Only your first name, the first letter of your surname, your XP and your level are shown. Your progress still saves on this device as normal.</p>`;
-  const me=lb.user.uid, rows=lb.rows||[], myRank=rows.findIndex(r=>r.id===me)+1;
+    <p class="muted" style="font-size:13px;margin-top:10px">Only your first name, the first letter of your surname, your revision days this week, your XP and your level are shown. Your progress still saves on this device as normal.</p>`;
+  const me=lb.user.uid, wsN=wkStart(), lbD=r=>r.wk===wsN?(r.days||0):0, rows=(lb.rows||[]).slice().sort((a,b)=>lbD(b)-lbD(a)||(b.xp||0)-(a.xp||0)), myRank=rows.findIndex(r=>r.id===me)+1;
   return h+`${myRank?`<p class="lbme">You're <b>${myRank}${["th","st","nd","rd"][(myRank%100>10&&myRank%100<14)?0:(myRank%10<4?myRank%10:0)]}</b> out of ${rows.length}.</p>`:`<p class="muted">Loading the rankings…</p>`}
-    <ol class="lb">${rows.map((r,i)=>`<li class="${r.id===me?"me":""}"><span class="lbr">${i<3?["🥇","🥈","🥉"][i]:i+1}</span><b>${esc(r.name||"Student")}</b><span class="lbl">Lvl ${r.level||1}</span><span class="lbx">${Number(r.xp||0).toLocaleString()} XP</span></li>`).join("")}</ol>
-    <p class="muted" style="font-size:13px">Signed in as ${esc(lbName(lb.user))}. Your XP updates automatically. <button class="linkbtn" id="lbOut">Sign out</button></p>`;
+    <ol class="lb">${rows.map((r,i)=>`<li class="${r.id===me?"me":""}"><span class="lbr">${i<3?["🥇","🥈","🥉"][i]:i+1}</span><b>${esc(r.name||"Student")}</b><span class="lbl">📆 ${lbD(r)} day${lbD(r)===1?"":"s"}</span><span class="lbx">Lvl ${r.level||1} · ${Number(r.xp||0).toLocaleString()} XP</span></li>`).join("")}</ol>
+    <p class="muted" style="font-size:13px">Ranked by revision days this week (10+ questions a day), then XP. Signed in as ${esc(lbName(lb.user))}. Your progress updates automatically. <button class="linkbtn" id="lbOut">Sign out</button></p>`;
 }
 function lbWire(){
   if(!LB_CONFIG || !LB_SCHOOL_DOMAIN || DEMO) return;
