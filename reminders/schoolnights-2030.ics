@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fount//Daily reminder//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:fount-daily-schoolnights-2030@mrstwakefield.github.io
+DTSTAMP:20261214T000000Z
+DTSTART:20261129T203000
+DURATION:PT10M
+RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH
+SUMMARY:🧠 Daily 10: psychology revision
+DESCRIPTION:5 minutes\, 10 questions. That banks a revision day for this w
+ eek. Open your Daily 10: https://mrstwakefield.github.io/Mr-Wakefields-Fo
+ unt-of-Wisdom-Knowledge/#daily
+URL:https://mrstwakefield.github.io/Mr-Wakefields-Fount-of-Wisdom-Knowledg
+ e/#daily
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Time for your Daily 10 🧠
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -758,6 +758,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .mrow .mdot{width:10px;height:10px;border-radius:3px;background:var(--c)}.mrow .stars{font-size:18px;letter-spacing:2px}
 .mrow small{grid-column:2 / 4;color:var(--muted);font-size:13px}
 .chal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rem-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}.rem-row select{font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-left:6px}.rem-btns{display:flex;flex-wrap:wrap;gap:8px}.rem-btns .btn{text-decoration:none}
 .levelup.wherebox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px 20px}.wherebox .tour-ico{font-size:30px}.wherebox h3{margin:4px 0 6px}.wherebox p{margin:0;font-size:15px}
 .wherebox .where-l{text-align:left;margin:10px 0 16px;padding:0;list-style:none;display:grid;gap:7px;font-size:14px;line-height:1.35}.wherebox .where-l li{background:var(--soft);border-radius:10px;padding:7px 10px}
 .parch.blues .rod{background:linear-gradient(#3B5BDB,#0A1F8F 60%,#3B5BDB)}
@@ -8920,6 +8921,7 @@ ${sqSafe(()=>gradNow()?`<section data-sec="squeaks" class="ts-grad">${gradHTML()
 ${sqSafe(()=>pcHolNow()||Object.keys(G.pcs||{}).length?`<section data-sec="squeaks" class="ts-pc">${pcHTML()}</section>`:"")}
 <section data-sec="squeaks" class="ts-den">${denHTML()}</section>
 ${sqSafe(()=>`<section data-sec="squeaks" class="ts-diary">${diaryHTML()}</section>`)}
+<section data-sec="planner" class="ts-rem">${sqSafe(remHTML)}</section>
 <section data-sec="planner" class="ts-tt">${ttHTML()}</section>
 <section data-sec="planner" class="ts-cal">${streakCalHTML()}</section>
 ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box"><b>📜 End-of-term report</b><span>Your ${esc(repTerm().name.toLowerCase())}: grades, best topic and comments from ${esc(petName())}.</span><button class="btn" data-report type="button">Open my report</button>${sqSafe(()=>wrOK(repTerm()))?`<button class="btn wr-btn" data-wrapped type="button">🎁 Fount Wrapped</button>`:""}</div></section>`:""}
@@ -9142,6 +9144,29 @@ if(DEMO_ASK){
   setTimeout(()=>$("#dpIn").focus(),50);
 }
 checkStreak(); checkBadges(); save();
+/* Daily reminder: a repeating event in the student's own calendar that opens today's Daily 10 */
+const REM_TIMES=(()=>{ const o=[]; for(let h=15;h<=21;h++) for(const m of [0,30]) o.push(String(h).padStart(2,"0")+String(m).padStart(2,"0")); return o; })();
+function remLinks(t,d){ const ics=`reminders/${d}-${t}.ics`, hh=+t.slice(0,2), mm=+t.slice(2), now=new Date(), st=new Date(now.getFullYear(),now.getMonth(),now.getDate(),hh,mm);
+  if(st<=now) st.setDate(st.getDate()+1); if(d==="schoolnights") while([5,6].includes(st.getDay())) st.setDate(st.getDate()+1);
+  const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")+"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+"00", en=new Date(st.getTime()+10*60000);
+  const g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("🧠 Daily 10: psychology revision")+"&details="+encodeURIComponent("5 minutes, 10 questions. That banks a revision day for this week. Open your Daily 10: "+SITE_URL+"#daily")+"&dates="+f(st)+"/"+f(en)+"&recur="+encodeURIComponent(d==="daily"?"RRULE:FREQ=DAILY":"RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH");
+  return {ics, g}; }
+function remHTML(){ const r=G.remind||{t:"1900",d:"daily"}, L=remLinks(r.t,r.d), ua=navigator.userAgent||"", android=/Android/.test(ua);
+  const lab=t=>{ const h=+t.slice(0,2), m=t.slice(2); return `${h>12?h-12:h}:${m}${h>=12?"pm":"am"}`; };
+  const apple=`<a class="btn${android?" ghost":""}" id="remIcs" href="${L.ics}">📅 Apple / Outlook calendar</a>`, goog=`<a class="btn${android?"":" ghost"}" id="remG" href="${L.g}" target="_blank" rel="noopener">📅 Google Calendar</a>`;
+  return `<div class="box" id="remBox"><h3>⏰ Daily reminder <small>${G.remind&&G.remind.on?`Added: ${lab(G.remind.t)}, ${G.remind.d==="daily"?"every day":"school nights"} ✓`:"Your phone nudges you, not Mr W"}</small></h3>
+    <p>Pop a reminder in your calendar for the same time each day. It opens today's Daily 10: 5 minutes and you've banked a revision day.</p>
+    <div class="rem-row"><label>Time <select id="remT">${REM_TIMES.map(t=>`<option value="${t}"${t===r.t?" selected":""}>${lab(t)}</option>`).join("")}</select></label>
+      <div class="seg" role="group" aria-label="Which days">${[["daily","Every day"],["schoolnights","School nights (Sun–Thu)"]].map(([v,l])=>`<button aria-pressed="${r.d===v}" data-remd="${v}">${l}</button>`).join("")}</div></div>
+    <div class="rem-btns">${android?goog+apple:apple+goog}</div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">On iPhone, tap <b>Apple</b> then <b>Add All</b>. On Android, use <b>Google Calendar</b>. Using school Outlook on a computer? The Apple / Outlook file opens in Outlook.</p></div>`; }
+function remRefresh(){ const b=document.getElementById("remBox"); if(!b) return; const w=document.createElement("div"); w.innerHTML=remHTML(); b.replaceWith(w.firstElementChild); }
+document.addEventListener("change",e=>{ if(e.target && e.target.id==="remT"){ G.remind=Object.assign({t:"1900",d:"daily"},G.remind,{t:e.target.value,on:false}); save(); remRefresh(); } });
+document.addEventListener("click",e=>{ const d=e.target.closest && e.target.closest("[data-remd]"); if(d){ G.remind=Object.assign({t:"1900",d:"daily"},G.remind,{d:d.dataset.remd,on:false}); save(); remRefresh(); return; }
+  const a=e.target.closest && e.target.closest("#remIcs,#remG"); if(a){ G.remind=Object.assign({t:"1900",d:"daily"},G.remind,{on:true}); save(); try{ track("Reminder added",(a.id==="remG"?"google":"ics")+" "+G.remind.d+" "+G.remind.t); }catch(err){} setTimeout(()=>{ remRefresh(); toast("⏰","Reminder on its way","Check it's in your calendar. Future you says thanks."); },400); } });
+/* a link straight to today's Daily 10: …#daily (used by the calendar reminder) */
+function dailyLink(){ if(location.hash!=="#daily" || DEMO) return; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} setTimeout(()=>{ if(document.querySelector(".tour,.yearpick")) return; goTab("arcade"); setTimeout(()=>{ try{ startArc("daily"); }catch(e){} },150); },700); }
+dailyLink(); window.addEventListener("hashchange",dailyLink);
 /* a progress link from another device: …#restore=CODE */
 if(/^#restore=/.test(location.hash) && !DEMO){ const rc=decodeURIComponent(location.hash.slice(9)); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   setTimeout(()=>{ goTab("saves"); setTimeout(()=>loadSave(rc),150); },900); }
