@@ -1374,6 +1374,45 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes garlandSway{from{transform:translateX(-50%) rotate(-8deg)}to{transform:translateX(-50%) rotate(8deg)}}
 .den-fdeco{position:absolute;left:56%;bottom:34%;font-size:24px;z-index:1!important;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .den-garland>i,.den-garland>span,.den [data-paper]{pointer-events:auto;cursor:pointer}.den-sill,.den-fdeco,.den-mum,.den-win,.den-wall,.den-floor,.den-banner,.den-rainbow,.den-web{cursor:pointer}
+/* 🐀 Squeaks' Arcade */
+.sq-endico{font-size:56px;line-height:1;margin-bottom:6px}
+.sq-letter,.sq-order{position:relative;max-width:640px;margin:0 auto 12px;padding:16px 18px 12px;background:#FFFDF6;color:#3A2E22;border-radius:6px;border-top:6px solid var(--c);box-shadow:0 3px 10px rgba(0,0,0,.15);font-size:16px;line-height:1.45;background-image:repeating-linear-gradient(transparent 0 27px,rgba(58,46,34,.08) 27px 28px)}
+.sq-letter p{margin:6px 0}.sq-letter small,.sq-order small{display:block;font-weight:700;color:#7A6A58;margin-bottom:4px;padding-right:48px}
+.sq-stamp{position:absolute;right:12px;top:10px;width:40px;height:46px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#fff;border:2px dashed #C9A227;border-radius:3px;rotate:6deg}
+.sq-sign{font-style:italic;text-align:right}
+.sq-order b{display:block;font-size:17px;margin:2px 0 6px;padding-right:48px}.sq-order p{margin:0}
+.sq-reply{max-width:640px;margin:10px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;line-height:1.45}.sq-reply p{margin:6px 0}.sq-reply .btn{margin-top:6px}
+.sq-ings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;max-width:760px;margin:0 auto 10px}
+.sq-ing{text-align:left;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:600 14px/1.35 inherit;cursor:pointer}
+.sq-ing.on{border-color:#8D6E63;box-shadow:0 0 0 2px #FFB74D inset}.sq-ing.good{border-color:#43A047;background:color-mix(in srgb,#43A047 12%,var(--card))}.sq-ing.bad{border-color:#E53935;background:color-mix(in srgb,#E53935 10%,var(--card))}.sq-ing.dim{opacity:.55}
+.sq-prof{display:flex;align-items:flex-end;gap:10px;max-width:680px;margin:0 auto 12px}
+.sq-profpet{position:relative;flex:none;width:86px}.sq-profpet svg{width:100%;height:auto;display:block}.sq-profpet span{position:absolute;left:44%;top:6%;font-size:26px;rotate:-12deg}
+.sq-bubble{position:relative;flex:1;padding:12px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:2px solid var(--c);font-size:16px;line-height:1.45;font-weight:600}.sq-bubble small{display:block;font-size:12.5px;opacity:.75;margin-bottom:2px}
+.cc-q .q{font-size:clamp(16px,2vw,19px);margin:4px 0 0}
+.cc-field{position:relative;height:360px;max-width:680px;margin:10px auto 0;border-radius:14px;overflow:hidden;background:linear-gradient(#DDEFF8,#F6E9D7 70%,#E8CFAE);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;touch-action:manipulation}
+.cc-lanes{position:absolute;inset:0;display:flex}.cc-lanes i{flex:1;border-right:2px dashed rgba(109,76,65,.15)}.cc-lanes i:last-child{border:0}
+.cc-row{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:6px;will-change:transform}
+.cc-cheese{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border:2px solid #E6A700;border-radius:12px 12px 12px 30px;background:#FFE082;color:#4E342E;font:700 13px/1.25 inherit;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,.18)}
+.cc-cheese span{font-size:22px;line-height:1}.cc-cheese b{overflow-wrap:anywhere}
+.cc-cheese.trap{background:#E0E0E0;border-color:#9E9E9E;color:#555}.cc-cheese.trap.caught{background:#FFCDD2;border-color:#E53935}.cc-cheese.good{background:#C8E6C9;border-color:#43A047}.cc-cheese.good.caught{box-shadow:0 0 0 4px #43A047}
+.cc-pet{position:absolute;bottom:4px;left:50%;width:80px;translate:-50% 0;transition:left .18s ease-out;pointer-events:none}.cc-pet svg{width:100%;height:auto;display:block}
+.hs-vault{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:0 auto 12px}
+.hs-door{display:flex;gap:8px;padding:16px 18px;border-radius:50%/28%;background:radial-gradient(circle at 30% 30%,#B0BEC5,#607D8B);box-shadow:inset 0 0 0 6px #455A64,0 4px 10px rgba(0,0,0,.25)}
+.hs-door b{width:44px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#263238;color:#FFD54F;font:800 26px/1 ui-monospace,monospace}.hs-door b.got{color:#69F0AE}
+.hs-guard{display:flex;flex-direction:column;align-items:center;font-size:30px;line-height:1.1}.hs-guard small{font-size:12.5px;opacity:.8;margin-top:4px}
+.hs-msg{text-align:center;font-weight:700;font-size:16px}
+.hs-pad{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center;margin:8px auto}.hs-pad .btn{font-size:22px;padding:10px 0}.hs-pad .btn:last-child{grid-column:2}
+.hs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:0 auto 12px}
+.hs-spot{position:relative;aspect-ratio:1.3;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:clamp(30px,8vw,44px);cursor:default}
+.hs-grid.can .hs-spot:not(:disabled){cursor:pointer;border-color:#FFB74D;animation:hsWig 1.6s ease-in-out infinite}.hs-spot.looked{opacity:.6}
+.hs-spot i{position:absolute;right:6px;top:4px;font-size:20px;font-style:normal}
+@keyframes hsWig{0%,100%{rotate:0deg}50%{rotate:2deg}}
+.sl-room{position:relative;height:200px;max-width:640px;margin:0 auto 12px;border-radius:14px;overflow:hidden;background:linear-gradient(color-mix(in srgb,#FFF3D6 calc((1 - var(--d))*100%),#0D1433),color-mix(in srgb,#F6E0C0 calc((1 - var(--d))*100%),#1A2350));transition:background .8s}
+.sl-items{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:space-around;font-size:28px}.sl-items span{transition:opacity .6s,filter .6s}.sl-items span.off{opacity:.25;filter:grayscale(1)}
+.sl-pet{position:absolute;left:50%;bottom:10px;width:110px;translate:-50% 0}.sl-pet svg{width:100%;height:auto;display:block}.sl-z{position:absolute;right:-20px;top:-10px;font-size:26px;animation:slZ 2s ease-in-out infinite}
+@keyframes slZ{0%{opacity:0;translate:0 6px}50%{opacity:1}100%{opacity:0;translate:8px -14px}}
+@media (max-width:560px){.cc-field{height:330px}.cc-cheese{font-size:12px}.hs-door b{width:36px;height:46px;font-size:22px}.sl-items{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.hs-grid.can .hs-spot,.sl-z{animation:none}.cc-pet{transition:none}}
 .mz-board{position:relative;width:100%;max-width:640px;aspect-ratio:var(--cols)/var(--rows);margin:0 auto 12px;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(185,133,82,.16) 0 22px,rgba(168,117,69,.2) 22px 24px),#F6E9D7;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .mz-board>svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 .mz-wall,.mz-edge{fill:none;stroke:#6D4C41;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}.mz-wall{stroke-width:4}.mz-edge{stroke-width:6}
@@ -4558,7 +4597,15 @@ const MODES = {
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
-  maze:{icon:"🧀", name:"Squeaks’ Maze", c:"#8D6E63", kind:"mini", src:"maze", desc:"Get your pet through a new maze to the cheese. Every right answer opens the next junction; a wrong one is a dead end. About 3 minutes."},
+  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Eight games starring your pet: the maze, Cheese Catch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
+  catch:{icon:"🧀", name:"Cheese Catch", c:"#E6A700", kind:"mini", src:"sq", hidden:true, desc:"Three answers fall as cheese. Catch the right one and dodge the mousetraps! 3 lives."},
+  heist:{icon:"🔐", name:"Cheese Heist", c:"#455A64", kind:"mini", src:"sq", hidden:true, desc:"Each right answer reveals a digit of the vault code. Remember them all, then crack the vault. Three wrong and the guard catches you."},
+  hide:{icon:"🙈", name:"Hide and Squeak", c:"#7E57C2", kind:"mini", src:"sq", hidden:true, desc:"Your pet is hiding in the den. Right answers let you look somewhere, with a warmer or colder clue. No timer."},
+  postbag:{icon:"📮", name:"Squeaks’ Postbag", c:"#C62828", kind:"mini", src:"sq", hidden:true, desc:"Letters from animal friends about everyday puzzles. Which psychology explains what happened? Great Apply it (AO2) practice. 8 letters."},
+  cafe:{icon:"☕", name:"Squeaks’ Café", c:"#6D4C41", kind:"mini", src:"sq", hidden:true, desc:"Customers order an essay. Pick the 3 evaluation (AO3) ingredients that go with it. 5 orders."},
+  prof:{icon:"🎓", name:"Ask Professor Squeaks", c:"#1565C0", kind:"mini", src:"sq", hidden:true, desc:"The professor states findings from key studies, but sometimes mixes them up. Catch his mistakes and fix them. 10 claims."},
+  sleep:{icon:"🌙", name:"Squeaks’ Sleepover", c:"#283593", kind:"mini", src:"sq", hidden:true, desc:"Help your pet get to sleep: every right answer switches something off. Calm, with no timer."},
+  maze:{icon:"🧀", name:"Squeaks’ Maze", c:"#8D6E63", kind:"mini", src:"maze", hidden:true, desc:"Get your pet through a new maze to the cheese. Every right answer opens the next junction; a wrong one is a dead end. About 3 minutes."},
   comeback:{icon:"👋", name:"Quick 5", c:"#1C8A5E", kind:"round", n:5, src:"comeback", hidden:true, desc:"Welcome back! Five questions on cards you've known before, to get you going again."},
   daily:{icon:"📰", name:"Daily 10", c:"#1C8A5E", kind:"daily", src:"daily", desc:"The same 10 questions for everyone today, including exam skills and a stats question. One go. Compare with your class."},
 };
@@ -4566,7 +4613,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["maze","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4589,6 +4636,8 @@ function bestLabel(k){
   if(k==="dragon"||k==="rangoli"||k==="splash") return G.st[k+"Best"]?`Best: ${G.st[k+"Best"]}${k==="rangoli"?" questions":""}`:"New for the festival! 🎉";
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
+  if(k==="squeaks") return "8 games 🐀";
+  if(["catch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
   if(k==="maze") return st.mazeBest?`Best time: ${fmtTime(st.mazeBest)} · ${st.mazes} cheese found`:"New! 🧀";
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
   if(k==="tf") return st.tfBest?`Best: ${st.tfBest} right`:"No score yet";
@@ -4641,9 +4690,10 @@ function renderArcade(){
     $("#weekBan").onclick=()=>startArc("weekly");
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="squeaks"){ arc.phase="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
     return;
   }
+  if(arc.phase==="sqmenu") return renderSqMenu(area);
   if(arc.phase==="bossmenu"){
     area.innerHTML=`<div class="arc-top"><span class="big">👹 Boss Battles</span><span class="spacer"></span><button class="linkbtn" id="bossBack">← Arcade menu</button></div>
       <p class="arc-note" style="margin:0 0 12px">Pick a topic. Each boss has ${BOSS_HP} HP: every right answer is a hit. Three wrong answers and the boss wins. Questions are the harder cards in that topic, with tricky options. No timer, so read carefully.</p>
@@ -7680,13 +7730,170 @@ function renderMaze(area){ const z=mg.mz, nm=petName(), [cx,cy]=mzXY(MZ_W*MZ_H-1
       <h3>${won?`${nm} found the cheese! ${"⭐".repeat(z.stars)}`:`${nm} is still in the maze`}</h3>
       <p>${won?`Time: <b>${fmtTime(mzTime())}</b> · ${z.dead} dead end${z.dead===1?"":"s"}${z.dead?` (+${z.dead*5}s)`:""} · +${z.xp} XP`:`${z.right} of ${MZ_J} junctions passed · +${z.xp} XP`}</p>
       <p class="muted">${z.newBest?"🏆 New best time!":G.st.mazeBest?"Best time: "+fmtTime(G.st.mazeBest):""}${won?` · ${z.stars===3?"No dead ends: a perfect run!":"No dead ends gets you ⭐⭐⭐."}`:""}</p>
-      <button class="btn" id="mzAgain">New maze</button> <button class="btn ghost" id="mzBack">Arcade menu</button></div>`;
-    $("#mzAgain").onclick=startMaze; $("#mzBack").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+      <button class="btn" id="mzAgain">New maze</button> <button class="btn ghost" id="mzBack">← ${esc(MODES.squeaks.name)}</button></div>`;
+    $("#mzAgain").onclick=startMaze; $("#mzBack").onclick=sqBack; return; }
   area.innerHTML=`<div class="arc-top"><span class="big">🧀 ${esc(poss(nm))} Maze</span><span class="spacer"></span><span>🚧 <b id="mzDead">${z.dead}</b></span><span class="big" id="mzClock">⏱️ ${fmtTime(mzTime())}</span><span class="big" id="mzProg">${z.at}/${MZ_J}</span></div>
     ${z.total?"":`<p class="arc-note" style="margin:0 0 8px">Get ${nm} to the cheese! Each right answer opens the way through the next junction. A wrong answer is a dead end and adds 5 seconds.</p>`}
     ${board}<div id="mzQ"></div><p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
   mzQ(); $("#mgQuit").onclick=mzEnd; }
 document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="maze"&&mg.mz&&!mg.mz.done&&!e.target.matches("input,textarea")&&/^[1-4]$/.test(e.key)) mzPick(+e.key-1); });
+/* ===== 🐀 Squeaks' Arcade: the pet's own games, behind one button in the arcade so the main menu stays short ===== */
+const SQ_GAMES=["maze","catch","heist","hide","postbag","cafe","prof","sleep"];
+const SQ_FRIENDS=[["🦔","Hattie the hedgehog"],["🦉","Olive the owl"],["🐢","Ted the tortoise"],["🦊","Freya the fox"],["🐸","Finn the frog"],["🐰","Rosa the rabbit"],["🐻","Bo the bear"],["🦆","Dot the duck"],["🐿️","Sid the squirrel"],["🐌","Sam the snail"]];
+const sqPick=(arr,n)=>shuffle(arr.slice()).slice(0,n);
+function sqTopics(list, key, min){ const sel=new Set(store.sel), open=list.filter(x=>topicOpen(key(x))), mine=open.filter(x=>sel.has(key(x))); return mine.length>=min?mine:open; }
+function sqCardQ(){ const p=mzPool(); return qFromCard(p[Math.floor(Math.random()*p.length)],Math.random); }
+const SQ_INIT={}, SQ_RENDER={};
+function sqStart(k){ if(k==="maze") return startMaze(); const S=mg.sq={k, i:0, right:0, total:0, done:false, sel:null, fb:""}; mg.phase="sq"; arc.phase="mini"; arc.mode=k; anGame(k); SQ_INIT[k](S); renderArcade(); }
+function sqBack(){ arc.phase="sqmenu"; renderArcade(); }
+function sqFinish(bonus, label){ const S=mg.sq; if(!S||S.done) return; S.done=true; S.xp=Math.max(0,Math.round(bonus)); if(S.xp) addXP(S.xp,false); track(MODES[S.k].name, String(label)); checkBadges(); save(); renderArcade(); }
+function sqTop(extra){ const m=MODES[mg.sq.k]; return `<div class="arc-top"><span class="big">${m.icon} ${esc(m.name)}</span><span class="spacer"></span>${extra||""}</div>`; }
+function sqQuit(){ return `<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="sqQuit">End game</button></p>`; }
+function sqOpts(q, sel){ return `<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${sel!=null?(i===q.correct?"right":i===sel?"wrong":""):""}" data-sqa="${i}" ${sel!=null?"disabled":""}><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join("")}</div>`; }
+function sqQ(q, sel, tag){ return `<div class="quiz-q" style="--c:${q.c}"><div class="tag">${esc(tag||q.tname)}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(q.q)}</div>${sqOpts(q,sel)}</div>`; }
+function sqEnd(icon, title, lines){ const S=mg.sq; return `${sqTop()}<div class="esc-win"><div class="sq-endico">${icon}</div><h3>${title}</h3>${lines.map(l=>`<p>${l}</p>`).join("")}${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Play again</button> <button class="btn ghost" id="sqBack">← ${esc(MODES.squeaks.name)}</button></div>`; }
+function renderSq(area){ const S=mg.sq; SQ_RENDER[S.k](area,S);
+  area.querySelectorAll("[data-sqa]").forEach(b=>b.onclick=()=>SQ_RENDER[S.k].pick(+b.dataset.sqa));
+  const q=$("#sqQuit"); if(q) q.onclick=()=>SQ_RENDER[S.k].quit(); const nx=$("#sqNext"); if(nx) nx.onclick=()=>SQ_RENDER[S.k].next();
+  const ag=$("#sqAgain"); if(ag) ag.onclick=()=>sqStart(S.k); const bk=$("#sqBack"); if(bk) bk.onclick=sqBack; }
+const sqRe=()=>renderArcade();
+const sqStars=n=>"⭐".repeat(n);
+document.addEventListener("keydown",e=>{ if(arc.phase!=="mini"||mg.phase!=="sq"||!mg.sq||mg.sq.done||e.target.matches("input,textarea")||e.metaKey||e.ctrlKey||e.altKey) return; const S=mg.sq;
+  if(S.k==="catch") return catchKey(e);
+  if(S.k==="heist" && S.stage==="pad"){ if(/^[0-9]$/.test(e.key)){ e.preventDefault(); heistKey(e.key); } else if(e.key==="Backspace"){ e.preventDefault(); heistKey("del"); } return; }
+  if(/^[1-6]$/.test(e.key)){ const b=document.querySelector(`#arcArea [data-sqa="${+e.key-1}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } }
+  else if(e.key==="Enter"){ const n=document.querySelector("#sqNext"); if(n){ e.preventDefault(); n.click(); } } });
+function renderSqMenu(area){ const nm=petName();
+  area.innerHTML=`<div class="arc-top"><span class="big">🐀 ${esc(MODES.squeaks.name)}</span><span class="spacer"></span><button class="linkbtn" id="sqMenuBack">← Arcade menu</button></div>
+    <p class="arc-note" style="margin:0 0 12px">${esc(nm)} stars in all of these. Every right answer still earns XP and coins.</p>
+    <div class="modes">${SQ_GAMES.map(k=>{ const m=MODES[k]; return `<button class="mode" style="--c:${m.c}" data-sqgo="${k}"><span class="mi">${m.icon}</span><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><span class="best">${bestLabel(k)}</span></button>`; }).join("")}</div>`;
+  $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
+  area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
+function sqBest(k){ const st=G.st;
+  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 🙈"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):""; }
+
+/* 📮 Squeaks' Postbag: application (AO2) scenarios from the Apply it bank, written as letters from Squeaks' friends */
+SQ_INIT.postbag=S=>{ S.items=sqPick(sqTopics(APPLY,a=>a[0],8),8).map(a=>{ const o=shuffle([a[2],...a[3]]); return {a, fr:pickR(SQ_FRIENDS,Math.random), q:{opts:o, correct:o.indexOf(a[2])}}; }); S.n=S.items.length; };
+SQ_RENDER.postbag=(area,S)=>{ if(S.done){ area.innerHTML=sqEnd("📬",`${S.right} of ${S.n} letters answered`,[S.right===S.n?"Every friend helped! What a pen pal.":S.right>=S.n/2?"Lovely letters. Your friends are grateful.":"Tricky post today. Try another bag!"]); return; }
+  const it=S.items[S.i], t=TMAP[it.a[0]], [emo,who]=it.fr, first=who.split(" ")[0], ok=S.sel===it.q.correct;
+  area.innerHTML=`${sqTop(`<span class="big">${S.i+1}/${S.n}</span>`)}<div class="sq-letter" style="--c:${t.c}"><span class="sq-stamp">${emo}</span><small>${esc(t.name)} · from ${esc(who)}</small><p>Dear ${esc(petName())},</p><p>${esc(it.a[1])}</p><p>What's the psychology here?</p><p class="sq-sign">Love, ${esc(first)} ${emo}</p></div>
+    <div class="quiz-q" style="--c:${t.c}">${sqOpts(it.q,S.sel)}</div>
+    ${S.sel!=null?`<div class="sq-reply"><b>${ok?"✅ Spot on!":"❌ Not quite."} ✉️ ${esc(petName())} writes back:</b><p>Dear ${esc(first)}, it's <b>${esc(it.a[2])}</b>. ${esc(it.a[4])}</p><p class="sq-sign">Love from ${esc(petName())}</p><button class="btn" id="sqNext">${S.i+1<S.n?"Next letter":"Finish"} ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
+SQ_RENDER.postbag.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; const it=S.items[S.i], ok=i===it.q.correct; S.sel=i; S.total++; if(ok) S.right++; answer({ok,mode:"arcade"}); sqRe(); };
+SQ_RENDER.postbag.next=()=>{ const S=mg.sq; S.i++; S.sel=null; if(S.i>=S.n){ G.st.postBest=Math.max(G.st.postBest||0,S.right); return sqFinish(S.right*4,S.right); } sqRe(); };
+SQ_RENDER.postbag.quit=()=>{ const S=mg.sq; S.n=Math.max(1,S.total); G.st.postBest=Math.max(G.st.postBest||0,S.right); sqFinish(S.right*2,S.right); };
+
+/* ☕ Squeaks' Café: customers order an essay; pick the three AO3 points (from the essay plans bank) that belong with it */
+SQ_INIT.cafe=S=>{ const es=sqTopics(ESSAY_BANK.filter(e=>(e.a3||[]).length>=3),e=>e.t,5);
+  S.items=sqPick(es,5).map(e=>{ const good=sqPick(e.a3,3), others=[...new Set(ESSAY_BANK.filter(x=>x.t!==e.t&&x.t!=="Issues and Debates part I").flatMap(x=>x.a3||[]))].filter(x=>!e.a3.includes(x)), bad=sqPick(others,3);
+    return {e, fr:pickR(SQ_FRIENDS,Math.random), good, ing:shuffle(good.concat(bad))}; }); S.n=S.items.length; S.pk=[]; S.served=false; S.pts=0; };
+SQ_RENDER.cafe=(area,S)=>{ if(S.done){ area.innerHTML=sqEnd("☕",`${S.pts} of ${S.n*3} ingredients right`,[S.pts>=S.n*3-1?"Five-star café! Your essay plans are top band.":S.pts>=S.n*2?"Happy customers. A few odd ingredients, though!":"The customers are confused. Practise matching AO3 points to topics."]); return; }
+  const it=S.items[S.i], t=TMAP[it.e.t], [emo,who]=it.fr, got=S.served?S.pk.filter(i=>it.good.includes(it.ing[i])).length:0;
+  area.innerHTML=`${sqTop(`<span class="big">Order ${S.i+1}/${S.n}</span><span class="big">⭐ ${S.pts}</span>`)}<div class="sq-order" style="--c:${t.c}"><span class="sq-stamp">${emo}</span><small>${esc(t.name)} · ${esc(who)} orders:</small><b>“${esc(it.e.q)}” (${it.e.m} marks)</b><p>Pick the <b>3</b> evaluation (AO3) ingredients that go with this dish.</p></div>
+    <div class="sq-ings">${it.ing.map((x,i)=>{ const on=S.pk.includes(i), g=it.good.includes(x); return `<button class="sq-ing ${on?"on":""} ${S.served?(g?"good":on?"bad":"dim"):""}" data-ing="${i}" ${S.served?"disabled":""} aria-pressed="${on}">${S.served?(g?"✅ ":on?"❌ ":""):on?"🥄 ":""}${esc(x)}</button>`; }).join("")}</div>
+    ${S.served?`<div class="sq-reply"><b>${got===3?"😋 Delicious! All three ingredients were perfect.":got===2?"🙂 Tasty! Two out of three.":"😕 Hmm, that's an odd mix."}</b><p>The ✅ ingredients are evaluation points for this essay.</p><button class="btn" id="sqNext">${S.i+1<S.n?"Next order":"Close the café"} ›<kbd>Enter</kbd></button></div>`:`<p><button class="btn" id="cafeServe" ${S.pk.length===3?"":"disabled"}>🍽️ Serve (${S.pk.length}/3)</button></p>`}${sqQuit()}`;
+  area.querySelectorAll("[data-ing]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.ing, k=S.pk.indexOf(i); if(k>=0) S.pk.splice(k,1); else if(S.pk.length<3) S.pk.push(i); sqRe(); });
+  const sv=$("#cafeServe"); if(sv) sv.onclick=()=>{ if(S.pk.length!==3) return; S.served=true; S.pk.forEach(i=>{ const ok=it.good.includes(it.ing[i]); if(ok) S.pts++; answer({ok,mode:"arcade"}); }); sfx(S.pk.every(i=>it.good.includes(it.ing[i]))?"badge":"ok"); sqRe(); }; };
+SQ_RENDER.cafe.pick=()=>{};
+SQ_RENDER.cafe.next=()=>{ const S=mg.sq; S.i++; S.pk=[]; S.served=false; if(S.i>=S.n){ G.st.cafeBest=Math.max(G.st.cafeBest||0,S.pts); return sqFinish(S.pts*3,S.pts); } sqRe(); };
+SQ_RENDER.cafe.quit=()=>{ const S=mg.sq; S.n=Math.max(1,S.i+(S.served?1:0)); sqFinish(S.pts*2,S.pts); };
+
+/* 🎓 Ask Professor Squeaks: he states a finding for a key study. Sometimes it belongs to another study: catch him, then fix it */
+SQ_INIT.prof=S=>{ const pool=sqTopics(STUDIES.filter(s=>s.f),s=>s.t,10); S.items=sqPick(pool,10).map(s=>{ const o=Math.random()<.5?studyOthers(s).find(x=>x.f&&x.f!==s.f):null;
+  let fix=null; if(o){ const third=studyOthers(s).find(x=>x.f&&x!==o&&x.f!==s.f&&x.f!==o.f), op=shuffle([s.f,o.f].concat(third?[third.f]:[])); fix={opts:op, correct:op.indexOf(s.f)}; } return {s, o, claim:o?o.f:s.f, fix}; }); S.n=S.items.length; S.stage=0; S.pts=0; };
+SQ_RENDER.prof=(area,S)=>{ const nm=petName(); if(S.done){ area.innerHTML=sqEnd("🎓",`${S.pts} point${S.pts===1?"":"s"}`,[`You caught ${S.caught||0} of ${nm}'s mistakes.`,S.pts>=S.max-1?"You know these studies better than the professor!":"Keep an eye on those findings: mixing up studies loses easy marks."]); return; }
+  const it=S.items[S.i], t=TMAP[it.s.t], q0={opts:["✅ That's right","🙅 No, that's wrong!"], correct:it.o?1:0};
+  let body=`<div class="sq-prof"><div class="sq-profpet">${petSVG(petStage(),"happy",86)}<span>🎓</span></div><div class="sq-bubble" style="--c:${t.c}"><small>${esc(t.name)}</small>“${esc(it.s.who)}? Easy! ${esc(it.claim)}”</div></div>`;
+  if(S.stage===0) body+=`<div class="quiz-q" style="--c:${t.c}">${sqOpts(q0,S.sel)}</div>`;
+  if(S.stage===1) body+=`<div class="quiz-q" style="--c:${t.c}"><div class="tag">✏️ Fix it</div><div class="q" style="font-size:clamp(16px,2vw,19px);margin:6px 0 10px">What did ${esc(it.s.who)} actually find?</div>${sqOpts(it.fix,S.sel)}</div>`;
+  if(S.fbHTML) body+=`<div class="sq-reply">${S.fbHTML}<button class="btn" id="sqNext">${S.i+1<S.n?"Next claim":"Finish"} ›<kbd>Enter</kbd></button></div>`;
+  area.innerHTML=`${sqTop(`<span class="big">${S.i+1}/${S.n}</span><span class="big">⭐ ${S.pts}</span>`)}${body}${sqQuit()}`; };
+SQ_RENDER.prof.pick=i=>{ const S=mg.sq, it=S.items[S.i], nm=esc(petName()); if(S.sel!=null) return; S.sel=i;
+  if(S.stage===0){ const ok=i===(it.o?1:0); answer({ok,mode:"arcade"}); if(ok) S.pts++;
+    if(it.o && ok){ S.caught=(S.caught||0)+1; if(it.fix){ S.fbHTML=""; setTimeout(()=>{ S.stage=1; S.sel=null; sqRe(); },700); sqRe(); return; } }
+    S.fbHTML=it.o?(ok?`<b>✅ Caught him!</b>`:`<b>❌ ${nm} got that wrong!</b><p>That was really from ${esc(it.o.who)}. ${esc(it.s.who)} found: ${esc(it.s.f)}</p>`):(ok?`<b>✅ Right! ${nm} got this one right.</b>`:`<b>❌ Actually, ${nm} was right this time.</b><p>${esc(it.s.who)} found: ${esc(it.s.f)}</p>`); }
+  else { const ok=i===it.fix.correct; answer({ok,mode:"arcade"}); if(ok) S.pts++; S.fbHTML=`<b>${ok?"✅ Fixed!":"❌ Not that one."}</b><p>${esc(it.s.who)} found: ${esc(it.s.f)} ${nm}'s claim was from ${esc(it.o.who)}.</p>`; }
+  sqRe(); };
+SQ_RENDER.prof.next=()=>{ const S=mg.sq; S.i++; S.sel=null; S.stage=0; S.fbHTML=""; if(S.i>=S.n){ S.max=S.items.reduce((a,x)=>a+(x.fix?2:1),0); G.st.profBest=Math.max(G.st.profBest||0,S.pts); return sqFinish(S.pts*3,S.pts); } sqRe(); };
+SQ_RENDER.prof.quit=()=>{ const S=mg.sq; S.max=S.items.slice(0,S.i+1).reduce((a,x)=>a+(x.fix?2:1),0); G.st.profBest=Math.max(G.st.profBest||0,S.pts); sqFinish(S.pts*2,S.pts); };
+
+/* 🧀 Cheese Catch: three answers fall as cheese; catch the right one, the others are mousetraps */
+SQ_INIT.catch=S=>{ S.lives=3; S.score=0; S.lane=1; S.row=null; S.wait=false; S.built=false; };
+function catchRow(S){ for(let t=0;t<40;t++){ const q=sqCardQ(), wrong=shuffle(q.opts.map((o,i)=>i).filter(i=>i!==q.correct)).slice(0,2), idx=shuffle([q.correct,...wrong]), opts=idx.map(i=>q.opts[i]);
+  if(opts.every(o=>o.length<=60)||t===39) return {q:q.q, tname:q.tname, c:q.c, opts, correct:idx.indexOf(q.correct), y:0, fast:false, dur:Math.max(5000,11000-S.score*300)}; } }
+function catchLane(i, fast){ const S=mg.sq; if(!S||S.done||S.wait||!S.row) return; S.lane=i; if(fast) S.row.fast=true; catchDraw(); }
+function catchKey(e){ const S=mg.sq; if(e.key==="ArrowLeft"){ e.preventDefault(); catchLane(Math.max(0,S.lane-1)); } else if(e.key==="ArrowRight"){ e.preventDefault(); catchLane(Math.min(2,S.lane+1)); } else if(e.key==="ArrowDown"||e.key===" "){ e.preventDefault(); catchLane(S.lane,true); } else if(/^[1-3]$/.test(e.key)){ e.preventDefault(); catchLane(+e.key-1,true); } }
+function catchDraw(){ const S=mg.sq, f=$("#ccField"); if(!f||!S.row) return; const H=f.clientHeight, ch=f.querySelector(".cc-row");
+  if(ch) ch.style.transform=`translateY(${Math.round(S.row.y*(H-130))}px)`; const p=$("#ccPet"); if(p) p.style.left=((S.lane+.5)/3*100)+"%"; }
+function catchNew(){ const S=mg.sq; S.row=catchRow(S); S.wait=false; const f=$("#ccField"), qb=$("#ccQ"); if(!f||!qb) return;
+  qb.innerHTML=`<div class="tag">${esc(S.row.tname)}</div><div class="q">${esc(S.row.q)}</div>`; qb.style.setProperty("--c",S.row.c);
+  const old=f.querySelector(".cc-row"); if(old) old.remove(); const r=document.createElement("div"); r.className="cc-row";
+  r.innerHTML=S.row.opts.map((o,i)=>`<button class="cc-cheese" data-cc="${i}" type="button"><span>🧀</span><b>${esc(o)}</b></button>`).join(""); f.prepend(r);
+  r.querySelectorAll("[data-cc]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); catchLane(+b.dataset.cc,true); }); const fb=$("#ccFb"); if(fb) fb.innerHTML="Move under the right answer. Tap a cheese to catch it straight away."; catchDraw(); }
+function catchResolve(){ const S=mg.sq, R=S.row, ok=S.lane===R.correct; S.wait=true; answer({ok,mode:"arcade"}); const cs=document.querySelectorAll(".cc-cheese");
+  cs.forEach((c,i)=>{ c.classList.add(i===R.correct?"good":"trap"); if(i===S.lane) c.classList.add("caught"); });
+  const fb=$("#ccFb"); if(ok){ S.score++; sfx("chomp"); if(fb) fb.innerHTML="😋 Yum! Caught it."; } else { S.lives--; tone(220,.18,"square",0,.05); if(fb) fb.innerHTML=`💥 SNAP! A mousetrap. It was: <b>${esc(R.opts[R.correct])}</b>`; }
+  const sc=$("#ccScore"), lv=$("#ccLives"); if(sc) sc.textContent=S.score; if(lv) lv.textContent="❤️".repeat(Math.max(0,S.lives))+"🖤".repeat(Math.max(0,3-S.lives));
+  setTimeout(()=>{ if(mg.sq!==S||S.done) return; if(S.lives<=0){ const nb=!G.st.catchBest||S.score>G.st.catchBest; if(nb) G.st.catchBest=S.score; S.newBest=nb&&S.score>0; sqFinish(S.score*3,S.score); } else catchNew(); }, ok?1000:2200); }
+let catchLast=0; function catchLoop(t,id){ const S=mg.sq; if(arc.phase!=="mini"||mg.phase!=="sq"||!S||S.k!=="catch"||S.done||id!==S.loop) return; const dt=Math.min(50,t-(catchLast||t)); catchLast=t;
+  if(S.row && !S.wait){ S.row.y=Math.min(1,S.row.y+dt/S.row.dur*(S.row.fast?9:1)); catchDraw(); if(S.row.y>=1) catchResolve(); } requestAnimationFrame(t2=>catchLoop(t2,id)); }
+SQ_RENDER.catch=(area,S)=>{ if(S.done){ area.innerHTML=sqEnd("🧀",`${S.score} cheese caught`,[S.newBest?"🏆 New best!":G.st.catchBest?`Best: ${G.st.catchBest}`:"",S.score>=10?"Lightning paws!":"Have another go: the cheese falls faster as you score."]); return; }
+  area.innerHTML=`${sqTop(`<span id="ccLives" class="big">${"❤️".repeat(S.lives)}${"🖤".repeat(3-S.lives)}</span><span class="big">🧀 <span id="ccScore">${S.score}</span></span>`)}
+    <div class="quiz-q cc-q" id="ccQ"></div><div class="cc-field" id="ccField"><div class="cc-lanes"><i></i><i></i><i></i></div><div class="cc-pet" id="ccPet">${petSVG(petStage(),"happy",70)}</div></div>
+    <div class="sort-fb" id="ccFb" aria-live="polite"></div><p class="arc-note" style="margin:6px 0 0">Keys: ← → to move, ↓ to catch now, or 1 to 3.</p>${sqQuit()}`;
+  $("#ccField").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(); catchLane(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)))); };
+  catchNew(); catchLast=0; const id=S.loop=(S.loop||0)+1; requestAnimationFrame(t=>catchLoop(t,id)); };
+SQ_RENDER.catch.pick=()=>{}; SQ_RENDER.catch.next=()=>{};
+SQ_RENDER.catch.quit=()=>{ const S=mg.sq; const nb=!G.st.catchBest||S.score>G.st.catchBest; if(nb&&S.score) G.st.catchBest=S.score; S.newBest=nb&&S.score>0; sqFinish(S.score*3,S.score); };
+
+/* 🔐 Cheese Heist: each right answer reveals a digit of the vault code. Remember them, then type the code. Three torches and you're caught */
+SQ_INIT.heist=S=>{ S.code=Array.from({length:4},()=>Math.floor(Math.random()*10)); S.rev=0; S.torch=0; S.q=sqCardQ(); S.stage="q"; S.entry=""; S.tries=0; };
+function heistKey(k){ const S=mg.sq; if(!S||S.stage!=="pad"||S.done) return; if(k==="del") S.entry=S.entry.slice(0,-1); else if(S.entry.length<4) S.entry+=k; tone(700+(+k||0)*40,.05,"square",0,.02);
+  if(S.entry.length===4){ if(S.entry===S.code.join("")){ S.won=true; S.stars=S.torch===0&&S.tries===0?3:S.torch<=1&&S.tries<=1?2:1; G.st.heistN=(G.st.heistN||0)+1; confetti(160); sfx("gold"); return sqFinish(30+S.stars*10,S.stars+" stars"); }
+    S.tries++; S.entry=""; S.padFb=S.tries>=2?`🚨 Alarm! The code was <b>${S.code.join(" ")}</b>. Type it in to grab the cheese.`:"❌ Wrong code! One more try before the alarm."; }
+  sqRe(); }
+SQ_RENDER.heist=(area,S)=>{ if(S.done){ area.innerHTML=S.won?sqEnd("🧀","Vault cracked! "+sqStars(S.stars),[`${S.torch} torch${S.torch===1?"":"es"} and ${S.tries} wrong code${S.tries===1?"":"s"}.`,S.stars===3?"A flawless heist!":"Remember the digits as you go: that's your short-term memory at work."]):sqEnd("🔦","Caught by the guard!",[`You found ${S.rev} of 4 digits.`,"Try a new vault!"]); return; }
+  const vault=`<div class="hs-vault"><div class="hs-door">${S.code.map((d,i)=>`<b class="${i<S.rev?"got":""}">${S.stage==="pad"?(S.entry[i]||"_"):i<S.rev?(i===S.rev-1&&S.flash?d:"✓"):"?"}</b>`).join("")}</div><div class="hs-guard">💂 ${"🔦".repeat(S.torch)}<small>${S.torch?`${3-S.torch} left before you're caught`:"The guard hasn't spotted you"}</small></div></div>`;
+  if(S.stage==="pad"){ area.innerHTML=`${sqTop()}${vault}<p class="hs-msg">${S.padFb||"🔢 All four digits found! Type the code from memory."}</p><div class="hs-pad">${[1,2,3,4,5,6,7,8,9,"del",0].map(k=>`<button class="btn ghost" data-hk="${k}">${k==="del"?"⌫":k}</button>`).join("")}</div>${sqQuit()}`;
+    area.querySelectorAll("[data-hk]").forEach(b=>b.onclick=()=>heistKey(String(b.dataset.hk))); return; }
+  area.innerHTML=`${sqTop(`<span class="big">🔢 ${S.rev}/4</span>`)}${vault}${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">Next ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
+SQ_RENDER.heist.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
+  if(ok){ S.rev++; S.flash=true; sfx("tick"); S.fb=`<b>🔓 Digit ${S.rev} is ${S.code[S.rev-1]}. Remember it!</b>`; }
+  else { S.torch++; tone(160,.25,"sawtooth",0,.03); S.fb=`<b>🔦 A torch swept past!</b> It was: ${esc(S.q.opts[S.q.correct])}`; if(S.torch>=3){ S.fb+=`<p>That's three. The guard's coming…</p>`; } }
+  sqRe(); };
+SQ_RENDER.heist.next=()=>{ const S=mg.sq; S.flash=false; S.fb=""; S.sel=null; if(S.torch>=3) return sqFinish(S.rev*3,"caught"); if(S.rev>=4){ S.stage="pad"; S.padFb=""; } else S.q=sqCardQ(); sqRe(); };
+SQ_RENDER.heist.quit=()=>sqFinish(S_heistXP(),"quit");
+function S_heistXP(){ return (mg.sq.rev||0)*3; }
+
+/* 🙈 Hide and Squeak: a right answer lets you look in one place; you get a warmer or colder clue. No timer */
+const HS_SPOTS=[["🛋️","the sofa"],["📦","the box"],["🛏️","the bed"],["🎁","the present"],["🗄️","the filing cabinet"],["🎩","the top hat"],["👢","the boot"],["📚","the books"],["🧥","the coat"]];
+SQ_INIT.hide=S=>{ S.spot=Math.floor(Math.random()*9); S.looked={}; S.can=false; S.q=sqCardQ(); S.looks=0; };
+SQ_RENDER.hide=(area,S)=>{ const nm=esc(petName());
+  if(S.done){ area.innerHTML=sqEnd("🙈",S.found?`Found ${nm} in ${S.looks} look${S.looks===1?"":"s"}! ${sqStars(S.stars)}`:`${nm} is still hiding!`,[S.found?`${nm} was hiding in ${HS_SPOTS[S.spot][1]}.`:`${nm} was in ${HS_SPOTS[S.spot][1]} all along.`]); return; }
+  const grid=`<div class="hs-grid ${S.can?"can":""}">${HS_SPOTS.map(([e,n],i)=>{ const l=S.looked[i]; return `<button class="hs-spot ${l?"looked":""}" data-hs="${i}" ${S.can&&!l?"":"disabled"} aria-label="Look in ${n}"><span>${e}</span>${l?`<i>${l==="warm"?"🔥":"❄️"}</i>`:""}</button>`; }).join("")}</div>`;
+  area.innerHTML=`${sqTop(`<span class="big">👀 ${S.looks}</span>`)}<p class="arc-note" style="margin:0 0 8px">${nm} is hiding somewhere in the den. Answer right to look in one place. 🔥 means ${nm} is right next to it; ❄️ means further away.</p>${grid}
+    ${S.can?`<p class="hs-msg">✅ Right! Tap a hiding place to look.</p>`:sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">Next question ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`;
+  area.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{ if(!S.can) return; const i=+b.dataset.hs; S.looks++; S.can=false;
+    if(i===S.spot){ S.found=true; S.stars=S.looks<=2?3:S.looks<=4?2:1; G.st.hideBest=Math.min(G.st.hideBest||99,S.looks); sfx("squeak"); confetti(120); return sqFinish(15+S.stars*10,S.looks); }
+    const near=Math.abs(i%3-S.spot%3)<=1 && Math.abs(Math.floor(i/3)-Math.floor(S.spot/3))<=1; S.looked[i]=near?"warm":"cold"; sfx(near?"ok":"tick"); S.q=sqCardQ(); S.sel=null; S.fb=""; sqRe(); }); };
+SQ_RENDER.hide.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
+  if(ok){ S.can=true; S.fb=""; } else S.fb=`<b>🤭 Giggles from somewhere…</b> It was: ${esc(S.q.opts[S.q.correct])}`; sqRe(); };
+SQ_RENDER.hide.next=()=>{ const S=mg.sq; S.q=sqCardQ(); S.sel=null; S.fb=""; sqRe(); };
+SQ_RENDER.hide.quit=()=>sqFinish(0,"quit");
+
+/* 🌙 Squeaks' Sleepover: every right answer switches something off until the pet is asleep. No timer, no penalty */
+const SL_STEPS=[["💡","Big light off"],["📺","TV off"],["📱","Phone on charge, face down"],["💻","Laptop closed"],["📻","Music off"],["🕯️","Candle blown out"],["⏰","Alarm set for the morning"],["🌙","Curtains closed"]];
+SQ_INIT.sleep=S=>{ S.n=0; S.q=sqCardQ(); };
+SQ_RENDER.sleep=(area,S)=>{ const nm=esc(petName()), dark=S.n/SL_STEPS.length;
+  const room=`<div class="sl-room" style="--d:${dark.toFixed(2)}"><div class="sl-items">${SL_STEPS.map(([e,l],i)=>`<span class="${i<S.n?"off":""}" title="${esc(l)}">${e}</span>`).join("")}</div><div class="sl-pet">${petSVG(petStage(),S.done&&S.n>=SL_STEPS.length?"asleep":"happy",100)}${S.done&&S.n>=SL_STEPS.length?`<b class="sl-z">💤</b>`:""}</div></div>`;
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${room}${S.n<SL_STEPS.length?`<h3>${nm} is still awake 👀</h3><p>Come back to finish bedtime any time.</p>`:`<h3>Goodnight, ${nm}! 😴</h3><p>Sleep helps your brain consolidate what you learned today, so a bit of revision in the evening and then a good night's sleep is a great combination.</p>`}${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Another bedtime</button> <button class="btn ghost" id="sqBack">← ${esc(MODES.squeaks.name)}</button></div>`; return; }
+  area.innerHTML=`${sqTop(`<span class="big">${S.n}/${SL_STEPS.length}</span>`)}${S.n?"":`<p class="arc-note" style="margin:0 0 8px">${nm} can't get to sleep! Each right answer switches something off. No timer, so take your time.</p>`}${room}
+    ${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">${S.n>=SL_STEPS.length?"Goodnight":"Next"} ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
+SQ_RENDER.sleep.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
+  if(ok){ const st=SL_STEPS[S.n]; S.n++; sfx("tick"); S.fb=`<b>✅ ${st[0]} ${esc(st[1])}.</b>${S.n===SL_STEPS.length?` ${esc(petName())} yawns…`:""}`; } else S.fb=`<b>👀 ${esc(petName())} is still wide awake.</b> It was: ${esc(S.q.opts[S.q.correct])}`; sqRe(); };
+SQ_RENDER.sleep.next=()=>{ const S=mg.sq; S.sel=null; S.fb=""; if(S.n>=SL_STEPS.length){ G.st.sleeps=(G.st.sleeps||0)+1; sfx("snore"); return sqFinish(30,"asleep"); } S.q=sqCardQ(); sqRe(); };
+SQ_RENDER.sleep.quit=()=>sqFinish(S_sleepXP(),"quit");
+function S_sleepXP(){ return (mg.sq.n||0)*2; }
 /* 🎃 Spooky Studies (Halloween week) */
 const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
@@ -8815,6 +9022,7 @@ function renderMini(area){
   if(mg.phase==="sleigh"){ renderSleigh(area); return; }
   if(mg.phase==="fmini"){ renderFm(area); return; }
   if(mg.phase==="maze"){ renderMaze(area); return; }
+  if(mg.phase==="sq"){ renderSq(area); return; }
   if(mg.phase==="skel"||mg.phase==="skeldone"){ renderSkel(area); return; }
   if(mg.phase==="case"){ renderCase(area); return; }
   if(mg.phase==="tennis"||mg.phase==="tennisdone"){ renderTennis(area); return; }
