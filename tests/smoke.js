@@ -1,0 +1,53 @@
+/* Automatic checks for the Fount, run on GitHub for every update (see .github/workflows/tests.yml).
+   Run locally with:  node tests/smoke.js   (needs Playwright with Chromium installed)
+   1. No emoji newer than Emoji 5.0 (older school computers show them as empty boxes). Share text that is
+      pasted into phones can use newer ones: put "emoji-ok" in a comment on that line.
+   2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
+   3. The teacher page loads without errors. */
+const fs=require("fs"), path=require("path"), {chromium}=require("playwright");
+const ROOT=path.join(__dirname,".."), fails=[];
+const fail=(what,msg)=>{ fails.push(`${what}: ${msg}`); console.log(`  ✗ ${what}: ${msg}`); };
+
+/* 1. emoji newer than Emoji 5.0 */
+const NEW_EMOJI=[[0x267E,0x267E],[0x1F6D5,0x1F6D7],[0x1F6F9,0x1F6FC],[0x1F7E0,0x1F7EB],[0x1F90C,0x1F90F],[0x1F93F,0x1F93F],[0x1F94D,0x1F94F],[0x1F96C,0x1F97F],[0x1F998,0x1F9BF],[0x1F9C1,0x1F9CF],[0x1F9E7,0x1F9FF],[0x1FA70,0x1FAFF]];
+console.log("Emoji check");
+for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFileSync(path.join(ROOT,f),"utf8").split("\n");
+  lines.forEach((ln,i)=>{ if(ln.includes("emoji-ok")) return; for(const ch of ln){ const c=ch.codePointAt(0); if(c<0x2600) continue; if(NEW_EMOJI.some(([a,b])=>c>=a&&c<=b)) fail(`${f}:${i+1}`,`emoji ${ch} (U+${c.toString(16).toUpperCase()}) is newer than Emoji 5.0`); } }); }
+
+(async()=>{
+  const browser=await chromium.launch(), url="file://"+path.join(ROOT,"index.html");
+  const ignore=m=>/script\.google\.com|Failed to fetch|NetworkError|net::ERR|Load failed/i.test(m);
+  async function page(g, extra){ const ctx=await browser.newContext({viewport:{width:1000,height:900}}); const errs=[];
+    await ctx.addInitScript(([g,extra])=>{ try{ if(!sessionStorage.getItem("t")){ sessionStorage.setItem("t",1); localStorage.setItem("rr-psych-v1",JSON.stringify(Object.assign({p:{},sel:["Memory","Social Influence"],all:[],toured:1,seenNew:"2099",year:"13",g},extra||{}))); } }catch(e){} },[g,extra]);
+    const p=await ctx.newPage(); p.on("pageerror",e=>{ if(!ignore(e.message)) errs.push(e.message); }); await p.goto(url); await p.waitForTimeout(1200);
+    await p.evaluate(()=>document.querySelectorAll(".overlay").forEach(e=>e.remove())); return {p,ctx,errs}; }
+  const step=async(P,what,fn,arg)=>{ const n=P.errs.length; try{ await P.p.evaluate(fn,arg); await P.p.waitForTimeout(60); }catch(e){ fail(what,e.message.split("\n")[0]); return; } if(P.errs.length>n) fail(what,P.errs.slice(n).join(" | ")); };
+
+  console.log("Brand-new student");
+  { const P=await page({whereSeen:"x"},{toured:0}); if(P.errs.length) fail("first load",P.errs.join(" | ")); await P.ctx.close(); }
+
+  console.log("Tabs, themes, games and den (busy student)");
+  const hist={}; for(let i=0;i<60;i++){ const d=new Date(); d.setDate(d.getDate()-i); if(i%2===0) hist[d.toISOString().slice(0,10)]=20; }
+  const P=await page({whereSeen:"x",xp:2e6,coins:5000,hist,best:20,st:{cards:3000,right:2500,combo:20},starterDone:1});
+  if(P.errs.length) fail("load",P.errs.join(" | "));
+  for(const t of ["cards","quiz","arcade","browse","writing","progress","squeaks","planner","weak","badges"]) await step(P,`tab ${t}`,t=>goTab(t),t);
+  const skins=await P.p.evaluate(()=>SKINS.map(k=>k.id));
+  for(const id of skins) await step(P,`theme ${id}`,id=>{ store.theme=id; applySkin(id); renderTrophies(); },id);
+  await step(P,"theme reset",()=>{ store.theme="auto"; applySkin("auto"); });
+  const modes=await P.p.evaluate(()=>Object.keys(MODES).filter(k=>k!=="mistakes" && ["round","blitz","surv","daily","weekly"].includes(MODES[k].kind)));
+  for(const m of modes) await step(P,`game ${m}`,m=>{ goTab("arcade"); startArc(m); renderArcade(); arcFinish(); arc.phase="menu"; renderArcade(); },m);
+  await step(P,"arcade menu",()=>{ goTab("arcade"); arc.phase="menu"; renderArcade(); });
+  const items=await P.p.evaluate(()=>DEN_ITEMS.map(it=>[it[1],it[0]]));
+  await step(P,"den setup",()=>{ goTab("squeaks"); const d=denData(); DEN_ITEMS.forEach(it=>d.own[it[0]]=1); });
+  for(const [sl,id] of items) await step(P,`den item ${id}`,([sl,id])=>{ denData().slots[sl]=id; renderTrophies(); const el=document.querySelector(`.den [data-item="${id}"]`); if(el) el.click(); },[sl,id]);
+  for(const r of await P.p.evaluate(()=>DEN_ROOMS.map(r=>r[0]))) await step(P,`den room ${r}`,r=>{ denData().room=r; renderTrophies(); },r);
+  await step(P,"den move mode",()=>{ denMoveSet(true); denMoveSet(false); });
+  await P.ctx.close();
+
+  console.log("Teacher page");
+  { const ctx=await browser.newContext(), p=await ctx.newPage(), errs=[]; p.on("pageerror",e=>{ if(!ignore(e.message)) errs.push(e.message); }); await p.goto("file://"+path.join(ROOT,"teacher.html")); await p.waitForTimeout(800); if(errs.length) fail("teacher.html",errs.join(" | ")); await ctx.close(); }
+
+  await browser.close();
+  if(fails.length){ console.log(`\n${fails.length} problem${fails.length===1?"":"s"} found.`); process.exit(1); }
+  console.log("\nAll checks passed ✓");
+})().catch(e=>{ console.error(e); process.exit(1); });

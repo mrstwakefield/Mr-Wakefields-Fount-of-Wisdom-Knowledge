@@ -1,0 +1,22 @@
+# Checks every update to the site: no emoji too new for older school computers, and every tab,
+# theme, arcade game and den item loads without a JavaScript error. See tests/smoke.js.
+name: Site checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Run the site checks
+        run: node tests/smoke.js

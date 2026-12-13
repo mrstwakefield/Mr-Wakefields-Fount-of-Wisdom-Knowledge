@@ -1382,6 +1382,8 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-card.wish{border-color:#F48FB1}.den-card.deal{border-color:#FFB74D}
 .den-wishbar{display:block;height:8px;border-radius:5px;background:rgba(127,127,127,.2);overflow:hidden}.den-wishbar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F06292,#FFB74D)}
 .den-buy.deal{box-shadow:0 0 0 2px #FFB74D}.den-buy.wish{box-shadow:0 0 0 2px #F48FB1}.den-buy s{opacity:.6}
+.den-strip{display:none}.den.moving [data-mv]:focus-visible{outline:3px solid #1E88E5;outline-offset:3px}
+@media (max-width:560px){.den-strip{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.06);color:inherit;font:700 13.5px/1.3 inherit;text-align:left;cursor:pointer}.den-strip b{transition:rotate .2s}.den-offers.open .den-strip b{rotate:180deg}.den-offers:not(.open) .den-cards{display:none}}
 .den-movebar{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:rgba(33,150,243,.14);font-size:14px;font-weight:600}.den-movebar[hidden]{display:none}
 .den.moving [data-mv]{outline:2px dashed #1E88E5;outline-offset:2px;cursor:grab;touch-action:none;pointer-events:auto}
 .den.moving .den-pet{opacity:.5;pointer-events:none}.den.moving .den-cosy,.den.moving .den-fairy,.den.moving .den-tip{pointer-events:none}
@@ -2717,6 +2719,18 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toasts" aria-live="polite"></div>
 
+<script>/* 🛟 crash safety net: if something breaks, show a friendly "reload" bar and send an anonymous error count (just the error message and line, no personal data) */
+(function(){ var shown=0, Q=window.__errQ=[];
+  function bar(){ if(shown++) return; setTimeout(function(){ if(!document.body || document.getElementById("crashBar")) return; var b=document.createElement("div"); b.id="crashBar"; b.setAttribute("role","alert");
+    b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:calc(100% - 32px);background:#18203A;color:#fff;border-radius:14px;padding:12px 14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+    b.innerHTML='<span>😬 Something went wrong on this page. <b>Your progress is safe.</b></span><button type="button" style="font:700 15px system-ui,sans-serif;background:#FFD54F;color:#18203A;border:0;border-radius:10px;padding:7px 14px;cursor:pointer">Reload</button><button type="button" aria-label="Dismiss" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">✕</button>';
+    var bs=b.querySelectorAll("button"); bs[0].onclick=function(){ location.reload(); }; bs[1].onclick=function(){ b.remove(); }; document.body.appendChild(b); },300); }
+  function report(msg, src, line, show){ msg=String(msg||""); src=String(src||"");
+    if(/^Script error\.?$/i.test(msg) || /ResizeObserver loop/i.test(msg) || /(chrome|moz|safari|safari-web)-extension:/i.test(src+msg)) return;
+    var tag=msg.replace(/\s+/g," ").slice(0,70)+(line?" @"+line:""); try{ if(Q.length<20) Q.push(tag); if(typeof window.errFlush==="function") window.errFlush(); }catch(e){} if(show) bar(); }
+  window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
+  window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
+})();</script>
 <script src="data.js?v=1"></script>
 <script>
 const TOPICS = [
@@ -2748,6 +2762,12 @@ const DEMO=(()=>{ if(!/[?&]demo\b/i.test(location.search)) return false;
   DEMO_ASK=true; return false; })();
 const KEY = DEMO ? "rr-psych-demo" : "rr-psych-v1";
 if(DEMO) try{ localStorage.removeItem(KEY); }catch(e){}
+/* 🛟 a start-of-day copy of progress: if the main save ever goes missing or gets corrupted (by a bug, not by clearing browser data, which removes both), it is put back */
+const BAK_KEY=KEY+"-bak"; let bakRestored="";
+if(!DEMO) try{ const okS=x=>{ try{ const o=JSON.parse(x); return !!(o && o.p && o.g); }catch(e){ return false; } }, raw=localStorage.getItem(KEY), dn=new Date(), dd=dn.getFullYear()+"-"+String(dn.getMonth()+1).padStart(2,"0")+"-"+String(dn.getDate()).padStart(2,"0");
+  let bak=null; try{ bak=JSON.parse(localStorage.getItem(BAK_KEY)||"null"); }catch(e){}
+  if(okS(raw)){ if(!bak || bak.d!==dd) localStorage.setItem(BAK_KEY, JSON.stringify({d:dd, s:raw})); }
+  else if(bak && okS(bak.s)){ if(raw) try{ localStorage.setItem(KEY+"-broken", raw.slice(0,2e6)); }catch(e){} localStorage.setItem(KEY, bak.s); bakRestored=bak.d; } }catch(e){}
 let store = {p:{}, sel:TOPICS.map(t=>t.key), all:TOPICS.map(t=>t.key)};
 try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s && s.p){ store.p = s.p; if(Array.isArray(s.sel)){ const seen=new Set(Array.isArray(s.all)?s.all:s.sel.concat(["Social Influence","Memory","Attachment","Psychopathology","Approaches","Biopsychology","RM","Issues and Debates part I"])); store.sel = [...new Set(s.sel.map(k=>k.startsWith("Issues and Debates")?"Issues and Debates part I":k))].filter(k=>TMAP[k]).concat(TOPICS.map(t=>t.key).filter(k=>!seen.has(k))); } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
@@ -2978,7 +2998,7 @@ function skinFxMake(id){ const f=SKIN_FX[id]; if(!f || document.getElementById("
 /* full-screen theme effects: built once when the theme is first used, shown only while it's on */
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const THEME_OV={
-  splitbrain:()=>`<div class="a cc"></div><span class="a sbl">LEFT</span><span class="a sbr">RIGHT</span>`+["language","logic","speech","writing","words","maths"].map((w,i)=>`<span class="a sw-w" style="left:${4+i%3*14}%;top:${12+i*14}%;animation-delay:${-i*2}s">${w}</span>`).join("")+["⭐","🔷","🔺","🔶","🎨","🧩"].slice(0,5).map((e,i)=>`<span class="a sw-s" style="left:${58+i%3*13}%;top:${14+i*16}%;animation-delay:${-i*2.4}s">${e}</span>`).join("")+`<span class="a sbspark"></span>`,
+  splitbrain:()=>`<div class="a cc"></div><span class="a sbl">LEFT</span><span class="a sbr">RIGHT</span>`+["language","logic","speech","writing","words","maths"].map((w,i)=>`<span class="a sw-w" style="left:${4+i%3*14}%;top:${12+i*14}%;animation-delay:${-i*2}s">${w}</span>`).join("")+["⭐","🔷","🔺","🔶","🎨"].map((e,i)=>`<span class="a sw-s" style="left:${58+i%3*13}%;top:${14+i*16}%;animation-delay:${-i*2.4}s">${e}</span>`).join("")+`<span class="a sbspark"></span>`,
   noir:()=>`<div class="a rain"></div><div class="a blinds"></div><div class="a vig"></div>`,
   normal:()=>`<svg class="a bell" viewBox="0 0 1000 220" preserveAspectRatio="none"><path d="M0 215 C250 215 330 25 500 25 C670 25 750 215 1000 215" fill="rgba(37,99,235,.10)" stroke="#2563EB" stroke-width="3"/>${[[340,"−1 SD"],[500,"mean"],[660,"+1 SD"],[180,"−2 SD"],[820,"+2 SD"]].map(([x,l])=>`<line x1="${x}" y1="215" x2="${x}" y2="${x===500?25:x===340||x===660?95:185}" stroke="#2563EB" stroke-dasharray="6 6" opacity=".6"/><text x="${x}" y="212" font-size="16" text-anchor="middle" fill="#1E3A8A">${l}</text>`).join("")}<text x="500" y="120" font-size="22" text-anchor="middle" fill="#1E3A8A" opacity=".7">68%</text></svg><div class="a ndots" id="ndots"></div>`,
   rosenhan:()=>[[8,12],[80,20],[14,62],[86,70],[48,86]].map(([l,t],i)=>`<span class="a clip" style="left:${l}%;top:${t}%;animation-delay:${-i*3}s">📋</span>`).join(""),
@@ -3732,7 +3752,7 @@ function checkStreak(){
     G.freeze-=missed; const y=new Date(); y.setDate(y.getDate()-1); G.last=ymd(y);
     setTimeout(()=>toast("❄️","Streak freeze used",`Your ${G.streak}-day streak is safe. Hit today's goal to keep it.`),800);
   } else {
-    if(G.streak>1) setTimeout(()=>toast("💔",`Your ${G.streak}-day streak ended`,"Start a new one today. Hit your daily goal."),800);
+    if(G.streak>1 && missed<7) setTimeout(()=>toast("💔",`Your ${G.streak}-day streak ended`,"Start a new one today. Hit your daily goal."),800);
     G.streak=0;
   }
   save();
@@ -4525,6 +4545,7 @@ const MODES = {
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
+  comeback:{icon:"👋", name:"Quick 5", c:"#1C8A5E", kind:"round", n:5, src:"comeback", hidden:true, desc:"Welcome back! Five questions on cards you've known before, to get you going again."},
   daily:{icon:"📰", name:"Daily 10", c:"#1C8A5E", kind:"daily", src:"daily", desc:"The same 10 questions for everyone today, including exam skills and a stats question. One go. Compare with your class."},
 };
 const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0, qEnd:0, timer:null, cur:null, locked:false, log:[], t0:0, xp:0, best:false, seen:new Set(), fb:false};
@@ -4542,7 +4563,7 @@ const weekTopic=()=>{ const L=WEEK_TOPICS.length; let i=((weekNo()%L)+L)%L; for(
 function weeklyQs(){ const t=weekTopic(), rng=rngFrom("weekly-"+weekStart()), c=shuffleR(DATA.filter(d=>d.t===t.key&&mcOK(d)),rng).slice(0,15); return c.map(d=>qFromCard(d,rng)); }
 const SHARE_EMO={"Social Influence":"👥","Memory":"💭","Attachment":"👶","Psychopathology":"💊","Approaches":"🗺️","Biopsychology":"🧠","RM":"🔬","Issues and Debates part I":"⚖️","Relationships":"🤝","Schizophrenia":"🌀","Forensic Psychology":"🔎","Exam skills":"📝","Stats":"📊"};
 const SITE_URL="https://mrstwakefield.github.io/Mr-Wakefields-Fount-of-Wisdom-Knowledge/";
-const shareRows=(log,tp,per)=>{ const cells=log.map((ok,i)=>ok?(SHARE_EMO[(tp||[])[i]]||"🟩"):"⬜"); const rows=[]; for(let i=0;i<cells.length;i+=per) rows.push(cells.slice(i,i+per).join("")); return rows.join("\n"); };
+const shareRows=(log,tp,per)=>{ /* emoji-ok: share text, read on phones */ const cells=log.map((ok,i)=>ok?(SHARE_EMO[(tp||[])[i]]||"🟩"):"⬜"); const rows=[]; for(let i=0;i<cells.length;i+=per) rows.push(cells.slice(i,i+per).join("")); return rows.join("\n"); };
 const qTopic=q=>q.id&&BY_ID[q.id]?BY_ID[q.id].t:/^Stats/.test(q.tname||"")?"Stats":/^Exam/.test(q.tname||"")?"Exam skills":"";
 function weeklyShare(){ const w=G.weekly[weekStart()], t=weekTopic(); return `⛲ Fount Weekly 10 #${weekNo()} · ${t.name}\n${w.score}/15 · ${fmtTime(w.time)}\n${shareRows(w.log, w.log.map(()=>t.key), 5)}\n${SITE_URL}`; }
 function bestLabel(k){
@@ -4699,6 +4720,7 @@ function nextQ(){
     else if(m.src==="detective") q=qDetective(rng); else if(m.src==="whoami") q=qWhoAmI(rng);
     else if(m.src==="truths") q=qTruths(rng); else if(m.src==="hilo") q=qHilo(rng); else if(m.src==="examiner") q=qExaminer(rng); else if(m.src==="tf") q=qTF(rng);
     else if(m.src==="exam") q=qExam(rng); else if(m.src==="stats") q=qStats(rng); else if(m.src==="gap") q=qGap(rng); else if(m.src==="xmas") q=qXmas(rng); else if(m.src==="spooky") q=qSpooky(rng);
+    else if(m.src==="comeback"){ const ev=pool().filter(d=>mcOK(d)&&topicOpen(d.t)), kn=ev.filter(d=>G.ever[d.id]||store.p[d.id]==="k"), p=kn.length>=8?kn:ev; q=qFromCard(p[Math.floor(rng()*p.length)],rng); }
     else { const p=pool().filter(d=>mcOK(d)&&topicOpen(d.t)); q=qFromCard(p[Math.floor(rng()*p.length)],rng); }
     const key=q.q.slice(0,90); if(!arc.seen.has(key) || tries===24){ arc.seen.add(key); return q; }
   }
@@ -6340,6 +6362,7 @@ function openFlag(id){
 /* ---- ▶ Start revising: one tap picks the most useful next thing ---- */
 function smartNext(){
   const due=dueCount(true), dd=G.daily[today()], pl=ensurePlan();
+  if((window.fountGap||0)>=7 && ((G.hist||{})[today()]||0)<5) return {icon:"👋", label:"Welcome back! A quick 5 to get going", run:()=>{ goTab("arcade"); startArc("comeback"); }};
   if(due>0) return {icon:"📅", label:`${due} card${due===1?"":"s"} due today · about ${Math.max(1,Math.round(due/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
   if(!(dd&&dd.done)) return {icon:"📰", label:"Play today's Daily 10", run:()=>{ goTab("arcade"); startArc("daily"); }};
   if(pl.weakN<10) return {icon:"🎯", label:`10 cards on ${TMAP[pl.weak].name}, your weakest topic`, run:()=>{ store.sel=[pl.weak]; save(); renderChips(); goTab("cards"); setFilter("all"); }};
@@ -6360,6 +6383,7 @@ function anAO(d){ if(d.t==="Exam skills") return "Exam skills"; if(cardType(d)==
 let anMode="Flashcards";   // which game the next answers belong to
 function anHour(){ const h=String(new Date().getHours()).padStart(2,"0"); AN.hrs[h]=(AN.hrs[h]||0)+1; }
 /* count a feature being used: track("Theme picked","Galaxy Brain"). Totals only, never anything typed. */
+window.errFlush=function(){ try{ const Q=window.__errQ||[]; while(Q.length) track("Error", Q.shift()); }catch(e){} };
 function track(name, detail){ if(!anOn()) return; const k=String(name).slice(0,40)+"|"+String(detail==null?"":detail).slice(0,60); AN.ev[k]=(AN.ev[k]||0)+1; anHour(); anSave(); }
 function anGame(mode){ const k=(MODES[mode]&&MODES[mode].name)||mode; anMode=k; G.gplays=G.gplays||{}; G.gplays[mode]=(G.gplays[mode]||0)+1; if(!G.gday||G.gday[0]!==today()) G.gday=[today(),[]]; if(!G.gday[1].includes(mode)) G.gday[1].push(mode); if(!anOn()) return; AN.plays[k]=(AN.plays[k]||0)+1; anHour(); anSave(); }
 function anAnswer(mode, ok){ if(!anOn()) return; const k=mode==="quiz"?"Quiz":mode==="cards"?"Flashcards":mode==="arcade"?anMode:(mode||"Other");
@@ -6987,7 +7011,7 @@ function qTF(rng){
   return {q:d.q+"\n\nAnswer: “"+shown+"”", opts:["❌ False","✅ True"], correct:isTrue?1:0, explain:d.a, tname:"True or False · "+t.name, c:t.c, id:d.id};
 }
 
-/* ---- 🟩 Psychle: one word a day (the same for everyone in a year group) ---- */
+/* ---- 🔤 Psychle: one word a day (the same for everyone in a year group) ---- */
 /* ===== 🐠 Rare Recall: "name a…" questions where rarer right answers dive deeper. New dive every Monday and Thursday ===== */
 const DEEP_SETS=[
   ["RM","Name a type of validity",[["ecological validity","ecological"],["temporal validity","temporal"],["population validity","population"],["face validity","face"],["concurrent validity","concurrent"],["internal validity","internal"],["external validity","external"],["predictive validity","predictive"],["construct validity","construct"]]],
@@ -7601,7 +7625,7 @@ document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="fmin
 const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
 function qSpooky(rng){ const p=spookyPool(), q=qFromCard(p[Math.floor(rng()*p.length)],rng); q.tname="🎃 Spooky Studies · "+q.tname; return q; }
-function modeVis(k){ const m=MODES[k]; if(!m) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; return true; }
+function modeVis(k){ const m=MODES[k]; if(!m || m.hidden) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; return true; }
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO || denUnlocked(it));
 function denLook(slot){ const d=denData(), it=DEN_ITEMS.find(x=>x[0]===d.slots[slot]); return it && denOwned(it) ? it : null; }
@@ -7666,7 +7690,7 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
       <div class="den-pet ${bday?"party":""} ${mood==="sleepy"||mood==="asleep"||night?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),night?"asleep":mood,120)}</div>
     </div>
     <div class="den-tools">${water?"":`<button class="btn ghost" id="denFeedBtn" type="button" ${chz?"":"disabled"}>🧀 Feed${chz?` (${chz} cheese)`:""}</button>`}<button class="btn ghost" id="denMove" type="button" aria-pressed="${denMoving}">${denMoving?"✅ Done moving":"✋ Move furniture"}</button><button class="btn ghost" id="denSnap" type="button">📸 Snapshot</button></div>
-    <p class="den-movebar" id="denMoveBar" ${denMoving?"":"hidden"}>✋ Drag things around the room to move them. <button class="linkbtn" id="denMoveReset" type="button">Put everything back</button></p>
+    <p class="den-movebar" id="denMoveBar" ${denMoving?"":"hidden"}>✋ Drag things around the room to move them (or press Tab, then the arrow keys). <button class="linkbtn" id="denMoveReset" type="button">Put everything back</button></p>
     <div class="den-tricks"><b>🎪 Tricks</b>${TRICKS.filter(t=>(G.st.right||0)>=t[2]).map(t=>`<button class="petbtn" data-trick="${t[0]}">${t[1]}</button>`).join("")}${(()=>{ const nx=TRICKS.find(t=>(G.st.right||0)<t[2]); return nx?`<span class="muted">Next: ${nx[1]} at ${nx[2].toLocaleString()} right answers (${(G.st.right||0).toLocaleString()} so far)</span>`:`<span class="muted">All tricks learned. What a star!</span>`; })()}</div>
     <details class="den-shop"><summary>🛠️ Decorate</summary>
       <div class="den-row" data-slot="wall"><b>🎨 Wall colour</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
@@ -7851,7 +7875,8 @@ function wireDen(){ clearTimeout(denActT); denActT=setTimeout(denAct,500); denVi
     if(wish){ confetti(160); toast("💭",`Wish granted: ${it[3]}!`,`${petName()} is over the moon. +${DEN_WISH_BONUS} coins as a thank-you.`); } else toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🔸":it[2],`New for the den: ${it[3]}!`,`${pr<it[4]?"Half price, what a bargain! ":""}${petName()} loves it.`);
     track("Den item",it[3]); denReShop(); if(wish) setTimeout(()=>{ const pet=document.querySelector(".den .den-pet"); if(!pet) return; const o=pet.querySelector(".den-bub"); if(o) o.remove(); const bb=document.createElement("span"); bb.className="den-bub"; bb.textContent="😍 It's just what I wanted!"; pet.appendChild(bb); setTimeout(()=>bb.remove(),4000); },400); });
   const mv=$("#denMove"); if(mv) mv.onclick=()=>denMoveSet(!denMoving); const mr=$("#denMoveReset"); if(mr) mr.onclick=()=>{ denData().pos={}; save(); denPosApply(); };
-  document.querySelectorAll("[data-dengo]").forEach(b=>b.onclick=()=>denOpenSlot(b.dataset.dengo)); requestAnimationFrame(()=>denPosApply()); }
+  document.querySelectorAll("[data-dengo]").forEach(b=>b.onclick=()=>denOpenSlot(b.dataset.dengo));
+  const ds=document.querySelector(".den-strip"); if(ds) ds.onclick=()=>{ denOffersOpen=!denOffersOpen; ds.parentElement.classList.toggle("open",denOffersOpen); ds.setAttribute("aria-expanded",denOffersOpen); }; requestAnimationFrame(()=>{ denPosApply(); const dn=document.querySelector(".den"); if(dn) denMoveTabs(dn); }); }
 function denReShop(){ const y=scrollY; renderTrophies(); const s=document.querySelector(".den-shop"); if(s) s.open=true; scrollTo(0,y); }
 /* ===== 🏠 den v3: things do things when tapped, the pet's wishlist, item of the week, a sticky note of what you last revised, cosy touches for spaced weeks, and moving furniture ===== */
 const denBuyable=()=>DEN_ITEMS.filter(it=>it[4]>0 && !it[6]);
@@ -7875,12 +7900,14 @@ function denCosyTip(id){ const n=spwCount(), nx=DEN_COSY.find(x=>x[0]>n);
 function denCorkPins(){ const pins=[], L=G.lastT, B=G.badges||{};
   if(L && TMAP[L[0]] && dayNum(today())-dayNum(L[1])<=7){ const t=TMAP[L[0]]; pins.push(["stk",`<b class="cork-stk" style="--c:${t.c}">${TOPIC_EMO[t.key]||"📝"}</b>`]); }
   if((G.best||0)>=2) pins.push(["best",`<b class="cork-card">🔥<small>${G.best}</small></b>`]);
-  if(B.perfect) pins.push(["perfect",`<b class="cork-card">💯</b>`]);
+  if(d10First()) pins.push(["d10",`<b class="cork-card">📰<small>10/10</small></b>`]); else if(B.perfect) pins.push(["perfect",`<b class="cork-card">💯</b>`]);
   BADGES.filter(b=>B[b[0]] && b[0]!=="perfect").sort((a,b)=>String(B[b[0]]).localeCompare(String(B[a[0]]))).slice(0,3).forEach(b=>pins.push(["b:"+b[0],`<b class="cork-badge">${b[1]}</b>`]));
   return pins.slice(0,5); }
+function d10First(){ const D=G.daily||{}; return Object.keys(D).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k) && D[k] && D[k].done && Array.isArray(D[k].log) && D[k].log.length>=10 && D[k].score===D[k].log.length).sort()[0]||""; }
 function denCorkHTML(){ const pins=denCorkPins(); if(!pins.length) return ""; return `<div class="den-cork">${pins.map(([k,h])=>`<span class="cork-pin" data-cork="${k}" role="button">${h}<i></i></span>`).join("")}</div>`; }
 function denCorkTip(k){ const B=G.badges||{}, nice=d=>d?new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"}):"";
   if(k==="stk"){ const L=G.lastT||[], t=TMAP[L[0]]; return t?`📝 Sticky note: you ${L[1]===today()?"revised":"last revised"} ${t.name} ${L[1]===today()?"today":"on "+new Date(L[1]+"T12:00").toLocaleDateString("en-GB",{weekday:"long"})}. ${petName()} has been reading up on it too!`:""; }
+  if(k==="d10") return `💯 Your first perfect Daily 10: ten out of ten on ${nice(d10First())}. ${petName()} pinned it up straight away.`;
   if(k==="best") return `🔥 Your best streak: ${G.best} days in a row of hitting your daily goal.`;
   if(k==="perfect") return `💯 Your first full marks in a quiz${B.perfect&&/^\d{4}-/.test(B.perfect)?`, on ${nice(B.perfect)}`:""}. ${petName()} pinned it up straight away.`;
   if(k.startsWith("b:")){ const b=BADGES.find(x=>x[0]===k.slice(2)); return b?`${b[1]} Badge: ${b[2]} (${b[3]})${/^\d{4}-/.test(B[b[0]]||"")?`, earned ${nice(B[b[0]])}`:""}.`:""; }
@@ -7889,7 +7916,9 @@ function denCardsHTML(){ const coins=G.coins||0, w=denWish(), wk=denWeekly(), n=
   if(w){ const p=denPrice(w), pct=Math.min(100,Math.round(coins/p*100)); out.push(`<div class="den-card wish"><b>💭 ${esc(petName())} wishes for…</b><span>${denIcon(w)} ${esc(w[3])}</span><i class="den-wishbar"><i style="width:${pct}%"></i></i><small>${coins>=p?`You can afford it! Buy it for a 💰${DEN_WISH_BONUS} thank-you.`:`💰 ${coins} of ${p}. Buy it for a 💰${DEN_WISH_BONUS} thank-you.`}</small><button class="linkbtn" data-dengo="${w[1]}">Find it in the shop</button></div>`); }
   if(wk && !denOwned(wk)) out.push(`<div class="den-card deal"><b>🏷️ Item of the week</b><span>${denIcon(wk)} ${esc(wk[3])}</span><small>Half price: <s>💰${wk[4]}</s> <b>💰${denPrice(wk)}</b> until Sunday.</small><button class="linkbtn" data-dengo="${wk[1]}">Find it in the shop</button></div>`);
   out.push(`<div class="den-card cosy"><b>🕯️ Cosy touches ${DEN_COSY.filter(c=>n>=c[0]).length}/${DEN_COSY.length}</b><small>Each week you revise on ${WK_TARGET} or more days adds something cosy to the den.${nx?` Next: ${esc(nx[2])} (spaced week ${nx[0]}).`:" All earned!"}</small></div>`);
-  return `<div class="den-cards">${out.join("")}</div>`; }
+  const sum=[w?`💭 ${denIcon(w)} ${Math.min(100,Math.round(coins/denPrice(w)*100))}%`:"", wk&&!denOwned(wk)?`🏷️ ${denIcon(wk)} half price`:"", `🕯️ ${DEN_COSY.filter(c=>n>=c[0]).length}/${DEN_COSY.length}`].filter(Boolean).join(" · ");
+  return `<div class="den-offers ${denOffersOpen?"open":""}"><button class="den-strip" type="button" aria-expanded="${denOffersOpen}"><span>${sum}</span><b aria-hidden="true">▾</b></button><div class="den-cards">${out.join("")}</div></div>`; }
+let denOffersOpen=false;
 /* tapping an item makes it do something, as well as telling you a fact */
 let denLampOff=false, denTV=0;
 const DEN_TV=["📰","⚽","🎬","🐀","🌍","🎵"];
@@ -7927,8 +7956,13 @@ function denPosApply(den){ den=den||document.querySelector(".den"); if(!den) ret
   for(const sl in DEN_MOVE){ const els=[den.querySelector(DEN_MOVE[sl]), DEN_GLOWFOR[sl]&&den.querySelector(DEN_GLOWFOR[sl])].filter(Boolean);
     els.forEach((el,i)=>{ if(!i) el.dataset.mv=sl; el.style.margin=""; const p=P[sl]; if(!p) return; const cs=getComputedStyle(el), dx=Math.round(p[0]*W), dy=Math.round(p[1]*H);
       el.style.margin=`${parseFloat(cs.marginTop)+dy}px ${parseFloat(cs.marginRight)-dx}px ${parseFloat(cs.marginBottom)-dy}px ${parseFloat(cs.marginLeft)+dx}px`; }); } }
+function denMoveTabs(den){ den.querySelectorAll("[data-mv]").forEach(el=>{ if(denMoving){ el.tabIndex=0; const lab=(DEN_SLOTS.find(x=>x[0]===el.dataset.mv)||[0,"📌 Corkboard"])[1].replace(/^\S+\s/,""); el.setAttribute("aria-label",`Move: ${lab}. Use the arrow keys.`); } else { el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); } }); }
+document.addEventListener("keydown",e=>{ if(!denMoving) return; const el=e.target.closest&&e.target.closest(".den [data-mv]"), k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; if(!el||!k) return; e.preventDefault();
+  const den=el.closest(".den"), d=denData(); d.pos=d.pos||{}; const sl=el.dataset.mv, old=d.pos[sl], p=old||[0,0], st=e.shiftKey?.06:.02;
+  d.pos[sl]=[+(p[0]+k[0]*st).toFixed(4), +(p[1]+k[1]*st*1.5).toFixed(4)]; denPosApply(den);
+  const r=el.getBoundingClientRect(), dr=den.getBoundingClientRect(); if(r.left<dr.left-6||r.right>dr.right+6||r.top<dr.top-6||r.bottom>dr.bottom+6){ if(old) d.pos[sl]=old; else delete d.pos[sl]; denPosApply(den); } save(); });
 function denMoveSet(on){ denMoving=on; const den=document.querySelector(".den"), b=$("#denMove"), bar=$("#denMoveBar"); if(den) den.classList.toggle("moving",on); if(b){ b.setAttribute("aria-pressed",on); b.textContent=on?"✅ Done moving":"✋ Move furniture"; } if(bar) bar.hidden=!on;
-  if(den) den.querySelectorAll(".den-tip,.den-bub").forEach(x=>x.remove()); if(on) clearTimeout(denActT); else denActT=setTimeout(denAct,1500); }
+  if(den){ den.querySelectorAll(".den-tip,.den-bub").forEach(x=>x.remove()); denMoveTabs(den); } if(on) clearTimeout(denActT); else denActT=setTimeout(denAct,1500); }
 function denDragStart(e){ if(!denMoving) return; const el=e.target.closest&&e.target.closest(".den [data-mv]"); if(!el) return; const den=el.closest(".den"); e.preventDefault();
   const P=denData().pos||{}, p=P[el.dataset.mv]||[0,0], W=den.clientWidth, H=den.clientHeight, r=el.getBoundingClientRect(), dr=den.getBoundingClientRect(), cx=p[0]*W, cy=p[1]*H;
   const bx=r.left-dr.left-cx, by=r.top-dr.top-cy; // where it would be with no offset
@@ -8024,7 +8058,7 @@ function psyMarks(guess, word){ const res=Array(word.length).fill("x"), left={};
 function psyKey(k){
   const ps=mg.ps, W=ps.w, L=W.length; if(ps.done) return;
   if(k==="back"){ mg.cur=mg.cur.slice(0,-1); }
-  else if(k==="enter"){ if(mg.cur.length<L){ toast("🟩","Not enough letters",`The word has ${L} letters.`); return; }
+  else if(k==="enter"){ if(mg.cur.length<L){ toast("🔤","Not enough letters",`The word has ${L} letters.`); return; }
     ps.g.push(mg.cur); mg.cur="";
     if(ps.g[ps.g.length-1]===W || ps.g.length>=6){ ps.done=true; ps.won=ps.g[ps.g.length-1]===W;
       const xp=ps.won?20+(6-ps.g.length)*10:5; addXP(xp,false); mg.psXP=xp; G.st.psyWins=(G.st.psyWins||0)+(ps.won?1:0); G.hist[today()]=(G.hist[today()]||0)+1;
@@ -8033,7 +8067,7 @@ function psyKey(k){
   else if(/^[a-z]$/i.test(k) && mg.cur.length<L){ mg.cur+=k.toUpperCase(); }
   renderArcade();
 }
-function psyShare(){ const ps=mg.ps; return `Psychle (A-level) ${today()}\n${ps.won?ps.g.length:"X"}/6\n`+ps.g.map(g=>psyMarks(g,ps.w).map(c=>c==="g"?"🟩":c==="y"?"🟨":"⬜").join("")).join("\n"); }
+function psyShare(){ /* emoji-ok: share text, read on phones */ const ps=mg.ps; return `Psychle (A-level) ${today()}\n${ps.won?ps.g.length:"X"}/6\n`+ps.g.map(g=>psyMarks(g,ps.w).map(c=>c==="g"?"🟩":c==="y"?"🟨":"⬜").join("")).join("\n"); }
 document.addEventListener("keydown",e=>{ if(tab!=="arcade" || arc.phase!=="mini" || mg.phase!=="psychle" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey || document.querySelector(".overlay")) return;
   const k=e.key.toLowerCase(); if(k==="enter"){ e.preventDefault(); psyKey("enter"); } else if(k==="backspace"){ e.preventDefault(); psyKey("back"); } else if(/^[a-z]$/.test(k)){ e.preventDefault(); psyKey(k); } });
 
@@ -8157,7 +8191,7 @@ function renderPsychleOrConn(area){
     const best={}; ps.g.forEach(g=>psyMarks(g,W).forEach((c,i)=>{ const L2=g[i], rank={g:3,y:2,x:1}; if(!best[L2]||rank[c]>rank[best[L2]]) best[L2]=c; }));
     const kb=["QWERTYUIOP","ASDFGHJKL","⏎ZXCVBNM⌫"].map(r=>`<div class="psy-kr">${[...r].map(ch=>{ const k=ch==="⏎"?"enter":ch==="⌫"?"back":ch.toLowerCase(); return `<button class="psy-k ${ch==="⏎"||ch==="⌫"?"wide":""} ${best[ch]?"m"+best[ch]:""}" data-k="${k}">${ch==="⏎"?"Enter":ch}</button>`; }).join("")}</div>`).join("");
     const t=TMAP[mg.psw[1]];
-    area.innerHTML=`<div class="arc-top"><span class="big">🟩 Psychle</span><span class="spacer"></span><span>${L} letters · ${esc(t.name)}</span></div>
+    area.innerHTML=`<div class="arc-top"><span class="big">🔤 Psychle</span><span class="spacer"></span><span>${L} letters · ${esc(t.name)}</span></div>
       <div class="psy-board">${rows.join("")}</div>
       ${ps.done?`<div class="psy-end"><h3>${ps.won?"🎉 Got it in "+ps.g.length+"!":"The word was "+W}</h3><p><b>${W}</b>: ${esc(mg.psw[2])}</p><p class="muted">+${mg.psXP||0} XP. A new word tomorrow.</p><div class="share">${esc(psyShare())}</div><br><button class="btn ghost" id="psyCopy">Copy result</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`:`<div class="psy-kb">${kb}</div>`}`;
     area.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>psyKey(b.dataset.k));
@@ -8377,7 +8411,7 @@ function wrStats(T){ const s=repStats(T), inT=k=>k>=T.from&&k<=T.to;
   const P = s.days>=20 && per<=40 ? ["The Spacer","🗓️","Little and often, every week. Spacing is exactly how memories stick, and you've nailed it."]
     : s.best>=10 ? ["The Conditioned One","🔔",`A ${s.best}-day streak. Your revision habit is so well conditioned that Pavlov would be taking notes.`]
     : s.pct>=80 ? ["The Reliable Witness","👁️","Your accuracy is so high that not even Loftus and Palmer could lead you astray."]
-    : nTop>=6 ? ["The All-Rounder","🧭",`You revised ${nTop} different topics. Like a top-band essay, you looked at every side.`]
+    : nTop>=6 ? ["The All-Rounder","🗺️",`You revised ${nTop} different topics. Like a top-band essay, you looked at every side.`]
     : per>60 ? ["The Marathon Runner","🏃","Big sessions! Next term, try splitting them across more days: spacing beats cramming."]
     : ["The Rising Star","🌱","Every question builds a memory. You've laid the foundations, and next term is yours."];
   return {...s, tops, wdName, wdQs:wd[wdBest], hBest, bestDay, bestDayN:bestDay?G.hist[bestDay]:0, P, hours:Math.max(1,Math.round(s.qs*20/360)/10), nTop}; }
@@ -8424,7 +8458,7 @@ const cfScore=c=>{ const cs=cfCases(); return c.a.filter((a,i)=>cs[i]&&a===cs[i]
 function startCase(){ G.cf=G.cf||{}; const k=cfKey(); if(!G.cf[k]) G.cf[k]={a:[null,null,null]}; Object.keys(G.cf).forEach(x=>{ if(x.slice(0,10)<addDays(-30)) delete G.cf[x]; });
   mg.phase="case"; arc.phase="mini"; arc.mode="casefile"; renderArcade(); }
 const cfNo=()=>dayNum(today())-dayNum("2026-12-01")+1;
-function cfShare(){ const c=G.cf[cfKey()], cs=cfCases(); return `🗂️ Fount Case File #${cfNo()} · A-level\n${cfScore(c)}/3 solved\n${c.a.map((a,i)=>a===cs[i].correct?"🟩":"🟥").join("")}\n${SITE_URL}`; }
+function cfShare(){ /* emoji-ok: share text, read on phones */ const c=G.cf[cfKey()], cs=cfCases(); return `🗂️ Fount Case File #${cfNo()} · A-level\n${cfScore(c)}/3 solved\n${c.a.map((a,i)=>a===cs[i].correct?"🟩":"🟥").join("")}\n${SITE_URL}`; }
 function renderCase(area){ const c=G.cf[cfKey()], cs=cfCases(), done=c.a.every(x=>x!=null);
   area.innerHTML=`<div class="arc-top"><span class="big">🗂️ Case File #${cfNo()}</span><span class="spacer"></span><span>Solved</span><span class="big">${c.a.filter((a,i)=>a===cs[i].correct).length}/3</span></div>
     <p class="muted" style="margin:0 0 10px">Everyone in your year gets the same three cases today. Read each one and name the psychology.</p>
@@ -9249,6 +9283,9 @@ document.addEventListener("keydown",e=>{
   if(last && dayNum(t)-dayNum(last)>=7) G.sec.welcome=1;
   if(last && dayNum(t)-dayNum(last)>=3){ G.thx=G.thx||{}; if(!G.thx.strange){ G.thx.strange=t; save(); setTimeout(()=>{ toast("👋","Reunion! Strange Situation theme unlocked","You came back, so the playroom is yours. Find it in the Themes tab."); sfx("badge"); },2600); } }
   window.fountGap=last?dayNum(t)-dayNum(last):0;
+  setTimeout(()=>window.errFlush(),1500);
+  if(bakRestored) setTimeout(()=>toast("🛟","Progress restored",`Something went wrong with your save, so we put back your backup copy (from ${new Date(bakRestored+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}).`),1400);
+  if(last && window.fountGap>=7 && !((G.hist||{})[t]>0) && (G.thx||{}).strange!==t) setTimeout(()=>{ toast("👋","Welcome back!","No need to catch up on everything. Tap Start revising for a quick 5 to get going."); sfx("badge"); },1800);
   if(t>="2027-06-09" && past.some(k=>k<"2027-05-18")) G.sec.survivor=1;
   if(t.slice(5)==="04-01") setTimeout(()=>showScroll(9),2200);
   if(lvlFor(G.xp)>=99 && !G.scrolls[10]) setTimeout(()=>showScroll(10),2600);
@@ -9428,7 +9465,7 @@ const TOUR=[
   ["🐀","Level up","<p>Every answer earns XP. Climb 100 levels, keep your 🔥 streak, earn ⭐ mastery stars in every topic, and collect badges and themes.</p><p>Your lab rat, <b>Professor Squeaks</b>, grows as you revise and gets sleepy if you stay away. Every 20 levels unlocks a new pet from a famous study. 🐦🐒🐣🐕🐦🐈</p><p>Psst… there are secret scrolls hidden around the site. 📜</p>"],
   ["💾","Keep your progress safe","<p>Your progress is saved in <b>this browser only</b>. Nothing goes online.</p><p>Back it up in the <b>💾 Saves</b> tab every week or so, especially before you change phone or clear your browser. You can also send Mr Wakefield a progress report from there.</p><p>Good luck. Keep right on! 💙</p>"]
 ];
-const WHATS_NEW=["🟩 <b>Psychle:</b> guess the daily psychology word in six tries, then share your result.","🔗 <b>Connections:</b> find four hidden groups of four terms.","🤥 <b>Two Truths and a Lie</b>, 👆 <b>True or False</b> (swipe!) and 📈 <b>Higher or Lower</b> with real study findings.","✍️ <b>Exam technique:</b> Build the Paragraph and Be the Examiner.","📅 <b>Year 12 or 13?</b> Games only use topics you've been taught. Change your year in 💾 Saves."];
+const WHATS_NEW=["🔤 <b>Psychle:</b> guess the daily psychology word in six tries, then share your result.","🔗 <b>Connections:</b> find four hidden groups of four terms.","🤥 <b>Two Truths and a Lie</b>, 👆 <b>True or False</b> (swipe!) and 📈 <b>Higher or Lower</b> with real study findings.","✍️ <b>Exam technique:</b> Build the Paragraph and Be the Examiner.","📅 <b>Year 12 or 13?</b> Games only use topics you've been taught. Change your year in 💾 Saves."];
 function askYearAfter(){ if(!store.year && !DEMO) setTimeout(()=>showYearPicker(false),300); }
 function showTour(steps, onDone){
   if(document.querySelector(".tour")) return;
