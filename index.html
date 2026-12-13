@@ -2277,13 +2277,16 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 :root[data-calm="1"] .top h1{text-shadow:none!important}
 
 .calm-more-tab{display:none}
-:root[data-calm="1"] .calm-more-tab{display:inline-flex;align-items:center;font:700 15px var(--display);color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+:root:is([data-calm="1"],[data-tidy="1"]) .calm-more-tab{display:inline-flex;align-items:center;font:700 15px var(--display);color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
 :root[data-calm="1"]:not(.calm-all) :is(#tab-browse,#tab-squeaks,#tab-planner,#tab-weak,#tab-badges,#tab-scrolls,#tab-themes,#tab-saves,#tab-leaderboard):not([aria-selected="true"]){display:none!important}
+:root[data-tidy="1"]:not(.calm-all) :is(#tab-browse,#tab-planner,#tab-weak,#tab-badges,#tab-scrolls,#tab-themes,#tab-saves,#tab-leaderboard):not([aria-selected="true"]){display:none!important}
 :root[data-calm="1"] :is(#evBanner,#festZone,#weakNudge,.plan-nudge,.plan-more,.tabsticky){display:none!important}
 :root[data-calm="1"] #arcArea :is(.weekban,.gotdban,.focus,.yearnote,.arc-note,.mode .new){display:none!important}
-:root[data-calm="1"] #arcArea .modes-grouped{display:none!important}
-:root[data-calm="1"] #arcArea .modes-flat{display:grid!important}
-:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]){display:none!important}
+:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-grouped{display:none!important}
+:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat{display:grid!important}
+:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]){display:none!important}
+.keepgo{margin:14px 0 0}.keepgo .btn{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:10px 22px}.keepgo small{font-size:12.5px;font-weight:600;opacity:.85}
+:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="daily"]{order:-6}:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="exam"]{order:-5}:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="mistakes"]{order:-4}
 .calm-games{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:15px}
 
 /* 🎨 more themes (Dec 2026) */
@@ -2577,6 +2580,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
     <div class="combo" id="combo" aria-live="polite"></div>
     <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
+  <div id="startZone"></div>
   <div id="evBanner"></div>
   <div id="festZone"></div>
   <div id="plan"></div>
@@ -2713,7 +2717,7 @@ store.sr = store.sr || {};
 /* ---------- accessibility: easy-read font and text size ---------- */
 store.a11y = Object.assign({font:"std", size:1}, store.a11y||{});
 function applyA11y(){
-  const r=document.documentElement; r.dataset.font=store.a11y.font; r.dataset.calm=store.a11y.calm?"1":"0"; { const cb=document.getElementById("calmBtn"); if(cb){ cb.setAttribute("aria-pressed",String(!!store.a11y.calm)); cb.textContent=store.a11y.calm?"🌿 Calm mode: on":"🌿 Calm mode"; } } r.style.setProperty("--zoom", store.a11y.size);
+  const r=document.documentElement; r.dataset.font=store.a11y.font; r.dataset.calm=store.a11y.calm?"1":"0"; r.dataset.tidy=store.a11y.tidy===false?"0":"1"; r.classList.toggle("calm-all",!!store.a11y.more); { const mb=document.getElementById("calmMoreTab"); if(mb){ mb.setAttribute("aria-expanded",String(!!store.a11y.more)); mb.textContent=store.a11y.more?"Fewer tabs":"⋯ More"; } } { const cb=document.getElementById("calmBtn"); if(cb){ cb.setAttribute("aria-pressed",String(!!store.a11y.calm)); cb.textContent=store.a11y.calm?"🌿 Calm mode: on":"🌿 Calm mode"; } } r.style.setProperty("--zoom", store.a11y.size);
   if(store.a11y.font==="lexend" && !document.getElementById("lexendCss")){ const l=document.createElement("link"); l.id="lexendCss"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; document.head.appendChild(l); }
 }
 applyA11y();
@@ -4614,9 +4618,11 @@ function renderArcade(){
   area.innerHTML=`<div class="empty">${arc.best&&k!=="boss"?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>${k==="boss"?(arc.won?"🏆 Boss defeated":"👹 The boss wins this time"):m.icon+" "+m.name+" over"}</h3>${head}
     <p style="margin-top:10px">+${arc.xp} XP earned${m.boost?" (double XP)":""}${k==="daily"?". Next Daily 10 in "+untilMidnight()+".":k==="weekly"?". A new topic starts on Monday.":""}</p>${extra}
     ${k!=="daily"&&k!=="weekly"?`<button class="btn" id="arcAgain">${k==="boss"?(arc.won?"Fight again":"Rematch"):"Play again"}</button> `:""}${k==="boss"?`<button class="btn ghost" id="bossPick">Pick another boss</button> `:""}<button class="btn ghost" id="arcMenu">Arcade menu</button>
+    ${(()=>{ const nx=smartNext(); return `<p class="keepgo"><button class="btn" id="keepGo">▶ Keep going<small>${nx.icon} ${esc(nx.label)}</small></button></p>`; })()}
     ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.slice(0,20).map(x=>`<li class="no"><b>${esc(x.q)}</b><div class="ans">${esc(x.a)}</div></li>`).join("")}</ul>`:""}</div>`;
   const a=$("#arcAgain"); if(a) a.onclick=()=>startArc(arc.mode);
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
+  const kg=$("#keepGo"); if(kg) kg.onclick=()=>{ try{ track("Keep going",smartNext().label.slice(0,30)); }catch(e){} smartNext().run(); $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
   const bp=$("#bossPick"); if(bp) bp.onclick=()=>{ arc.phase="bossmenu"; renderArcade(); };
   const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(k==="weekly"?weeklyShare():shareText()).then(()=>{ c.textContent="Copied ✓"; track("Result shared","Copied"); }).catch(()=>{}); };
   const crr=$("#crackerRes"); if(crr) crr.onclick=()=>{ pullCracker(); crr.remove(); };
@@ -6238,11 +6244,14 @@ function renderStarter(el){
 }
 function renderPlan(){
   const el=$("#plan"); if(!el) return;
+  const sz=$("#startZone"); if(sz) sz.innerHTML="";
   if(starterOn()) return renderStarter(el);
   const tasks=planTasks(), n=tasks.filter(x=>x.done).length, pl=G.plan;
   if(n===3 && !pl.done){ pl.done=true; G.st.plans=(G.st.plans||0)+1; save(); setTimeout(()=>{ toast("📋","Today's plan complete! +40 XP","See you tomorrow."); confetti(140); sfx("badge"); addXP(40,false); checkBadges(); },300); }
   const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label;
-  el.innerHTML=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>
+  const startRow=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>`;
+  if(sz) sz.innerHTML=startRow;
+  el.innerHTML=`${sz?"":startRow}
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
@@ -8334,10 +8343,10 @@ document.getElementById("calmBtn").onclick=()=>calmSet(!store.a11y.calm);
 
 /* calm mode also declutters: fewer tabs, a short games list, no banners. "More" shows everything again (just for this visit). */
 const CALM_GAMES=["daily","exam","mistakes","casefile","tennis","skeleton"];
-function calmAll(on){ document.documentElement.classList.toggle("calm-all",on); const b=document.getElementById("calmMoreTab"); if(b){ b.setAttribute("aria-expanded",String(on)); b.textContent=on?"Fewer tabs":"⋯ More"; } if(tab==="arcade") renderArcade(); }
+function calmAll(on){ store.a11y.more=!!on; save(); document.documentElement.classList.toggle("calm-all",on); const b=document.getElementById("calmMoreTab"); if(b){ b.setAttribute("aria-expanded",String(on)); b.textContent=on?"Fewer tabs":"⋯ More"; } if(tab==="arcade") renderArcade(); }
 document.getElementById("calmMoreTab").onclick=()=>calmAll(!document.documentElement.classList.contains("calm-all"));
-renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ if(document.documentElement.dataset.calm==="1" && arc.phase==="menu"){ const area=$("#arcArea"), all=document.documentElement.classList.contains("calm-all");
-  const n=Object.keys(MODES).filter(k=>modeVis(k)).length; const d=document.createElement("p"); d.className="calm-games"; d.innerHTML=all?`<button class="btn ghost" type="button">Show fewer games</button>`:`<span>🌿 Calm mode is showing ${CALM_GAMES.length} games.</span> <button class="btn ghost" type="button">Show all ${n} games</button>`;
+renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ const R=document.documentElement; if((R.dataset.calm==="1"||R.dataset.tidy==="1") && arc.phase==="menu"){ const area=$("#arcArea"), all=document.documentElement.classList.contains("calm-all");
+  const n=Object.keys(MODES).filter(k=>modeVis(k)).length; const d=document.createElement("p"); d.className="calm-games"; d.innerHTML=all?`<button class="btn ghost" type="button">Show fewer games</button>`:`<span>${document.documentElement.dataset.calm==="1"?"🌿 Calm mode is showing":"⭐ Showing the"} ${CALM_GAMES.length} essential games.</span> <button class="btn ghost" type="button">Show all ${n} games</button>`;
   d.querySelector("button").onclick=()=>calmAll(!all); const m=area.querySelector(".modes-flat"); if(m) m.before(d); } }catch(e){} return r; })(renderArcade);
 
 /* ===== 🎨 more themes (Dec 2026): each unlocks a different way ===== */
