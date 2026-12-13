@@ -1375,6 +1375,51 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-fdeco{position:absolute;left:56%;bottom:34%;font-size:24px;z-index:1!important;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .den-garland>i,.den-garland>span,.den [data-paper]{pointer-events:auto;cursor:pointer}.den-sill,.den-fdeco,.den-mum,.den-win,.den-wall,.den-floor,.den-banner,.den-rainbow,.den-web{cursor:pointer}
 .den-boop{animation:denBoop .5s ease!important}@keyframes denBoop{0%,100%{scale:1}40%{scale:1.35}70%{scale:.9}}@media (prefers-reduced-motion:reduce){.den-boop{animation:none!important}}
+/* den v3: offers, tap actions, cosy touches, corkboard, moving furniture */
+.den-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:0 0 10px}
+.den-card{display:flex;flex-direction:column;gap:3px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.06);font-size:14px;line-height:1.3}
+.den-card>b{font-size:13px}.den-card>span{font-weight:700}.den-card small{font-size:12.5px;opacity:.85}.den-card .linkbtn{align-self:flex-start;font-size:13px}
+.den-card.wish{border-color:#F48FB1}.den-card.deal{border-color:#FFB74D}
+.den-wishbar{display:block;height:8px;border-radius:5px;background:rgba(127,127,127,.2);overflow:hidden}.den-wishbar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F06292,#FFB74D)}
+.den-buy.deal{box-shadow:0 0 0 2px #FFB74D}.den-buy.wish{box-shadow:0 0 0 2px #F48FB1}.den-buy s{opacity:.6}
+.den-movebar{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:rgba(33,150,243,.14);font-size:14px;font-weight:600}.den-movebar[hidden]{display:none}
+.den.moving [data-mv]{outline:2px dashed #1E88E5;outline-offset:2px;cursor:grab;touch-action:none;pointer-events:auto}
+.den.moving .den-pet{opacity:.5;pointer-events:none}.den.moving .den-cosy,.den.moving .den-fairy,.den.moving .den-tip{pointer-events:none}
+.den .dragging{cursor:grabbing!important;z-index:6!important;outline-style:solid!important}
+.den-pop{position:absolute;z-index:7;font-size:18px;line-height:1;pointer-events:none;translate:-50% 0;animation:denPopUp 1.3s ease-out both}
+@keyframes denPopUp{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:translateY(-10px) scale(1.1)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+.den-tvch{position:absolute;left:24%;top:44%;font-size:20px;font-style:normal;line-height:1;pointer-events:none}.den-tvch.flick{animation:tvFlick .35s steps(3)}
+@keyframes tvFlick{0%{opacity:0;filter:brightness(3)}50%{opacity:.4}100%{opacity:1}}
+.den.lamp-off .den-glow.lamp-g{display:none}.den.lamp-off .lampshade{filter:brightness(.55)}.den.lamp-off .den-dim{box-shadow:inset 0 0 0 999px rgba(10,20,65,.2)}
+.den.disco-on .den-dim{background:radial-gradient(circle,rgba(255,64,129,.45) 0 7px,transparent 9px) 0 0/90px 70px,radial-gradient(circle,rgba(64,196,255,.45) 0 6px,transparent 8px) 40px 30px/110px 80px,radial-gradient(circle,rgba(255,235,59,.45) 0 6px,transparent 8px) 20px 50px/70px 90px,rgba(40,10,70,.25);animation:discoSpots 1.4s linear infinite}
+@keyframes discoSpots{to{background-position:90px 70px,-70px 110px,90px -40px,0 0}}
+.den.disco-on .den-ceil.disco{animation:denUse .2s linear infinite alternate}
+.den [data-item=s_hour]{display:inline-block;transition:rotate .6s ease}.den [data-item=s_hour].flipped{rotate:180deg}
+.den .lava-fast .lava b{animation-duration:.9s!important}
+.den-wheel-rim.spin{animation:rimSpin 1.4s cubic-bezier(.2,.7,.3,1)}@keyframes rimSpin{to{rotate:720deg}}
+.den-flare{animation:denFlare 1.2s ease}@keyframes denFlare{0%,100%{filter:none;scale:1}30%{filter:drop-shadow(0 0 12px #FFD54F) brightness(1.3);scale:1.15}}
+.den-shake{animation:denShake .6s ease}@keyframes denShake{20%{rotate:-12deg}40%{rotate:10deg}60%{rotate:-7deg}80%{rotate:4deg}}
+.den-squish{animation:denSquish .6s ease}@keyframes denSquish{30%{scale:1.15 .8}60%{scale:.92 1.08}}
+.den-fairy{position:absolute;left:0;right:0;top:calc(62% - 12px);height:10px;display:flex;justify-content:space-around;align-items:center;border-top:1px solid rgba(60,60,60,.35);border-radius:0 0 50% 50%/0 0 100% 100%}
+.den-fairy b{width:6px;height:6px;border-radius:50%;background:#FFD54F;box-shadow:0 0 6px #FFD54F;animation:fairyTw 1.8s ease-in-out infinite alternate}
+.den-fairy b:nth-child(3n+2){background:#F48FB1;box-shadow:0 0 6px #F48FB1;animation-delay:-.6s}.den-fairy b:nth-child(3n){background:#80DEEA;box-shadow:0 0 6px #80DEEA;animation-delay:-1.2s}
+@keyframes fairyTw{from{opacity:.45}to{opacity:1}}
+.den-cosy{position:absolute;line-height:1;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.den-cosy.pot{right:calc(7% + 6px);top:calc(12% + 46px);width:22px;height:28px;z-index:3}
+.den-cosy.pot b{position:absolute;left:50%;bottom:8px;font-size:18px;translate:-50% 0;transform-origin:50% 100%;transition:rotate .8s,filter .8s}
+.den-cosy.pot i{position:absolute;left:3px;right:3px;bottom:0;height:10px;background:#C0663F;border-radius:2px 2px 5px 5px;box-shadow:inset 0 3px 0 #A3532F}
+.den-cosy.pot.droopy b{rotate:28deg;filter:saturate(.45) brightness(.92)}.den-cosy.pot.perky b{animation:potSway 3s ease-in-out infinite alternate}
+@keyframes potSway{from{rotate:-4deg}to{rotate:4deg}}
+.den-cosy.mug{left:30%;bottom:34%;font-size:16px}.den-cosy.flowers{left:25%;bottom:34%;font-size:22px}
+.den-cosy.scarf{right:calc(7% + 104px);top:16%;font-size:24px;padding-top:6px}.den-cosy.scarf i{position:absolute;left:50%;top:0;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#6D4C41}
+.den-cosy.frame{left:64%;top:36%;padding:3px 6px;background:#FFFDF6;border:3px solid #C9A227;text-align:center;font:800 9px/1.1 var(--display),sans-serif;color:#5D4037}.den-cosy.frame b{display:block;font-size:10px;color:#B8860B}.den-cosy.frame small{font-size:7.5px}
+.den-cork{position:absolute;left:22%;top:8%;width:86px;min-height:52px;padding:7px 4px 4px;display:flex;flex-wrap:wrap;gap:4px 3px;justify-content:center;align-content:center;background:radial-gradient(circle,rgba(110,70,30,.35) 0 1px,transparent 1.5px) 0 0/7px 6px,#C89B6D;border:4px solid #8D6E63;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.cork-pin{position:relative;cursor:pointer;display:inline-flex}.cork-pin>i{position:absolute;left:50%;top:-4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#E53935;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.cork-stk{width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--c);font-size:13px;line-height:1;rotate:-4deg;box-shadow:1px 1px 2px rgba(0,0,0,.3)}
+.cork-card{min-width:20px;height:22px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;font-size:11px;line-height:1;rotate:3deg;box-shadow:1px 1px 2px rgba(0,0,0,.3);color:#333}.cork-card small{font:800 8px/1 sans-serif}
+.cork-badge{font-size:15px;line-height:22px}
+@media (max-width:560px){.den-cork{left:calc(7% + 68px);top:5%;width:64px;min-height:40px;scale:.85;transform-origin:0 0}.den-cosy.scarf,.den-cosy.frame{display:none}.den-cards{grid-template-columns:1fr 1fr;gap:6px}.den-card{padding:7px 9px;font-size:13px}.den-card.cosy{grid-column:1/-1}.den-card small{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.den-pop,.den-fairy b,.den-cosy.pot.perky b,.den-flare,.den-shake,.den-squish,.den-wheel-rim.spin,.den.disco-on .den-dim,.den-tvch.flick{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.den-garland span{animation:none}}
 .den-win.night{background:radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 1.6px) 0 0/14px 12px,linear-gradient(#0B1640,#22306B)}
 .den-win .den-wv{position:relative;z-index:1}
@@ -3067,7 +3112,7 @@ const BOSS_LINES={
 const BOSS_HITS=["Ouch!","Direct hit!","Lucky guess…","That's going in the mark scheme…"];
 const bossHP=()=>arc.hard?BOSS_HP_HARD:BOSS_HP;
 function topicPct(id){ const t=BY_ID[id].t, it=DATA.filter(x=>x.t===t); return it.filter(x=>status(x.id)==="k").length/it.length; }
-function mark(id, s){ const prev=store.p[id], pp=(s==="k"&&prev!=="k")?topicPct(id):0; if(s) store.p[id]=s; else delete store.p[id]; srMark(id,s); if(s==="k"&&prev!=="k") onKnown(id,pp); save(); renderMeter(); renderChips(); }
+function mark(id, s){ if(s && BY_ID[id]) G.lastT=[BY_ID[id].t, today()]; const prev=store.p[id], pp=(s==="k"&&prev!=="k")?topicPct(id):0; if(s) store.p[id]=s; else delete store.p[id]; srMark(id,s); if(s==="k"&&prev!=="k") onKnown(id,pp); save(); renderMeter(); renderChips(); }
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -6091,7 +6136,7 @@ function petBoxHTML(){
       <p class="muted" style="margin:2px 0 8px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or reach level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
-      <p style="margin:4px 0 8px"><a class="linkbtn" href="#denBox" onclick="event.preventDefault();document.querySelector('.den-box').scrollIntoView({behavior:'smooth',block:'start'})">🏠 ${esc(petName())}'s den is just below · 💰 ${G.coins||0}</a></p>
+      <p style="margin:4px 0 8px"><a class="linkbtn" href="#denBox" onclick="event.preventDefault();document.querySelector('.den-box').scrollIntoView({behavior:'smooth',block:'start'})">🏠 ${esc(poss(petName()))} den is just below · 💰 ${G.coins||0}</a></p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       <details class="pet-more" ${window._petMore?"open":""} ontoggle="window._petMore=this.open"><summary>🎨 Pet, accessories and challenges</summary>
       <div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
@@ -7293,7 +7338,7 @@ function denSnap(){ const den=document.querySelector(".den"); if(!den) return; d
   h2cP=h2cP||new Promise((ok,no)=>{ if(window.html2canvas) return ok(); const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload=()=>ok(); s.onerror=()=>{ h2cP=null; no(); }; document.head.appendChild(s); });
   toast("📸","Taking a snapshot…","");
   h2cP.then(()=>html2canvas(den,{backgroundColor:null,scale:2,logging:false})).then(cv=>{
-    const x=cv.getContext("2d"); x.font="bold 22px system-ui"; x.fillStyle="rgba(255,255,255,.85)"; const lab=`${petName()}'s den`; const w=x.measureText(lab).width; x.fillRect(12,cv.height-44,w+20,32); x.fillStyle="#222"; x.fillText(lab,22,cv.height-21);
+    const x=cv.getContext("2d"); x.font="bold 22px system-ui"; x.fillStyle="rgba(255,255,255,.85)"; const lab=`${poss(petName())} den`; const w=x.measureText(lab).width; x.fillRect(12,cv.height-44,w+20,32); x.fillStyle="#222"; x.fillText(lab,22,cv.height-21);
     cv.toBlob(b=>{ if(!b) return; const f=new File([b],"my-den.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:lab}).catch(()=>{});
       else { const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="my-den.png"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
@@ -7599,14 +7644,15 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
   const rugBg=rug ? (rug[2]==="rainbow" ? "linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#43A047,#1E88E5,#8E24AA)" : rug[2]) : "";
   const books=TOPICS.map(t=>({t, s:mastery(t.key).s})).filter(x=>x.s>0);
   const sky=night||tod==="evening" ? `<i class="den-moon"></i>` : `<i class="den-sun ${tod}"></i>`;
-  const glows=[corner&&corner[2]==="lamp"?`<i class="den-glow" style="right:-22px;bottom:34%"></i>`:"", orn&&orn[2]==="lava"?`<i class="den-glow lava-g" style="left:calc(8% - 14px);top:36%"></i>`:"", big&&big[2]==="fireplace"?`<i class="den-glow fire-g" style="left:-10px;bottom:4%"></i>`:""].join("");
-  return `<div class="box den-box"><h3 style="margin:0 0 4px">🏠 ${esc(petName())}'s den <span class="den-coins" title="Coins">💰 ${coins}</span></h3>
+  const glows=[corner&&corner[2]==="lamp"?`<i class="den-glow lamp-g" style="right:-22px;bottom:34%"></i>`:"", orn&&orn[2]==="lava"?`<i class="den-glow lava-g" style="left:calc(8% - 14px);top:36%"></i>`:"", big&&big[2]==="fireplace"?`<i class="den-glow fire-g" style="left:-10px;bottom:4%"></i>`:""].join("");
+  return `<div class="box den-box"><h3 style="margin:0 0 4px">🏠 ${esc(poss(petName()))} den <span class="den-coins" title="Coins">💰 ${coins}</span></h3>
     <p class="muted" style="margin:0 0 10px;font-size:14px">Earn coins (1 per right answer, 5 for your daily goal, 20 for each escape room) and decorate. Tap anything in the room to find out about it.</p>
     ${messy?`<p class="den-note">${messy===1?"🕸️ A cobweb has appeared. Answer a question today to sweep it away.":"💨 Cobwebs everywhere! Answer a question today and the den gets tidied up."}</p>`:night?`<p class="den-note">🌙 It's night-time, so ${esc(petName())} is having a snooze.</p>`:hungry&&!water?`<p class="den-note">🧀 ${esc(petName())} is peckish. ${chz?"Tap Feed below!":"Answer 10 questions to earn some cheese."}</p>`:""}
     ${wheelOwned()?`<p class="den-wheel-info">🎡 <b>Wheel:</b> ${esc(petName())} runs while you're revising. ${Math.floor((G.wheelRun||0)/60)} of 20 minutes in a row so far${Date.now()<(G.wheelBoost||0)?" · ⚡ double XP on flashcards right now!":"; at 20 you get 5 minutes of double XP on flashcards."}</p>`:""}
-    <div class="den ${room==="classic"?`wp-${wp} fl-${fl}`:`room-${room}`} tod-${tod} ${water?"den-water":""} ${petType()==="sheep"&&!water?"den-farm":""} ${messy===2?"messy":""} ${(G.hist||{})[today()]>0&&!night?"hoppy":""}" style="--wall:${d.wall}">
+    ${denCardsHTML()}
+    <div class="den ${denLampOff?"lamp-off":""} ${denMoving?"moving":""} ${room==="classic"?`wp-${wp} fl-${fl}`:`room-${room}`} tod-${tod} ${water?"den-water":""} ${petType()==="sheep"&&!water?"den-farm":""} ${messy===2?"messy":""} ${(G.hist||{})[today()]>0&&!night?"hoppy":""}" style="--wall:${d.wall}">
       <div class="den-wall"></div><div class="den-floor"></div>${petType()==="monkey"?`<div class="den-mum den-wire" title="Wire mother">${HARLOW_WIRE}</div><div class="den-mum den-cloth" title="Cloth mother">${HARLOW_CLOTH}</div>`:""}${petType()==="sheep"&&!water?`<div class="den-hay" data-hay="1" role="button" aria-label="Hay bales"><i></i><b class="hay-top"><i></i><span>🌾</span></b></div><div class="den-hay rt" data-hay="1" role="button" aria-label="Hay bale"><i></i><span>🌾</span></div><span class="den-lamb a ${night?"zz":""}" data-lamb="0" role="button" aria-label="A lamb">🐑</span><span class="den-lamb b ${night?"zz":""}" data-lamb="1" role="button" aria-label="A lamb">🐑</span>`:""}${water?`<span class="den-weed" style="left:3%">🌿</span><span class="den-weed" style="left:24%;animation-delay:-1.3s">🌿</span><span class="den-weed" style="right:28%;animation-delay:-.6s">🌿</span><span class="den-shell">🐚</span><i class="den-bubbles"></i>`:""}
-      <div class="den-win tod-${tod} ${night?"night":""} ${v.fest?"fest":""}">${space?`<i class="den-earth"></i>`:`${sky}${room==="beach"?`<i class="den-sea"></i>`:""}${denSeasonHTML()}${wx?`<i class="den-${wx}"></i>`:""}${v.html}${room==="lab"?`<i class="den-blinds"></i>`:""}`}</div>${denDeco(v)}${water?"":gardenHTML()}
+      <div class="den-win tod-${tod} ${night?"night":""} ${v.fest?"fest":""}">${space?`<i class="den-earth"></i>`:`${sky}${room==="beach"?`<i class="den-sea"></i>`:""}${denSeasonHTML()}${wx?`<i class="den-${wx}"></i>`:""}${v.html}${room==="lab"?`<i class="den-blinds"></i>`:""}`}</div>${denDeco(v)}${water?"":gardenHTML()}${water?"":denCosyHTML(spwCount())}${denCorkHTML()}
       ${poster?(poster[0]==="x_stock"?`<div class="den-stock" data-item="x_stock">🧦🧦🧦</div>`:`<div class="den-poster ${poster[0]==="p_neon"?"neon":""}" data-item="${poster[0]}">${denPosterSVG(poster)}</div>`):""}
       ${books.length||shelf?`<div class="den-shelf">${books.map(x=>`<button class="den-book" data-book="${esc(x.t.key)}" style="--c:${x.t.c};height:${12+x.s*5}px" aria-label="${esc(x.t.name)} book: ${x.s} star${x.s===1?"":"s"}"></button>`).join("")}<i></i>${shelf?`<span class="${books.length?"side":""}" data-item="${shelf[0]}">${shelf[2]}</span>`:""}</div>`:""}
       ${orn?`<div class="den-ornshelf"><i></i>${denItemHTML(orn,"den-orn")}</div>`:""}
@@ -7619,7 +7665,8 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
       <i class="den-dim"></i>${glows}
       <div class="den-pet ${bday?"party":""} ${mood==="sleepy"||mood==="asleep"||night?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),night?"asleep":mood,120)}</div>
     </div>
-    <div class="den-tools">${water?"":`<button class="btn ghost" id="denFeedBtn" type="button" ${chz?"":"disabled"}>🧀 Feed${chz?` (${chz} cheese)`:""}</button>`}<button class="btn ghost" id="denSnap" type="button">📸 Snapshot</button></div>
+    <div class="den-tools">${water?"":`<button class="btn ghost" id="denFeedBtn" type="button" ${chz?"":"disabled"}>🧀 Feed${chz?` (${chz} cheese)`:""}</button>`}<button class="btn ghost" id="denMove" type="button" aria-pressed="${denMoving}">${denMoving?"✅ Done moving":"✋ Move furniture"}</button><button class="btn ghost" id="denSnap" type="button">📸 Snapshot</button></div>
+    <p class="den-movebar" id="denMoveBar" ${denMoving?"":"hidden"}>✋ Drag things around the room to move them. <button class="linkbtn" id="denMoveReset" type="button">Put everything back</button></p>
     <div class="den-tricks"><b>🎪 Tricks</b>${TRICKS.filter(t=>(G.st.right||0)>=t[2]).map(t=>`<button class="petbtn" data-trick="${t[0]}">${t[1]}</button>`).join("")}${(()=>{ const nx=TRICKS.find(t=>(G.st.right||0)<t[2]); return nx?`<span class="muted">Next: ${nx[1]} at ${nx[2].toLocaleString()} right answers (${(G.st.right||0).toLocaleString()} so far)</span>`:`<span class="muted">All tricks learned. What a star!</span>`; })()}</div>
     <details class="den-shop"><summary>🛠️ Decorate</summary>
       <div class="den-row" data-slot="wall"><b>🎨 Wall colour</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
@@ -7627,7 +7674,7 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
       <div class="den-row"><b>🔨 Wallpaper</b>${DEN_WP.map(([id,n,c])=>{ const own=!c||d.own["wp_"+id]||isTeacher()||DEMO; return own?`<button class="petbtn" data-denwp="${id}" aria-pressed="${wp===id}">${esc(n)}</button>`:`<button class="petbtn den-buy" data-denbuyx="wp|${id}|${c}" ${coins<c?"disabled":""}>${esc(n)} · 💰${c}</button>`; }).join("")}</div>
       <div class="den-row"><b>🌲 Floor</b>${DEN_FL.map(([id,n,c])=>{ const own=!c||d.own["fl_"+id]||isTeacher()||DEMO; return own?`<button class="petbtn" data-denfl="${id}" aria-pressed="${fl===id}">${esc(n)}</button>`:`<button class="petbtn den-buy" data-denbuyx="fl|${id}|${c}" ${coins<c?"disabled":""}>${esc(n)} · 💰${c}</button>`; }).join("")}</div>
       ${DEN_SLOTS.map(([sl,lab])=>{ const its=DEN_ITEMS.filter(x=>x[1]===sl), avail=its.filter(it=>denOwned(it)||it[4]), locked=its.filter(it=>!denOwned(it)&&!it[4]), lockT=locked.filter(it=>it[2]==="topic"), lockO=locked.filter(it=>it[2]!=="topic");
-        const btn=it=>{ const icon=denIcon(it); return denOwned(it) ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${d.slots[sl]===it[0]}">${icon} ${esc(it[3])}</button>` : `<button class="petbtn den-buy" data-denbuy="${it[0]}" ${coins<it[4]?"disabled":""}>${icon} ${esc(it[3])} · 💰${it[4]}</button>`; };
+        const btn=it=>{ const icon=denIcon(it); return denOwned(it) ? `<button class="petbtn" data-denput="${sl}|${it[0]}" aria-pressed="${d.slots[sl]===it[0]}">${icon} ${esc(it[3])}</button>` : (()=>{ const pr=denPrice(it), wk=pr<it[4], wi=(d.wish===it[0]); return `<button class="petbtn den-buy ${wk?"deal":""} ${wi?"wish":""}" data-denbuy="${it[0]}" ${coins<pr?"disabled":""}>${wi?"💭 ":""}${icon} ${esc(it[3])} · ${wk?`<s>💰${it[4]}</s> 🏷️💰${pr}`:`💰${pr}`}</button>`; })(); };
         return `<div class="den-row" data-slot="${sl}"><b>${lab}</b><button class="petbtn" data-denput="${sl}|" aria-pressed="${!d.slots[sl]}">None</button>${avail.map(btn).join("")}${locked.length?`<details class="den-locked"><summary>🔒 ${locked.length} more to unlock</summary><ul>${lockO.map(it=>`<li>${denIcon(it)} <b>${esc(it[3])}</b>: ${esc(it[6]?denLockLabel(it):"escape the "+(((ESC_ROOMS.find(r=>r.id===it[5])||{}).name)||"")+" room")}</li>`).join("")}${lockT.length?`<li>🖼️ <b>${lockT.length} topic poster${lockT.length===1?"":"s"}</b>: get ★★★ in a topic to win its poster</li>`:""}</ul></details>`:""}</div>`; }).join("")}
       <div class="den-row den-sets"><b>🏅 Room sets</b><span class="muted" style="font-size:13px;flex-basis:100%">Collect every item in a set for 💰${DEN_SET_BONUS}.</span>${DEN_SETS.map(s=>{ const have=s.items.filter(id=>{ const it=DEN_ITEMS.find(x=>x[0]===id); return it&&denOwned(it); }).length, done=(d.sets||{})[s.id]||have===s.items.length;
         return `<span class="den-set ${done?"done":""}" title="${esc(s.items.map(id=>(DEN_ITEMS.find(x=>x[0]===id)||[])[3]).join(", "))}">${s.name} <small>${done?"✓ complete":`${have}/${s.items.length}`}</small></span>`; }).join("")}</div>
@@ -7686,7 +7733,7 @@ const SQ_TIPS=["Spacing beats cramming: 20 minutes a day for a week sticks far b
 function tipLine(){ const t=SQ_TIPS[((dayNum(today())%SQ_TIPS.length)+SQ_TIPS.length)%SQ_TIPS.length]; return `<p class="plan-nudge sq-tip">🐀 <b>Squeaks' tip of the day:</b> ${esc(t)}</p>`; }
 /* 🐀 Skinner's food dispenser: won with 15 right in a row; the lever pays out on a variable ratio schedule */
 let skinTold=false;
-function skinCheck(){ const d=denData(); if((G.st.combo||0)>=15 && !d.own.c_skinner){ d.own.c_skinner=1; save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐀","15 in a row: you won Skinner's food dispenser!",`Put it in ${petName()}'s den (corner) and press the lever. Positive reinforcement in action!`); },1200); } }
+function skinCheck(){ const d=denData(); if((G.st.combo||0)>=15 && !d.own.c_skinner){ d.own.c_skinner=1; save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐀","15 in a row: you won Skinner's food dispenser!",`Put it in ${poss(petName())} den (corner) and press the lever. Positive reinforcement in action!`); },1200); } }
 function skinDrop(byPet){ const box=document.querySelector(".den-skinner"); if(!box) return; const lv=box.querySelector(".sk-lever"), lt=box.querySelector(".sk-light"); lv.classList.remove("down"); void lv.offsetWidth; lv.classList.add("down");
   const pay = byPet || Math.random()<1/3;
   if(pay){ const pel=document.createElement("i"); pel.className="sk-pellet"; box.appendChild(pel); const ch=document.createElement("span"); ch.className="sk-cheese"; ch.textContent="🧀"; box.appendChild(ch); setTimeout(()=>ch.remove(),1600); setTimeout(()=>pel.remove(),2600); lt.classList.add("on"); setTimeout(()=>lt.classList.remove("on"),700); }
@@ -7706,8 +7753,10 @@ document.addEventListener("click",e=>{ const xd=e.target.closest&&e.target.close
   const hy=e.target.closest&&e.target.closest(".den [data-hay]"); if(hy){ denTip(hy, "🌾 A bale of fresh hay. The flock's favourite snack."); return; }
   const bw=e.target.closest&&e.target.closest(".den [data-bowl]"); if(bw){ denTip(bw, denHungry()?(cheeseLeft()?"🧀 The bowl's empty. Tap Feed below!":"🧀 The bowl's empty. Every 10 answers earns a piece of cheese."):"🧀 Full of cheese. Yum!"); return; }
   const ck=e.target.closest&&e.target.closest(".den [data-cake]"); if(ck){ denTip(ck,`🎂 Happy den birthday! You started revising here on ${new Date(G.born+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}.`); return; }
+  const cz=e.target.closest&&e.target.closest(".den [data-cosy]"); if(cz){ denTip(cz, denCosyTip(cz.dataset.cosy)); denBoop(cz); return; }
+  const ck2=e.target.closest&&e.target.closest(".den [data-cork]"); if(ck2){ denTip(ck2, denCorkTip(ck2.dataset.cork)); denBoop(ck2); return; }
   const wb=e.target.closest&&e.target.closest(".den [data-web]"); if(wb){ denTip(wb,"🕸️ Answer a question today and Squeaks will sweep the cobwebs away."); return; }
-  const di=e.target.closest&&!e.target.closest(".sk-lever")&&e.target.closest(".den [data-item]"); if(di){ const id=di.dataset.item, it=DEN_ITEMS.find(x=>x[0]===id), f=denFact(id); if(f){ denTip(di,f,it?it[1]:""); if(id==="w_wheel") sfx("creak"); if(id==="h_chime") sfx("chime"); } return; } const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); return; } try{ denSceneTap(e); }catch(err){} });
+  const di=e.target.closest&&!e.target.closest(".sk-lever")&&e.target.closest(".den [data-item]"); if(di){ const id=di.dataset.item, it=DEN_ITEMS.find(x=>x[0]===id), f=denFact(id); if(f){ denTip(di,f,it?it[1]:""); if(id==="w_wheel") sfx("creak"); if(id==="h_chime") sfx("chime"); } denTrot(di, ()=>{ try{ denItemAct(id, di); }catch(err){} }, id); return; } const l=e.target.closest&&e.target.closest(".sk-lever"); if(l){ e.preventDefault(); skinDrop(false); return; } try{ denSceneTap(e); }catch(err){} });
 /* Everything in the den reacts: the window, decorations, wall, floor and more */
 function denFestName(){ if(typeof nyWindow==="function" && nyWindow()) return "New Year"; const f=festActive().find(x=>DEN_FEST_DECO[x.id]||DEN_FEST_VIEW[x.id]); return f?f.name:""; }
 function denBoop(el){ el.classList.remove("den-boop"); void el.offsetWidth; el.classList.add("den-boop"); setTimeout(()=>el.classList.remove("den-boop"),600); }
@@ -7798,8 +7847,100 @@ function wireDen(){ clearTimeout(denActT); denActT=setTimeout(denAct,500); denVi
   document.querySelectorAll("[data-denfl]").forEach(b=>b.onclick=()=>{ denData().fl=b.dataset.denfl; save(); denReShop(); });
   document.querySelectorAll("[data-denbuyx]").forEach(b=>b.onclick=()=>{ const [k,id,c]=b.dataset.denbuyx.split("|"); if((G.coins||0)<+c) return; G.coins-=+c; const d=denData(); d.own[k+"_"+id]=1; d[k==="rm"?"room":k]=id; save(); sfx("badge"); toast(k==="wp"?"🔨":k==="rm"?"🏠":"🌲",`New ${k==="wp"?"wallpaper":k==="rm"?"room style":"floor"} for the den!`,`${petName()} loves it.`); track("Den item",k+" "+id); denReShop(); }); document.querySelectorAll("[data-denwall]").forEach(b=>b.onclick=()=>{ denData().wall=b.dataset.denwall; save(); denReShop(); });
   document.querySelectorAll("[data-denput]").forEach(b=>b.onclick=()=>{ const [sl,id]=b.dataset.denput.split("|"); denData().slots[sl]=id; save(); denReShop(); });
-  document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it || (G.coins||0)<it[4]) return; G.coins-=it[4]; const d=denData(); d.own[it[0]]=1; d.slots[it[1]]=it[0]; save(); sfx("badge"); toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🔸":it[2],`New for the den: ${it[3]}!`,`${petName()} loves it.`); track("Den item",it[3]); denReShop(); }); }
+  document.querySelectorAll("[data-denbuy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x[0]===b.dataset.denbuy); if(!it) return; const pr=denPrice(it); if((G.coins||0)<pr) return; G.coins-=pr; const d=denData(), wish=d.wish===it[0]; d.own[it[0]]=1; d.slots[it[1]]=it[0]; if(wish){ G.coins+=DEN_WISH_BONUS; delete d.wish; } save(); sfx("badge");
+    if(wish){ confetti(160); toast("💭",`Wish granted: ${it[3]}!`,`${petName()} is over the moon. +${DEN_WISH_BONUS} coins as a thank-you.`); } else toast(it[1]==="poster"?"🖼️":it[1]==="rug"?"🔸":it[2],`New for the den: ${it[3]}!`,`${pr<it[4]?"Half price, what a bargain! ":""}${petName()} loves it.`);
+    track("Den item",it[3]); denReShop(); if(wish) setTimeout(()=>{ const pet=document.querySelector(".den .den-pet"); if(!pet) return; const o=pet.querySelector(".den-bub"); if(o) o.remove(); const bb=document.createElement("span"); bb.className="den-bub"; bb.textContent="😍 It's just what I wanted!"; pet.appendChild(bb); setTimeout(()=>bb.remove(),4000); },400); });
+  const mv=$("#denMove"); if(mv) mv.onclick=()=>denMoveSet(!denMoving); const mr=$("#denMoveReset"); if(mr) mr.onclick=()=>{ denData().pos={}; save(); denPosApply(); };
+  document.querySelectorAll("[data-dengo]").forEach(b=>b.onclick=()=>denOpenSlot(b.dataset.dengo)); requestAnimationFrame(()=>denPosApply()); }
 function denReShop(){ const y=scrollY; renderTrophies(); const s=document.querySelector(".den-shop"); if(s) s.open=true; scrollTo(0,y); }
+/* ===== 🏠 den v3: things do things when tapped, the pet's wishlist, item of the week, a sticky note of what you last revised, cosy touches for spaced weeks, and moving furniture ===== */
+const denBuyable=()=>DEN_ITEMS.filter(it=>it[4]>0 && !it[6]);
+function denWeekly(){ const L=denBuyable(); if(!L.length) return null; const wi=Math.floor(dayNum(wkStart())/7); return L[((wi*7)%L.length+L.length)%L.length]; }   // 🏷️ changes every Monday
+function denPrice(it){ const w=denWeekly(); return w && w[0]===it[0] ? Math.ceil(it[4]/2) : it[4]; }
+const DEN_WISH_BONUS=10;
+function denWish(){ const d=denData(); let it=d.wish && DEN_ITEMS.find(x=>x[0]===d.wish); if(it && !denOwned(it)) return it;
+  const L=denBuyable().filter(x=>!denOwned(x)); if(!L.length){ if(d.wish){ delete d.wish; save(); } return null; }
+  const c=G.coins||0, up=L.filter(x=>denPrice(x)>c), pool=up.length?up:L; it=pool[Math.floor(Math.random()*pool.length)]; d.wish=it[0]; save(); return it; }
+const DEN_COSY=[ // spaced weeks needed, id, what it is
+  [1,"sprout","🌱 A little sprout in a pot"],[2,"lights","✨ Fairy lights"],[3,"mug","☕ A mug of hot chocolate"],[4,"grow","🌿 The sprout has grown"],
+  [5,"scarf","🧣 A snuggly scarf on a hook"],[6,"flowers","💐 Fresh flowers on the windowsill"],[8,"bloom","🌻 The plant is in full bloom"],[10,"frame","🖼️ A framed certificate"]];
+function denCosyHTML(n){ const has=id=>DEN_COSY.some(c=>c[1]===id && n>=c[0]), plant=has("bloom")?"🌻":has("grow")?"🌿":"🌱", perky=((G.hist||{})[today()]||0)>0;
+  return `<span class="den-cosy pot ${perky?"perky":"droopy"}" data-cosy="plant" role="button" aria-label="Windowsill plant"><b>${plant}</b><i></i></span>${has("lights")?`<i class="den-fairy" data-cosy="lights">${Array.from({length:16},()=>"<b></b>").join("")}</i>`:""}${has("mug")?`<span class="den-cosy mug" data-cosy="mug">☕</span>`:""}${has("scarf")?`<span class="den-cosy scarf" data-cosy="scarf"><i></i>🧣</span>`:""}${has("flowers")?`<span class="den-cosy flowers" data-cosy="flowers">💐</span>`:""}${has("frame")?`<span class="den-cosy frame" data-cosy="frame"><b>★ ${n} ★</b><small>spaced weeks</small></span>`:""}`; }
+function denCosyTip(id){ const n=spwCount(), nx=DEN_COSY.find(x=>x[0]>n);
+  if(id==="plant"){ const h=(G.hist||{})[today()]||0, g=[...DEN_COSY].reverse().find(x=>/sprout|grow|bloom/.test(x[1])&&n>=x[0]);
+    return `${h?`🌱 Perky! You've answered ${h} today, so it's had its water.`:`🥀 A bit droopy. Answer a few questions today to perk it up.`} It grows with your spaced weeks (${n} so far)${g?"":`: revise on ${WK_TARGET}+ days in a week to grow it`}.`; }
+  const c=DEN_COSY.find(x=>x[1]===id);
+  return `${c?c[2]:""}: a cosy touch for revising on ${WK_TARGET}+ days in a week (spaced weeks so far: ${n}). ${nx?`Next one at ${nx[0]} spaced week${nx[0]===1?"":"s"}.`:"You've earned every cosy touch!"}`; }
+/* 📌 the corkboard: a scrapbook of what you've done, pinned to the wall */
+function denCorkPins(){ const pins=[], L=G.lastT, B=G.badges||{};
+  if(L && TMAP[L[0]] && dayNum(today())-dayNum(L[1])<=7){ const t=TMAP[L[0]]; pins.push(["stk",`<b class="cork-stk" style="--c:${t.c}">${TOPIC_EMO[t.key]||"📝"}</b>`]); }
+  if((G.best||0)>=2) pins.push(["best",`<b class="cork-card">🔥<small>${G.best}</small></b>`]);
+  if(B.perfect) pins.push(["perfect",`<b class="cork-card">💯</b>`]);
+  BADGES.filter(b=>B[b[0]] && b[0]!=="perfect").sort((a,b)=>String(B[b[0]]).localeCompare(String(B[a[0]]))).slice(0,3).forEach(b=>pins.push(["b:"+b[0],`<b class="cork-badge">${b[1]}</b>`]));
+  return pins.slice(0,5); }
+function denCorkHTML(){ const pins=denCorkPins(); if(!pins.length) return ""; return `<div class="den-cork">${pins.map(([k,h])=>`<span class="cork-pin" data-cork="${k}" role="button">${h}<i></i></span>`).join("")}</div>`; }
+function denCorkTip(k){ const B=G.badges||{}, nice=d=>d?new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"}):"";
+  if(k==="stk"){ const L=G.lastT||[], t=TMAP[L[0]]; return t?`📝 Sticky note: you ${L[1]===today()?"revised":"last revised"} ${t.name} ${L[1]===today()?"today":"on "+new Date(L[1]+"T12:00").toLocaleDateString("en-GB",{weekday:"long"})}. ${petName()} has been reading up on it too!`:""; }
+  if(k==="best") return `🔥 Your best streak: ${G.best} days in a row of hitting your daily goal.`;
+  if(k==="perfect") return `💯 Your first full marks in a quiz${B.perfect&&/^\d{4}-/.test(B.perfect)?`, on ${nice(B.perfect)}`:""}. ${petName()} pinned it up straight away.`;
+  if(k.startsWith("b:")){ const b=BADGES.find(x=>x[0]===k.slice(2)); return b?`${b[1]} Badge: ${b[2]} (${b[3]})${/^\d{4}-/.test(B[b[0]]||"")?`, earned ${nice(B[b[0]])}`:""}.`:""; }
+  return ""; }
+function denCardsHTML(){ const coins=G.coins||0, w=denWish(), wk=denWeekly(), n=spwCount(), nx=DEN_COSY.find(x=>x[0]>n), out=[];
+  if(w){ const p=denPrice(w), pct=Math.min(100,Math.round(coins/p*100)); out.push(`<div class="den-card wish"><b>💭 ${esc(petName())} wishes for…</b><span>${denIcon(w)} ${esc(w[3])}</span><i class="den-wishbar"><i style="width:${pct}%"></i></i><small>${coins>=p?`You can afford it! Buy it for a 💰${DEN_WISH_BONUS} thank-you.`:`💰 ${coins} of ${p}. Buy it for a 💰${DEN_WISH_BONUS} thank-you.`}</small><button class="linkbtn" data-dengo="${w[1]}">Find it in the shop</button></div>`); }
+  if(wk && !denOwned(wk)) out.push(`<div class="den-card deal"><b>🏷️ Item of the week</b><span>${denIcon(wk)} ${esc(wk[3])}</span><small>Half price: <s>💰${wk[4]}</s> <b>💰${denPrice(wk)}</b> until Sunday.</small><button class="linkbtn" data-dengo="${wk[1]}">Find it in the shop</button></div>`);
+  out.push(`<div class="den-card cosy"><b>🕯️ Cosy touches ${DEN_COSY.filter(c=>n>=c[0]).length}/${DEN_COSY.length}</b><small>Each week you revise on ${WK_TARGET} or more days adds something cosy to the den.${nx?` Next: ${esc(nx[2])} (spaced week ${nx[0]}).`:" All earned!"}</small></div>`);
+  return `<div class="den-cards">${out.join("")}</div>`; }
+/* tapping an item makes it do something, as well as telling you a fact */
+let denLampOff=false, denTV=0;
+const DEN_TV=["📰","⚽","🎬","🐀","🌍","🎵"];
+function denPop(el, emo, n){ const den=el.closest(".den"); if(!den || reduced()) return; const r=el.getBoundingClientRect(), dr=den.getBoundingClientRect();
+  for(let i=0;i<(n||1);i++){ const s=document.createElement("span"); s.className="den-pop"; s.textContent=Array.isArray(emo)?emo[i%emo.length]:emo; s.style.left=(r.left-dr.left+r.width*(n>1?.2+.6*i/(n-1):.5))+"px"; s.style.top=(r.top-dr.top)+"px"; s.style.animationDelay=(i*.12)+"s"; den.appendChild(s); setTimeout(()=>s.remove(),1500+i*120); } }
+function denUseFx(el, ms){ el.classList.remove("in-use"); void el.offsetWidth; el.classList.add("in-use"); clearTimeout(el._u); el._u=setTimeout(()=>el.classList.remove("in-use"), ms||2000); }
+function denTrot(el, then, id){ const den=el.closest(".den"), pet=den&&den.querySelector(".den-pet"); if(!pet || id==="s_bell"){ then(); return; }   // the bell calls the pet itself
+  const r=el.getBoundingClientRect(), pr=pet.getBoundingClientRect(), cx=r.left+r.width/2, pw=pr.width||120, side=cx>den.getBoundingClientRect().left+den.clientWidth/2?-1:1, x=cx+side*pw*.55;
+  if(Math.abs(pr.left+pw/2-x)<50 || !denCome(den, x)){ then(); return; }
+  clearTimeout(pet._t); const ms=1450;   // the walk takes 1.6s
+  pet._t=setTimeout(()=>{ if(!document.body.contains(el)) return; pet.classList.toggle("flip", side<0); pet.setAttribute("data-act","look"); then(); }, ms); }
+function denItemAct(id, el){ const den=el.closest(".den"); if(!den) return;
+  if(id==="c_lamp"){ denLampOff=!denLampOff; den.classList.toggle("lamp-off",denLampOff); sfx("tick"); return; }
+  if(id==="b_tv"){ denTV=(denTV+1)%DEN_TV.length; let ch=el.querySelector(".den-tvch"); if(!ch){ ch=document.createElement("i"); ch.className="den-tvch"; el.appendChild(ch); } ch.textContent=DEN_TV[denTV]; ch.classList.remove("flick"); void ch.offsetWidth; ch.classList.add("flick"); sfx("tick"); return; }
+  if(id==="b_guitar"){ const f=pickR([196,220,247,262,294,330],Math.random); [1,1.26,1.5].forEach((m,i)=>tone(f*m,.7,"triangle",i*.05,.05)); denPop(el,["🎵","🎶"],2); denUseFx(el,1200); return; }
+  if(id==="s_bell"){ tone(1320,.9,"sine",0,.06); tone(1980,.6,"sine",.02,.025); denUseFx(el,2400); const r=el.getBoundingClientRect(); if(denCome(den, r.left+r.width/2)){ const pet=den.querySelector(".den-pet"); clearTimeout(pet._t); pet._t=setTimeout(()=>{ pet.classList.remove("flip"); pet.setAttribute("data-act","look"); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent="🤤 Dinner time? I'm drooling…"; pet.appendChild(b); },1600); } return; }
+  if(id==="h_disco"){ if(!den.classList.contains("disco-on")){ den.classList.add("disco-on"); [523,659,784,1047,784,659].forEach((f,i)=>tone(f,.14,"square",i*.13,.025)); setTimeout(()=>den.classList.remove("disco-on"),5000); } return; }
+  if(id==="c_skinner"){ skinDrop(false); return; }
+  if(id==="s_hour"){ el.classList.toggle("flipped"); sfx("tick"); return; }
+  if(id==="o_lava"){ el.classList.add("lava-fast"); clearTimeout(el._l); el._l=setTimeout(()=>el.classList.remove("lava-fast"),4000); return; }
+  if(id==="b_shock"){ tone(120,.35,"sawtooth",0,.03); denPop(el,"⚡",3); denUseFx(el,900); return; }
+  if(id==="w_wheel"){ const rim=el.querySelector(".den-wheel-rim"); if(rim){ rim.classList.remove("spin"); void rim.offsetWidth; rim.classList.add("spin"); } return; }
+  if(/^(c_candle|x_fire|f_diyas|f_menorah|f_lanterns|h_lantern)$/.test(id)){ el.classList.remove("den-flare"); void el.offsetWidth; el.classList.add("den-flare"); return; }
+  if(/^(x_globe|d_bobo|o_goose|x_snowman|x_plush)$/.test(id)){ el.classList.remove("den-shake"); void el.offsetWidth; el.classList.add("den-shake"); if(id==="o_goose") tone(420,.12,"square",0,.03); return; }
+  const pops={c_trophy:"✨",c_goldrat:"✨",o_crystal:"✨",b_trophycab:"✨",s_books:"📖",s_brain:"⚡",h_neuron:"⚡",s_lab:"💨",b_desk:"💻",x_cookies:"🍪",c_cactus:"🌵",o_digits:"🔢",o_puzzle:"🐈",x_stock:"🎁",c_tree:"⭐",x_bigtree:"⭐",f_basket:"🐣",h_stars:"⭐",p_neon:"✨"};
+  if(pops[id]){ denPop(el, pops[id], /✨|⭐/.test(pops[id])?3:1); denBoop(el); if(id==="b_desk") [0,.07,.15,.21].forEach(t=>tone(1500,.02,"square",t,.015)); return; }
+  if(/^(c_globe|h_mobile|h_chime|b_couch|c_plant|h_plant|b_tv)$/.test(id)){ denUseFx(el); return; }
+  if(el.classList.contains("den-bed")||el.classList.contains("den-bean")){ el.classList.remove("den-squish"); void el.offsetWidth; el.classList.add("den-squish"); return; }
+  denBoop(el); }
+/* ✋ move the furniture: drag things around; saved as a share of the room's size so it works on phones and computers */
+const DEN_MOVE={cork:".den-cork",wheel:".den-wheel",poster:".den-poster,.den-stock",shelf:".den-shelf",orn:".den-ornshelf",ceil:".den-ceilwrap,.den-ceil.glowstars",big:".den-big,.den-fire",bed:".den-bed,.den-bean",rug:".den-rug",corner:".den-corner,.den-skinner"};
+const DEN_GLOWFOR={corner:".den-glow.lamp-g",orn:".den-glow.lava-g",big:".den-glow.fire-g"};
+let denMoving=false, denDrag=null;
+function denPosApply(den){ den=den||document.querySelector(".den"); if(!den) return; const P=denData().pos||{}, W=den.clientWidth, H=den.clientHeight;
+  for(const sl in DEN_MOVE){ const els=[den.querySelector(DEN_MOVE[sl]), DEN_GLOWFOR[sl]&&den.querySelector(DEN_GLOWFOR[sl])].filter(Boolean);
+    els.forEach((el,i)=>{ if(!i) el.dataset.mv=sl; el.style.margin=""; const p=P[sl]; if(!p) return; const cs=getComputedStyle(el), dx=Math.round(p[0]*W), dy=Math.round(p[1]*H);
+      el.style.margin=`${parseFloat(cs.marginTop)+dy}px ${parseFloat(cs.marginRight)-dx}px ${parseFloat(cs.marginBottom)-dy}px ${parseFloat(cs.marginLeft)+dx}px`; }); } }
+function denMoveSet(on){ denMoving=on; const den=document.querySelector(".den"), b=$("#denMove"), bar=$("#denMoveBar"); if(den) den.classList.toggle("moving",on); if(b){ b.setAttribute("aria-pressed",on); b.textContent=on?"✅ Done moving":"✋ Move furniture"; } if(bar) bar.hidden=!on;
+  if(den) den.querySelectorAll(".den-tip,.den-bub").forEach(x=>x.remove()); if(on) clearTimeout(denActT); else denActT=setTimeout(denAct,1500); }
+function denDragStart(e){ if(!denMoving) return; const el=e.target.closest&&e.target.closest(".den [data-mv]"); if(!el) return; const den=el.closest(".den"); e.preventDefault();
+  const P=denData().pos||{}, p=P[el.dataset.mv]||[0,0], W=den.clientWidth, H=den.clientHeight, r=el.getBoundingClientRect(), dr=den.getBoundingClientRect(), cx=p[0]*W, cy=p[1]*H;
+  const bx=r.left-dr.left-cx, by=r.top-dr.top-cy; // where it would be with no offset
+  denDrag={el, den, sl:el.dataset.mv, sx:e.clientX, sy:e.clientY, p0:p, W, H, lim:[-bx, W-bx-r.width, -by, H-by-r.height], id:e.pointerId};
+  try{ el.setPointerCapture(e.pointerId); }catch(err){} el.classList.add("dragging"); }
+function denDragMove(e){ const g=denDrag; if(!g || e.pointerId!==g.id) return; e.preventDefault();
+  let x=g.p0[0]*g.W+(e.clientX-g.sx), y=g.p0[1]*g.H+(e.clientY-g.sy); x=Math.max(Math.min(g.lim[0],0)-4, Math.min(Math.max(g.lim[1],0)+4, x)); y=Math.max(Math.min(g.lim[2],0)-4, Math.min(Math.max(g.lim[3],0)+4, y));
+  const d=denData(); d.pos=d.pos||{}; d.pos[g.sl]=[+(x/g.W).toFixed(4), +(y/g.H).toFixed(4)]; denPosApply(g.den); }
+function denDragEnd(e){ const g=denDrag; if(!g || (e && e.pointerId!==g.id)) return; denDrag=null; g.el.classList.remove("dragging"); save(); }
+document.addEventListener("pointerdown",denDragStart); document.addEventListener("pointermove",denDragMove,{passive:false}); document.addEventListener("pointerup",denDragEnd); document.addEventListener("pointercancel",denDragEnd);
+document.addEventListener("click",e=>{ if(denMoving && e.target.closest && e.target.closest(".den")){ e.stopPropagation(); e.preventDefault(); } },true);
+window.addEventListener("resize",()=>{ try{ denPosApply(); }catch(err){} });
 
 /* ===== 🔐 Escape Room: five locks, each opened with psychology. Escape to win coins and a poster for the den ===== */
 const ESC_ROOMS=[
@@ -7870,7 +8011,7 @@ function renderEscape(area){ const e=mg.esc;
   const hb=$("#escHint"); if(hb) hb.onclick=()=>{ e.hint=e.open; e.pen+=30; renderArcade(); };
 }
 function escWin(r){ const e=mg.esc; e.done=true; e.time=escSecs(); G.esc=G.esc||{}; const first=!G.esc[r.id]; if(!G.esc[r.id] || e.time<G.esc[r.id]) G.esc[r.id]=e.time;
-  let prize=""; if(first){ G.coins=(G.coins||0)+20; const it=DEN_ITEMS.find(x=>x[5]===r.id); if(it){ denData().own[it[0]]=1; prize=`💰 +20 coins and the <b>${esc(it[3])}</b> for ${esc(petName())}'s den!`; } else prize="💰 +20 coins!"; }
+  let prize=""; if(first){ G.coins=(G.coins||0)+20; const it=DEN_ITEMS.find(x=>x[5]===r.id); if(it){ denData().own[it[0]]=1; prize=`💰 +20 coins and the <b>${esc(it[3])}</b> for ${esc(poss(petName()))} den!`; } else prize="💰 +20 coins!"; }
   e.prize=prize; addXP(30,false); confetti(220); sfx("lvl"); track("Escape room",r.name); checkBadges(); save(); renderArcade(); }
 function psyToday(){ const pool=PSY_WORDS.filter(w=>topicOpen(w[1])); const rng=rngFrom("psychle-"+today()+"-"+(store.year||"")); return pickR(pool,rng); }
 function startPsychle(){ const w=psyToday(); G.psychle=G.psychle||{}; const k=today()+(store.year||"");
