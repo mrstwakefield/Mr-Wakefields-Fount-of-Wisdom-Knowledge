@@ -7739,7 +7739,7 @@ function denCome(den, x){ const pet=den.querySelector(".den-pet"); if(!pet || de
   return true; }
 function denSceneTap(e){ const den=e.target.closest&&e.target.closest(".den"); if(!den) return false; const t=e.target, q=s=>t.closest(s), nm=petName();
   const wi=q(".den-win"); if(wi){ denWinTap(wi,t); return true; }
-  const fd=q(".den-garland>i,.den-garland>span,.den-sill,.den-fdeco,.den-rainbow,.den-web"); if(fd){ denBoop(fd); if(fd.classList.contains("den-bulb")) sfx("tick"); const fn=denFestName(); denTip(fd, fn?`🎉 ${nm}'s den is dressed up for ${fn}!`:"🎉 Party decorations!"); return true; }
+  const fd=q(".den-garland>i,.den-garland>span,.den-sill,.den-fdeco,.den-rainbow,.den-web"); if(fd){ denBoop(fd); if(fd.classList.contains("den-bulb")) sfx("tick"); const fn=denFestName(); denTip(fd, fn?`🎉 ${poss(nm)} den is dressed up for ${fn}!`:"🎉 Party decorations!"); return true; }
   const bn=q(".den-banner"); if(bn){ denBoop(bn); denTip(bn,`🎉 Happy den birthday! You started revising here on ${new Date((G.born||today())+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}.`); return true; }
   const mu=q(".den-mum"); if(mu){ denBoop(mu); denTip(mu, mu.classList.contains("den-cloth")?"🤗 Harlow's cloth mother. The baby monkeys clung to her for comfort, even though she had no milk.":"🥛 Harlow's wire mother. She had the milk, but the monkeys only visited her to feed."); return true; }
   const pp=q("[data-paper]"); if(pp){ denBoop(pp); denTip(pp,"📄 Old revision notes everywhere! Answer a question today and the den gets tidied up."); return true; }
