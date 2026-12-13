@@ -1381,7 +1381,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sq-stamp{position:absolute;right:12px;top:10px;width:40px;height:46px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#fff;border:2px dashed #C9A227;border-radius:3px;rotate:6deg}
 .sq-sign{font-style:italic;text-align:right}
 .sq-order b{display:block;font-size:17px;margin:2px 0 6px;padding-right:48px}.sq-order p{margin:0}
-.sq-reply{max-width:640px;margin:10px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;line-height:1.45}.sq-reply p{margin:6px 0}.sq-reply .btn{margin-top:6px}
+.sq-reply{max-width:640px;margin:10px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;line-height:1.45}.sq-reply p{margin:6px 0}.sq-reply>.btn{display:flex;width:fit-content;margin-top:10px}
 .sq-ings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;max-width:760px;margin:0 auto 10px}
 .sq-ing{text-align:left;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:600 14px/1.35 inherit;cursor:pointer}
 .sq-ing.on{border-color:#8D6E63;box-shadow:0 0 0 2px #FFB74D inset}.sq-ing.good{border-color:#43A047;background:color-mix(in srgb,#43A047 12%,var(--card))}.sq-ing.bad{border-color:#E53935;background:color-mix(in srgb,#E53935 10%,var(--card))}.sq-ing.dim{opacity:.55}
@@ -1390,16 +1390,22 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sq-bubble{position:relative;flex:1;padding:12px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:2px solid var(--c);font-size:16px;line-height:1.45;font-weight:600}.sq-bubble small{display:block;font-size:12.5px;opacity:.75;margin-bottom:2px}
 .cc-q .q{font-size:clamp(16px,2vw,19px);margin:4px 0 0}
 .cc-field{position:relative;height:360px;max-width:680px;margin:10px auto 0;border-radius:14px;overflow:hidden;background:linear-gradient(#DDEFF8,#F6E9D7 70%,#E8CFAE);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;touch-action:manipulation}
-.cc-lanes{position:absolute;inset:0;display:flex}.cc-lanes i{flex:1;border-right:2px dashed rgba(109,76,65,.15)}.cc-lanes i:last-child{border:0}
-.cc-row{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:6px;will-change:transform}
+.cc-lanes{position:absolute;inset:0;display:flex;pointer-events:none}.cc-lanes i{flex:1;border-right:2px dashed rgba(109,76,65,.15)}.cc-lanes i:last-child{border:0}
+.cc-row{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;gap:6px;padding:6px;will-change:transform}
 .cc-cheese{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border:2px solid #E6A700;border-radius:12px 12px 12px 30px;background:#FFE082;color:#4E342E;font:700 13px/1.25 inherit;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,.18)}
 .cc-cheese span{font-size:22px;line-height:1}.cc-cheese b{overflow-wrap:anywhere}
 .cc-cheese.trap{background:#E0E0E0;border-color:#9E9E9E;color:#555}.cc-cheese.trap.caught{background:#FFCDD2;border-color:#E53935}.cc-cheese.good{background:#C8E6C9;border-color:#43A047}.cc-cheese.good.caught{box-shadow:0 0 0 4px #43A047}
 .cc-pet{position:absolute;bottom:4px;left:50%;width:80px;translate:-50% 0;transition:left .18s ease-out;pointer-events:none}.cc-pet svg{width:100%;height:auto;display:block}
-.hs-vault{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:0 auto 12px}
+.hs-vault{scroll-margin-top:110px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:0 auto 12px}
 .hs-door{display:flex;gap:8px;padding:16px 18px;border-radius:50%/28%;background:radial-gradient(circle at 30% 30%,#B0BEC5,#607D8B);box-shadow:inset 0 0 0 6px #455A64,0 4px 10px rgba(0,0,0,.25)}
 .hs-door b{width:44px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#263238;color:#FFD54F;font:800 26px/1 ui-monospace,monospace}.hs-door b.got{color:#69F0AE}
 .hs-guard{display:flex;flex-direction:column;align-items:center;font-size:30px;line-height:1.1}.hs-guard small{font-size:12.5px;opacity:.8;margin-top:4px}
+.hs-peek{position:relative;display:inline-block;vertical-align:middle;width:var(--s);height:calc(var(--s)*.78);overflow:hidden}
+.hs-peek>svg:first-child{position:absolute;left:8%;top:-2%;width:100%;height:auto;animation:hsPeek 3.2s ease-in-out infinite}
+.hs-peek .hs-box{position:absolute;left:0;bottom:0;width:100%;height:58%}
+@keyframes hsPeek{0%,100%{transform:translateY(-14%)}40%,55%{transform:translateY(0)}}
+.hs-intro{display:flex;align-items:center;gap:10px}.hs-intro .hs-peek{flex:none}
+.hs-pop{display:inline-block;animation:hsPop .5s ease-out}@keyframes hsPop{from{transform:translateY(30%) scale(.7);opacity:0}}
 .hs-msg{text-align:center;font-weight:700;font-size:16px}
 .hs-pad{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center;margin:8px auto}.hs-pad .btn{font-size:22px;padding:10px 0}.hs-pad .btn:last-child{grid-column:2}
 .hs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:0 auto 12px}
@@ -1412,7 +1418,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sl-pet{position:absolute;left:50%;bottom:10px;width:110px;translate:-50% 0}.sl-pet svg{width:100%;height:auto;display:block}.sl-z{position:absolute;right:-20px;top:-10px;font-size:26px;animation:slZ 2s ease-in-out infinite}
 @keyframes slZ{0%{opacity:0;translate:0 6px}50%{opacity:1}100%{opacity:0;translate:8px -14px}}
 @media (max-width:560px){.cc-field{height:330px}.cc-cheese{font-size:12px}.hs-door b{width:36px;height:46px;font-size:22px}.sl-items{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.hs-grid.can .hs-spot,.sl-z{animation:none}.cc-pet{transition:none}}
+@media (prefers-reduced-motion:reduce){.hs-grid.can .hs-spot,.sl-z,.hs-peek>svg:first-child,.hs-pop{animation:none}.cc-pet{transition:none}}
 .mz-board{position:relative;width:100%;max-width:640px;aspect-ratio:var(--cols)/var(--rows);margin:0 auto 12px;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(185,133,82,.16) 0 22px,rgba(168,117,69,.2) 22px 24px),#F6E9D7;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .mz-board>svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 .mz-wall,.mz-edge{fill:none;stroke:#6D4C41;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}.mz-wall{stroke-width:4}.mz-edge{stroke-width:6}
@@ -2383,7 +2389,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 :root[data-calm="1"] #arcArea :is(.weekban,.gotdban,.focus,.yearnote,.arc-note,.mode .new){display:none!important}
 :root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-grouped{display:none!important}
 :root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat{display:grid!important}
-:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]){display:none!important}
+:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]):not([data-mode="squeaks"]){display:none!important}
 .keepgo{margin:14px 0 0}.keepgo .btn{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:10px 22px}.keepgo small{font-size:12.5px;font-weight:600;opacity:.85}
 :root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="daily"]{order:-6}:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="exam"]{order:-5}:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="mistakes"]{order:-4}
 .calm-games{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:15px}
@@ -4600,7 +4606,7 @@ const MODES = {
   squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Eight games starring your pet: the maze, Cheese Catch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
   catch:{icon:"🧀", name:"Cheese Catch", c:"#E6A700", kind:"mini", src:"sq", hidden:true, desc:"Three answers fall as cheese. Catch the right one and dodge the mousetraps! 3 lives."},
   heist:{icon:"🔐", name:"Cheese Heist", c:"#455A64", kind:"mini", src:"sq", hidden:true, desc:"Each right answer reveals a digit of the vault code. Remember them all, then crack the vault. Three wrong and the guard catches you."},
-  hide:{icon:"🙈", name:"Hide and Squeak", c:"#7E57C2", kind:"mini", src:"sq", hidden:true, desc:"Your pet is hiding in the den. Right answers let you look somewhere, with a warmer or colder clue. No timer."},
+  hide:{icon:"📦", name:"Hide and Squeak", c:"#7E57C2", kind:"mini", src:"sq", hidden:true, desc:"Your pet is hiding in the den. Right answers let you look somewhere, with a warmer or colder clue. No timer."},
   postbag:{icon:"📮", name:"Squeaks’ Postbag", c:"#C62828", kind:"mini", src:"sq", hidden:true, desc:"Letters from animal friends about everyday puzzles. Which psychology explains what happened? Great Apply it (AO2) practice. 8 letters."},
   cafe:{icon:"☕", name:"Squeaks’ Café", c:"#6D4C41", kind:"mini", src:"sq", hidden:true, desc:"Customers order an essay. Pick the 3 evaluation (AO3) ingredients that go with it. 5 orders."},
   prof:{icon:"🎓", name:"Ask Professor Squeaks", c:"#1565C0", kind:"mini", src:"sq", hidden:true, desc:"The professor states findings from key studies, but sometimes mixes them up. Catch his mistakes and fix them. 10 claims."},
@@ -7766,11 +7772,11 @@ document.addEventListener("keydown",e=>{ if(arc.phase!=="mini"||mg.phase!=="sq"|
 function renderSqMenu(area){ const nm=petName();
   area.innerHTML=`<div class="arc-top"><span class="big">🐀 ${esc(MODES.squeaks.name)}</span><span class="spacer"></span><button class="linkbtn" id="sqMenuBack">← Arcade menu</button></div>
     <p class="arc-note" style="margin:0 0 12px">${esc(nm)} stars in all of these. Every right answer still earns XP and coins.</p>
-    <div class="modes">${SQ_GAMES.map(k=>{ const m=MODES[k]; return `<button class="mode" style="--c:${m.c}" data-sqgo="${k}"><span class="mi">${m.icon}</span><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><span class="best">${bestLabel(k)}</span></button>`; }).join("")}</div>`;
+    <div class="modes">${SQ_GAMES.map(k=>{ const m=MODES[k]; return `<button class="mode" style="--c:${m.c}" data-sqgo="${k}"><span class="mi">${k==="hide"?hsPeek(58):m.icon}</span><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><span class="best">${bestLabel(k)}</span></button>`; }).join("")}</div>`;
   $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
 function sqBest(k){ const st=G.st;
-  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 🙈"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):""; }
+  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):""; }
 
 /* 📮 Squeaks' Postbag: application (AO2) scenarios from the Apply it bank, written as letters from Squeaks' friends */
 SQ_INIT.postbag=S=>{ S.items=sqPick(sqTopics(APPLY,a=>a[0],8),8).map(a=>{ const o=shuffle([a[2],...a[3]]); return {a, fr:pickR(SQ_FRIENDS,Math.random), q:{opts:o, correct:o.indexOf(a[2])}}; }); S.n=S.items.length; };
@@ -7829,7 +7835,7 @@ function catchNew(){ const S=mg.sq; S.row=catchRow(S); S.wait=false; const f=$("
   qb.innerHTML=`<div class="tag">${esc(S.row.tname)}</div><div class="q">${esc(S.row.q)}</div>`; qb.style.setProperty("--c",S.row.c);
   const old=f.querySelector(".cc-row"); if(old) old.remove(); const r=document.createElement("div"); r.className="cc-row";
   r.innerHTML=S.row.opts.map((o,i)=>`<button class="cc-cheese" data-cc="${i}" type="button"><span>🧀</span><b>${esc(o)}</b></button>`).join(""); f.prepend(r);
-  r.querySelectorAll("[data-cc]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); catchLane(+b.dataset.cc,true); }); const fb=$("#ccFb"); if(fb) fb.innerHTML="Move under the right answer. Tap a cheese to catch it straight away."; catchDraw(); }
+  r.querySelectorAll("[data-cc]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); catchLane(+b.dataset.cc,true); }); const fb=$("#ccFb"); if(fb) fb.innerHTML="Tap or click the right cheese (or anywhere in its column) to catch it."; catchDraw(); }
 function catchResolve(){ const S=mg.sq, R=S.row, ok=S.lane===R.correct; S.wait=true; answer({ok,mode:"arcade"}); const cs=document.querySelectorAll(".cc-cheese");
   cs.forEach((c,i)=>{ c.classList.add(i===R.correct?"good":"trap"); if(i===S.lane) c.classList.add("caught"); });
   const fb=$("#ccFb"); if(ok){ S.score++; sfx("chomp"); if(fb) fb.innerHTML="😋 Yum! Caught it."; } else { S.lives--; tone(220,.18,"square",0,.05); if(fb) fb.innerHTML=`💥 SNAP! A mousetrap. It was: <b>${esc(R.opts[R.correct])}</b>`; }
@@ -7840,8 +7846,8 @@ let catchLast=0; function catchLoop(t,id){ const S=mg.sq; if(arc.phase!=="mini"|
 SQ_RENDER.catch=(area,S)=>{ if(S.done){ area.innerHTML=sqEnd("🧀",`${S.score} cheese caught`,[S.newBest?"🏆 New best!":G.st.catchBest?`Best: ${G.st.catchBest}`:"",S.score>=10?"Lightning paws!":"Have another go: the cheese falls faster as you score."]); return; }
   area.innerHTML=`${sqTop(`<span id="ccLives" class="big">${"❤️".repeat(S.lives)}${"🖤".repeat(3-S.lives)}</span><span class="big">🧀 <span id="ccScore">${S.score}</span></span>`)}
     <div class="quiz-q cc-q" id="ccQ"></div><div class="cc-field" id="ccField"><div class="cc-lanes"><i></i><i></i><i></i></div><div class="cc-pet" id="ccPet">${petSVG(petStage(),"happy",70)}</div></div>
-    <div class="sort-fb" id="ccFb" aria-live="polite"></div><p class="arc-note" style="margin:6px 0 0">Keys: ← → to move, ↓ to catch now, or 1 to 3.</p>${sqQuit()}`;
-  $("#ccField").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(); catchLane(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)))); };
+    <div class="sort-fb" id="ccFb" aria-live="polite"></div><p class="arc-note" style="margin:6px 0 0">Or use the keys: 1, 2 or 3 to catch, or ← → to move and ↓ to drop.</p>${sqQuit()}`;
+  $("#ccField").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(); catchLane(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3))),true); };
   catchNew(); catchLast=0; const id=S.loop=(S.loop||0)+1; requestAnimationFrame(t=>catchLoop(t,id)); };
 SQ_RENDER.catch.pick=()=>{}; SQ_RENDER.catch.next=()=>{};
 SQ_RENDER.catch.quit=()=>{ const S=mg.sq; const nb=!G.st.catchBest||S.score>G.st.catchBest; if(nb&&S.score) G.st.catchBest=S.score; S.newBest=nb&&S.score>0; sqFinish(S.score*3,S.score); };
@@ -7855,8 +7861,10 @@ function heistKey(k){ const S=mg.sq; if(!S||S.stage!=="pad"||S.done) return; if(
 SQ_RENDER.heist=(area,S)=>{ if(S.done){ area.innerHTML=S.won?sqEnd("🧀","Vault cracked! "+sqStars(S.stars),[`${S.torch} torch${S.torch===1?"":"es"} and ${S.tries} wrong code${S.tries===1?"":"s"}.`,S.stars===3?"A flawless heist!":"Remember the digits as you go: that's your short-term memory at work."]):sqEnd("🔦","Caught by the guard!",[`You found ${S.rev} of 4 digits.`,"Try a new vault!"]); return; }
   const vault=`<div class="hs-vault"><div class="hs-door">${S.code.map((d,i)=>`<b class="${i<S.rev?"got":""}">${S.stage==="pad"?(S.entry[i]||"_"):i<S.rev?(i===S.rev-1&&S.flash?d:"✓"):"?"}</b>`).join("")}</div><div class="hs-guard">💂 ${"🔦".repeat(S.torch)}<small>${S.torch?`${3-S.torch} left before you're caught`:"The guard hasn't spotted you"}</small></div></div>`;
   if(S.stage==="pad"){ area.innerHTML=`${sqTop()}${vault}<p class="hs-msg">${S.padFb||"🔢 All four digits found! Type the code from memory."}</p><div class="hs-pad">${[1,2,3,4,5,6,7,8,9,"del",0].map(k=>`<button class="btn ghost" data-hk="${k}">${k==="del"?"⌫":k}</button>`).join("")}</div>${sqQuit()}`;
-    area.querySelectorAll("[data-hk]").forEach(b=>b.onclick=()=>heistKey(String(b.dataset.hk))); return; }
-  area.innerHTML=`${sqTop(`<span class="big">🔢 ${S.rev}/4</span>`)}${vault}${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">Next ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
+    area.querySelectorAll("[data-hk]").forEach(b=>b.onclick=()=>heistKey(String(b.dataset.hk))); heistView(); return; }
+  area.innerHTML=`${sqTop(`<span class="big">🔢 ${S.rev}/4</span>`)}${vault}${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">Next ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; heistView(); };
+/* keep the vault code visible: don't let the sticky stats bar sit over it */
+function heistView(){ requestAnimationFrame(()=>{ const v=document.querySelector(".hs-vault"), h=document.querySelector(".hud"); if(!v) return; const hb=h?h.getBoundingClientRect().bottom:0, r=v.getBoundingClientRect(); if(r.top<hb+4 || r.top>innerHeight-120) window.scrollBy({top:r.top-hb-12, behavior:reduced()?"auto":"smooth"}); }); }
 SQ_RENDER.heist.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
   if(ok){ S.rev++; S.flash=true; sfx("tick"); S.fb=`<b>🔓 Digit ${S.rev} is ${S.code[S.rev-1]}. Remember it!</b>`; }
   else { S.torch++; tone(160,.25,"sawtooth",0,.03); S.fb=`<b>🔦 A torch swept past!</b> It was: ${esc(S.q.opts[S.q.correct])}`; if(S.torch>=3){ S.fb+=`<p>That's three. The guard's coming…</p>`; } }
@@ -7865,13 +7873,15 @@ SQ_RENDER.heist.next=()=>{ const S=mg.sq; S.flash=false; S.fb=""; S.sel=null; if
 SQ_RENDER.heist.quit=()=>sqFinish(S_heistXP(),"quit");
 function S_heistXP(){ return (mg.sq.rev||0)*3; }
 
-/* 🙈 Hide and Squeak: a right answer lets you look in one place; you get a warmer or colder clue. No timer */
+/* 📦 Hide and Squeak: a right answer lets you look in one place; you get a warmer or colder clue. No timer */
+/* the pet peeking out of a cardboard box (used instead of an emoji) */
+function hsPeek(px){ return `<span class="hs-peek" style="--s:${px}px" aria-hidden="true">${petSVG(petStage(),"happy",px)}<svg class="hs-box" viewBox="0 0 100 52"><path d="M4 10h92v40H4z" fill="#C8955B"/><path d="M4 10l-4-9h44l6 9z" fill="#B07C43"/><path d="M96 10l4-9H56l-6 9z" fill="#B07C43"/><path d="M4 10h92v6H4z" fill="#A06E38" opacity=".55"/><path d="M38 26h24v10H38z" fill="#E8C690" opacity=".8"/></svg></span>`; }
 const HS_SPOTS=[["🛋️","the sofa"],["📦","the box"],["🛏️","the bed"],["🎁","the present"],["🗄️","the filing cabinet"],["🎩","the top hat"],["👢","the boot"],["📚","the books"],["🧥","the coat"]];
 SQ_INIT.hide=S=>{ S.spot=Math.floor(Math.random()*9); S.looked={}; S.can=false; S.q=sqCardQ(); S.looks=0; };
 SQ_RENDER.hide=(area,S)=>{ const nm=esc(petName());
-  if(S.done){ area.innerHTML=sqEnd("🙈",S.found?`Found ${nm} in ${S.looks} look${S.looks===1?"":"s"}! ${sqStars(S.stars)}`:`${nm} is still hiding!`,[S.found?`${nm} was hiding in ${HS_SPOTS[S.spot][1]}.`:`${nm} was in ${HS_SPOTS[S.spot][1]} all along.`]); return; }
+  if(S.done){ area.innerHTML=sqEnd(S.found?`<span class="hs-pop">${petSVG(petStage(),"happy",110)}</span>`:hsPeek(96),S.found?`Found ${nm} in ${S.looks} look${S.looks===1?"":"s"}! ${sqStars(S.stars)}`:`${nm} is still hiding!`,[S.found?`${nm} was hiding in ${HS_SPOTS[S.spot][1]}.`:`${nm} was in ${HS_SPOTS[S.spot][1]} all along.`]); return; }
   const grid=`<div class="hs-grid ${S.can?"can":""}">${HS_SPOTS.map(([e,n],i)=>{ const l=S.looked[i]; return `<button class="hs-spot ${l?"looked":""}" data-hs="${i}" ${S.can&&!l?"":"disabled"} aria-label="Look in ${n}"><span>${e}</span>${l?`<i>${l==="warm"?"🔥":"❄️"}</i>`:""}</button>`; }).join("")}</div>`;
-  area.innerHTML=`${sqTop(`<span class="big">👀 ${S.looks}</span>`)}<p class="arc-note" style="margin:0 0 8px">${nm} is hiding somewhere in the den. Answer right to look in one place. 🔥 means ${nm} is right next to it; ❄️ means further away.</p>${grid}
+  area.innerHTML=`${sqTop(`<span class="big">👀 ${S.looks}</span>`)}<p class="arc-note hs-intro" style="margin:0 0 8px">${hsPeek(46)}<span>${nm} is hiding somewhere in the den. Answer right to look in one place. 🔥 means ${nm} is right next to it; ❄️ means further away.</span></p>${grid}
     ${S.can?`<p class="hs-msg">✅ Right! Tap a hiding place to look.</p>`:sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">Next question ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`;
   area.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{ if(!S.can) return; const i=+b.dataset.hs; S.looks++; S.can=false;
     if(i===S.spot){ S.found=true; S.stars=S.looks<=2?3:S.looks<=4?2:1; G.st.hideBest=Math.min(G.st.hideBest||99,S.looks); sfx("squeak"); confetti(120); return sqFinish(15+S.stars*10,S.looks); }
@@ -8790,7 +8800,7 @@ function calmSet(on){ store.a11y.calm=!!on; applyA11y(); save(); if(inTrophies()
 document.getElementById("calmBtn").onclick=()=>calmSet(!store.a11y.calm);
 
 /* calm mode also declutters: fewer tabs, a short games list, no banners. "More" shows everything again (just for this visit). */
-const CALM_GAMES=["daily","exam","mistakes","casefile","tennis","skeleton"];
+const CALM_GAMES=["daily","exam","mistakes","casefile","tennis","skeleton","squeaks"];
 function calmAll(on){ store.a11y.more=!!on; save(); document.documentElement.classList.toggle("calm-all",on); const b=document.getElementById("calmMoreTab"); if(b){ b.setAttribute("aria-expanded",String(on)); b.textContent=on?"Fewer tabs":"⋯ More"; } if(tab==="arcade") renderArcade(); }
 document.getElementById("calmMoreTab").onclick=()=>calmAll(!document.documentElement.classList.contains("calm-all"));
 renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ const R=document.documentElement; if((R.dataset.calm==="1"||R.dataset.tidy==="1") && arc.phase==="menu"){ const area=$("#arcArea"), all=document.documentElement.classList.contains("calm-all");
