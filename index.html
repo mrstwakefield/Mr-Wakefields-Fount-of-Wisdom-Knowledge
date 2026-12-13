@@ -1374,6 +1374,19 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes garlandSway{from{transform:translateX(-50%) rotate(-8deg)}to{transform:translateX(-50%) rotate(8deg)}}
 .den-fdeco{position:absolute;left:56%;bottom:34%;font-size:24px;z-index:1!important;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .den-garland>i,.den-garland>span,.den [data-paper]{pointer-events:auto;cursor:pointer}.den-sill,.den-fdeco,.den-mum,.den-win,.den-wall,.den-floor,.den-banner,.den-rainbow,.den-web{cursor:pointer}
+.mz-board{position:relative;width:100%;max-width:640px;aspect-ratio:var(--cols)/var(--rows);margin:0 auto 12px;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(185,133,82,.16) 0 22px,rgba(168,117,69,.2) 22px 24px),#F6E9D7;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.mz-board>svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.mz-wall,.mz-edge{fill:none;stroke:#6D4C41;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}.mz-wall{stroke-width:4}.mz-edge{stroke-width:6}
+.mz-trail{fill:none;stroke:#FFB74D;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.55;vector-effect:non-scaling-stroke}
+.mz-in{position:absolute;inset:6px}.mz-in>span,.mz-pet{position:absolute;translate:-50% -50%;line-height:1}.mz-in .mz-pet{translate:-53% -72%}.mz-in>span{font-size:clamp(18px,4vw,28px)}
+.mz-board .mz-start,.mz-board .mz-cheese,.mz-board .mz-pet{margin:0}
+.mz-start{opacity:.75}.mz-cheese{animation:mzGlow 1.4s ease-in-out infinite alternate}.mz-cheese.eaten{animation:none;opacity:.25}
+@keyframes mzGlow{from{filter:drop-shadow(0 0 0 #FFD54F)}to{filter:drop-shadow(0 0 8px #FFD54F)}}
+.mz-pet{width:clamp(32px,8vw,68px);z-index:2;transition:left .13s linear,top .13s linear}.mz-pet svg{width:100%;height:auto;display:block}
+.mz-pet.bonk{animation:mzBonk .45s ease}@keyframes mzBonk{25%{rotate:-18deg}50%{rotate:14deg}75%{rotate:-8deg}}
+.mz-pet.bonk::after{content:"💫";position:absolute;left:55%;top:15%;translate:-50% 0;font-size:16px}
+.opt.right{box-shadow:0 0 0 3px #43A047 inset}.opt.wrong{box-shadow:0 0 0 3px #E53935 inset}
+@media (prefers-reduced-motion:reduce){.mz-cheese,.mz-pet.bonk{animation:none}.mz-pet{transition:none}}
 .den-boop{animation:denBoop .5s ease!important}@keyframes denBoop{0%,100%{scale:1}40%{scale:1.35}70%{scale:.9}}@media (prefers-reduced-motion:reduce){.den-boop{animation:none!important}}
 /* den v3: offers, tap actions, cosy touches, corkboard, moving furniture */
 .den-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:0 0 10px}
@@ -4545,6 +4558,7 @@ const MODES = {
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
+  maze:{icon:"🧀", name:"Squeaks’ Maze", c:"#8D6E63", kind:"mini", src:"maze", desc:"Get your pet through a new maze to the cheese. Every right answer opens the next junction; a wrong one is a dead end. About 3 minutes."},
   comeback:{icon:"👋", name:"Quick 5", c:"#1C8A5E", kind:"round", n:5, src:"comeback", hidden:true, desc:"Welcome back! Five questions on cards you've known before, to get you going again."},
   daily:{icon:"📰", name:"Daily 10", c:"#1C8A5E", kind:"daily", src:"daily", desc:"The same 10 questions for everyone today, including exam skills and a stats question. One go. Compare with your class."},
 };
@@ -4552,7 +4566,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["maze","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4575,6 +4589,7 @@ function bestLabel(k){
   if(k==="dragon"||k==="rangoli"||k==="splash") return G.st[k+"Best"]?`Best: ${G.st[k+"Best"]}${k==="rangoli"?" questions":""}`:"New for the festival! 🎉";
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
+  if(k==="maze") return st.mazeBest?`Best time: ${fmtTime(st.mazeBest)} · ${st.mazes} cheese found`:"New! 🧀";
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
   if(k==="tf") return st.tfBest?`Best: ${st.tfBest} right`:"No score yet";
   if(k==="casefile"){ const c=(G.cf||{})[sqSafe(cfKey)]; return c&&c.a.every(x=>x!=null)?`Today: ${sqSafe(()=>cfScore(c))}/3 solved ✓`:"Today's cases are waiting"; }
@@ -4626,7 +4641,7 @@ function renderArcade(){
     $("#weekBan").onclick=()=>startArc("weekly");
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
     return;
   }
   if(arc.phase==="bossmenu"){
@@ -7621,6 +7636,57 @@ function renderFm(area){ const f=mg.fm, M=FMINI[f.k];
     <div class="sort-fb" aria-live="polite">${f.fb}</div><p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
   area.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>fmPick(+b.dataset.fm)); $("#mgQuit").onclick=fmEnd; }
 document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="fmini"&&mg.fm&&!mg.fm.done&&/^[1-4]$/.test(e.key)) fmPick(+e.key-1); });
+/* 🧀 Squeaks' Maze: every right answer moves the pet one stretch closer to the cheese; a wrong answer is a dead end (and 5 seconds) */
+const MZ_W=9, MZ_H=5, MZ_J=8, MZ_PEN=5000;
+function mzBuild(){ const N=MZ_W*MZ_H, open=Array.from({length:N},()=>new Set()), seen=new Set([0]), st=[0], nb=i=>{ const x=i%MZ_W, y=Math.floor(i/MZ_W), r=[]; if(x>0) r.push(i-1); if(x<MZ_W-1) r.push(i+1); if(y>0) r.push(i-MZ_W); if(y<MZ_H-1) r.push(i+MZ_W); return r; };
+  while(st.length){ const c=st[st.length-1], n=shuffle(nb(c).filter(j=>!seen.has(j))); if(!n.length){ st.pop(); continue; } const j=n[0]; open[c].add(j); open[j].add(c); seen.add(j); st.push(j); }
+  const par={0:-1}, q=[0]; while(q.length){ const c=q.shift(); for(const j of open[c]) if(!(j in par)){ par[j]=c; q.push(j); } }
+  const path=[]; for(let c=N-1;c!==-1;c=par[c]) path.unshift(c);
+  return {open:open.map(s=>[...s]), path, stops:Array.from({length:MZ_J+1},(_,k)=>Math.round(k*(path.length-1)/MZ_J))}; }
+function mzPool(){ const p=pool().filter(d=>d.t!=="Exam skills"&&topicOpen(d.t)&&mcOK(d)); return p.length>=20?p:fmPool(); }
+function startMaze(){ const m=mzBuild(); mg.phase="maze"; mg.mz={...m, at:0, pos:0, dead:0, right:0, total:0, t0:Date.now(), pen:0, busy:false, done:false, fb:"", q:null}; mzNext(); arc.phase="mini"; arc.mode="maze"; anGame("maze"); renderArcade(); }
+function mzNext(){ const p=mzPool(); mg.mz.q=qFromCard(p[Math.floor(Math.random()*p.length)],Math.random); }
+const mzXY=i=>[(i%MZ_W+.5)/MZ_W*100, (Math.floor(i/MZ_W)+.5)/MZ_H*100];
+function mzPet(i){ const el=document.getElementById("mzPet"); if(!el) return; const [x,y]=mzXY(i); el.style.left=x+"%"; el.style.top=y+"%"; }
+function mzWalk(cells, ms, then){ const step=k=>{ if(k>=cells.length){ then&&then(); return; } mzPet(cells[k]); setTimeout(()=>step(k+1), reduced()?0:ms); }; step(0); }
+function mzTrail(){ const z=mg.mz, cells=z.path.slice(0,z.stops[z.at]+1); return cells.length>1?`<polyline points="${cells.map(i=>{ const [x,y]=mzXY(i); return `${(x*MZ_W/10).toFixed(2)},${(y*MZ_H/10).toFixed(2)}`; }).join(" ")}" class="mz-trail"/>`:""; }
+function mzSVG(){ const z=mg.mz, W=MZ_W*10, H=MZ_H*10, L=[];   // walls: draw the right and bottom wall of every cell that has no opening there
+  for(let i=0;i<MZ_W*MZ_H;i++){ const x=i%MZ_W*10, y=Math.floor(i/MZ_W)*10;
+    if(i%MZ_W<MZ_W-1 && !z.open[i].includes(i+1)) L.push(`M${x+10} ${y}V${y+10}`);
+    if(Math.floor(i/MZ_W)<MZ_H-1 && !z.open[i].includes(i+MZ_W)) L.push(`M${x} ${y+10}H${x+10}`); }
+  return `<svg viewBox="-1 -1 ${W+2} ${H+2}" preserveAspectRatio="none" aria-hidden="true"><g id="mzTrail">${mzTrail()}</g><path d="${L.join("")}" class="mz-wall"/><rect x="0" y="0" width="${W}" height="${H}" class="mz-edge"/></svg>`; }
+function mzTime(){ const z=mg.mz; return (z.done?z.t1:Date.now())-z.t0+z.pen; }
+function mzPick(i){ const z=mg.mz; if(!z||z.done||z.busy) return; const q=z.q, ok=i===q.correct; z.total++; z.busy=true; answer({ok,mode:"arcade"});
+  document.querySelectorAll("[data-mz]").forEach((b,j)=>{ b.disabled=true; if(j===q.correct) b.classList.add("right"); else if(j===i) b.classList.add("wrong"); });
+  const fb=document.getElementById("mzFb"), fin=()=>{ z.busy=false; if(z.at>=MZ_J) return mzEnd(); mzNext(); mzQ(); };
+  if(ok){ z.right++; const from=z.stops[z.at], to=z.stops[++z.at]; if(fb) fb.innerHTML="✅ Correct! Onwards…"; sfx("squeak"); const tr=document.getElementById("mzTrail"); if(tr) tr.innerHTML=mzTrail();
+    const pr=document.getElementById("mzProg"); if(pr) pr.textContent=`${z.at}/${MZ_J}`; mzWalk(z.path.slice(from+1,to+1), 130, ()=>setTimeout(fin, 350)); }
+  else { z.dead++; z.pen+=MZ_PEN; if(fb) fb.innerHTML=`🚧 Dead end! +5 seconds. It was: <b>${esc(q.opts[q.correct])}</b>`; const here=z.path[z.stops[z.at]], side=z.open[here].filter(j=>!z.path.includes(j)), pet=document.getElementById("mzPet");
+    const bonk=()=>{ if(pet){ pet.classList.remove("bonk"); void pet.offsetWidth; pet.classList.add("bonk"); } tone(150,.12,"square",0,.04); };
+    const dn=document.getElementById("mzDead"); if(dn) dn.textContent=z.dead;
+    if(side.length) mzWalk([side[0]], 0, ()=>setTimeout(()=>{ bonk(); setTimeout(()=>mzWalk([here],0,()=>setTimeout(fin,900)),450); },260)); else { bonk(); setTimeout(fin,1300); } } }
+function mzQ(){ const z=mg.mz, q=z.q, box=document.getElementById("mzQ"); if(!box) return;
+  box.innerHTML=`<div class="quiz-q" style="--c:${q.c}"><div class="tag">${esc(q.tname)} · junction ${z.at+1} of ${MZ_J}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(q.q)}</div>
+    <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-mz="${i}"><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join("")}</div></div><div class="sort-fb" id="mzFb" aria-live="polite"></div>`;
+  box.querySelectorAll("[data-mz]").forEach(b=>b.onclick=()=>mzPick(+b.dataset.mz)); }
+function mzEnd(){ const z=mg.mz; if(z.done) return; z.done=true; z.t1=Date.now(); const won=z.at>=MZ_J, t=mzTime(), prev=G.st.mazeBest;
+  z.newBest=won && (!prev || t<prev); if(z.newBest) G.st.mazeBest=t; if(won) G.st.mazes=(G.st.mazes||0)+1; z.stars=!won?0:z.dead===0?3:z.dead<=2?2:1;
+  const bonus=won?20+z.stars*10:z.right*2; addXP(bonus,false); z.xp=bonus; if(won){ confetti(z.stars===3?220:140); sfx(z.stars===3?"lvl":"badge"); } track("Squeaks' Maze", won?z.stars+" stars":"gave up"); checkBadges(); save(); renderArcade(); }
+setInterval(()=>{ const z=mg.mz; if(arc.phase!=="mini"||mg.phase!=="maze"||!z||z.done) return; const el=document.getElementById("mzClock"); if(el) el.textContent="⏱️ "+fmtTime(mzTime()); },250);
+function renderMaze(area){ const z=mg.mz, nm=petName(), [cx,cy]=mzXY(MZ_W*MZ_H-1), [px,py]=mzXY(z.done&&z.at>=MZ_J?MZ_W*MZ_H-1:z.path[z.stops[z.at]]);
+  const board=`<div class="mz-board" style="--cols:${MZ_W};--rows:${MZ_H}">${mzSVG()}<div class="mz-in"><span class="mz-start" style="left:${mzXY(0)[0]}%;top:${mzXY(0)[1]}%">🚪</span><span class="mz-cheese ${z.done&&z.at>=MZ_J?"eaten":""}" style="left:${cx}%;top:${cy}%">🧀</span><div class="mz-pet" id="mzPet" style="left:${px}%;top:${py}%">${petSVG(petStage(),"happy",44)}</div></div></div>`;
+  if(z.done){ const won=z.at>=MZ_J;
+    area.innerHTML=`<div class="arc-top"><span class="big">🧀 ${esc(poss(nm))} Maze</span></div><div class="esc-win">${board}
+      <h3>${won?`${nm} found the cheese! ${"⭐".repeat(z.stars)}`:`${nm} is still in the maze`}</h3>
+      <p>${won?`Time: <b>${fmtTime(mzTime())}</b> · ${z.dead} dead end${z.dead===1?"":"s"}${z.dead?` (+${z.dead*5}s)`:""} · +${z.xp} XP`:`${z.right} of ${MZ_J} junctions passed · +${z.xp} XP`}</p>
+      <p class="muted">${z.newBest?"🏆 New best time!":G.st.mazeBest?"Best time: "+fmtTime(G.st.mazeBest):""}${won?` · ${z.stars===3?"No dead ends: a perfect run!":"No dead ends gets you ⭐⭐⭐."}`:""}</p>
+      <button class="btn" id="mzAgain">New maze</button> <button class="btn ghost" id="mzBack">Arcade menu</button></div>`;
+    $("#mzAgain").onclick=startMaze; $("#mzBack").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+  area.innerHTML=`<div class="arc-top"><span class="big">🧀 ${esc(poss(nm))} Maze</span><span class="spacer"></span><span>🚧 <b id="mzDead">${z.dead}</b></span><span class="big" id="mzClock">⏱️ ${fmtTime(mzTime())}</span><span class="big" id="mzProg">${z.at}/${MZ_J}</span></div>
+    ${z.total?"":`<p class="arc-note" style="margin:0 0 8px">Get ${nm} to the cheese! Each right answer opens the way through the next junction. A wrong answer is a dead end and adds 5 seconds.</p>`}
+    ${board}<div id="mzQ"></div><p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
+  mzQ(); $("#mgQuit").onclick=mzEnd; }
+document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="maze"&&mg.mz&&!mg.mz.done&&!e.target.matches("input,textarea")&&/^[1-4]$/.test(e.key)) mzPick(+e.key-1); });
 /* 🎃 Spooky Studies (Halloween week) */
 const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
@@ -8748,6 +8814,7 @@ function renderMini(area){
   if(mg.phase==="escape"){ renderEscape(area); return; }
   if(mg.phase==="sleigh"){ renderSleigh(area); return; }
   if(mg.phase==="fmini"){ renderFm(area); return; }
+  if(mg.phase==="maze"){ renderMaze(area); return; }
   if(mg.phase==="skel"||mg.phase==="skeldone"){ renderSkel(area); return; }
   if(mg.phase==="case"){ renderCase(area); return; }
   if(mg.phase==="tennis"||mg.phase==="tennisdone"){ renderTennis(area); return; }

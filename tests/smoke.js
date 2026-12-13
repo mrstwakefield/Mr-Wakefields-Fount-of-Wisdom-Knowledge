@@ -36,6 +36,7 @@ for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFile
   await step(P,"theme reset",()=>{ store.theme="auto"; applySkin("auto"); });
   const modes=await P.p.evaluate(()=>Object.keys(MODES).filter(k=>k!=="mistakes" && ["round","blitz","surv","daily","weekly"].includes(MODES[k].kind)));
   for(const m of modes) await step(P,`game ${m}`,m=>{ goTab("arcade"); startArc(m); renderArcade(); arcFinish(); arc.phase="menu"; renderArcade(); },m);
+  await step(P,"Squeaks' Maze",()=>{ goTab("arcade"); startMaze(); for(let i=0;i<12&&!mg.mz.done;i++){ mg.mz.busy=false; mzPick(i===3?(mg.mz.q.correct+1)%4:mg.mz.q.correct); mg.mz.busy=false; if(mg.mz.at<MZ_J){ mzNext(); mzQ(); } } mzEnd(); arc.phase="menu"; renderArcade(); });
   await step(P,"arcade menu",()=>{ goTab("arcade"); arc.phase="menu"; renderArcade(); });
   const items=await P.p.evaluate(()=>DEN_ITEMS.map(it=>[it[1],it[0]]));
   await step(P,"den setup",()=>{ goTab("squeaks"); const d=denData(); DEN_ITEMS.forEach(it=>d.own[it[0]]=1); });
