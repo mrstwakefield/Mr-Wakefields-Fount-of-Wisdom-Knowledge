@@ -542,6 +542,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 #evBanner:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 10px}
 .evban{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,#F2C14E,#F39A3C);color:#2B1D0A;border-radius:99px;padding:4px 11px;font-size:13px;cursor:help}
 .evban span{font-size:15px} .evban b{font-family:var(--display);font-weight:800}
+.hw-card{display:flex;gap:14px;align-items:flex-start;background:color-mix(in srgb,#7E57C2 10%,var(--card));border:2px solid #7E57C2;border-radius:16px;padding:14px 16px;margin:0 0 14px}.hw-card svg{flex:none;width:40px;height:50px}.hw-card b{display:block;font-size:18px}.hw-card span{color:var(--muted);font-size:15px}.hw-card p{margin:10px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.hw-card .btn{text-decoration:none}
 .plan-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
 .plan-card.complete{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--card))}
 .plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -6395,7 +6396,7 @@ function renderPlan(){
   const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label;
   const startRow=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>`;
   if(sz) sz.innerHTML=startRow;
-  el.innerHTML=`${sz?"":startRow}
+  el.innerHTML=`${sz?"":startRow}${hwCard()}
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
@@ -6415,6 +6416,7 @@ function renderPlan(){
   wireFest(el);
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
+  const hwd=$("#hwDone"); if(hwd) hwd.onclick=()=>{ G.hwDone=G.hwDone||{}; G.hwDone[HW.id]=1; save(); toast("📒","Homework ticked off","Nice work. Bring your purple book to your first lesson back."); renderPlan(); };
   $("#startBtn").onclick=()=>{ smartNext().run(); go(); };
   const cb=$("#contBtn"); if(cb) cb.onclick=()=>{ const a=G.lastAct; if(a.k==="arc"){ goTab("arcade"); startArc(a.mode); } else goTab(a.tab); go(); };
 }
@@ -6436,6 +6438,10 @@ function openFlag(id){
     document.querySelectorAll(`[data-flag="${id}"]`).forEach(b=>b.textContent="⚑ Reported. Thanks!"); };
   o.querySelector(".reason").focus();
 }
+/* 📒 holiday homework card (Year 13, Christmas 2026): the questions are on homework.html; answers go in purple books */
+const HW={id:"y13-schiz-xmas26", year:"13", to:"2027-01-10", title:"Schizophrenia", marks:24};
+function hwShow(){ return today()<=HW.to && (store.year===HW.year||isTeacher()) && !((G.hwDone||{})[HW.id]); }
+function hwCard(){ if(!hwShow()) return ""; return `<div class="hw-card"><svg viewBox="0 0 46 56" aria-hidden="true"><rect x="3" y="2" width="40" height="52" rx="4" fill="#7E57C2"/><rect x="3" y="2" width="8" height="52" rx="3" fill="#5E35B1"/><rect x="16" y="12" width="22" height="9" rx="2" fill="#EDE7F6"/></svg><div><b>Holiday homework: ${esc(HW.title)} (${HW.marks} marks)</b><span>From Mr Wakefield. Answer the questions in your purple book.</span><p><a class="btn" href="./homework.html">Open the homework</a> <button class="linkbtn" id="hwDone" type="button">I've done it ✓</button></p></div></div>`; }
 /* ---- ▶ Start revising: one tap picks the most useful next thing ---- */
 function smartNext(){
   const due=dueCount(true), dd=G.daily[today()], pl=ensurePlan();
