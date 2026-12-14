@@ -2137,19 +2137,19 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .den-garden.wilt .fl b:nth-child(even){rotate:-24deg}
 .den-garden small{position:absolute;right:-4px;top:-8px;background:#E65100;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:1px 5px}
 /* food bowl */
-.den-sig{position:absolute;left:68%;bottom:16%;width:74px;height:56px;z-index:0;cursor:pointer;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}.den-sig svg{width:100%;height:100%;display:block;overflow:visible}
+.den-sig{position:absolute;left:68%;bottom:16%;width:74px;height:56px;z-index:1;cursor:pointer;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}.den-sig svg{width:100%;height:100%;display:block;overflow:visible}
 .den-sig.boing{animation:sigBoing .5s ease-out}@keyframes sigBoing{30%{transform:scale(1.12,.9)}60%{transform:scale(.95,1.06)}}
 .den-sig .sig-tick{transform-origin:40px 46px;animation:sigTick 1.2s ease-in-out infinite alternate}@keyframes sigTick{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 .den-sig .sig-ball{animation:sigBall 1.6s ease-in-out infinite alternate}@keyframes sigBall{from{transform:translate(0,0)}50%{transform:translate(-16px,-8px)}to{transform:translate(-32px,0)}}
 .den-sig .sig-trace{stroke-dasharray:90;animation:sigTrace 2.4s linear infinite}@keyframes sigTrace{from{stroke-dashoffset:90}to{stroke-dashoffset:-90}}
 .den-sig.sig-peacock{left:50%;bottom:1%;width:170px;height:128px;margin-left:-85px}
 .den-pet.on-stage:not(.acting){animation:stageBob 3s ease-in-out infinite;bottom:calc(1% + 22px)}@keyframes stageBob{50%{transform:translateY(-3px)}}
-@media (max-width:560px){.den-sig.sig-peacock{width:130px;height:98px;margin-left:-65px}.den-pet.on-stage:not(.acting){bottom:calc(1% + 16px)}}
+@media (max-width:560px){.den-sig.sig-peacock{width:112px;height:84px;margin-left:-56px}.den-pet.on-stage:not(.acting){bottom:calc(1% + 16px)}}
 .den-water .den-sig{left:77%;bottom:12%}
 .den-bowl.shell i{background:radial-gradient(circle at 50% 0,#FFE0B2,#FFAB91 60%,#F4845F);border-radius:4px 4px 20px 20px}
 @media (max-width:560px){.den-sig{width:56px;height:42px}}
 @media (prefers-reduced-motion:reduce){.den-sig *,.den-sig{animation:none!important}}
-.den-pond{position:absolute;left:36%;bottom:3%;width:30%;height:17%;z-index:0;cursor:pointer}
+.den-pond{position:absolute;left:36%;bottom:3%;width:30%;height:17%;z-index:1;cursor:pointer}
 .den-pond i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,#9BE0FA,#4FB3E8 45%,#2B88C8);box-shadow:0 0 0 4px #8D9A6A,0 0 0 6px rgba(0,0,0,.08),inset 0 4px 8px rgba(0,0,0,.15)}
 .den-pond b{position:absolute;left:30%;top:38%;width:22%;height:24%;border:2px solid rgba(255,255,255,.7);border-radius:50%;animation:pondRip 2.6s ease-out infinite}
 .den-pond b+b{left:58%;top:30%;animation-delay:1.3s}@keyframes pondRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -8215,6 +8215,9 @@ let denActT=null, denLast="";
 function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet");
   if(!pet || den.classList.contains("den-water") || pet.classList.contains("den-monkey") || pet.classList.contains("on-wheel")) return;
   denActT=setTimeout(denAct, 6500+Math.random()*3000);
+  if(pet.classList.contains("on-stage") && !denMoving){ const before=pet.style.left; denStageGo(den, pet); if(pet.style.left!==before){ pet.setAttribute("data-act","walk"); clearTimeout(pet._t); pet._t=setTimeout(()=>{ pet.setAttribute("data-act","idle"); },1600); }
+    else if(!pet.classList.contains("napping") && Math.random()<.5){ const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=pickR(["✨ Look at my tail!","💃 Strutting my stuff!","👀 Are the peahens watching?","✨ Intersexual selection, darling!"],Math.random); pet.appendChild(b); setTimeout(()=>b.remove(),3500); }
+    return; }
   const W=den.clientWidth, H=den.clientHeight, d=denData(), sleepy=pet.classList.contains("napping");
   const opts=[]; for(const sl in DEN_SEL){ const id=d.slots[sl], el=id&&den.querySelector(DEN_SEL[sl]); if(!el) continue;
     const a=DEN_ACT[id] || (sl==="rug"?["roll","🧘 Stretching"]:sl==="poster"?["read","🤓 Interesting…"]:["look","👀 Ooh"]); opts.push([id,el,a]); }
@@ -8320,7 +8323,22 @@ function denItemAct(id, el){ const den=el.closest(".den"); if(!den) return;
 const DEN_MOVE={cork:".den-cork",wheel:".den-wheel",poster:".den-poster,.den-stock",shelf:".den-shelf",orn:".den-ornshelf",ceil:".den-ceilwrap,.den-ceil.glowstars",big:".den-big,.den-fire",bed:".den-bed,.den-bean",rug:".den-rug",corner:".den-corner,.den-skinner",sig:".den-sig",pond:".den-pond"};
 const DEN_GLOWFOR={corner:".den-glow.lamp-g",orn:".den-glow.lava-g",big:".den-glow.fire-g"};
 let denMoving=false, denDrag=null;
-function denPosApply(den){ den=den||document.querySelector(".den"); if(!den) return; const P=denData().pos||{}, W=den.clientWidth, H=den.clientHeight;
+/* the pond, the stage and each pet's own item find the clearest bit of floor (unless they have been moved by hand) */
+const DEN_SIG_BLOCK=".den-fdeco,.den-big,.den-fire,.den-bed,.den-bean,.den-wheel,.den-corner,.den-skinner,.den-bowl,.den-hay,.den-mum,.den-cake,.den-cosy";
+function denSigPlace(den){ const P=denData().pos||{}, W=den.clientWidth; if(!W) return;
+  const done=[], dr=den.getBoundingClientRect(), mine=[".den-pond",".den-sig"].map(q=>den.querySelector(q)).filter(Boolean); if(!mine.length) return; const bw=den.querySelector(".den-bowl"); if(bw) bw.style.left="";
+  const bl=[...den.querySelectorAll(DEN_SIG_BLOCK)];
+  [[".den-pond","pond"],[".den-sig","sig"],[".den-bowl","bowl"]].forEach(([sel,key])=>{ const el=den.querySelector(sel); if(!el) return; el.style.left=""; if(P[key]){ done.push(el.getBoundingClientRect()); return; }
+    const r0=el.getBoundingClientRect(), w=r0.width, x0=r0.left-dr.left, obs=bl.filter(e=>e!==el&&!(key!=="bowl"&&e===bw)).map(e=>e.getBoundingClientRect()).filter(r=>r.width).concat(done); let best=null;
+    for(let x=4; x<=W-w-4; x+=6){ let o=0; obs.forEach(q=>{ const a=Math.min(dr.left+x+w,q.right)-Math.max(dr.left+x,q.left), b=Math.min(r0.bottom,q.bottom)-Math.max(r0.top,q.top); if(a>0&&b>0) o+=a*b; });
+      const sc=o*4+Math.abs(x-x0); if(!best||sc<best[0]) best=[sc,x]; }
+    if(best){ const ml=parseFloat(getComputedStyle(el).marginLeft)||0; el.style.left=(best[1]-ml)+"px"; }
+    done.push(el.getBoundingClientRect()); });
+  const pet=den.querySelector(".den-pet.on-stage"); if(pet) denStageGo(den, pet, true); }
+function denStageGo(den, pet, now){ const st=den.querySelector(".sig-peacock"); if(!st) return; const sr=st.getBoundingClientRect(), dr=den.getBoundingClientRect(), pw=pet.offsetWidth||120;
+  if(now) pet.style.transition="none"; pet.classList.add("acting"); pet.style.left=(sr.left-dr.left+sr.width/2-pw/2)+"px"; pet.style.bottom=(dr.bottom-sr.bottom+sr.height*.17)+"px";
+  if(now){ void pet.offsetWidth; pet.style.transition=""; } }
+function denPosApply(den){ den=den||document.querySelector(".den"); if(!den) return; denSigPlace(den); const P=denData().pos||{}, W=den.clientWidth, H=den.clientHeight;
   for(const sl in DEN_MOVE){ const els=[den.querySelector(DEN_MOVE[sl]), DEN_GLOWFOR[sl]&&den.querySelector(DEN_GLOWFOR[sl])].filter(Boolean);
     els.forEach((el,i)=>{ if(!i) el.dataset.mv=sl; el.style.margin=""; const p=P[sl]; if(!p) return; const cs=getComputedStyle(el), dx=Math.round(p[0]*W), dy=Math.round(p[1]*H);
       el.style.margin=`${parseFloat(cs.marginTop)+dy}px ${parseFloat(cs.marginRight)-dx}px ${parseFloat(cs.marginBottom)-dy}px ${parseFloat(cs.marginLeft)+dx}px`; }); } }
