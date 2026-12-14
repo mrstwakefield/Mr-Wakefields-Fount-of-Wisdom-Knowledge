@@ -2142,6 +2142,9 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .den-sig .sig-tick{transform-origin:40px 46px;animation:sigTick 1.2s ease-in-out infinite alternate}@keyframes sigTick{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 .den-sig .sig-ball{animation:sigBall 1.6s ease-in-out infinite alternate}@keyframes sigBall{from{transform:translate(0,0)}50%{transform:translate(-16px,-8px)}to{transform:translate(-32px,0)}}
 .den-sig .sig-trace{stroke-dasharray:90;animation:sigTrace 2.4s linear infinite}@keyframes sigTrace{from{stroke-dashoffset:90}to{stroke-dashoffset:-90}}
+.den-sig.sig-peacock{left:50%;bottom:1%;width:170px;height:128px;margin-left:-85px}
+.den-pet.on-stage:not(.acting){animation:stageBob 3s ease-in-out infinite;bottom:calc(1% + 22px)}@keyframes stageBob{50%{transform:translateY(-3px)}}
+@media (max-width:560px){.den-sig.sig-peacock{width:130px;height:98px;margin-left:-65px}.den-pet.on-stage:not(.acting){bottom:calc(1% + 16px)}}
 .den-water .den-sig{left:77%;bottom:12%}
 .den-bowl.shell i{background:radial-gradient(circle at 50% 0,#FFE0B2,#FFAB91 60%,#F4845F);border-radius:4px 4px 20px 20px}
 @media (max-width:560px){.den-sig{width:56px;height:42px}}
@@ -8050,7 +8053,7 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
       ${messy?`<span class="den-mess web r" data-web="1">🕸️</span>`:""}${messy===2?`<span class="den-mess web l" data-web="1">🕸️</span><span class="den-mess" data-paper="1" style="left:30%;bottom:5%">📄</span><span class="den-mess" data-paper="1" style="left:68%;bottom:9%;rotate:-20deg">📄</span>`:""}
       <span class="den-bowl ${water?"shell":""}" data-bowl="1"><b>${PT().treat}</b><i></i></span>${bday?`<span class="den-cake" data-cake="1">🎂</span><div class="den-banner">🎉 Happy den birthday! 🎉</div>`:""}
       <i class="den-dim"></i>${glows}
-      <div class="den-pet ${bday?"party":""} ${mood==="sleepy"||mood==="asleep"||night?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),night?"asleep":mood,120)}</div>
+      <div class="den-pet ${bday?"party":""} ${mood==="sleepy"||mood==="asleep"||night?"napping":""} ${petType()==="monkey"?"den-monkey":""} ${petType()==="peacock"?"on-stage":""} ${wheelOwned()&&wheelRunning()?"on-wheel":""}">${petSVG(petStage(),night?"asleep":mood,120)}</div>
     </div>
     <div class="den-tools"><button class="btn ghost" id="denFeedBtn" type="button" ${chz?"":"disabled"}>${PT().treat} Feed${chz?` (${chz} ${esc(PT().treatName.toLowerCase())})`:""}</button><button class="btn ghost" id="denMove" type="button" aria-pressed="${denMoving}">${denMoving?"✅ Done moving":"✋ Move furniture"}</button><button class="btn ghost" id="denSnap" type="button">📸 Snapshot</button></div>
     <p class="den-movebar" id="denMoveBar" ${denMoving?"":"hidden"}>✋ Drag things around the room to move them (or press Tab, then the arrow keys). <button class="linkbtn" id="denMoveReset" type="button">Put everything back</button></p>
