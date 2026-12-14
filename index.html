@@ -6441,7 +6441,7 @@ function openFlag(id){
 /* 📒 holiday homework cards (Christmas 2026): Year 13 on homework.html, Year 12 on homework-y12.html; answers go in purple books */
 const HWS=[
   {id:"y13-schiz-xmas26", year:"13", to:"2027-01-10", title:"Schizophrenia", marks:24, page:"./homework.html", due:"first lesson back (Monday 4 January)"},
-  {id:"y12-approaches-xmas26", year:"12", to:"2027-01-10", title:"Approaches", marks:18, page:"./homework-y12.html", due:"12C on Wednesday 6 January, 12A and 12D on Thursday 7 January"},
+  {id:"y12-approaches-xmas26", year:"12", to:"2027-01-10", title:"Approaches", marks:24, page:"./homework-y12.html", due:"12C on Wednesday 6 January, 12A and 12D on Thursday 7 January"},
 ];
 function hwList(){ return HWS.filter(h=>today()<=h.to && (store.year===h.year||isTeacher())); }
 function hwCard(){ return hwList().map(h=>{
