@@ -542,6 +542,8 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 #evBanner:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 10px}
 .evban{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,#F2C14E,#F39A3C);color:#2B1D0A;border-radius:99px;padding:4px 11px;font-size:13px;cursor:help}
 .evban span{font-size:15px} .evban b{font-family:var(--display);font-weight:800}
+.pet-sparkler .spk{animation:spk .25s steps(2) infinite;transform-origin:0 0}@keyframes spk{50%{transform:rotate(15deg) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.pet-sparkler .spk{animation:none}}
 .hw-card{display:flex;gap:14px;align-items:flex-start;background:color-mix(in srgb,#7E57C2 10%,var(--card));border:2px solid #7E57C2;border-radius:16px;padding:14px 16px;margin:0 0 14px}.hw-card svg{flex:none;width:40px;height:50px}.hw-card b{display:block;font-size:18px}.hw-card span{color:var(--muted);font-size:15px}.hw-card p{margin:10px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.hw-card .btn{text-decoration:none}
 .hw-card.hw-done{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-width:1px;font-size:15px}.hw-card.hw-done b{display:inline;font-size:inherit}.hw-links{display:flex;gap:14px}
 .plan-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
@@ -5986,6 +5988,10 @@ const accAdd=(svg, stage, pt)=>{ svg=crownAdd(svg,stage,pt); const a=accOn(), A=
     out=g+(side ? lens(gx,gy)+`<path d="M${(gx+8.5*sc).toFixed(1)} ${gy.toFixed(1)} h${(12*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(gx+2*sc, gy-11*sc, 10*sc)
                  : lens(gx-10*sc,gy)+lens(gx+10*sc,gy)+`<path d="M${(gx-1.5*sc).toFixed(1)} ${gy.toFixed(1)} h${(3*sc).toFixed(1)}" stroke="url(#nyG)" stroke-width="${w.toFixed(2)}"/>`+txt(gx, gy-12*sc, 13*sc))
       +`<text x="${(gx+(side?14:20)*sc).toFixed(1)}" y="${(gy-16*sc).toFixed(1)}" font-size="${(9*sc).toFixed(1)}">✨</text>`; }
+  else if(a[0]==="fest_bonfire"){ const x=X(nx-24), y=Y(ny+16);   /* sparkler drawn as on the GCSE site: a stick with a fizzing spark */
+    out=`<g class="pet-acc pet-sparkler" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1.4*sc).toFixed(2)})"><path d="M0 0 L-12 -30" stroke="#8A8F98" stroke-width="2.4" stroke-linecap="round"/><path d="M-1 1 L3 9" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/>`
+      +`<g transform="translate(-13 -32)"><g class="spk" stroke="#FFD23F" stroke-width="1.6" stroke-linecap="round">${Array.from({length:12},(_,i)=>{ const t=i*Math.PI/6, r=i%2?7:11; return `<path d="M${(Math.cos(t)*3).toFixed(1)} ${(Math.sin(t)*3).toFixed(1)} L${(Math.cos(t)*r).toFixed(1)} ${(Math.sin(t)*r).toFixed(1)}"/>`; }).join("")}</g>`
+      +`<circle r="3.4" fill="#FFF6C8"/><circle r="5.5" fill="#FFB627" opacity=".35"/>${[[-9,-8],[10,-5],[6,9],[-8,7]].map(([p,q])=>`<circle cx="${p}" cy="${q}" r="1" fill="#FFE27A"/>`).join("")}</g></g>`; }
   else { const base=at[P[0]]||at.chest, x=X(base[0]+P[1]), y=Y(base[1]+P[2]), size=P[3]*sc*(P[0]==="eyes"&&side?0.62:1);
     out=`<text class="pet-acc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" text-anchor="middle" dominant-baseline="central"${P[4]?` transform="rotate(${P[4]} ${x.toFixed(1)} ${y.toFixed(1)})"`:""}>${em}</text>`; }
   return svg.includes("<!--acc-->") ? svg.replace("<!--acc-->", out) : svg.replace(/<\/svg>\s*$/, out+"</svg>"); };
