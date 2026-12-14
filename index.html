@@ -2176,6 +2176,14 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .den-pet[data-act=t_wave] svg{animation:tWave .3s ease-in-out 8 alternate;transform-origin:50% 100%}@keyframes tWave{from{rotate:-10deg}to{rotate:10deg}}
 .den-pet[data-act=t_spin] svg{animation:tSpin 1.4s ease-in-out 2}@keyframes tSpin{25%{transform:scaleX(0)}50%{transform:scaleX(-1)}75%{transform:scaleX(0)}}
 .den-pet[data-act=t_roll] svg{animation:denRoll 1.2s ease-in-out 2}
+.den-pet[data-act^=sig_] svg{animation:var(--sga) .45s ease-in-out 7 alternate;transform-origin:50% 100%}
+.den-pet[data-act^=sig_]::after{content:var(--sgfx);position:absolute;left:45%;top:-12px;font-size:16px;white-space:nowrap;animation:juggle .9s ease-in-out infinite}
+.den-pet[data-act=sig_goose]::after,.den-pet[data-act=sig_sheep]::after{left:auto;right:-38px;top:auto;bottom:6px;font-size:15px;animation:denBob .3s ease-in-out infinite alternate}
+@keyframes sgPeck{to{transform:rotate(12deg) translateY(4px)}}@keyframes sgMarch{to{transform:translateX(-18px) translateY(-3px)}}@keyframes sgPuff{to{transform:scale(1.15)}}
+@keyframes sgRock{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}@keyframes sgTap{to{transform:translateY(-6px) rotate(-5deg)}}@keyframes sgShake{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+@keyframes sgZap{to{filter:drop-shadow(0 0 10px #69F0AE) brightness(1.3)}}
+.petbtn.sig-trick{background:linear-gradient(135deg,#FFF3C4,#FFE08A);border-color:#E6B800}.sig-lock{font-size:13px}
+@media (prefers-reduced-motion:reduce){.den-pet[data-act^=sig_] svg,.den-pet[data-act^=sig_]::after{animation:none}}
 .den-pet[data-act=t_juggle] svg{animation:denBob .3s ease-in-out 9 alternate}
 .den-pet[data-act=t_juggle]::after{content:var(--treat,"🧀");position:absolute;left:45%;top:-10px;font-size:16px;animation:juggle .7s ease-in-out infinite}
 @keyframes juggle{0%,100%{transform:translate(-14px,10px)}50%{transform:translate(14px,-22px) rotate(180deg)}}
@@ -7424,17 +7432,37 @@ function buddyCheer(){ if(combo<buddyGot) buddyGot=0; if(!["cards","quiz"].inclu
 const TRICKS=[["wave","👋 Wave",100],["spin","🌀 Spin",200],["roll","🔄 Roll over",300],["juggle","🧀 Juggle cheese",400],["bow","🙇 Take a bow",500],["flip","🤸 Backflip",700],["moon","🕺 Moonwalk",1000],
   ["dance","💃 Dance",1250],["book","📚 Balance a book",1500],["skate","🛴 Skateboard",2000],["sing","🎤 Sing a song",2500],["magic","🎩 Magic trick",3000],
   ["headspin","🌀 Headspin",4000],["balloon","🎈 Float away",5000],["fireworks","🎆 Fireworks",7500],["rocket","🚀 Blast off",10000]];
+/* ⭐ each pet's own trick, learned after 50 right answers with that pet (for the rat, all right answers count) */
+const SIG_TRICK_AT=50;
+const PET_TRICK={
+  rat:["🔴 Lever press","🔴 Press, pellet, repeat! Positive reinforcement.","sgPeck","🧀"],
+  pigeon:["🏓 Ping-pong","🏓 Peck! Skinner shaped this one small step at a time.","sgPeck","🏓"],
+  goose:["🐣 Follow the leader","🐣 Imprinting! My goslings follow wherever I go.","sgMarch","🐣🐣🐣"],
+  dog:["🔔 Drool on cue","🔔 Ding! The bell (CS) makes me drool (CR).","tWob","🔔💧"],
+  cat:["📦 Puzzle box escape","📦 Out! The move that worked got stamped in: the law of effect.","tJump","📦"],
+  peacock:["✨ Tail display","✨ Peahens, are you watching? Intersexual selection!","sgPuff","✨"],
+  bobo:["🔨 Bounce back","🔨 Bonk! I always bounce back. Did you copy the model?","sgRock","🔨"],
+  hans:["🐴 Hoof counting","🐴 Tap, tap, tap… 3! Was someone giving me a clue?","sgTap","❓"],
+  dolphin:["⭕ Hoop fetch surfboard","🐬 Hoop fetch surfboard! Word order changes the meaning.","tJump","⭕"],
+  squid:["⚡ Fire a neuron","⚡ Zap! An action potential is all-or-nothing.","sgZap","⚡"],
+  basa:["🤢 Taste aversion","🤢 Not that again! One bad experience was enough.","sgShake","🐛"],
+  monkey:["🤗 Cloth mum cuddle","🤗 Contact comfort beats food!","sgPuff","💕"],
+  sheep:["🐑 Follow the flock","🐑 Baa! I'll go with whatever the majority says.","sgMarch","🐑🐑"]};
+const sigTrick=()=>PET_TRICK[petType()];
+const sigLearned=(pt=petType())=>petCount(pt)>=SIG_TRICK_AT;
+function sigTrickCheck(){ const pt=petType(), tr=PET_TRICK[pt]; if(!tr) return; G.sigT=G.sigT||{}; if(G.sigT[pt]) return; if(!sigLearned(pt)) return; G.sigT[pt]=1; save();
+  setTimeout(()=>{ confetti(120); sfx("badge"); toast("⭐",`${petName()} learned their own special trick: ${tr[0]}!`,`That's ${SIG_TRICK_AT} right answers together. Try it in the den!`); },1400); }
 const trickName=t=>t[0]==="juggle"?`${PT().treat} Juggle ${PT().treatName.toLowerCase()}`:t[1];
 const trickN=()=>TRICKS.filter(t=>(G.st.right||0)>=t[2]).length;
-function trickCheck(){ const n=trickN(); if(G.tricks==null){ G.tricks=n; save(); return; } if(n>G.tricks){ G.tricks=n; save(); const t=TRICKS[n-1]; setTimeout(()=>{ confetti(120); sfx("badge"); toast("🎪",`${petName()} learned a new trick: ${trickName(t)}!`,`That's ${t[2].toLocaleString()} right answers. Show it off in the den. Positive reinforcement works!`); },900); } }
+function trickCheck(){ try{ sigTrickCheck(); }catch(e){} const n=trickN(); if(G.tricks==null){ G.tricks=n; save(); return; } if(n>G.tricks){ G.tricks=n; save(); const t=TRICKS[n-1]; setTimeout(()=>{ confetti(120); sfx("badge"); toast("🎪",`${petName()} learned a new trick: ${trickName(t)}!`,`That's ${t[2].toLocaleString()} right answers. Show it off in the den. Positive reinforcement works!`); },900); } }
 function denTrick(id){ const den=document.querySelector(".den"), pet=den&&den.querySelector(".den-pet"); if(!pet) return;
   if(pet.classList.contains("napping")){ denTip(pet,"🤫 Too sleepy for tricks right now."); return; }
   if(pet.classList.contains("on-wheel")){ denTip(pet,"🏃 Busy on the wheel! Tricks after this run."); return; }
   const home=den.classList.contains("den-water")||pet.classList.contains("den-monkey");   // these pets don't wander, so they go back to their spot afterwards
-  clearTimeout(denActT); clearTimeout(pet._t); const t=TRICKS.find(x=>x[0]===id); if(!pet.classList.contains("acting")){ const r=pet.getBoundingClientRect(), dr=den.getBoundingClientRect(); pet.style.left=(r.left-dr.left)+"px"; if(home){ pet.style.bottom=(dr.bottom-r.bottom)+"px"; pet.style.transition="none"; } pet.classList.add("acting"); if(home){ void pet.offsetWidth; pet.style.transition=""; } }
-  if(!home && !pet.classList.contains("on-stage")) pet.style.bottom=(den.clientHeight*.09)+"px"; pet.setAttribute("data-act","t_"+id); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=trickName(t)+"!";
-  if(home){ pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("acting"); pet.style.left=""; pet.style.bottom=""; pet.removeAttribute("data-act"); b.remove(); },3200); } pet.appendChild(b); sfx(["flip","spin","magic","fireworks","rocket","headspin"].includes(id)?"lvl":id==="sing"?"chime":"squeak");
-  denActT=setTimeout(denAct,3200); }
+  clearTimeout(denActT); clearTimeout(pet._t); const sg=id==="sig"&&sigTrick(), t=sg?["sig",sg[0]]:TRICKS.find(x=>x[0]===id); if(!t) return; if(!pet.classList.contains("acting")){ const r=pet.getBoundingClientRect(), dr=den.getBoundingClientRect(); pet.style.left=(r.left-dr.left)+"px"; if(home){ pet.style.bottom=(dr.bottom-r.bottom)+"px"; pet.style.transition="none"; } pet.classList.add("acting"); if(home){ void pet.offsetWidth; pet.style.transition=""; } }
+  if(!home && !pet.classList.contains("on-stage")) pet.style.bottom=(den.clientHeight*.09)+"px"; if(sg){ pet.style.setProperty("--sga",sg[2]); pet.style.setProperty("--sgfx",`"${sg[3]}"`); } pet.setAttribute("data-act",sg?"sig_"+petType():"t_"+id); const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=sg?sg[1]:trickName(t)+"!";
+  if(home){ pet._t=setTimeout(()=>{ if(!document.body.contains(pet)) return; pet.classList.remove("acting"); pet.style.left=""; pet.style.bottom=""; pet.removeAttribute("data-act"); b.remove(); },sg?4000:3200); } pet.appendChild(b); sfx(["flip","spin","magic","fireworks","rocket","headspin"].includes(id)?"lvl":id==="sing"?"chime":"squeak");
+  denActT=setTimeout(denAct,sg?4000:3200); }
 /* 🧀 feeding: cheese is earned by revising (one per 10 answers, up to 3 a day) */
 const FED_FOR=20*3600e3;
 const denHungry=()=>!G.fed || Date.now()-G.fed>FED_FOR;
@@ -8060,7 +8088,7 @@ function denHTML(){ const d=denData(), tod=denTOD(), night=tod==="night", mood=p
     </div>
     <div class="den-tools"><button class="btn ghost" id="denFeedBtn" type="button" ${chz?"":"disabled"}>${PT().treat} Feed${chz?` (${chz} ${esc(PT().treatName.toLowerCase())})`:""}</button><button class="btn ghost" id="denMove" type="button" aria-pressed="${denMoving}">${denMoving?"✅ Done moving":"✋ Move furniture"}</button><button class="btn ghost" id="denSnap" type="button">📸 Snapshot</button></div>
     <p class="den-movebar" id="denMoveBar" ${denMoving?"":"hidden"}>✋ Drag things around the room to move them (or press Tab, then the arrow keys). <button class="linkbtn" id="denMoveReset" type="button">Put everything back</button></p>
-    <div class="den-tricks"><b>🎪 Tricks</b>${TRICKS.filter(t=>(G.st.right||0)>=t[2]).map(t=>`<button class="petbtn" data-trick="${t[0]}">${trickName(t)}</button>`).join("")}${(()=>{ const nx=TRICKS.find(t=>(G.st.right||0)<t[2]); return nx?`<span class="muted">Next: ${trickName(nx)} at ${nx[2].toLocaleString()} right answers (${(G.st.right||0).toLocaleString()} so far)</span>`:`<span class="muted">All tricks learned. What a star!</span>`; })()}</div>
+    <div class="den-tricks"><b>🎪 Tricks</b>${(()=>{ const sg=sigTrick(); if(!sg) return ""; const n=petCount(petType()); return sigLearned()?`<button class="petbtn sig-trick" data-trick="sig">⭐ ${sg[0]}</button>`:`<span class="muted sig-lock">🔒 ⭐ ${sg[0]}: ${esc(poss(petName()))} own trick. ${Math.min(n,SIG_TRICK_AT)} of ${SIG_TRICK_AT} right answers together.</span>`; })()}${TRICKS.filter(t=>(G.st.right||0)>=t[2]).map(t=>`<button class="petbtn" data-trick="${t[0]}">${trickName(t)}</button>`).join("")}${(()=>{ const nx=TRICKS.find(t=>(G.st.right||0)<t[2]); return nx?`<span class="muted">Next: ${trickName(nx)} at ${nx[2].toLocaleString()} right answers (${(G.st.right||0).toLocaleString()} so far)</span>`:`<span class="muted">All tricks learned. What a star!</span>`; })()}</div>
     <details class="den-shop"><summary>🛠️ Decorate</summary>
       <div class="den-row" data-slot="wall"><b>🎨 Wall colour</b>${DEN_WALLS.map(c=>`<button class="den-sw ${d.wall===c?"on":""}" data-denwall="${c}" style="background:${c}" aria-label="Wall colour"></button>`).join("")}</div>
       <div class="den-row"><b>🏠 Room style</b>${DEN_ROOMS.map(([id,n,c,tk])=>{ const own=(!c&&!tk)||d.own["rm_"+id]||isTeacher()||DEMO||(tk&&mastery(tk).s===3); return own?`<button class="petbtn" data-denroom="${id}" aria-pressed="${room===id}">${tk?"⭐ ":""}${esc(n)}</button>`:tk?`<button class="petbtn" disabled>🔒 ${esc(n)} <small>★★★ in ${esc(TMAP[tk].name)}</small></button>`:`<button class="petbtn den-buy" data-denbuyx="rm|${id}|${c}" ${coins<c?"disabled":""}>${esc(n)} · 💰${c}</button>`; }).join("")}${room!=="classic"?`<span class="muted" style="font-size:12.5px;flex-basis:100%">Wallpaper and floor choices are for the Classic room.</span>`:""}</div>
