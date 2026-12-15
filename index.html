@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=1" as="script">
+<link rel="preload" href="data.js?v=2" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -639,6 +639,9 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
   .pj-race{gap:4px;padding-top:10px}.pj-sq{max-height:32px}.pj-team.sm{padding:4px 10px;font-size:15px}.pj-board{padding-top:10px}.pj-team{padding:6px 16px}.pj-team b{font-size:32px}.pj-ans{padding:12px 20px;font-size:clamp(20px,2.6vw,32px)}.pj-text{margin:1.5vh 0}}
 .pj-why{font-size:clamp(16px,1.8vw,22px);color:var(--muted);max-width:1000px;margin:0 0 1.5vh}
 @media (max-width:700px){.pj-opts{grid-template-columns:1fr}}
+abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help}button abbr.ab,a abbr.ab{text-decoration:none}
+.ab-tip{position:absolute;z-index:200;max-width:min(360px,calc(100vw - 16px));background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.25)}.ab-tip .linkbtn{color:inherit;text-decoration:underline;margin-left:4px}
+.gloss .search{width:100%;margin-bottom:10px}.gloss dl{margin:0;max-height:55vh;overflow:auto}.gloss dl>div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}.gloss dl>div[hidden]{display:none}.gloss dt{font-weight:800}.gloss dd{margin:0}
 .pj-end{text-align:center;margin:auto} .pj-end h2{font-family:var(--display);font-size:48px}
 .podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
 .pod{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 24px;min-width:150px}
@@ -2833,7 +2836,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   <button class="petstrip petstrip-low" id="petStrip" hidden></button>
   <footer class="foot">
     <span>Your progress is saved in this browser only.</span>
-    <span><button class="linkbtn" id="tourLink">📖 How it works</button> <button class="linkbtn kbonly" id="keysLink">⌨️ Keyboard shortcuts</button> <button class="linkbtn" id="parentLink">👪 Parent mode</button> <button class="linkbtn" id="installBtn" hidden>📲 Install the app</button> <button class="linkbtn" id="backupLink">💾 Back up or move my progress</button> <button class="linkbtn" id="resetBtn">Reset my progress</button></span>
+    <span><button class="linkbtn" id="tourLink">📖 How it works</button> <button class="linkbtn" id="glossLink">📖 Glossary</button> <button class="linkbtn kbonly" id="keysLink">⌨️ Keyboard shortcuts</button> <button class="linkbtn" id="parentLink">👪 Parent mode</button> <button class="linkbtn" id="installBtn" hidden>📲 Install the app</button> <button class="linkbtn" id="backupLink">💾 Back up or move my progress</button> <button class="linkbtn" id="resetBtn">Reset my progress</button></span>
   </footer>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -2851,7 +2854,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -9967,6 +9970,55 @@ const KEYS_HELP=[["Flashcards",[["Space or Enter","Flip the card or check your a
   ["Anywhere",[["/","Search the questions"],["?","Show this list"],["Esc","Close a pop-up"]]]];
 function showKeys(){ if(document.querySelector(".overlay")) return; showTour([["⌨️","Keyboard shortcuts",`<div class="keyhelp">${KEYS_HELP.map(([h,rows])=>`<h4>${h}</h4><dl>${rows.map(([k,d])=>`<dt>${k.split(/ (or|to|\+) /).map(x=>/^(or|to|\+)$/.test(x)?` ${x} `:`<kbd>${esc(x)}</kbd>`).join("")}</dt><dd>${esc(d)}</dd>`).join("")}</dl>`).join("")}</div>`]]); }
 $("#keysLink").onclick=showKeys;
+/* 📖 abbreviations: anywhere one appears it gets a dotted underline; tap (or hover) to see the full words. The 📖 Glossary lists them all. */
+const ABBR={
+  ABBA:"A counterbalancing order: conditions A, B, B, A",
+  ACTH:"Adrenocorticotrophic hormone", ADHD:"Attention deficit hyperactivity disorder", ANS:"Autonomic nervous system",
+  AO1:"Assessment objective 1: knowledge and understanding", AO2:"Assessment objective 2: application", AO3:"Assessment objective 3: analysis and evaluation", AO:"Assessment objective",
+  APD:"Antisocial personality disorder", BPS:"British Psychological Society",
+  CBT:"Cognitive behavioural therapy", CCT:"Client-centred therapy", CDH13:"Cadherin 13 gene", CL:"Comparison level", CMC:"Computer-mediated communication",
+  CNS:"Central nervous system", COMT:"Catechol-O-methyltransferase gene", CR:"Conditioned response", CRH:"Corticotrophin-releasing hormone", CS:"Conditioned stimulus",
+  CSE:"Coping strategy enhancement", CT:"Computerised tomography", CW:"Clive Wearing, a patient with severe amnesia",
+  D2:"Dopamine D2 receptor", DAT:"Differential association theory", DNA:"Deoxyribonucleic acid", DSM:"Diagnostic and Statistical Manual of Mental Disorders",
+  DV:"Dependent variable", DZ:"Dizygotic (non-identical) twins", EE:"Expressed emotion", EEG:"Electroencephalogram", EEGs:"Electroencephalograms",
+  EPQ:"Eysenck Personality Questionnaire", EPSP:"Excitatory postsynaptic potential", ERA:"English and Romanian Adoptees study", ERP:"Event-related potential", ERPs:"Event-related potentials",
+  EVR:"A patient studied by Eslinger and Damasio (1985)", EWT:"Eyewitness testimony", GABA:"Gamma-aminobutyric acid", GAF:"Global Assessment of Functioning",
+  HM:"Henry Molaison, a patient with severe amnesia", HPA:"Hypothalamic-pituitary-adrenal axis", IPSP:"Inhibitory postsynaptic potential", IQ:"Intelligence quotient", IQs:"Intelligence quotients",
+  ISI:"Informational social influence", IV:"Independent variable", IWM:"Internal working model", KF:"A patient studied by Shallice and Warrington (1970)",
+  LOC:"Locus of control", LTM:"Long-term memory", LTMs:"Long-term memories", MAOA:"Monoamine oxidase A gene", MMPI:"Minnesota Multiphasic Personality Inventory", MMR:"Measles, mumps and rubella vaccine",
+  MSM:"Multi-store model of memory", MZ:"Monozygotic (identical) twins", NHS:"National Health Service", NICE:"National Institute for Health and Care Excellence", NIMH:"National Institute of Mental Health",
+  NMDA:"N-methyl-D-aspartate (a type of glutamate receptor)", NS:"Neutral stimulus", NSI:"Normative social influence", OCD:"Obsessive-compulsive disorder", OFC:"Orbitofrontal cortex",
+  PANDAS:"Paediatric autoimmune neuropsychiatric disorders associated with streptococcal infections", PDD:"Protest, despair, detachment", PEEL:"Point, Evidence, Explain, Link",
+  PET:"Positron emission tomography", PED:"Post-event discussion", PKU:"Phenylketonuria", PL:"Phonological loop", PMS:"Premenstrual syndrome", PNS:"Peripheral nervous system",
+  PTSD:"Post-traumatic stress disorder", REBT:"Rational emotive behaviour therapy", SAM:"Sympathomedullary pathway", SD:"Systematic desensitisation",
+  SERT:"Serotonin transporter gene", SET:"Social exchange theory", SI:"Social influence", SLT:"Social learning theory", SNRIs:"Serotonin-noradrenaline reuptake inhibitors", SNS:"Somatic nervous system",
+  SRM:"Sociomoral Reflection Measure", SSRI:"Selective serotonin reuptake inhibitor", SSRIs:"Selective serotonin reuptake inhibitors", STM:"Short-term memory",
+  THC:"Tetrahydrocannabinol, the main active chemical in cannabis", UCR:"Unconditioned response", UCS:"Unconditioned stimulus", UR:"Unconditioned response",
+  VSS:"Visuo-spatial sketchpad", WEIRD:"Western, Educated, Industrialised, Rich, Democratic", WM:"Working memory", WMM:"Working memory model"};
+const ABBR_CTX={SD:[/^\s*\d/,"Standard deviation"]};   // "SD 15" is a standard deviation, not the therapy
+const ABBR_RE=new RegExp("\\b("+Object.keys(ABBR).sort((a,b)=>b.length-a.length).join("|")+")\\b","g");
+const ABBR_SKIP="script,style,textarea,input,select,option,svg,abbr,code,kbd,[contenteditable],.no-abbr,title";
+function abbrFull(k,after){ const c=ABBR_CTX[k]; return c&&c[0].test(after||"")?c[1]:ABBR[k]; }
+function abbrWrap(root){ if(!root||root.nodeType!==1&&root.nodeType!==3) return;
+  const nodes=[]; if(root.nodeType===3){ nodes.push(root); } else { if(root.closest&&root.closest(ABBR_SKIP)) return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest(ABBR_SKIP)) return NodeFilter.FILTER_REJECT; ABBR_RE.lastIndex=0; return ABBR_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }}); let n; while((n=w.nextNode())) nodes.push(n); }
+  nodes.forEach(n=>{ const p=n.parentElement; if(!p||p.closest(ABBR_SKIP)) return; const t=n.nodeValue; ABBR_RE.lastIndex=0; if(!ABBR_RE.test(t)) return; ABBR_RE.lastIndex=0;
+    const f=document.createDocumentFragment(); let last=0, m;
+    while((m=ABBR_RE.exec(t))){ if(m.index>last) f.appendChild(document.createTextNode(t.slice(last,m.index))); const a=document.createElement("abbr"); a.className="ab"; a.textContent=m[1]; a.title=abbrFull(m[1],t.slice(m.index+m[1].length)); f.appendChild(a); last=m.index+m[1].length; }
+    if(last<t.length) f.appendChild(document.createTextNode(t.slice(last))); n.replaceWith(f); }); }
+let abbrQ=new Set(), abbrT=0;
+const abbrObs=new MutationObserver(ms=>{ ms.forEach(m=>{ if(m.type==="characterData") abbrQ.add(m.target); else m.addedNodes.forEach(n=>abbrQ.add(n)); }); if(!abbrT) abbrT=requestAnimationFrame(()=>{ abbrT=0; const q=[...abbrQ]; abbrQ.clear(); q.forEach(n=>{ if(n.isConnected) abbrWrap(n); }); }); });
+function abbrStart(){ const app=document.body; abbrWrap(app); abbrObs.observe(app,{childList:true,subtree:true,characterData:true}); }
+/* tap an abbreviation to see what it stands for */
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("abbr.ab"); document.querySelectorAll(".ab-tip").forEach(x=>x.remove()); if(!a || a.closest("button,a,label,[role=button]")) return;
+  const r=a.getBoundingClientRect(), tip=document.createElement("div"); tip.className="ab-tip no-abbr"; tip.setAttribute("role","status");
+  tip.innerHTML=`<b>${esc(a.textContent)}</b> = ${esc(a.title)} <button type="button" class="linkbtn" data-gloss="1">📖 Glossary</button>`;
+  document.body.appendChild(tip); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+window.scrollY+6)+"px";
+  tip.querySelector("[data-gloss]").onclick=ev=>{ ev.stopPropagation(); tip.remove(); showGlossary(a.textContent); }; });
+function showGlossary(q){ if(document.querySelector(".overlay")) return; const keys=Object.keys(ABBR).sort((a,b)=>a.localeCompare(b));
+  showTour([["📖","Glossary of abbreviations",`<div class="gloss no-abbr"><input class="search" id="glossQ" type="search" placeholder="Search, e.g. STM or memory" aria-label="Search the glossary" value="${esc(q||"")}"><dl id="glossL">${keys.map(k=>`<div data-g="${esc((k+" "+ABBR[k]).toLowerCase())}"><dt>${esc(k)}</dt><dd>${esc(ABBR[k])}</dd></div>`).join("")}</dl><p class="muted" id="glossNone" hidden>No matches.</p></div>`,"Done"]]);
+  setTimeout(()=>{ const i=$("#glossQ"); if(!i) return; const go=()=>{ const v=i.value.trim().toLowerCase(); let n=0; document.querySelectorAll("#glossL>[data-g]").forEach(r=>{ const on=!v||r.dataset.g.includes(v); r.hidden=!on; if(on) n++; }); $("#glossNone").hidden=n>0; }; i.oninput=go; go(); if(!q) i.focus(); },50); }
+$("#glossLink").onclick=()=>showGlossary();
+abbrStart();
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const tg=e.target; if(tg && (tg.matches("input,textarea,select") || tg.isContentEditable)) return;
@@ -9994,7 +10046,7 @@ function showTour(steps, onDone){
   const draw=()=>{ const [ico,title,body]=steps[i], last=i===steps.length-1;
     o.innerHTML=`<div class="levelup tour" role="dialog" aria-modal="true" aria-labelledby="tourH"><div class="tour-ico" aria-hidden="true">${ico}</div><h3 id="tourH">${title}</h3>${body}
       ${steps.length>1?`<div class="tour-dots" aria-label="Step ${i+1} of ${steps.length}">${steps.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>`:""}
-      <div class="tour-nav">${i>0?`<button class="btn ghost" id="tourBack">Back</button>`:`<button class="linkbtn" id="tourSkip">${steps.length>1?"Skip tour":""}</button>`}<button class="btn" id="tourNext">${last?"Let's go!":"Next"}</button></div></div>`;
+      <div class="tour-nav">${i>0?`<button class="btn ghost" id="tourBack">Back</button>`:`<button class="linkbtn" id="tourSkip">${steps.length>1?"Skip tour":""}</button>`}<button class="btn" id="tourNext">${last?(steps[i][3]||"Let's go!"):"Next"}</button></div></div>`;
     $("#tourNext").onclick=()=>{ last ? close() : (i++, draw()); };
     const b=$("#tourBack"); if(b) b.onclick=()=>{ i--; draw(); };
     const sk=$("#tourSkip"); if(sk) sk.onclick=close;
