@@ -641,7 +641,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @media (max-width:700px){.pj-opts{grid-template-columns:1fr}}
 abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help}button abbr.ab,a abbr.ab{text-decoration:none}
 .ab-tip{position:absolute;z-index:200;max-width:min(360px,calc(100vw - 16px));background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.25)}.ab-tip .linkbtn{color:inherit;text-decoration:underline;margin-left:4px}
-.gloss .search{width:100%;margin-bottom:10px}.gloss dl{margin:0;max-height:55vh;overflow:auto}.gloss dl>div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}.gloss dl>div[hidden]{display:none}.gloss dt{font-weight:800}.gloss dd{margin:0}
+.gloss .search{width:100%;margin-bottom:10px}.gloss dl{margin:0;max-height:55vh;overflow:auto}.gloss dl>div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}.gloss dl>div[hidden]{display:none}.gloss dd small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:2px}.ab-def{display:block;margin:4px 0 2px;opacity:.9;font-size:14px}.gloss dt{font-weight:800}.gloss dd{margin:0}
 .pj-end{text-align:center;margin:auto} .pj-end h2{font-family:var(--display);font-size:48px}
 .podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
 .pod{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 24px;min-width:150px}
@@ -9995,15 +9995,72 @@ const ABBR={
   SRM:"Sociomoral Reflection Measure", SSRI:"Selective serotonin reuptake inhibitor", SSRIs:"Selective serotonin reuptake inhibitors", STM:"Short-term memory",
   THC:"Tetrahydrocannabinol, the main active chemical in cannabis", UCR:"Unconditioned response", UCS:"Unconditioned stimulus", UR:"Unconditioned response",
   VSS:"Visuo-spatial sketchpad", WEIRD:"Western, Educated, Industrialised, Rich, Democratic", WM:"Working memory", WMM:"Working memory model"};
-const ABBR_CTX={SD:[/^\s*\d/,"Standard deviation"]};   // "SD 15" is a standard deviation, not the therapy
+const ABBR_CTX={SD:[/^\s*\d/,"Standard deviation"]};
+/* a one-line definition for the non-biological ones (the biological ones are mostly names of things, so the full words are enough) */
+const ABBR_DEF={
+  ABBA:"Used in a repeated measures design to balance out order effects.",
+  AO:"The skills examiners mark your answers against.", AO1:"Showing what you know about theories, concepts and studies.", AO2:"Applying your knowledge to a scenario or new situation.", AO3:"Evaluating: strengths, limitations and supporting or contradicting evidence.",
+  APD:"A personality disorder with reduced emotional responses, a lack of empathy and a disregard for other people's rights.",
+  BPS:"Publishes the code of ethics that psychologists in the UK must follow.",
+  CBT:"A therapy that challenges irrational thoughts and changes behaviour.",
+  CCT:"A humanistic therapy where the client leads, and the therapist shows empathy, congruence and unconditional positive regard to reduce incongruence.",
+  CL:"In social exchange theory, the amount of reward a person believes they deserve, based on past relationships and social norms.",
+  CMC:"Communicating through technology, such as texts, social media and online dating.",
+  CR:"In classical conditioning, the learned response to the conditioned stimulus, e.g. salivating at the bell.",
+  CS:"In classical conditioning, a once-neutral stimulus that now triggers a response after being paired with the UCS, e.g. Pavlov's bell.",
+  CSE:"A form of CBT for schizophrenia that teaches patients to manage their symptoms, e.g. by testing delusions or using distraction.",
+  CW:"A viral infection damaged his hippocampus. He lost his episodic memory but could still play the piano (procedural memory), which suggests there are different types of LTM.",
+  DAT:"Sutherland's theory that offending is learned through association with others who have pro-criminal attitudes and techniques.",
+  DSM:"The manual used to classify and diagnose mental disorders. The current version is DSM-5.",
+  DV:"The variable that is measured to see whether the IV has had an effect.",
+  EE:"The level of negative emotion, such as criticism and hostility, expressed towards a patient by their carers. High EE is linked to relapse in schizophrenia.",
+  EPQ:"Eysenck's questionnaire measuring extraversion, neuroticism and psychoticism.",
+  ERA:"Rutter's study of Romanian orphans adopted by British families, comparing children by the age they were adopted.",
+  EVR:"He had a brain tumour removed, then did well on reasoning tests but made poor decisions, suggesting the central executive is not one unitary component.",
+  EWT:"The evidence an eyewitness gives about an event such as a crime. It can be affected by misleading information and anxiety.",
+  GAF:"A scale clinicians use to rate how well a person copes with daily life, used when assessing failure to function adequately.",
+  HM:"He had surgery to remove his hippocampus to cure epilepsy, and afterwards couldn't form new long-term memories, which supports separate STM and LTM stores.",
+  IQ:"A score from an intelligence test, where the average is 100.", IQs:"Scores from intelligence tests, where the average is 100.",
+  ISI:"Conforming because you want to be right, so you look to others who might know better. It can lead to internalisation.",
+  IV:"The variable the researcher changes or manipulates.",
+  IWM:"Bowlby's idea that the relationship with the primary attachment figure acts as a template for future relationships.",
+  KF:"After a motorbike accident, he could remember words he read better than words read aloud to him, which supports separate components in the WMM.",
+  LOC:"How much control people believe they have over their lives: internal (my own choices) or external (luck or other people).",
+  LTM:"A memory store with potentially unlimited capacity and duration, coded mainly semantically.", LTMs:"Memories held in the long-term store, which has potentially unlimited capacity and duration.",
+  MMPI:"A questionnaire used to assess personality and psychological disorders.",
+  MSM:"Atkinson and Shiffrin's model: the sensory register, STM and LTM, with information passing between them through attention and rehearsal.",
+  NHS:"The UK's publicly funded health service.", NICE:"Recommends which treatments the NHS should use.", NIMH:"The US government agency that funds research into mental disorders.",
+  NS:"In classical conditioning, a stimulus that produces no response before conditioning, e.g. the bell before Pavlov's dogs were conditioned.",
+  NSI:"Conforming because you want to be liked and accepted by the group. It usually leads to compliance.",
+  OCD:"An anxiety disorder with obsessions (intrusive, unwanted thoughts) and compulsions (repetitive behaviours that reduce the anxiety).",
+  PDD:"The three stages of distress (Robertson and Bowlby) a child goes through when separated from their caregiver.",
+  PED:"When co-witnesses talk about an event, which can contaminate their memories and make EWT less accurate.",
+  PEEL:"A structure for writing an AO3 paragraph.",
+  PL:"The part of the WMM that holds sound-based information. It contains the phonological store (inner ear) and the articulatory process (inner voice).",
+  PTSD:"An anxiety disorder that can develop after a traumatic event, with flashbacks and heightened anxiety.",
+  REBT:"Ellis's therapy that uses the ABC model to dispute irrational beliefs and replace them with rational ones.",
+  SD:"A behavioural therapy for phobias that teaches relaxation, then gradually exposes the client to each step of an anxiety hierarchy (counterconditioning).",
+  SET:"Thibaut and Kelley's theory that a relationship continues if the rewards outweigh the costs (the minimax principle).",
+  SI:"The topic covering conformity, obedience, resistance, minority influence and social change.",
+  SLT:"Bandura's theory that behaviour is learned by observing and imitating role models, through vicarious reinforcement and mediational processes.",
+  SRM:"A questionnaire that measures moral reasoning, used in research comparing offenders and non-offenders.",
+  STM:"A memory store with limited capacity (about 7 ± 2 items) and duration (about 18–30 seconds), coded mainly acoustically.",
+  UCR:"In classical conditioning, the natural, unlearned response to the UCS, e.g. salivating at food.", UR:"In classical conditioning, the natural, unlearned response to the US (UCS), e.g. salivating at food.",
+  UCS:"In classical conditioning, a stimulus that naturally produces a response, e.g. food.",
+  VSS:"The part of the WMM that holds visual and spatial information (the inner eye).",
+  WEIRD:"Describes samples that don't represent most of the world's population, so findings may not generalise.",
+  WM:"Baddeley and Hitch's idea of STM as an active workspace with several components.",
+  WMM:"Baddeley and Hitch's model of STM: the central executive, phonological loop, visuo-spatial sketchpad and episodic buffer."};
+const ABBR_CTXDEF={SD:"A measure of how spread out scores are around the mean."};   // "SD 15" is a standard deviation, not the therapy
 const ABBR_RE=new RegExp("\\b("+Object.keys(ABBR).sort((a,b)=>b.length-a.length).join("|")+")\\b","g");
 const ABBR_SKIP="script,style,textarea,input,select,option,svg,abbr,code,kbd,[contenteditable],.no-abbr,title";
 function abbrFull(k,after){ const c=ABBR_CTX[k]; return c&&c[0].test(after||"")?c[1]:ABBR[k]; }
+function abbrDef(k,full){ return full!==ABBR[k]?(ABBR_CTXDEF[k]||""):(ABBR_DEF[k]||""); }
 function abbrWrap(root){ if(!root||root.nodeType!==1&&root.nodeType!==3) return;
   const nodes=[]; if(root.nodeType===3){ nodes.push(root); } else { if(root.closest&&root.closest(ABBR_SKIP)) return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest(ABBR_SKIP)) return NodeFilter.FILTER_REJECT; ABBR_RE.lastIndex=0; return ABBR_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }}); let n; while((n=w.nextNode())) nodes.push(n); }
   nodes.forEach(n=>{ const p=n.parentElement; if(!p||p.closest(ABBR_SKIP)) return; const t=n.nodeValue; ABBR_RE.lastIndex=0; if(!ABBR_RE.test(t)) return; ABBR_RE.lastIndex=0;
     const f=document.createDocumentFragment(); let last=0, m;
-    while((m=ABBR_RE.exec(t))){ if(m.index>last) f.appendChild(document.createTextNode(t.slice(last,m.index))); const a=document.createElement("abbr"); a.className="ab"; a.textContent=m[1]; a.title=abbrFull(m[1],t.slice(m.index+m[1].length)); f.appendChild(a); last=m.index+m[1].length; }
+    while((m=ABBR_RE.exec(t))){ if(m.index>last) f.appendChild(document.createTextNode(t.slice(last,m.index))); const a=document.createElement("abbr"); a.className="ab"; a.textContent=m[1]; const fu=abbrFull(m[1],t.slice(m.index+m[1].length)), df=abbrDef(m[1],fu); a.title=fu; if(df) a.dataset.def=df; f.appendChild(a); last=m.index+m[1].length; }
     if(last<t.length) f.appendChild(document.createTextNode(t.slice(last))); n.replaceWith(f); }); }
 let abbrQ=new Set(), abbrT=0;
 const abbrObs=new MutationObserver(ms=>{ ms.forEach(m=>{ if(m.type==="characterData") abbrQ.add(m.target); else m.addedNodes.forEach(n=>abbrQ.add(n)); }); if(!abbrT) abbrT=requestAnimationFrame(()=>{ abbrT=0; const q=[...abbrQ]; abbrQ.clear(); q.forEach(n=>{ if(n.isConnected) abbrWrap(n); }); }); });
@@ -10011,11 +10068,11 @@ function abbrStart(){ const app=document.body; abbrWrap(app); abbrObs.observe(ap
 /* tap an abbreviation to see what it stands for */
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("abbr.ab"); document.querySelectorAll(".ab-tip").forEach(x=>x.remove()); if(!a || a.closest("button,a,label,[role=button]")) return;
   const r=a.getBoundingClientRect(), tip=document.createElement("div"); tip.className="ab-tip no-abbr"; tip.setAttribute("role","status");
-  tip.innerHTML=`<b>${esc(a.textContent)}</b> = ${esc(a.title)} <button type="button" class="linkbtn" data-gloss="1">📖 Glossary</button>`;
+  tip.innerHTML=`<b>${esc(a.textContent)}</b> = ${esc(a.title)}${a.dataset.def?`<span class="ab-def">${esc(a.dataset.def)}</span>`:""} <button type="button" class="linkbtn" data-gloss="1">📖 Glossary</button>`;
   document.body.appendChild(tip); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+window.scrollY+6)+"px";
   tip.querySelector("[data-gloss]").onclick=ev=>{ ev.stopPropagation(); tip.remove(); showGlossary(a.textContent); }; });
 function showGlossary(q){ if(document.querySelector(".overlay")) return; const keys=Object.keys(ABBR).sort((a,b)=>a.localeCompare(b));
-  showTour([["📖","Glossary of abbreviations",`<div class="gloss no-abbr"><input class="search" id="glossQ" type="search" placeholder="Search, e.g. STM or memory" aria-label="Search the glossary" value="${esc(q||"")}"><dl id="glossL">${keys.map(k=>`<div data-g="${esc((k+" "+ABBR[k]).toLowerCase())}"><dt>${esc(k)}</dt><dd>${esc(ABBR[k])}</dd></div>`).join("")}</dl><p class="muted" id="glossNone" hidden>No matches.</p></div>`,"Done"]]);
+  showTour([["📖","Glossary of abbreviations",`<div class="gloss no-abbr"><input class="search" id="glossQ" type="search" placeholder="Search, e.g. STM or memory" aria-label="Search the glossary" value="${esc(q||"")}"><dl id="glossL">${keys.map(k=>`<div data-g="${esc((k+" "+ABBR[k]+" "+(ABBR_DEF[k]||"")).toLowerCase())}"><dt>${esc(k)}</dt><dd>${esc(ABBR[k])}${ABBR_DEF[k]?`<small>${esc(ABBR_DEF[k])}</small>`:""}</dd></div>`).join("")}</dl><p class="muted" id="glossNone" hidden>No matches.</p></div>`,"Done"]]);
   setTimeout(()=>{ const i=$("#glossQ"); if(!i) return; const go=()=>{ const v=i.value.trim().toLowerCase(); let n=0; document.querySelectorAll("#glossL>[data-g]").forEach(r=>{ const on=!v||r.dataset.g.includes(v); r.hidden=!on; if(on) n++; }); $("#glossNone").hidden=n>0; }; i.oninput=go; go(); if(!q) i.focus(); },50); }
 $("#glossLink").onclick=()=>showGlossary();
 abbrStart();
