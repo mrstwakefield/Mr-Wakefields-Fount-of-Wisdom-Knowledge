@@ -613,6 +613,22 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .pj-team{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 20px;text-align:center;min-width:120px}
 .pj-team.on{border-color:var(--good);background:var(--good-bg)}
 .pj-team b{display:block;font-family:var(--display);font-size:42px;line-height:1} .pj-team span{font-weight:700}
+.pj-team.turn{border-color:var(--c,#1C8A5E);box-shadow:0 0 0 4px color-mix(in srgb,var(--c,#1C8A5E) 30%,transparent);position:relative}
+.pj-tag{position:absolute;top:-13px;left:50%;translate:-50% 0;white-space:nowrap;font-style:normal;font-size:13px;font-weight:800;background:var(--c,#1C8A5E);color:#fff;border-radius:999px;padding:2px 10px}
+.pj-team.steal{border-color:#D98E0F;background:#FFF8E1;color:#5A3A00;cursor:pointer;animation:bump .6s ease 2}
+.pj-team:disabled{color:inherit;opacity:1;cursor:default}
+.pj-battle{font-size:clamp(20px,2.6vw,30px);margin:0 0 2vh;padding:10px 18px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--card))}.pj-battle.steal{background:#FFF3C4;color:#5A3A00}
+.btn.pj-right{background:#1C8A5E;border-color:#1C8A5E;color:#fff}.btn.pj-wrong{background:#C8302F;border-color:#C8302F;color:#fff}
+.pj-race{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:18px;width:100%;max-width:1100px;align-self:center}
+.pj-lane{display:flex;gap:10px;align-items:center}.pj-team.sm{min-width:150px;padding:8px 12px;font-size:18px;text-align:left}
+.pj-track{flex:1;display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.pj-sq{aspect-ratio:1;max-height:46px;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);border-radius:8px;font-size:clamp(12px,1.6vw,22px)}
+.pj-sq.up{background:#E3F6EA}.pj-sq.down{background:#FDE6E4}.pj-sq.fin{background:#FFF3C4;border-color:#E6B800}
+.pj-tok{font-style:normal;display:grid;place-items:center;width:86%;height:86%;border-radius:50%;background:hsl(var(--h) 70% 45%);color:#fff;font-weight:800;animation:bump .3s}
+@media (max-width:700px){.pj-team.sm{min-width:90px;font-size:14px}}
+.pj-tag.bet{background:#6A1B9A}.pj-team[data-bet]{cursor:pointer}.pj-team[data-bet]:hover{border-color:#6A1B9A}
+.pj-team.out{opacity:.4}.pj-team.hearts b{font-size:26px;line-height:42px}.pj-boxres{display:block;font-weight:700;font-size:14px;color:#6A1B9A}
+.pj-battle.gold,.pj-q.gold .pj-text{color:#8A6100}.pj-battle.gold{background:#FFF3C4}
 .pj-end{text-align:center;margin:auto} .pj-end h2{font-family:var(--display);font-size:48px}
 .podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
 .pod{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 24px;min-width:150px}
@@ -6599,59 +6615,130 @@ function showCert(id){
   document.body.appendChild(o); render();
 }
 
-/* ---- 📽️ projector mode (teacher-led, no XP) ---- */
-const pj={teams:["Team A","Team B","Team C","Team D","Team E","Team F"], n:2, q:10, secs:30, qs:[], i:0, scores:[], phase:"setup", revealed:false, end:0, timer:null, award:new Set()};
+/* ---- 📽️ projector mode (teacher-led, no XP): eight team games for the board ---- */
+const RACE_LEN=15, RACE_SQ={3:2,6:-2,9:2,12:-2};   // ⏫ climb 2, 🐍 slide back 2
+const PJ_MODES=[["points","🏆 Points quiz"],["race","🏁 Topic Race"],["battle","⚔️ Team Battle"],["speed","⚡ Speed Round"],["lives","❤️ Last Team Standing"],["box","🎁 Mystery Box"],["wager","🎲 Wager"],["gold","⭐ Golden Points"]];
+const PJ_DESC={points:"Give a point to every team that gets it right. Most points wins.",
+  race:`Each right answer moves a team one square. Land on ⏫ to climb 2, or on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or the furthest along when the questions run out).`,
+  battle:"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins.",
+  speed:"Teams race to answer first. Reveal as soon as a team gets it, then tap them: 3 points in the first third of the timer, 2 in the middle third, 1 after that. (Uses a 30s timer if the timer is off.)",
+  lives:"Every team starts with 3 ❤️. After each answer, tap the teams that got it right. Everyone else loses a life. Last team standing wins!",
+  box:"Every right answer opens a 🎁 mystery box: +1, +2, +3, or steal a point from the team in the lead!",
+  wager:"Before each question, every team bets 1, 2 or 3 points (tap a team's card to change their bet). Right: win the bet. Wrong: lose it.",
+  gold:"Like the points quiz, but about one question in four is a ⭐ golden question worth 3 points. You'll see it coming!"};
+const PJ_TAPMODES=["points","speed","lives","box","wager","gold"];   // reveal, then tap the teams that got it right
+const pj={teams:["Team A","Team B","Team C","Team D","Team E","Team F"], n:2, q:10, secs:30, mode:"points", qs:[], i:0, scores:[], pos:[], prev:[], bet:[], gold:new Set(), box:{}, spd:1, phase:"setup", revealed:false, steal:false, end:0, timer:null, award:new Set()};
 function openProjector(){ pj.phase="setup"; let o=$("#proj"); if(!o){ o=document.createElement("div"); o.id="proj"; o.className="proj"; document.body.appendChild(o); document.addEventListener("keydown",projKeys,true); } renderProj(); }
 function closeProjector(){ clearInterval(pj.timer); const o=$("#proj"); if(o) o.remove(); document.removeEventListener("keydown",projKeys,true); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
+const projPool=()=>pool().filter(d=>d.a.length<=180 && d.t!=="Exam skills");
 function projStart(){
-  const p=pool().filter(d=>d.a.length<=180 && d.t!=="Exam skills");
-  pj.qs=shuffle(p).slice(0,pj.q); pj.i=0; pj.scores=Array(pj.n).fill(0); pj.phase="q"; pj.revealed=false; pj.award=new Set(); projTimer(); renderProj();
+  pj.qs=shuffle(projPool()).slice(0,pj.q); pj.i=0; pj.scores=Array(pj.n).fill(pj.mode==="lives"?3:0); pj.pos=Array(pj.n).fill(0); pj.prev=Array(pj.n).fill(0);
+  pj.gold=new Set(shuffle([...pj.qs.keys()].slice(1)).slice(0,Math.max(1,Math.round(pj.qs.length/4)))); pj.phase="q"; projFresh(); projTimer(); renderProj();
 }
-function projTimer(){ clearInterval(pj.timer); if(!pj.secs) return; pj.end=Date.now()+pj.secs*1000; pj.timer=setInterval(()=>{ const l=Math.max(0,pj.end-Date.now()), el=$("#pjTime"), bar=$("#pjBar"); if(el) el.textContent=Math.ceil(l/1000); if(bar) bar.style.width=(l/(pj.secs*1000)*100)+"%"; if(l<=0){ clearInterval(pj.timer); sfx("no"); } },200); }
-function projNext(){ pj.award.forEach(i=>pj.scores[i]++); if(pj.award.size){ sfx("ok"); } pj.i++; pj.revealed=false; pj.award=new Set(); if(pj.i>=pj.qs.length){ pj.phase="end"; clearInterval(pj.timer); confetti(260); sfx("lvl"); } else projTimer(); renderProj(); }
+function projFresh(){ pj.revealed=false; pj.steal=false; pj.award=new Set(); pj.box={}; pj.bet=Array(pj.n).fill(1); }
+const pjSecs=()=>pj.secs||(pj.mode==="speed"?30:0);
+const pjTurn=()=>pj.i%pj.n;
+function projTimer(){ clearInterval(pj.timer); const S=pjSecs(); if(!S) return; pj.end=Date.now()+S*1000; pj.timer=setInterval(()=>{ const l=Math.max(0,pj.end-Date.now()), el=$("#pjTime"), bar=$("#pjBar"); if(el) el.textContent=Math.ceil(l/1000); if(bar) bar.style.width=(l/(S*1000)*100)+"%"; if(l<=0){ clearInterval(pj.timer); sfx("no"); } },200); }
+function projReveal(){ if(pj.revealed) return; const S=pjSecs(); if(S){ const f=Math.max(0,pj.end-Date.now())/(S*1000); pj.spd=f>2/3?3:f>1/3?2:1; } else pj.spd=1; pj.revealed=true; clearInterval(pj.timer); renderProj(); }
+const pjAlive=i=>pj.mode!=="lives"||pj.scores[i]>0;
+function projNext(){
+  const m=pj.mode, aw=pj.award;
+  if(m==="points"||m==="gold"){ const v=m==="gold"&&pj.gold.has(pj.i)?3:1; aw.forEach(i=>pj.scores[i]+=v); }
+  else if(m==="speed") aw.forEach(i=>pj.scores[i]+=pj.spd);
+  else if(m==="wager") for(let i=0;i<pj.n;i++) pj.scores[i]=aw.has(i)?pj.scores[i]+pj.bet[i]:Math.max(0,pj.scores[i]-pj.bet[i]);
+  else if(m==="lives") for(let i=0;i<pj.n;i++) if(pj.scores[i]>0 && !aw.has(i)) pj.scores[i]--;
+  if(aw.size && m!=="race" && m!=="battle" && m!=="box") sfx("ok");
+  pj.i++; projFresh();
+  if(pj.i>=pj.qs.length || (m==="race" && pj.pos.some(x=>x>=RACE_LEN)) || (m==="lives" && pj.scores.filter(x=>x>0).length<=1)){ pj.phase="end"; clearInterval(pj.timer); confetti(260); sfx("lvl"); } else projTimer();
+  renderProj(); }
+/* Team Battle: the team whose turn it is answers. Right = 2 points; wrong = another team can steal it for 1 */
+function projBattle(right){ if(pj.revealed || pj.steal) return; const t=pjTurn();
+  if(right){ pj.scores[t]+=2; pj.award.add(t); sfx("ok"); confetti(60); projReveal(); return; }
+  pj.steal=true; sfx("no"); clearInterval(pj.timer); renderProj(); }
+function projAward(i){ if(i>=pj.n) return;
+  if(pj.mode==="battle"){ if(!pj.steal || pj.revealed || i===pjTurn()) return; pj.scores[i]+=1; pj.award.add(i); sfx("ok"); confetti(40); projReveal(); return; }
+  if(!pj.revealed) return;
+  if(pj.mode==="race"){
+    if(pj.award.has(i)){ pj.award.delete(i); pj.pos[i]=pj.prev[i]; }
+    else { pj.award.add(i); pj.prev[i]=pj.pos[i]; let n=Math.min(RACE_LEN,pj.pos[i]+1); const fx=RACE_SQ[n]||0; n=Math.max(0,Math.min(RACE_LEN,n+fx)); pj.pos[i]=n; sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
+    pj.scores=pj.pos.slice(); renderProj(); return; }
+  if(!pjAlive(i)) return;
+  if(pj.mode==="speed"){ pj.award=pj.award.has(i)?new Set():new Set([i]); if(pj.award.size){ sfx("ok"); confetti(40); } renderProj(); return; }
+  if(pj.mode==="box"){ const b=pj.box[i];
+    if(b){ b.undo.forEach(([k,v])=>pj.scores[k]-=v); delete pj.box[i]; pj.award.delete(i); renderProj(); return; }
+    const roll=pickR([1,1,2,2,3,"steal"],Math.random), others=pj.scores.map((v,k)=>[v,k]).filter(([v,k])=>k!==i), lead=others.sort((a,b)=>b[0]-a[0])[0];
+    let undo, txt;
+    if(roll==="steal" && lead && lead[0]>0 && lead[0]>=pj.scores[i]){ undo=[[i,1],[lead[1],-1]]; txt=`🕵️ stole a point from ${pj.teams[lead[1]]}!`; }
+    else { const v=roll==="steal"?2:roll; undo=[[i,v]]; txt=`+${v}`; }
+    undo.forEach(([k,v])=>pj.scores[k]+=v); pj.box[i]={undo,txt}; pj.award.add(i); sfx("badge"); confetti(50); renderProj(); return; }
+  pj.award.has(i)?pj.award.delete(i):pj.award.add(i); renderProj(); }
+function projBet(i){ if(pj.mode!=="wager"||pj.revealed||i>=pj.n) return; pj.bet[i]=pj.bet[i]%3+1; sfx("tick"); renderProj(); }
 function projKeys(e){
   if(!$("#proj")) return;
   if(e.target.matches && e.target.matches("input")) return;
   e.stopPropagation();
   if(e.key==="Escape"){ e.preventDefault(); if(confirm("Leave projector mode?")) closeProjector(); return; }
   if(pj.phase!=="q") return;
-  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); if(!pj.revealed){ pj.revealed=true; clearInterval(pj.timer); renderProj(); } else projNext(); }
-  else if(/^[1-6]$/.test(e.key) && pj.revealed && +e.key<=pj.n){ const i=+e.key-1; pj.award.has(i)?pj.award.delete(i):pj.award.add(i); renderProj(); }
+  if(pj.mode==="battle" && !pj.revealed && !pj.steal && /^[yn]$/i.test(e.key)){ e.preventDefault(); projBattle(e.key.toLowerCase()==="y"); return; }
+  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); if(pj.mode==="battle" && !pj.revealed && !pj.steal) return; if(!pj.revealed) projReveal(); else projNext(); }
+  else if(/^[1-6]$/.test(e.key)){ projAward(+e.key-1); }
 }
+function projBoard(){
+  if(pj.mode==="race"){ const sq=n=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?"🐍":n===RACE_LEN?"🏁":"";
+    return `<div class="pj-race">${pj.teams.slice(0,pj.n).map((t,i)=>`<div class="pj-lane"><button class="pj-team sm ${pj.award.has(i)?"on":""}" data-a="${i}" ${pj.revealed?"":"disabled"}><span>${i+1}. ${esc(t)}</span></button>
+      <div class="pj-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="pj-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${pj.pos[i]===n?`<i class="pj-tok" style="--h:${i*57}">${i+1}</i>`:sq(n)}</span>`).join("")}</div></div>`).join("")}</div>`; }
+  const m=pj.mode, turn=pjTurn(), steal=m==="battle"&&pj.steal&&!pj.revealed, betting=m==="wager"&&!pj.revealed;
+  return `<div class="pj-board">${pj.teams.slice(0,pj.n).map((t,i)=>{ const isTurn=m==="battle"&&i===turn, can=steal&&i!==turn, tap=PJ_TAPMODES.includes(m)&&pj.revealed&&pjAlive(i);
+    const score=m==="lives"?(pj.scores[i]>0?"❤️".repeat(pj.scores[i]):"💀"):(pj.scores[i]||0);
+    return `<button class="pj-team ${pj.award.has(i)?"on":""} ${isTurn?"turn":""} ${can?"steal":""} ${pjAlive(i)?"":"out"} ${m==="lives"?"hearts":""}" ${betting?`data-bet="${i}"`:`data-a="${i}"`} ${can||tap||betting?"":"disabled"}>${isTurn?`<em class="pj-tag">🎯 Their turn</em>`:""}${m==="wager"?`<em class="pj-tag bet">🎲 Bet ${pj.bet[i]}</em>`:""}<b>${score}</b><span>${esc(t)}</span>${pj.box[i]?`<small class="pj-boxres">🎁 ${esc(pj.box[i].txt)}</small>`:""}</button>`; }).join("")}</div>`; }
 function renderProj(){
   const o=$("#proj"); if(!o) return;
-  const board=`<div class="pj-board">${pj.teams.slice(0,pj.n).map((t,i)=>`<div class="pj-team ${pj.award.has(i)?"on":""}"><b>${pj.scores[i]||0}</b><span>${esc(t)}</span></div>`).join("")}</div>`;
   const top=`<div class="pj-top"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pjFull">⛶ Full screen</button><button class="btn ghost" id="pjClose">✕ Close</button></div>`;
   if(pj.phase==="setup"){
-    const n=pool().filter(d=>d.a.length<=180 && d.t!=="Exam skills").length;
+    const n=projPool().length, desc=PJ_DESC[pj.mode];
     o.innerHTML=`${top}<div class="pj-setup"><h2>Team quiz for the board</h2><p class="muted">Uses the topics selected on the main page (${store.sel.map(k=>TMAP[k].name).join(", ")||"none"}): ${n} questions available. Students' XP isn't affected.</p>
+      <h3>Game</h3><div class="pj-row">${PJ_MODES.map(([k,l])=>`<button class="pj-pill ${pj.mode===k?"on":""}" data-m="${k}">${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:15px">${desc}</p>
       <h3>Teams</h3><div class="pj-row">${[2,3,4,5,6].map(k=>`<button class="pj-pill ${pj.n===k?"on":""}" data-n="${k}">${k}</button>`).join("")}</div>
       <div class="pj-names">${pj.teams.slice(0,pj.n).map((t,i)=>`<input class="search" data-t="${i}" value="${esc(t)}" aria-label="Team ${i+1} name">`).join("")}</div>
       <h3>Questions</h3><div class="pj-row">${[10,15,20,30].map(k=>`<button class="pj-pill ${pj.q===k?"on":""}" data-q="${k}">${k}</button>`).join("")}</div>
       <h3>Timer</h3><div class="pj-row">${[[0,"Off"],[15,"15s"],[30,"30s"],[45,"45s"],[60,"60s"]].map(([k,l])=>`<button class="pj-pill ${pj.secs===k?"on":""}" data-s="${k}">${l}</button>`).join("")}</div>
-      <button class="btn big" id="pjGo" ${n?"":"disabled"}>Start the quiz</button>
-      <p class="muted" style="margin-top:14px;font-size:15px">Keys: <b>Space</b> reveals the answer, then moves on · <b>1–${pj.n}</b> award a point to a team · <b>Esc</b> leaves.</p></div>`;
+      <button class="btn big" id="pjGo" ${n?"":"disabled"}>Start the game</button>
+      <p class="muted" style="margin-top:14px;font-size:15px">Keys: ${pj.mode==="battle"?"<b>Y</b> right · <b>N</b> wrong, then <b>1–"+pj.n+"</b> for the team that steals it · <b>Space</b> next":(pj.mode==="wager"?"tap a team's card to change their bet · ":"")+"<b>Space</b> reveals the answer, then moves on · <b>1–"+pj.n+"</b> "+(pj.mode==="race"?"move a team on":"pick a team that got it right")} · <b>Esc</b> leaves.</p></div>`;
+    o.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ pj.mode=b.dataset.m; if(pj.mode==="race" && pj.q<20) pj.q=20; renderProj(); });
     o.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ pj.n=+b.dataset.n; renderProj(); });
     o.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ pj.q=+b.dataset.q; renderProj(); });
     o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ pj.secs=+b.dataset.s; renderProj(); });
     o.querySelectorAll("[data-t]").forEach(i=>i.oninput=()=>{ pj.teams[+i.dataset.t]=i.value||("Team "+"ABCDEF"[+i.dataset.t]); });
     $("#pjGo").onclick=projStart;
   } else if(pj.phase==="q"){
-    const d=pj.qs[pj.i], t=TMAP[d.t];
-    o.innerHTML=`${top}<div class="pj-q" style="--c:${t.c}"><div class="pj-meta"><span>${esc(t.name)}</span><span>Question ${pj.i+1} of ${pj.qs.length}</span>${pj.secs?`<span class="pj-time" id="pjTime">${Math.ceil(Math.max(0,pj.end-Date.now())/1000)}</span>`:""}</div>
-      ${pj.secs?`<div class="pj-bar"><i id="pjBar" style="width:${Math.max(0,pj.end-Date.now())/(pj.secs*1000)*100}%"></i></div>`:""}
-      <div class="pj-text">${esc(d.q)}</div>
-      ${pj.revealed?`<div class="pj-ans">${esc(d.a)}</div><p class="pj-hint">Who got it? Tap the teams (or press 1–${pj.n}), then Next.</p>
-        <div class="pj-award">${pj.teams.slice(0,pj.n).map((tm,i)=>`<button class="pj-pill ${pj.award.has(i)?"on":""}" data-a="${i}">${i+1}. ${esc(tm)}</button>`).join("")}</div>
-        <button class="btn big" id="pjNext">${pj.i+1>=pj.qs.length?"Final scores":"Next question"} (Space)</button>`
-      :`<button class="btn big" id="pjReveal">Reveal answer (Space)</button>`}</div>${board}`;
-    const rv=$("#pjReveal"); if(rv) rv.onclick=()=>{ pj.revealed=true; clearInterval(pj.timer); renderProj(); };
+    const d=pj.qs[pj.i], t=TMAP[d.t], turn=pjTurn(), last=pj.i+1>=pj.qs.length, won=[...pj.award][0];
+    const m=pj.mode, gold=m==="gold"&&pj.gold.has(pj.i);
+    const banner=m==="gold"?(gold?"⭐ <b>Golden question!</b> Worth 3 points.":""):m==="speed"?(pj.revealed?(pj.award.size?`⚡ <b>${esc(pj.teams[[...pj.award][0]])}</b> +${pj.spd}!`:`⚡ Revealed in the ${["","last","middle","first"][pj.spd]} third: worth ${pj.spd} point${pj.spd===1?"":"s"}.`):"⚡ First team to get it right wins the points. The quicker, the more!")
+      :m==="wager"&&!pj.revealed?"🎲 Place your bets! Tap a team's card to change their bet (1–3).":m==="lives"&&!pj.revealed?"❤️ Get it wrong and lose a life!":m!=="battle"?"":pj.revealed?(won===turn?`🎉 <b>${esc(pj.teams[turn])}</b> win 2 points!`:won!=null?`🕵️ <b>${esc(pj.teams[won])}</b> stole it! +1`:`Nobody got that one.`)
+      :pj.steal?`🔓 <b>Steal!</b> Hands up, other teams: tap the team that answers it right.`:`⚔️ <b>${esc(pj.teams[turn])}</b>, it's your turn!`;
+    const hint={race:"Who got it? Tap the teams (or press 1–"+pj.n+") to move them on, then Next.",speed:"Which team got there first? Tap them (or press 1–"+pj.n+"), then Next.",box:"Who got it? Tap each team (or press 1–"+pj.n+") to open their mystery box, then Next.",lives:"Who got it? Tap the teams (or press 1–"+pj.n+"). Everyone else loses a life when you press Next.",wager:"Who got it? Tap the teams (or press 1–"+pj.n+"). Right teams win their bet, the rest lose it."}[m]||"Who got it? Tap the teams (or press 1–"+pj.n+"), then Next.";
+    const acts=pj.revealed?`${m==="battle"?"":`<p class="pj-hint">${hint}</p>`}<button class="btn big" id="pjNext">${last?"Final scores":"Next question"} (Space)</button>`
+      :pj.mode==="battle"?(pj.steal?`<button class="btn big ghost" id="pjNobody">Nobody: show the answer (Space)</button>`:`<div class="pj-row" style="justify-content:center"><button class="btn big pj-right" id="pjRight">✓ Right (+2) · Y</button><button class="btn big pj-wrong" id="pjWrong">✗ Wrong: steal! · N</button></div>`)
+      :`<button class="btn big" id="pjReveal">Reveal answer (Space)</button>`;
+    const S=pjSecs();
+    o.innerHTML=`${top}<div class="pj-q ${gold?"gold":""}" style="--c:${t.c}"><div class="pj-meta"><span>${esc(t.name)}</span><span>Question ${pj.i+1} of ${pj.qs.length}</span>${S?`<span class="pj-time" id="pjTime">${pj.revealed?"":Math.ceil(Math.max(0,pj.end-Date.now())/1000)}</span>`:""}</div>
+      ${S?`<div class="pj-bar"><i id="pjBar" style="width:${pj.revealed?0:Math.max(0,pj.end-Date.now())/(S*1000)*100}%"></i></div>`:""}
+      <div class="pj-text">${esc(d.q)}</div>${banner?`<div class="pj-battle ${pj.steal&&!pj.revealed?"steal":""} ${gold?"gold":""}">${banner}</div>`:""}
+      ${pj.revealed?`<div class="pj-ans">${esc(d.a)}</div>`:""}
+      ${PJ_TAPMODES.includes(m)&&pj.revealed?`<div class="pj-award">${pj.teams.slice(0,pj.n).map((tm,i)=>`<button class="pj-pill ${pj.award.has(i)?"on":""}" data-a="${i}" ${pjAlive(i)?"":"disabled"}>${i+1}. ${esc(tm)}${pj.box[i]?" 🎁 "+esc(pj.box[i].txt):""}</button>`).join("")}</div>`:""}
+      ${acts}</div>${projBoard()}`;
+    const rv=$("#pjReveal"); if(rv) rv.onclick=projReveal;
     const nx=$("#pjNext"); if(nx) nx.onclick=projNext;
-    o.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.a; pj.award.has(i)?pj.award.delete(i):pj.award.add(i); renderProj(); });
+    const nb=$("#pjNobody"); if(nb) nb.onclick=projReveal;
+    const ri=$("#pjRight"); if(ri) ri.onclick=()=>projBattle(true);
+    const wr=$("#pjWrong"); if(wr) wr.onclick=()=>projBattle(false);
+    o.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>projAward(+b.dataset.a));
+    o.querySelectorAll("[data-bet]").forEach(b=>b.onclick=()=>projBet(+b.dataset.bet));
   } else {
-    const order=pj.teams.slice(0,pj.n).map((t,i)=>({t,s:pj.scores[i]})).sort((a,b)=>b.s-a.s);
-    o.innerHTML=`${top}<div class="pj-end"><h2>🏆 Final scores</h2><div class="podium">${order.map((x,i)=>`<div class="pod p${Math.min(i,3)}"><span>${["🥇","🥈","🥉"][i]||"🎖️"}</span><b>${esc(x.t)}</b><strong>${x.s}</strong></div>`).join("")}</div>
-      <button class="btn big" id="pjAgain">Play again</button></div>`;
+    const order=pj.teams.slice(0,pj.n).map((t,i)=>({t,s:pj.scores[i]||0})).sort((a,b)=>b.s-a.s), draw=order.length>1&&order[0].s===order[1].s;
+    o.innerHTML=`${top}<div class="pj-end"><h2>${draw?"🤝 It's a draw!":"🏆 "+esc(order[0].t)+" wins!"}</h2><div class="podium">${order.map((x,i)=>`<div class="pod p${Math.min(i,3)}"><span>${["🥇","🥈","🥉"][i]||"🎖️"}</span><b>${esc(x.t)}</b><strong>${pj.mode==="race"?(x.s>=RACE_LEN?"🏁 Finished":"Square "+x.s):pj.mode==="lives"?(x.s?"❤️".repeat(x.s):"💀 Out"):x.s+" pt"+(x.s===1?"":"s")}</strong></div>`).join("")}</div>
+      <div class="pj-row" style="justify-content:center"><button class="btn big" id="pjRe">Play again</button><button class="btn big ghost" id="pjAgain">Change settings</button></div></div>`;
+    $("#pjRe").onclick=projStart;
     $("#pjAgain").onclick=()=>{ pj.phase="setup"; renderProj(); };
   }
   $("#pjClose").onclick=closeProjector;
