@@ -37,8 +37,8 @@ for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFile
   const modes=await P.p.evaluate(()=>Object.keys(MODES).filter(k=>k!=="mistakes" && ["round","blitz","surv","daily","weekly"].includes(MODES[k].kind)));
   for(const m of modes) await step(P,`game ${m}`,m=>{ goTab("arcade"); startArc(m); renderArcade(); arcFinish(); arc.phase="menu"; renderArcade(); },m);
   await step(P,"Squeaks' Maze",()=>{ goTab("arcade"); startMaze(); for(let i=0;i<12&&!mg.mz.done;i++){ mg.mz.busy=false; mzPick(i===3?(mg.mz.q.correct+1)%4:mg.mz.q.correct); mg.mz.busy=false; if(mg.mz.at<MZ_J){ mzNext(); mzQ(); } } mzEnd(); arc.phase="menu"; renderArcade(); });
-  await step(P,"Squeaks Arcade menu",()=>{ goTab("arcade"); arc.phase="sqmenu"; renderArcade(); if(document.querySelectorAll("[data-sqgo]").length!==8) throw new Error("Squeaks menu missing games"); arc.phase="menu"; renderArcade(); });
-  for(const k of ["catch","heist","hide","postbag","cafe","prof","sleep"]){
+  await step(P,"Squeaks Arcade menu",()=>{ goTab("arcade"); arc.phase="sqmenu"; renderArcade(); if(document.querySelectorAll("[data-sqgo]").length!==9) throw new Error("Squeaks menu missing games"); arc.phase="menu"; renderArcade(); });
+  for(const k of ["catch","snack","heist","hide","postbag","cafe","prof","sleep"]){
     await step(P,"Squeaks game: "+k,k=>{ goTab("arcade"); sqStart(k); const b=document.querySelector("[data-sqa]"); if(b) b.click(); const q=document.getElementById("sqQuit"); if(q) q.click(); if(mg.sq) mg.sq.done=true; sqBack(); arc.phase="menu"; renderArcade(); },k);
   }
   await step(P,"arcade menu",()=>{ goTab("arcade"); arc.phase="menu"; renderArcade(); });

@@ -1408,6 +1408,18 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .den-fdeco{position:absolute;left:56%;bottom:34%;font-size:24px;z-index:1!important;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .den-garland>i,.den-garland>span,.den [data-paper]{pointer-events:auto;cursor:pointer}.den-sill,.den-fdeco,.den-mum,.den-win,.den-wall,.den-floor,.den-banner,.den-rainbow,.den-web{cursor:pointer}
 /* 🐀 Squeaks' Arcade */
+.sn-stage{position:relative;max-width:300px;margin:0 auto 6px}
+.sn-pet{position:relative;width:220px;margin:0 auto;touch-action:none}.sn-pet>svg{display:block;width:100%;height:auto}.sn-pet.open>svg{transform:scale(1.08);transition:transform .15s}.sn-pet.open::after{content:"😮";position:absolute;left:var(--mx);top:var(--my);transform:translate(-50%,-50%);font-size:26px}
+.sn-puff{animation:snPuff .35s ease-out}@keyframes snPuff{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.sn-puff{transform-box:fill-box;transform-origin:center}
+.sn-fly{position:absolute;left:var(--mx);top:var(--my);width:34px;margin:-12px 0 0 -17px;pointer-events:none}.sn-fly svg{width:100%;display:block}
+.sn-fly.in{animation:snIn .45s ease-in forwards}@keyframes snIn{0%{transform:translate(40px,150px) rotate(-30deg) scale(1.2);opacity:1}85%{opacity:1}100%{transform:translate(0,0) rotate(10deg) scale(.3);opacity:0}}
+.sn-fly.out{animation:snOut .7s ease-out forwards}@keyframes snOut{0%{transform:scale(.4);opacity:1}100%{transform:translate(-120px,60px) rotate(-260deg) scale(1);opacity:0}}
+.sn-stage.spit .sn-pet>svg{animation:snShake .35s}@keyframes snShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.sn-say{position:absolute;right:-56px;top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:14px;font-weight:700;max-width:130px;box-shadow:0 2px 6px rgba(0,0,0,.1);animation:pop .25s}
+.sn-meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px auto 0;max-width:220px}.sn-meter i{display:block;height:100%;background:linear-gradient(90deg,#FFD54F,#F9A825);transition:width .4s}
+.sn-opt{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.sn-opt.dragging{opacity:.45}.sn-ch{position:relative;flex:0 0 38px;width:38px}.sn-ch svg{width:100%;display:block}.sn-emo{display:block;font-style:normal;font-size:28px;line-height:1;text-align:center}.sn-fly .sn-emo{font-size:30px}.sn-ghost .sn-emo{flex:0 0 34px;font-size:28px}.sn-ch b{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:11px;color:#6D4C00}
+.sn-ghost{position:fixed;z-index:9999;display:flex;align-items:center;gap:6px;max-width:240px;padding:6px 10px 6px 6px;border-radius:12px;background:#FFE082;border:2px solid #E0A100;color:#4E3500;font-size:13px;font-weight:700;line-height:1.25;transform:translate(-20px,-50%) rotate(-3deg);pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}.sn-ghost svg{flex:0 0 34px;width:34px;display:block}.sn-ghost span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+@media (max-width:520px){.sn-pet{width:170px}.sn-say{right:-40px;font-size:13px;max-width:110px}}
 .sq-endico{font-size:56px;line-height:1;margin-bottom:6px}
 .sq-letter,.sq-order{position:relative;max-width:640px;margin:0 auto 12px;padding:16px 18px 12px;background:#FFFDF6;color:#3A2E22;border-radius:6px;border-top:6px solid var(--c);box-shadow:0 3px 10px rgba(0,0,0,.15);font-size:16px;line-height:1.45;background-image:repeating-linear-gradient(transparent 0 27px,rgba(58,46,34,.08) 27px 28px)}
 .sq-letter p{margin:6px 0}.sq-letter small,.sq-order small{display:block;font-weight:700;color:#7A6A58;margin-bottom:4px;padding-right:48px}
@@ -4676,6 +4688,7 @@ const MODES = {
   cafe:{icon:"☕", name:"Squeaks’ Café", c:"#6D4C41", kind:"mini", src:"sq", hidden:true, desc:"Customers order an essay. Pick the 3 evaluation (AO3) ingredients that go with it. 5 orders."},
   prof:{icon:"🎓", name:"Ask Professor Squeaks", c:"#1565C0", kind:"mini", src:"sq", hidden:true, desc:"The professor states findings from key studies, but sometimes mixes them up. Catch his mistakes and fix them. 10 claims."},
   sleep:{icon:"🌙", name:"Squeaks’ Sleepover", c:"#283593", kind:"mini", src:"sq", hidden:true, desc:"Help your pet get to sleep: every right answer switches something off. Calm, with no timer."},
+  snack:{icon:"🧀", name:"Squeaks’ Snack Attack", c:"#F9A825", kind:"mini", src:"sq", hidden:true, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its face fill up. Wrong answers get spat out! 3 lives."},
   maze:{icon:"🧀", name:"Squeaks’ Maze", c:"#8D6E63", kind:"mini", src:"maze", hidden:true, desc:"Get your pet through a new maze to the cheese. Every right answer opens the next junction; a wrong one is a dead end. About 3 minutes."},
   comeback:{icon:"👋", name:"Quick 5", c:"#1C8A5E", kind:"round", n:5, src:"comeback", hidden:true, desc:"Welcome back! Five questions on cards you've known before, to get you going again."},
   daily:{icon:"📰", name:"Daily 10", c:"#1C8A5E", kind:"daily", src:"daily", desc:"The same 10 questions for everyone today, including exam skills and a stats question. One go. Compare with your class."},
@@ -7921,7 +7934,7 @@ function renderMaze(area){ const z=mg.mz, nm=petName(), [cx,cy]=mzXY(MZ_W*MZ_H-1
   mzQ(); $("#mgQuit").onclick=mzEnd; }
 document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="maze"&&mg.mz&&!mg.mz.done&&!e.target.matches("input,textarea")&&/^[1-4]$/.test(e.key)) mzPick(+e.key-1); });
 /* ===== 🐀 Squeaks' Arcade: the pet's own games, behind one button in the arcade so the main menu stays short ===== */
-const SQ_GAMES=["maze","catch","heist","hide","postbag","cafe","prof","sleep"];
+const SQ_GAMES=["maze","catch","snack","heist","hide","postbag","cafe","prof","sleep"];
 const SQ_FRIENDS=[["🦔","Hattie the hedgehog"],["🦉","Olive the owl"],["🐢","Ted the tortoise"],["🦊","Freya the fox"],["🐸","Finn the frog"],["🐰","Rosa the rabbit"],["🐻","Bo the bear"],["🦆","Dot the duck"],["🐿️","Sid the squirrel"],["🐌","Sam the snail"]];
 const sqPick=(arr,n)=>shuffle(arr.slice()).slice(0,n);
 function sqTopics(list, key, min){ const sel=new Set(store.sel), open=list.filter(x=>topicOpen(key(x))), mine=open.filter(x=>sel.has(key(x))); return mine.length>=min?mine:open; }
@@ -7958,6 +7971,7 @@ const SQ_ART={
   prof:{back:`<rect x="4" y="4" width="50" height="32" rx="3" fill="#2E5E4E" stroke="#8D6E63" stroke-width="3"/><g stroke="#E8F5E9" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".9"><path d="M10 12H32M10 18H26M10 24H36"/><path d="M38 28l3 3 7-8"/></g><path d="M7 36H51" stroke="#8D6E63" stroke-width="3"/>`, pet:[46,50,-6], front:`<path d="M62 44L48 26" stroke="#795548" stroke-width="2.2" stroke-linecap="round"/>${sqBaby(9,57,0)}${sqBaby(27,58,1)}${sqBaby(44,57,0)}`},
   sleep:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#283593"/><rect x="72" y="8" width="20" height="16" rx="2" fill="#1A237E" stroke="#FFE082" stroke-width="1.5"/><path d="M84 11a4.5 4.5 0 1 0 3 7.5a3.5 3.5 0 1 1-3-7.5Z" fill="#FFF59D"/><circle cx="76" cy="12" r=".8" fill="#fff"/><rect x="6" y="20" width="62" height="44" rx="7" fill="#8D6E63"/><rect x="10" y="24" width="54" height="6" rx="3" fill="#A1887F"/><ellipse cx="36" cy="36" rx="20" ry="7" fill="#ECEFF1"/><rect x="74" y="50" width="20" height="22" rx="1" fill="#6D4C41"/><rect x="72" y="47" width="24" height="4" rx="1.5" fill="#8D6E63"/><rect x="78" y="37" width="11" height="10" rx="2" fill="#EF5350"/><path d="M89 39.5a3 3 0 0 1 0 5" fill="none" stroke="#EF5350" stroke-width="1.6"/><ellipse cx="83.5" cy="37.6" rx="5" ry="1.3" fill="#5D4037"/><circle cx="81.5" cy="37.2" r=".9" fill="#FFFFFF"/><circle cx="85" cy="37.4" r=".8" fill="#FFFFFF"/><path d="M81 34c-1.5-2.5 1.5-3.5 0-6M86 34c-1.5-2.5 1.5-3.5 0-6" fill="none" stroke="#C5CAE9" stroke-width="1.2" stroke-linecap="round" class="sq-steam"/>`, pet:[56,14,22], front:`<path d="M4 52Q36 45 70 52V69H4Z" fill="#7E57C2"/><path d="M4 52Q36 45 70 52" fill="none" stroke="#B39DDB" stroke-width="2.4"/><path d="M12 60Q36 56 62 60" fill="none" stroke="#9575CD" stroke-width="1.4"/><rect x="3" y="67" width="69" height="5" rx="2" fill="#5D4037"/><g transform="translate(22 40)"><path d="M-1 4L13 0L27 4L27 15L13 12L-1 15Z" fill="#C62828"/><path d="M0 4L13 1V12L0 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M26 4L13 1V12L26 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M3 6.5L10 4.8M3 9L10 7.3M16 4.8L23 6.5M16 7.3L23 9" stroke="#90A4AE" stroke-width=".7"/></g>`},
 };
+SQ_ART.snack={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C4"/><path d="M3 60H97" stroke="#F2D27A" stroke-width="3"/>`, pet:[58,2,-6,"ecstatic"], front:`${sqCheese(66,44,.9,-12)}<g class="sq-fall">${sqCheese(70,14,.7,24)}</g><path d="M64 26l-6 3M66 32l-7 1" stroke="#E0A100" stroke-width="1.6" stroke-linecap="round"/>`};
 function sqArt(k, px){ if(k==="hide") return hsPeek(px); const a=SQ_ART[k]; if(!a) return esc((MODES[k]||{}).icon||"");
   const [w0,l0,b,mood]=a.pet, st=petStage(), k2=1/(.62+st*.076), w=w0*k2, l=l0+w0/2-w/2; /* same size whatever the growth stage */
   return `<span class="sq-art" style="--s:${px}px" aria-hidden="true"><svg viewBox="0 0 100 75">${a.back}</svg><span class="sq-artpet" style="width:${w.toFixed(1)}%;left:${l.toFixed(1)}%;bottom:${b}%">${petSVG(petStage(),mood||"happy",px)}</span><svg viewBox="0 0 100 75" class="sq-artfront">${a.front}</svg></span>`; }
@@ -7968,7 +7982,7 @@ function renderSqMenu(area){ const nm=petName();
   $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
 function sqBest(k){ const st=G.st;
-  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):""; }
+  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
 
 /* 📮 Squeaks' Postbag: application (AO2) scenarios from the Apply it bank, written as letters from Squeaks' friends */
 SQ_INIT.postbag=S=>{ S.items=sqPick(sqTopics(APPLY,a=>a[0],8),8).map(a=>{ const o=shuffle([a[2],...a[3]]); return {a, fr:pickR(SQ_FRIENDS,Math.random), q:{opts:o, correct:o.indexOf(a[2])}}; }); S.n=S.items.length; };
@@ -8096,6 +8110,50 @@ SQ_RENDER.sleep.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; S.sel=i; const 
 SQ_RENDER.sleep.next=()=>{ const S=mg.sq; S.sel=null; S.fb=""; if(S.n>=SL_STEPS.length){ G.st.sleeps=(G.st.sleeps||0)+1; sfx("snore"); return sqFinish(30,"asleep"); } S.q=sqCardQ(); sqRe(); };
 SQ_RENDER.sleep.quit=()=>sqFinish(S_sleepXP(),"quit");
 function S_sleepXP(){ return (mg.sq.n||0)*2; }
+/* 🧀 Squeaks' Snack Attack: drag (or tap) the right answer into the pet's mouth as its own food (cheese, worms, hay…); its face puffs up with every one. Wrong ones get spat out */
+const SN_MAX=10, SN_LIVES=3;
+const SN_FUR={rat:"#C9CCD6", pigeon:"#8E99AE", monkey:"#F2C9A8", goose:"#FFF3C4", dog:"#D9A066", bobo:"#F5E2C6", dolphin:"#4F86B8", squid:"#F6A9B6", hans:"#A0673A", basa:"#7D8A96", sheep:"#FBFAF6", cat:"#E9954B", peacock:"#B08A5E"};
+const SN_YUM=["Mmmf!","*munch munch*","Mmm, tasty.","More please!","*chomp*","Mmf mmf!","Delicious.","*crunch*"], SN_FULL=["Mmmmph…","*very muffled munching*","Mmf… mmmf… (full-ish)"];
+const SN_SPIT=["Pfft!","Ptooey!","Bleurgh!","Nope, that one's off!","*spits it across the room*"];
+/* the stuffed-face pouches, drawn on top of the pet in its own coordinates (like the accessories) */
+function snPuff(svg, n){ const pt=petType(), A=PET_ANCHOR[pt]; if(!A||!n) return svg; const st=petStage(), sc=.62+st*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc;
+  const [fx,fy,side]=A.f, col=SN_FUR[pt]||"#C9CCD6", r=(4.5+8.5*Math.min(n,SN_MAX)/SN_MAX)*sc, L=v=>v.toFixed(1);
+  const one=(x,y)=>{ const cx=X(x), cy=Y(y); return `<g class="sn-puff"><ellipse cx="${L(cx)}" cy="${L(cy)}" rx="${L(r*1.12)}" ry="${L(r*.92)}" fill="${col}"/><path d="M${L(cx-r*.95)} ${L(cy+r*.25)}Q${L(cx)} ${L(cy+r*1.05)} ${L(cx+r*.95)} ${L(cy+r*.25)}" fill="none" stroke="rgba(42,34,48,.18)" stroke-width="${L(1.3*sc)}" stroke-linecap="round"/><ellipse cx="${L(cx)}" cy="${L(cy+r*.1)}" rx="${L(r*.45)}" ry="${L(r*.26)}" fill="#F48FB1" opacity=".55"/></g>`; };
+  const mx=X(side?fx-4:fx), my=Y(fy+(side?12:16)), m=`<path d="M${L(mx-3.2*sc)} ${L(my)}q${L(1.6*sc)} ${L(1.8*sc)} ${L(3.2*sc)} 0q${L(1.6*sc)} ${L(1.8*sc)} ${L(3.2*sc)} 0" fill="none" stroke="#2A2230" stroke-width="${L(1.4*sc)}" stroke-linecap="round"/>`;
+  const out=side?one(fx+5,fy+12):one(fx-10-r/sc*.35,fy+16)+one(fx+10+r/sc*.35,fy+16)+m;
+  return svg.replace(/<\/svg>\s*$/, out+"</svg>"); }
+function snMouth(){ const A=PET_ANCHOR[petType()]||{f:[60,49]}, st=petStage(), sc=.62+st*.076, x=80+(A.f[0]+(A.f[2]?-6:0)-80)*sc, y=118+(A.f[1]+12-118)*sc;
+  return st>=6?[(x+10)/180*100,(y+22)/145*100]:[x/160*100,y/120*100]; }
+SQ_INIT.snack=S=>{ S.n=0; S.lives=SN_LIVES; S.q=sqCardQ(); S.say=""; S.fx=""; };
+SQ_RENDER.snack=(area,S)=>{ const nm=esc(petName()), full=S.n>=SN_MAX;
+  const [mx,my]=snMouth(), pet=snPuff(petSVG(petStage(),full||S.fx==="eat"?"ecstatic":"happy",170),S.n);
+  const stage=`<div class="sn-stage${S.fx==="spit"?" spit":""}"><div class="sn-pet" id="snPet" style="--mx:${mx.toFixed(1)}%;--my:${my.toFixed(1)}%">${pet}${S.fx==="eat"?`<span class="sn-fly in">${snFood()}</span>`:S.fx==="spit"?`<span class="sn-fly out">${snFood()}</span>`:""}${S.say?`<span class="sn-say">${esc(S.say)}</span>`:""}</div>
+    <div class="sn-meter" aria-label="${S.n} of ${SN_MAX} snacks eaten"><i style="width:${(S.n/SN_MAX*100).toFixed(0)}%"></i></div></div>`;
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${stage}<h3>${full?`${nm} is stuffed! ${PT().treat}`:`${S.n} snack${S.n===1?"":"s"} eaten`}</h3><p>${full?"Ten right answers in a row-ish. That's a well-fed brain too.":S.newBest?"🏆 New best!":G.st.snackBest?`Best: ${G.st.snackBest}/${SN_MAX}`:""}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Play again</button> <button class="btn ghost" id="sqBack">← ${esc(MODES.squeaks.name)}</button></div>`; return; }
+  const q=S.q, sel=S.sel;
+  area.innerHTML=`${sqTop(`<span class="big">${PT().treat} ${S.n}/${SN_MAX}</span><span class="big" style="margin-left:10px" aria-label="${S.lives} lives">${"❤️".repeat(S.lives)}${"🖤".repeat(SN_LIVES-S.lives)}</span>`)}
+    ${S.n||S.sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">${nm} is starving! Drag the right answer into ${nm}'s mouth (or tap it, or press 1–4).</p>`}${stage}
+    <div class="quiz-q" style="--c:${q.c}"><div class="tag">${esc(q.tname)}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(q.q)}</div>
+    <div class="opts sn-opts">${q.opts.map((o,i)=>`<button class="opt sn-opt ${sel!=null?(i===q.correct?"right":i===sel?"wrong":""):""}" data-sqa="${i}" ${sel!=null?"disabled":""}><span class="sn-ch">${snFood()}<b>${i+1}</b></span><span>${esc(o)}</span></button>`).join("")}</div></div>
+    ${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">${S.lives<=0||full?"See how you did":"Next snack"} ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`;
+  if(sel==null) area.querySelectorAll(".sn-opt").forEach(b=>snDrag(b)); };
+function snFood(){ return petType()==="rat"?sqCheeseSVG():`<i class="sn-emo">${PT().treat}</i>`; }
+function sqCheeseSVG(){ return `<svg viewBox="-2 0 27 19" aria-hidden="true">${sqCheese(0,0,1,0)}</svg>`; }
+let snDragT=0, snDragI=-1;
+function snDrag(b){ b.addEventListener("pointerdown",e=>{ if(e.button>0) return; if(e.pointerType==="mouse") e.preventDefault(); const x0=e.clientX, y0=e.clientY; let g=null;
+  const mv=ev=>{ if(!g && Math.hypot(ev.clientX-x0,ev.clientY-y0)<8) return; if(!g){ g=document.createElement("span"); g.className="sn-ghost"; g.innerHTML=`${snFood()}<span>${esc(mg.sq.q.opts[+b.dataset.sqa])}</span>`; document.body.appendChild(g); b.classList.add("dragging"); }
+    g.style.left=ev.clientX+"px"; g.style.top=ev.clientY+"px"; const pr=$("#snPet"); if(pr){ const r=pr.getBoundingClientRect(); pr.classList.toggle("open",ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom); } };
+  const up=ev=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up); if(!g) return;
+    g.remove(); b.classList.remove("dragging"); snDragT=Date.now(); snDragI=+b.dataset.sqa; const pr=$("#snPet"); if(!pr) return; const r=pr.getBoundingClientRect();
+    if(ev.type==="pointerup" && ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom) SQ_RENDER.snack.pick(+b.dataset.sqa,true); else pr.classList.remove("open"); };
+  addEventListener("pointermove",mv); addEventListener("pointerup",up); addEventListener("pointercancel",up); }); }
+SQ_RENDER.snack.pick=(i,dragged)=>{ const S=mg.sq; if(S.sel!=null||S.done) return; if(!dragged && i===snDragI && Date.now()-snDragT<350) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
+  if(ok){ S.n++; S.fx="eat"; S.say=S.n>=SN_MAX?"*GULP* …I'm full.":S.n>=7?pickR(SN_FULL,Math.random):pickR(SN_YUM,Math.random); S.fb=`<b>✅ ${S.n>=SN_MAX?`${esc(petName())} can't fit any more in!`:"Down the hatch!"}</b>`; }
+  else { S.lives--; S.fx="spit"; S.say=pickR(SN_SPIT,Math.random); S.fb=`<b>🤢 Spat out!</b> It was: ${esc(S.q.opts[S.q.correct])}${S.lives<=0?`<br>No lives left. ${esc(petName())} has gone off ${esc(PT().treatName.toLowerCase())} for now.`:""}`; }
+  if(S.q.explain && S.q.explain!==S.q.opts[S.q.correct]) S.fb+=`<p class="muted" style="font-size:14px">${esc(S.q.explain)}</p>`; sqRe(); };
+SQ_RENDER.snack.next=()=>{ const S=mg.sq; if(S.lives<=0||S.n>=SN_MAX) return snEnd(); S.sel=null; S.fb=""; S.say=""; S.fx=""; S.q=sqCardQ(); sqRe(); };
+function snEnd(){ const S=mg.sq, nb=S.n>0&&(!G.st.snackBest||S.n>G.st.snackBest); if(nb) G.st.snackBest=S.n; S.newBest=nb; S.fx=""; S.say=S.n>=SN_MAX?"Mmmf. 😌":""; if(S.n>=SN_MAX) sfx("badge"); sqFinish(S.n*3+(S.n>=SN_MAX?15:0), S.n); }
+SQ_RENDER.snack.quit=()=>snEnd();
 /* 🎃 Spooky Studies (Halloween week) */
 const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
