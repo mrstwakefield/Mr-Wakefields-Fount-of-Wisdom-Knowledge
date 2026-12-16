@@ -1425,7 +1425,7 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 :root[data-skin="eclectic"] .btn.ghost{background:transparent;color:#1F2A30;text-shadow:none}
 :root[data-skin="eclectic"] .top h1::before{content:"🌈 "}
 #tfx-eclectic .ecq{inset:0}#tfx-eclectic .ecq i{position:absolute;font-size:34px;font-style:normal;opacity:.16;animation:nthBob 8s ease-in-out infinite}
-/* 🔺 Maslow's Climb and the Self-Actualisation theme */
+/* 🔺 Maslow's Climb and the Peak Experience theme */
 .ml-wrap{display:flex;align-items:center;gap:18px;max-width:720px;margin:0 auto 10px;flex-wrap:wrap;justify-content:center}
 .ml-pyr{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(380px,100%)}
 .ml-tier{position:relative;width:var(--w);min-height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:color-mix(in srgb,var(--c) 28%,var(--card));color:var(--ink);font-size:12.5px;font-weight:700;text-align:center;padding:4px 6px;opacity:.6;border:2px solid transparent}
@@ -3096,7 +3096,7 @@ const SKINS=[
   {id:"pancake", name:"Flip It!", lvl:999, hidden:true, unlock:()=>pancakeNow()||DEMO, sw:["#FFF7E0","#C77D0A"], desc:"Pancake Day: every right answer flips a pancake 🥞"},
   {id:"piday", name:"Pi Day", lvl:999, hidden:true, unlock:()=>piNow()||DEMO, sw:["#0E1A33","#FFC857"], desc:"14 March: each right answer adds a digit of π 🥧"},
   {id:"eclectic", name:"Eclectic", lvl:999, hidden:true, tease:()=>true, unlock:()=>!!(G.thx||{}).eclectic||DEMO, lockMsg:()=>`🔒 Beat all 7 champions in the Approaches Gauntlet (best: ${Math.min(7,G.st.gauntBest||0)}/7)`, sw:["#F4F1EA","#00838F"], desc:"The Approaches Gauntlet: a patchwork of every approach, stitched together. Very eclectic 🌈"},
-  {id:"maslow", name:"Self-Actualisation", lvl:999, hidden:true, tease:()=>true, unlock:()=>!!(G.thx||{}).maslow||DEMO, lockMsg:()=>`🔒 Climb to the top of Maslow's Climb in the arcade (best: tier ${Math.min(5,G.st.maslowBest||0)}/5)`, sw:["#FFE6C7","#8E24AA"], desc:"Maslow's Climb: you reached the top of the hierarchy of needs. A sunrise over the pyramid 🌅"},
+  {id:"maslow", name:"Peak Experience", lvl:999, hidden:true, tease:()=>true, unlock:()=>!!(G.thx||{}).maslow||DEMO, lockMsg:()=>`🔒 Climb to the top of Maslow's Climb in the arcade (best: tier ${Math.min(5,G.st.maslowBest||0)}/5)`, sw:["#FFE6C7","#8E24AA"], desc:"Maslow's Climb: you reached the top of the hierarchy of needs. Maslow called moments of self-actualisation peak experiences. A sunrise over the pyramid 🌅"},
   {id:"romeo", name:"Romeo", lvl:999, hidden:true, unlock:()=>!!G.romeo||DEMO, sw:["#FFF5EA","#CF7535"], desc:"Very, very secret: Mr W's Brussels griffon has chosen you 🐾"},
   {id:"bonfire", name:"Bonfire Night", lvl:999, hidden:true, unlock:()=>festNow(festById("bonfire"))||DEMO, sw:["#14122B","#FF7A1A"], desc:"Remember, remember the fifth of November! Fireworks over the Fount 🎆"},
   {id:"xmas", name:"Christmas Lights", lvl:999, hidden:true, unlock:()=>festNow(festById("christmas"))||DEMO, sw:["#0F3B25","#E53935"], desc:"Merry Christmas! Twinkling lights and snow 🎄"},
@@ -4755,7 +4755,7 @@ const MODES = {
   prof:{icon:"🎓", name:"Ask Professor Squeaks", c:"#1565C0", kind:"mini", src:"sq", hidden:true, desc:"The professor states findings from key studies, but sometimes mixes them up. Catch his mistakes and fix them. 10 claims."},
   sleep:{icon:"🌙", name:"Squeaks’ Sleepover", c:"#283593", kind:"mini", src:"sq", hidden:true, desc:"Help your pet get to sleep: every right answer switches something off. Calm, with no timer."},
   gauntlet:{icon:"🛡️", name:"The Approaches Gauntlet", c:"#00838F", kind:"mini", src:"sq", desc:"Beat 7 champions in a row: the behaviourist, social learning, cognitive, biological, psychodynamic and humanistic approaches, then the Council that compares them all. Win the Eclectic theme."},
-  maslow:{icon:"🔺", name:"Maslow’s Climb", c:"#8E24AA", kind:"mini", src:"sq", desc:"Climb Maslow's hierarchy of needs: 5 tiers, 4 questions each, and they get harder as you go up. Get 3 of 4 right to climb. Reach self-actualisation to win the Self-Actualisation theme."},
+  maslow:{icon:"🔺", name:"Maslow’s Climb", c:"#8E24AA", kind:"mini", src:"sq", desc:"Climb Maslow's hierarchy of needs: 5 tiers, 4 questions each, and they get harder as you go up. Get 3 of 4 right to climb. Reach self-actualisation to win the Peak Experience theme."},
   launch:{icon:"🚀", name:"Squeaks’ Ludicrous Launch", c:"#5E35B1", kind:"mini", src:"sq", hidden:true, desc:"The most ridiculous journey ever. Every right answer upgrades your pet's ride, from a cheese cannon to a space unicorn. Can you reach the Moon? 3 lives."},
   snack:{icon:"🧀", name:"Squeaks’ Snack Attack", c:"#F9A825", kind:"mini", src:"sq", hidden:true, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its face fill up. Wrong answers get spat out! 3 lives."},
   maze:{icon:"🧀", name:"Squeaks’ Maze", c:"#8D6E63", kind:"mini", src:"maze", hidden:true, desc:"Get your pet through a new maze to the cheese. Every right answer opens the next junction; a wrong one is a dead end. About 3 minutes."},
@@ -8270,7 +8270,7 @@ SQ_RENDER.launch.next=()=>{ const S=mg.sq;
   S.sel=null; S.fb=""; S.fx=""; S.say=""; S.q=sqCardQ(); sqRe(); };
 function lnEnd(){ const S=mg.sq, nb=!S.moon && S.st>0 && S.st>(G.st.launchBest||0); if(S.st>(G.st.launchBest||0)||S.moon) G.st.launchBest=Math.max(G.st.launchBest||0,S.st); S.newBest=nb; S.fx=""; sqFinish(S.st*4+(S.moon?30:0), S.moon?"moon":S.st); }
 SQ_RENDER.launch.quit=()=>lnEnd();
-/* 🔺 Maslow's Climb (a challenge): 5 tiers of the hierarchy of needs, 4 questions each, harder higher up. 3 of 4 to climb; 2 second chances per climb. Reaching the top wins the Self-Actualisation theme */
+/* 🔺 Maslow's Climb (a challenge): 5 tiers of the hierarchy of needs, 4 questions each, harder higher up. 3 of 4 to climb; 2 second chances per climb. Reaching the top wins the Peak Experience theme */
 const ML_TIERS=[["Physiological needs","🍞","#E57373","Food, water, warmth and rest: sorted. Up you go!"],["Safety needs","🏠","#FFB74D","Security and stability. Safe enough to keep climbing."],["Love and belonging","💞","#FFD54F","Friendship and belonging. Your revision buddies are proud."],["Esteem","🏆","#81C784","Respect and achievement. You've earned this."],["Self-actualisation","🌟","#64B5F6","Reaching your full potential. Maslow thought very few people ever get here."]];
 const ML_Q=4, ML_PASS=3, ML_CHANCES=2;
 function mlPool(t){ const base=DATA.filter(d=>d.t!=="Exam skills"&&topicOpen(d.t)&&mcOK(d)), hard=base.filter(d=>d.a.length>=35); return t>=2&&hard.length>=30?hard:base; }
@@ -8280,7 +8280,7 @@ function mlPyramid(S){ const pet=petSVG(petStage(),S.won?"ecstatic":"happy",60);
   return `<div class="ml-pyr">${ML_TIERS.map((x,i)=>i).reverse().map(i=>{ const [nm,ic,c]=ML_TIERS[i], done=i<S.t||S.won, cur=i===S.t&&!S.won;
     return `<div class="ml-tier ${done?"done":""} ${cur?"cur":""}" style="--c:${c};--w:${44+(4-i)*14}%"><span>${ic} ${esc(nm)}${done?" ✓":""}</span>${cur||(S.won&&i===4)?`<i class="ml-pet">${pet}</i>`:""}</div>`; }).join("")}</div>`; }
 SQ_RENDER.maslow=(area,S)=>{ const nm=esc(petName());
-  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${mlPyramid(S)}<h3>${S.won?"🌟 Self-actualised!":`You reached ${esc(ML_TIERS[S.t][0].toLowerCase())}`}</h3><p>${S.won?(S.newTheme?"🎨 <b>Self-Actualisation theme unlocked!</b> Pick it in the Themes tab.":"You climbed the whole hierarchy. Maslow would be proud."):`Each tier needs ${ML_PASS} of ${ML_Q} right. Climb all 5 to win the Self-Actualisation theme.`}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Climb again</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; return; }
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${mlPyramid(S)}<h3>${S.won?"🌟 Self-actualised!":`You reached ${esc(ML_TIERS[S.t][0].toLowerCase())}`}</h3><p>${S.won?(S.newTheme?"🎨 <b>Peak Experience theme unlocked!</b> Pick it in the Themes tab.":"You climbed the whole hierarchy. Maslow would be proud."):`Each tier needs ${ML_PASS} of ${ML_Q} right. Climb all 5 to win the Peak Experience theme.`}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Climb again</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; return; }
   const dots=Array.from({length:ML_Q},(_,k)=>`<b class="${S.res[k]===true?"ok":S.res[k]===false?"no":""}">${S.res[k]===true?"✓":S.res[k]===false?"✗":""}</b>`).join("");
   area.innerHTML=`${sqTop(`<span class="big" title="Second chances">🔁 ${S.chances}</span>`)}
     ${S.t||S.res.length?"":`<p class="arc-note" style="margin:0 0 8px">Maslow said we must meet the needs lower down before we can move up. Get ${ML_PASS} of ${ML_Q} right to climb each tier. You get ${ML_CHANCES} second chances.</p>`}
