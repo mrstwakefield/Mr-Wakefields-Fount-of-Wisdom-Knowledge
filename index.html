@@ -6647,7 +6647,7 @@ function showCert(id){
 const RACE_LEN=15, RACE_SQ={3:2,6:-2,9:2,12:-2};   // ⏫ climb 2, 🐍 slide back 2
 const PJ_MODES=[["points","🏆 Points quiz"],["race","🏁 Topic Race"],["battle","⚔️ Team Battle"],["speed","⚡ Speed Round"],["lives","❤️ Last Team Standing"],["box","🎁 Mystery Box"],["wager","🎲 Wager"],["gold","⭐ Golden Points"]];
 const PJ_DESC={points:"Give a point to every team that gets it right. Most points wins.",
-  race:`Each right answer moves a team one square. Land on ⏫ to climb 2, or on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or the furthest along when the questions run out).`,
+  race:`Each right answer moves a team one square. Land on ⏫ to climb 2, or on 🐍 to slide back 2 (each snake only bites a team once, then it naps 😴). First to square ${RACE_LEN} wins (or the furthest along when the questions run out).`,
   battle:"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins.",
   speed:"Teams race to answer first. Reveal as soon as a team gets it, then tap them: 3 points in the first third of the timer, 2 in the middle third, 1 after that. (Uses a 30s timer if the timer is off.)",
   lives:"Every team starts with 3 ❤️. After each answer, tap the teams that got it right. Everyone else loses a life. Last team standing wins!",
@@ -6660,7 +6660,7 @@ function openProjector(){ pj.phase="setup"; let o=$("#proj"); if(!o){ o=document
 function closeProjector(){ clearInterval(pj.timer); const o=$("#proj"); if(o) o.remove(); document.removeEventListener("keydown",projKeys,true); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
 const projPool=()=>pool().filter(d=>d.t!=="Exam skills" && (pj.ans==="mc"?mcOK(d):d.a.length<=180));
 function projStart(){
-  pj.qs=shuffle(projPool()).slice(0,pj.q); pj.i=0; pj.scores=Array(pj.n).fill(pj.mode==="lives"?3:0); pj.pos=Array(pj.n).fill(0); pj.prev=Array(pj.n).fill(0);
+  pj.qs=shuffle(projPool()).slice(0,pj.q); pj.i=0; pj.scores=Array(pj.n).fill(pj.mode==="lives"?3:0); pj.pos=Array(pj.n).fill(0); pj.prev=Array(pj.n).fill(0); pj.bit=Array.from({length:pj.n},()=>[]); pj.prevBit=Array(pj.n).fill(0);
   pj.mc=pj.ans==="mc"?pj.qs.map((d,k)=>mcFor(d,rngFrom("proj-"+d.id+"-"+k))):[];
   pj.gold=new Set(shuffle([...pj.qs.keys()].slice(1)).slice(0,Math.max(1,Math.round(pj.qs.length/4)))); pj.phase="q"; projFresh(); projTimer(); renderProj();
 }
@@ -6688,8 +6688,10 @@ function projAward(i){ if(i>=pj.n) return;
   if(pj.mode==="battle"){ if(!pj.steal || pj.revealed || i===pjTurn()) return; pj.scores[i]+=1; pj.award.add(i); sfx("ok"); confetti(40); projReveal(); return; }
   if(!pj.revealed) return;
   if(pj.mode==="race"){
-    if(pj.award.has(i)){ pj.award.delete(i); pj.pos[i]=pj.prev[i]; }
-    else { pj.award.add(i); pj.prev[i]=pj.pos[i]; let n=Math.min(RACE_LEN,pj.pos[i]+1); const fx=RACE_SQ[n]||0; n=Math.max(0,Math.min(RACE_LEN,n+fx)); pj.pos[i]=n; sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
+    if(pj.award.has(i)){ pj.award.delete(i); pj.pos[i]=pj.prev[i]; if(pj.prevBit[i]) pj.bit[i].pop(); pj.prevBit[i]=0; }
+    else { pj.award.add(i); pj.prev[i]=pj.pos[i]; pj.prevBit[i]=0; let n=Math.min(RACE_LEN,pj.pos[i]+1); let fx=RACE_SQ[n]||0;
+      if(fx<0){ if(pj.bit[i].includes(n)) fx=0; else { pj.bit[i].push(n); pj.prevBit[i]=1; } }   /* each snake bites a team once, or one square at a time could never get past it */
+      n=Math.max(0,Math.min(RACE_LEN,n+fx)); pj.pos[i]=n; sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
     pj.scores=pj.pos.slice(); renderProj(); return; }
   if(!pjAlive(i)) return;
   if(pj.mode==="speed"){ pj.award=pj.award.has(i)?new Set():new Set([i]); if(pj.award.size){ sfx("ok"); confetti(40); } renderProj(); return; }
@@ -6713,9 +6715,9 @@ function projKeys(e){
   else if(/^[1-6]$/.test(e.key)){ projAward(+e.key-1); }
 }
 function projBoard(){
-  if(pj.mode==="race"){ const sq=n=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?"🐍":n===RACE_LEN?"🏁":"";
+  if(pj.mode==="race"){ const sq=n=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?"🐍":n===RACE_LEN?"🏁":"", sqi=(n,i)=>RACE_SQ[n]<0&&pj.bit[i].includes(n)?"😴":sq(n);
     return `<div class="pj-race">${pj.teams.slice(0,pj.n).map((t,i)=>`<div class="pj-lane"><button class="pj-team sm ${pj.award.has(i)?"on":""}" data-a="${i}" ${pj.revealed?"":"disabled"}><span>${i+1}. ${esc(t)}</span></button>
-      <div class="pj-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="pj-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${pj.pos[i]===n?`<i class="pj-tok" style="--h:${i*57}">${i+1}</i>`:sq(n)}</span>`).join("")}</div></div>`).join("")}</div>`; }
+      <div class="pj-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="pj-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${pj.pos[i]===n?`<i class="pj-tok" style="--h:${i*57}">${i+1}</i>`:sqi(n,i)}</span>`).join("")}</div></div>`).join("")}</div>`; }
   const m=pj.mode, turn=pjTurn(), steal=m==="battle"&&pj.steal&&!pj.revealed, betting=m==="wager"&&!pj.revealed;
   return `<div class="pj-board">${pj.teams.slice(0,pj.n).map((t,i)=>{ const isTurn=m==="battle"&&i===turn, can=steal&&i!==turn, tap=PJ_TAPMODES.includes(m)&&pj.revealed&&pjAlive(i);
     const score=m==="lives"?(pj.scores[i]>0?"❤️".repeat(pj.scores[i]):"💀"):(pj.scores[i]||0);
