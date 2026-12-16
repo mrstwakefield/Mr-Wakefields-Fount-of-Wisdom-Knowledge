@@ -1406,6 +1406,31 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .den-fdeco{position:absolute;left:56%;bottom:34%;font-size:24px;z-index:1!important;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .den-garland>i,.den-garland>span,.den [data-paper]{pointer-events:auto;cursor:pointer}.den-sill,.den-fdeco,.den-mum,.den-win,.den-wall,.den-floor,.den-banner,.den-rainbow,.den-web{cursor:pointer}
 /* 🐀 Squeaks' Arcade */
+.ln-scene{position:relative;height:240px;max-width:640px;margin:0 auto 8px;border-radius:18px;overflow:hidden;background:linear-gradient(#9BD4FF,#E3F4FF 72%,#7CC46A 72%)}
+.ln-scene[data-sky="day"]{background:linear-gradient(#6EC1FF,#D8F0FF 80%,#8FD07D 80%)}
+.ln-scene[data-sky="high"]{background:linear-gradient(#3F8FDA,#A9D6FF)}
+.ln-scene[data-sky="space"],.ln-scene[data-sky="moon"]{background:linear-gradient(#070B2A,#24185C)}
+.ln-scene[data-sky="cosmic"]{background:linear-gradient(#2A0A4A,#6A2C91)}
+.ln-bg{position:absolute;inset:0;background:radial-gradient(ellipse 34px 14px,#fff 60%,transparent 62%) 0 30px/220px 110px,radial-gradient(ellipse 24px 10px,#fff 60%,transparent 62%) 90px 70px/260px 120px;opacity:.85;animation:lnScroll 6s linear infinite}
+.ln-scene[data-sky="space"] .ln-bg,.ln-scene[data-sky="moon"] .ln-bg{background:radial-gradient(circle,#fff 0 1.3px,transparent 2px) 0 0/46px 39px,radial-gradient(circle,#FFF59D 0 1px,transparent 1.6px) 20px 15px/71px 53px;animation-duration:9s}
+.ln-scene[data-sky="cosmic"] .ln-bg{background:radial-gradient(circle,#fff 0 1.2px,transparent 2px) 0 0/50px 41px,radial-gradient(circle,#FFF59D 0 1px,transparent 1.6px) 20px 15px/71px 53px;animation-duration:7s}
+.ln-scene[data-sky="cosmic"]::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,transparent 50%,#F44336 50% 53%,#FF9800 53% 56%,#FFEB3B 56% 59%,#4CAF50 59% 62%,#2196F3 62% 65%,#9C27B0 65% 68%,transparent 68%);opacity:.85}
+.ln-scene>.ln-rider,.ln-scene>.ln-where,.ln-scene>.ln-step,.ln-scene>.ln-bang{z-index:2}
+@keyframes lnScroll{to{background-position:-440px 30px,-430px 70px}}
+.ln-scene[data-sky="space"] .ln-bg,.ln-scene[data-sky="moon"] .ln-bg,.ln-scene[data-sky="cosmic"] .ln-bg{animation-name:lnStars}@keyframes lnStars{to{background-position:-460px 0,-690px 15px}}
+.ln-rider{position:absolute;left:50%;bottom:18px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);animation:lnBob 1.1s ease-in-out infinite alternate}
+@keyframes lnBob{to{transform:translateX(-50%) translateY(-10px) rotate(-3deg)}}
+.ln-rider.up{animation:lnUp .8s cubic-bezier(.2,1.4,.4,1),lnBob 1.1s .8s ease-in-out infinite alternate}@keyframes lnUp{from{transform:translateX(-50%) translateY(200px) rotate(-30deg) scale(.6)}}
+.ln-rider.oops{animation:lnOops .5s}@keyframes lnOops{20%{transform:translateX(-58%) rotate(-12deg)}60%{transform:translateX(-42%) rotate(10deg)}100%{transform:translateX(-50%)}}
+.ln-pet{width:110px;margin-bottom:-26px;position:relative;z-index:1}.ln-pet svg{display:block;width:100%;height:auto}
+.ln-ride{font-size:78px;line-height:1}.ln-flag{position:absolute;left:-58px;bottom:-14px;font-size:40px}
+.ln-bang{position:absolute;left:58%;top:22%;font-size:54px;animation:pop .3s}
+.ln-moon{position:absolute;left:50%;bottom:-150px;width:340px;height:220px;margin-left:-170px;border-radius:50%;background:#FFD54F;box-shadow:inset -18px -10px 0 #F2B705}
+.ln-moon b{position:absolute;border-radius:50%;background:#E0A100}.ln-moon b:nth-child(1){left:60px;top:30px;width:34px;height:22px}.ln-moon b:nth-child(2){left:230px;top:24px;width:24px;height:16px}.ln-moon b:nth-child(3){left:150px;top:62px;width:18px;height:12px}
+.ln-scene[data-sky="moon"] .ln-rider{bottom:52px}
+.ln-where,.ln-step{position:absolute;top:10px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.88);color:#22202B;font-size:13px;font-weight:700}.ln-where{left:10px;max-width:70%}.ln-step{right:10px}
+.ln-say{max-width:640px;margin:0 auto 10px;text-align:center;font-size:15.5px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.ln-bg,.ln-rider,.ln-rider.up,.ln-rider.oops{animation:none!important}}
 .sn-stage{position:relative;max-width:300px;margin:0 auto 6px}
 .sn-pet{position:relative;width:220px;margin:0 auto;touch-action:none}.sn-pet>svg{display:block;width:100%;height:auto}.sn-pet.open>svg{transform:scale(1.08);transition:transform .15s}.sn-pet.open::after{content:"😮";position:absolute;left:var(--mx);top:var(--my);transform:translate(-50%,-50%);font-size:26px}
 .sn-puff{animation:snPuff .35s ease-out}@keyframes snPuff{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.sn-puff{transform-box:fill-box;transform-origin:center}
@@ -4680,7 +4705,7 @@ const MODES = {
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
-  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Nine games starring your pet: the maze, Cheese Catch, Snack Attack, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
+  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Ten games starring your pet: the maze, Cheese Catch, Snack Attack, the Ludicrous Launch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
   catch:{icon:"🧀", name:"Cheese Catch", c:"#E6A700", kind:"mini", src:"sq", hidden:true, desc:"Three answers fall as cheese. Catch the right one and dodge the mousetraps! 3 lives."},
   heist:{icon:"🔐", name:"Cheese Heist", c:"#455A64", kind:"mini", src:"sq", hidden:true, desc:"Each right answer reveals a digit of the vault code. Remember them all, then crack the vault. Three wrong and the guard catches you."},
   hide:{icon:"📦", name:"Hide and Squeak", c:"#7E57C2", kind:"mini", src:"sq", hidden:true, desc:"Your pet is hiding in the den. Right answers let you look somewhere, with a warmer or colder clue. No timer."},
@@ -4688,6 +4713,7 @@ const MODES = {
   cafe:{icon:"☕", name:"Squeaks’ Café", c:"#6D4C41", kind:"mini", src:"sq", hidden:true, desc:"Customers order an essay. Pick the 3 evaluation (AO3) ingredients that go with it. 5 orders."},
   prof:{icon:"🎓", name:"Ask Professor Squeaks", c:"#1565C0", kind:"mini", src:"sq", hidden:true, desc:"The professor states findings from key studies, but sometimes mixes them up. Catch his mistakes and fix them. 10 claims."},
   sleep:{icon:"🌙", name:"Squeaks’ Sleepover", c:"#283593", kind:"mini", src:"sq", hidden:true, desc:"Help your pet get to sleep: every right answer switches something off. Calm, with no timer."},
+  launch:{icon:"🚀", name:"Squeaks’ Ludicrous Launch", c:"#5E35B1", kind:"mini", src:"sq", hidden:true, desc:"The most ridiculous journey ever. Every right answer upgrades your pet's ride, from a cheese cannon to a space unicorn. Can you reach the Moon? 3 lives."},
   snack:{icon:"🧀", name:"Squeaks’ Snack Attack", c:"#F9A825", kind:"mini", src:"sq", hidden:true, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its face fill up. Wrong answers get spat out! 3 lives."},
   maze:{icon:"🧀", name:"Squeaks’ Maze", c:"#8D6E63", kind:"mini", src:"maze", hidden:true, desc:"Get your pet through a new maze to the cheese. Every right answer opens the next junction; a wrong one is a dead end. About 3 minutes."},
   comeback:{icon:"👋", name:"Quick 5", c:"#1C8A5E", kind:"round", n:5, src:"comeback", hidden:true, desc:"Welcome back! Five questions on cards you've known before, to get you going again."},
@@ -4721,7 +4747,7 @@ function bestLabel(k){
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
   if(k==="squeaks") return `${SQ_GAMES.length} games 🐀`;
-  if(["catch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
+  if(["catch","snack","launch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
   if(k==="maze") return st.mazeBest?`Best time: ${fmtTime(st.mazeBest)} · ${st.mazes} cheese found`:"New! 🧀";
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
   if(k==="tf") return st.tfBest?`Best: ${st.tfBest} right`:"No score yet";
@@ -7943,7 +7969,7 @@ function renderMaze(area){ const z=mg.mz, nm=petName(), [cx,cy]=mzXY(MZ_W*MZ_H-1
   mzQ(); $("#mgQuit").onclick=mzEnd; }
 document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="maze"&&mg.mz&&!mg.mz.done&&!e.target.matches("input,textarea")&&/^[1-4]$/.test(e.key)) mzPick(+e.key-1); });
 /* ===== 🐀 Squeaks' Arcade: the pet's own games, behind one button in the arcade so the main menu stays short ===== */
-const SQ_GAMES=["maze","catch","snack","heist","hide","postbag","cafe","prof","sleep"];
+const SQ_GAMES=["maze","catch","snack","launch","heist","hide","postbag","cafe","prof","sleep"];
 const SQ_FRIENDS=[["🦔","Hattie the hedgehog"],["🦉","Olive the owl"],["🐢","Ted the tortoise"],["🦊","Freya the fox"],["🐸","Finn the frog"],["🐰","Rosa the rabbit"],["🐻","Bo the bear"],["🦆","Dot the duck"],["🐿️","Sid the squirrel"],["🐌","Sam the snail"]];
 const sqPick=(arr,n)=>shuffle(arr.slice()).slice(0,n);
 function sqTopics(list, key, min){ const sel=new Set(store.sel), open=list.filter(x=>topicOpen(key(x))), mine=open.filter(x=>sel.has(key(x))); return mine.length>=min?mine:open; }
@@ -7981,6 +8007,7 @@ const SQ_ART={
   prof:{back:`<rect x="4" y="4" width="50" height="32" rx="3" fill="#2E5E4E" stroke="#8D6E63" stroke-width="3"/><g stroke="#E8F5E9" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".9"><path d="M10 12H32M10 18H26M10 24H36"/><path d="M38 28l3 3 7-8"/></g><path d="M7 36H51" stroke="#8D6E63" stroke-width="3"/>`, pet:[46,50,-6], front:`<path d="M62 44L48 26" stroke="#795548" stroke-width="2.2" stroke-linecap="round"/>${sqBaby(9,57,0)}${sqBaby(27,58,1)}${sqBaby(44,57,0)}`},
   sleep:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#283593"/><rect x="72" y="8" width="20" height="16" rx="2" fill="#1A237E" stroke="#FFE082" stroke-width="1.5"/><path d="M84 11a4.5 4.5 0 1 0 3 7.5a3.5 3.5 0 1 1-3-7.5Z" fill="#FFF59D"/><circle cx="76" cy="12" r=".8" fill="#fff"/><rect x="6" y="20" width="62" height="44" rx="7" fill="#8D6E63"/><rect x="10" y="24" width="54" height="6" rx="3" fill="#A1887F"/><ellipse cx="36" cy="36" rx="20" ry="7" fill="#ECEFF1"/><rect x="74" y="50" width="20" height="22" rx="1" fill="#6D4C41"/><rect x="72" y="47" width="24" height="4" rx="1.5" fill="#8D6E63"/><rect x="78" y="37" width="11" height="10" rx="2" fill="#EF5350"/><path d="M89 39.5a3 3 0 0 1 0 5" fill="none" stroke="#EF5350" stroke-width="1.6"/><ellipse cx="83.5" cy="37.6" rx="5" ry="1.3" fill="#5D4037"/><circle cx="81.5" cy="37.2" r=".9" fill="#FFFFFF"/><circle cx="85" cy="37.4" r=".8" fill="#FFFFFF"/><path d="M81 34c-1.5-2.5 1.5-3.5 0-6M86 34c-1.5-2.5 1.5-3.5 0-6" fill="none" stroke="#C5CAE9" stroke-width="1.2" stroke-linecap="round" class="sq-steam"/>`, pet:[56,14,22], front:`<path d="M4 52Q36 45 70 52V69H4Z" fill="#7E57C2"/><path d="M4 52Q36 45 70 52" fill="none" stroke="#B39DDB" stroke-width="2.4"/><path d="M12 60Q36 56 62 60" fill="none" stroke="#9575CD" stroke-width="1.4"/><rect x="3" y="67" width="69" height="5" rx="2" fill="#5D4037"/><g transform="translate(22 40)"><path d="M-1 4L13 0L27 4L27 15L13 12L-1 15Z" fill="#C62828"/><path d="M0 4L13 1V12L0 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M26 4L13 1V12L26 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M3 6.5L10 4.8M3 9L10 7.3M16 4.8L23 6.5M16 7.3L23 9" stroke="#90A4AE" stroke-width=".7"/></g>`},
 };
+SQ_ART.launch={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#1B1550"/><g fill="#FFF8E1">${[[12,12],[30,8],[48,18],[20,30],[60,10],[8,48],[40,34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9"/>`).join("")}</g><circle cx="80" cy="18" r="11" fill="#FFD54F"/><circle cx="76" cy="15" r="2.2" fill="#F2B705"/><circle cx="84" cy="22" r="1.6" fill="#F2B705"/><circle cx="83" cy="13" r="1.1" fill="#F2B705"/><path d="M8 72Q50 52 97 64V72Z" fill="#7E57C2" opacity=".6"/>`, pet:[44,30,26,"ecstatic"], front:`<path d="M30 64L18 72M36 66L28 74M42 66L40 75" stroke="#FF7043" stroke-width="3" stroke-linecap="round"/><path d="M32 63L26 70" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/>${sqCheese(28,46,1.5,-18)}<path d="M66 8l2 4 4 1-4 1-2 4-2-4-4-1 4-1Z" fill="#FFF59D"/>`};
 SQ_ART.snack={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C4"/><path d="M3 60H97" stroke="#F2D27A" stroke-width="3"/>`, pet:[58,2,-6,"ecstatic"], front:`${sqCheese(66,44,.9,-12)}<g class="sq-fall">${sqCheese(70,14,.7,24)}</g><path d="M64 26l-6 3M66 32l-7 1" stroke="#E0A100" stroke-width="1.6" stroke-linecap="round"/>`};
 function sqArt(k, px){ if(k==="hide") return hsPeek(px); const a=SQ_ART[k]; if(!a) return esc((MODES[k]||{}).icon||"");
   const [w0,l0,b,mood]=a.pet, st=petStage(), k2=1/(.62+st*.076), w=w0*k2, l=l0+w0/2-w/2; /* same size whatever the growth stage */
@@ -7993,7 +8020,7 @@ function renderSqMenu(area){ const nm=petName();
   $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
 function sqBest(k){ const st=G.st;
-  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
+  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="launch"?(st.moons?`🌙 Moon landings: ${st.moons}`:st.launchBest?`Best: ride ${st.launchBest+1} of ${LN_RIDES.length}`:"New! 🚀"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
 
 /* 📮 Squeaks' Postbag: application (AO2) scenarios from the Apply it bank, written as letters from Squeaks' friends */
 SQ_INIT.postbag=S=>{ S.items=sqPick(sqTopics(APPLY,a=>a[0],8),8).map(a=>{ const o=shuffle([a[2],...a[3]]); return {a, fr:pickR(SQ_FRIENDS,Math.random), q:{opts:o, correct:o.indexOf(a[2])}}; }); S.n=S.items.length; };
@@ -8165,6 +8192,41 @@ SQ_RENDER.snack.pick=(i,dragged)=>{ const S=mg.sq; if(S.sel!=null||S.done) retur
 SQ_RENDER.snack.next=()=>{ const S=mg.sq; if(S.lives<=0||S.n>=SN_MAX) return snEnd(); S.sel=null; S.fb=""; S.say=""; S.fx=""; S.q=sqCardQ(); sqRe(); };
 function snEnd(){ const S=mg.sq, nb=S.n>0&&(!G.st.snackBest||S.n>G.st.snackBest); if(nb) G.st.snackBest=S.n; S.newBest=nb; S.fx=""; S.say=S.n>=SN_MAX?"Mmmf. 😌":""; if(S.n>=SN_MAX) sfx("badge"); sqFinish(S.n*3+(S.n>=SN_MAX?15:0), S.n); }
 SQ_RENDER.snack.quit=()=>snEnd();
+/* 🚀 Squeaks' Ludicrous Launch: every right answer upgrades the ride, each sillier than the last, all the way to the Moon */
+const LN_RIDES=[ /* [emoji, ride, where, sky, how the pet got onto it] */
+  ["🧀","Cheese cannon","The back garden","lawn",""],
+  ["🛒","Runaway shopping trolley","Down the steepest hill in town","day","BOOM! The cheese cannon fires {n} straight into a runaway shopping trolley."],
+  ["🎈","347 party balloons","Floating over the school roof","day","The trolley hits a bump and {n} grabs 347 balloons from a passing party."],
+  ["🦖","A surprisingly calm T. rex","Stomping through the park","day","The balloons pop over the park. {n} lands on a T. rex. It seems fine with it."],
+  ["🚁","A helicopter flown by a pigeon","Above the clouds","high","The T. rex sneezes {n} into a helicopter. The pilot is a pigeon. Skinner trained pigeons to steer missiles, so it's probably fine."],
+  ["🐋","A whale that has decided it can fly","The very edge of the sky","high","The pigeon parachutes out. {n} lands on a whale that has decided it can fly. Nobody tells it otherwise."],
+  ["🚀","A cheese-powered rocket","SPACE","space","The whale drops {n} at a launch pad. A rocket made entirely of cheese. 3… 2… 1…"],
+  ["🛸","A borrowed UFO","Past Mars, waving","space","The rocket runs out of cheese. Some passing aliens kindly lend {n} their UFO."],
+  ["🦄","A space unicorn","Sliding down a rainbow","cosmic","The UFO's satnav breaks. A space unicorn offers {n} a lift. Of course it does."]];
+const LN_WOW=["Absolutely ludicrous!","Scientists are baffled.","This was not on the risk assessment.","Low ecological validity. Very high fun.","This would never get past an ethics committee.","{n} has the right to withdraw. {n} does not withdraw.","Nobody predicted this. Nobody.","The control group is very jealous."];
+const LN_OOPS=["A seagull steals {n}'s snack. Everyone stops to watch.","{n} takes a wrong turn at a roundabout.","Someone asks {n} for directions. Huge delay.","{n} stops to fill in a consent form.","A traffic warden gives the {r} a parking ticket.","{n} sneezes and loses the map.","The {r} needs a quick nap."];
+const lnFill=(t,S)=>t.replace(/\{n\}/g,petName()).replace(/\{r\}/g,(LN_RIDES[S.st]||LN_RIDES[0])[1].toLowerCase());
+SQ_INIT.launch=S=>{ S.st=0; S.lives=SN_LIVES; S.moon=false; S.q=sqCardQ(); S.fx=""; S.say=""; };
+SQ_RENDER.launch=(area,S)=>{ const nm=esc(petName()), r=LN_RIDES[S.st], sky=S.moon?"moon":r[3];
+  const scene=`<div class="ln-scene" data-sky="${sky}"><i class="ln-bg"></i>${S.moon?`<div class="ln-moon"><b></b><b></b><b></b></div>`:""}
+    <div class="ln-rider ${S.fx}"><span class="ln-pet">${petSVG(petStage(),S.fx==="oops"?"happy":"ecstatic",110)}</span>${S.moon?`<span class="ln-flag">🚩</span>`:`<span class="ln-ride">${r[0]}</span>`}</div>${S.fx==="oops"?`<span class="ln-bang">💥</span>`:""}
+    <span class="ln-where">📍 ${esc(S.moon?"THE MOON (about 384,400 km from home)":r[2])}</span><span class="ln-step">${S.moon?"🌙":`Ride ${S.st+1} of ${LN_RIDES.length}`}</span></div>`;
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${scene}<h3>${S.moon?`${nm} landed on the Moon! 🌙`:`${nm} got as far as: ${esc(r[2].toLowerCase())}`}</h3><p>${S.moon?"And it really is made of cheese. Ludicrous. Completely ludicrous.":`Riding ${esc(r[1].toLowerCase())}. ${S.newBest?"🏆 Furthest yet!":"Try again to go further!"}`}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Launch again</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; return; }
+  area.innerHTML=`${sqTop(`<span class="big" aria-label="${S.lives} lives">${"❤️".repeat(S.lives)}${"🖤".repeat(SN_LIVES-S.lives)}</span>`)}
+    ${S.st||S.sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">${nm} is sitting in a cheese cannon. Get it right to FIRE. Every right answer upgrades the ride. Reach the Moon!</p>`}${scene}
+    ${S.say?`<p class="ln-say">${S.say}</p>`:`<p class="ln-say muted">Riding: <b>${esc(r[1])}</b></p>`}
+    ${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">${S.lives<=0?"See how far you got":S.toMoon?"To the Moon! 🌙":"Next"} ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
+SQ_RENDER.launch.pick=i=>{ const S=mg.sq; if(S.sel!=null||S.done) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
+  if(ok){ if(S.st>=LN_RIDES.length-1){ S.toMoon=true; S.fb=`<b>✅ Right!</b> The unicorn is heading for the Moon. Hold on tight…`; S.fx=""; }
+    else { S.st++; S.fx="up"; sfx("lvl"); if(!reduced()) confetti(50); S.say=`${esc(lnFill(LN_RIDES[S.st][4],S))} <b>${esc(lnFill(pickR(LN_WOW,Math.random),S))}</b>`; S.fb=`<b>✅ New ride: ${LN_RIDES[S.st][0]} ${esc(LN_RIDES[S.st][1])}!</b>`; } }
+  else { S.lives--; S.fx="oops"; S.say=esc(lnFill(pickR(LN_OOPS,Math.random),S)); S.fb=`<b>💥 Mishap!</b> It was: ${esc(S.q.opts[S.q.correct])}`; }
+  sqRe(); };
+SQ_RENDER.launch.next=()=>{ const S=mg.sq;
+  if(S.lives<=0) return lnEnd();
+  if(S.toMoon){ S.moon=true; S.say=""; G.st.moons=(G.st.moons||0)+1; if(!reduced()) confetti(260); sfx("badge"); return lnEnd(); }
+  S.sel=null; S.fb=""; S.fx=""; S.say=""; S.q=sqCardQ(); sqRe(); };
+function lnEnd(){ const S=mg.sq, nb=!S.moon && S.st>0 && S.st>(G.st.launchBest||0); if(S.st>(G.st.launchBest||0)||S.moon) G.st.launchBest=Math.max(G.st.launchBest||0,S.st); S.newBest=nb; S.fx=""; sqFinish(S.st*4+(S.moon?30:0), S.moon?"moon":S.st); }
+SQ_RENDER.launch.quit=()=>lnEnd();
 /* 🎃 Spooky Studies (Halloween week) */
 const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
