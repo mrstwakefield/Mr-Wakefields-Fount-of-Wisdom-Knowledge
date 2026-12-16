@@ -285,17 +285,15 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 
 /* arcade */
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.modes-grouped{display:none}
-@media (max-width:640px){
-  .modes-flat{display:none}.modes-grouped{display:grid;gap:10px}
-  .mgroup{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 12px}
-  .mgroup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 2px;font-weight:800;font-size:17px;cursor:pointer}
-  .mgroup>summary::-webkit-details-marker{display:none}
-  .mgroup>summary small{margin-left:auto;font-weight:600;color:var(--muted);font-size:13px}
-  .mgroup>summary::after{content:"▾";color:var(--muted);transition:transform .2s}
-  .mgroup:not([open])>summary::after{transform:rotate(-90deg)}
-  .mgroup>.modes{padding:0 0 12px}
-}
+.modes-flat{display:none}.modes-grouped{display:grid;gap:12px}
+.mgroup{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px}
+.mgroup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 2px;font-weight:800;font-size:18px;cursor:pointer}
+.mgroup>summary::-webkit-details-marker{display:none}
+.mgroup>summary small{margin-left:auto;font-weight:600;color:var(--muted);font-size:13px}
+.mgroup>summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+.mgroup:not([open])>summary::after{transform:rotate(-90deg)}
+.mgroup>.modes{padding:0 0 14px}
+.arc-daily{grid-template-columns:1fr}.sq-shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sq-shelf .mode{padding:12px 12px 10px;gap:4px;border-radius:16px}.sq-shelf .mode h3{font-size:16px;line-height:1.2}.sq-shelf .mode .best{font-size:12.5px}.modes-grouped .weekban,.modes-grouped .gotdban,.modes-grouped .focus{margin:0}
 .mode{--c:#7B5BE0;position:relative;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
 .mode:hover{transform:translateY(-3px);border-color:var(--c)}
 .mode .mi{font-size:40px;line-height:1}
@@ -2466,11 +2464,11 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 :root[data-tidy="1"]:not(.calm-all) :is(#tab-browse,#tab-planner,#tab-weak,#tab-badges,#tab-scrolls,#tab-themes,#tab-saves,#tab-leaderboard):not([aria-selected="true"]){display:none!important}
 :root[data-calm="1"] :is(#evBanner,#festZone,#weakNudge,.plan-nudge,.plan-more,.tabsticky){display:none!important}
 :root[data-calm="1"] #arcArea :is(.weekban,.gotdban,.focus,.yearnote,.arc-note,.mode .new){display:none!important}
-:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-grouped{display:none!important}
-:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat{display:grid!important}
-:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]):not([data-mode="squeaks"]){display:none!important}
+:root[data-calm="1"]:not(.calm-all) #arcArea .modes-grouped{display:none!important}
+:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat{display:grid!important}
+:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat .mode:not([data-mode="daily"]):not([data-mode="exam"]):not([data-mode="mistakes"]):not([data-mode="casefile"]):not([data-mode="tennis"]):not([data-mode="skeleton"]):not([data-mode="squeaks"]){display:none!important}
 .keepgo{margin:14px 0 0}.keepgo .btn{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:10px 22px}.keepgo small{font-size:12.5px;font-weight:600;opacity:.85}
-:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="daily"]{order:-6}:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="exam"]{order:-5}:root:is([data-calm="1"],[data-tidy="1"]):not(.calm-all) #arcArea .modes-flat .mode[data-mode="mistakes"]{order:-4}
+:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat .mode[data-mode="daily"]{order:-6}:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat .mode[data-mode="exam"]{order:-5}:root[data-calm="1"]:not(.calm-all) #arcArea .modes-flat .mode[data-mode="mistakes"]{order:-4}
 .calm-games{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:15px}
 
 /* 🎨 more themes (Dec 2026) */
@@ -4682,7 +4680,7 @@ const MODES = {
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
-  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Eight games starring your pet: the maze, Cheese Catch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
+  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Nine games starring your pet: the maze, Cheese Catch, Snack Attack, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
   catch:{icon:"🧀", name:"Cheese Catch", c:"#E6A700", kind:"mini", src:"sq", hidden:true, desc:"Three answers fall as cheese. Catch the right one and dodge the mousetraps! 3 lives."},
   heist:{icon:"🔐", name:"Cheese Heist", c:"#455A64", kind:"mini", src:"sq", hidden:true, desc:"Each right answer reveals a digit of the vault code. Remember them all, then crack the vault. Three wrong and the guard catches you."},
   hide:{icon:"📦", name:"Hide and Squeak", c:"#7E57C2", kind:"mini", src:"sq", hidden:true, desc:"Your pet is hiding in the den. Right answers let you look somewhere, with a warmer or colder clue. No timer."},
@@ -4722,7 +4720,7 @@ function bestLabel(k){
   if(k==="dragon"||k==="rangoli"||k==="splash") return G.st[k+"Best"]?`Best: ${G.st[k+"Best"]}${k==="rangoli"?" questions":""}`:"New for the festival! 🎉";
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
-  if(k==="squeaks") return "8 games 🐀";
+  if(k==="squeaks") return `${SQ_GAMES.length} games 🐀`;
   if(["catch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
   if(k==="maze") return st.mazeBest?`Best time: ${fmtTime(st.mazeBest)} · ${st.mazes} cheese found`:"New! 🧀";
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
@@ -4758,8 +4756,8 @@ function renderArcade(){
     const wk=(G.weekly||{})[weekStart()], daysLeft=6-((new Date().getDay()+6)%7);
     const weekBanner=`<button class="weekban" id="weekBan" style="--c:${weekTopic().c}"><span>🏁</span><div><b>Weekly Challenge #${weekNo()}: ${esc(weekTopic().name)}</b><span>${wk&&wk.done?`You scored ${wk.score}/15 this week. New topic on Monday.`:`15 questions, one go. Ends ${daysLeft===0?"tonight":daysLeft===1?"tomorrow":"in "+daysLeft+" days"}.`}</span></div><i>${wk&&wk.done?"See result":"Play"}</i></button>`;
     const gm=MODES[gotd()];
-    area.innerHTML=weekBanner+`<button class="gotdban" id="gotdBan" style="--c:${gm.c}"><span>🎲</span><div><b>Game of the day: ${gm.icon} ${esc(gm.name)}</b><span>Double XP on every right answer, today only. A new game tomorrow.</span></div></button>`+`${examToday?"":`<div class="focus"><span>🎯</span><div><b>Today's focus: exam skills</b><span>Do one Exam Skills round today for double XP. It's where the easy marks are.</span></div></div>`}
-      ${(()=>{ const card=k=>{ const m=MODES[k]; if(!modeVis(k)) return "";
+    const ban=weekBanner+`<button class="gotdban" id="gotdBan" style="--c:${gm.c}"><span>🎲</span><div><b>Game of the day: ${gm.icon} ${esc(gm.name)}</b><span>Double XP on every right answer, today only. A new game tomorrow.</span></div></button>`+`${examToday?"":`<div class="focus"><span>🎯</span><div><b>Today's focus: exam skills</b><span>Do one Exam Skills round today for double XP. It's where the easy marks are.</span></div></div>`}`;
+    area.innerHTML=`${(()=>{ const card=k=>{ const m=MODES[k]; if(!modeVis(k)) return "";
         const dis = (m.src==="cards" && !nCards) || (m.src==="gap" && nGap<4) || (m.src==="mistakes" && !mistakeIds().filter(id=>mcOK(BY_ID[id])&&topicOpen(BY_ID[id].t)).length)
           || ((k==="detective"||k==="whoami") && !STUDIES.some(x=>topicOpen(x.t))) || (k==="sort" && !SORT_SETS.some(x=>topicOpen(x.t))) || (k==="timeline" && !TIMELINES.some(x=>topicOpen(x.t)))
           || (k==="order" && !SEQUENCES.some(x=>topicOpen(x.t))) || (k==="match" && matchPairs().length<5)
@@ -4767,16 +4765,22 @@ function renderArcade(){
           || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="spooky" && spookyPool().length<10) || (isMHD() && MHD_TIMED.includes(k)) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
         const tag = k===gotd() ? `<span class="new gotd">🎲 Today 2×</span>` : m.featured ? `<span class="new">2× XP</span>` : (k==="daily"&&!(dd&&dd.done)) ? '<span class="new">NEW</span>' : "";
         return `<button class="mode ${m.featured?"featured":""} ${k===gotd()?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}${m.featured?' <small>Featured</small>':""}</h3><p>${m.desc}</p><span class="best">${bestLabel(k)}</span></button>`; };
-        const used=new Set(ARC_GROUPS.flatMap(g=>g[2])), rest=Object.keys(MODES).filter(k=>!used.has(k));
-        const groups=ARC_GROUPS.map(g=>[g[0],g[1],g[2].filter(modeVis)]).filter(g=>g[2].length).concat(rest.length?[["✨","More",rest]]:[]);
+        const used=new Set(ARC_GROUPS.flatMap(g=>g[2])), rest=Object.keys(MODES).filter(k=>!used.has(k)&&modeVis(k));
+        const groups=ARC_GROUPS.map(g=>[g[0],g[1],g[2].filter(k=>k!=="daily"&&k!=="squeaks"&&modeVis(k))]).filter(g=>g[2].length).concat(rest.length?[["✨","More",rest]]:[]);
         const nOpen=TOPICS.filter(t=>t.key!=="Exam skills"&&topicOpen(t.key)).length, yr=isTeacher()?`<p class="yearnote">🎓 <b>Teacher mode:</b> every topic is in the games, and hard-mode bosses are open. <button class="linkbtn" id="yearChange">Change</button></p>`:(store.year&&!DEMO&&nOpen<TOPICS.length-1)?`<p class="yearnote">📅 <b>Year ${store.year} mode:</b> games use the topics you've been taught so far (${nOpen} of ${TOPICS.length-1}). More unlock as the year goes on. <button class="linkbtn" id="yearChange">Change year</button></p>`:"";
+        const ao=store.arcOpen||{}, isOpen=(id,def)=>ao[id]!=null?ao[id]:def;
         return yr+`<div class="modes modes-flat">${Object.keys(MODES).map(card).join("")}</div>
-        <div class="modes-grouped">${groups.map((g,i)=>`<details class="mgroup" ${i<2||g[2].includes(gotd())?"open":""}><summary><span>${g[0]}</span>${g[1]}<small>${g[2].length}</small></summary><div class="modes">${g[2].map(card).join("")}</div></details>`).join("")}</div>`; })()}
+        <div class="modes-grouped"><div class="modes arc-daily">${card("daily")}</div>
+        <details class="mgroup sq-group" data-g="squeaks" ${isOpen("squeaks",true)?"open":""}><summary><span>🐀</span>${esc(MODES.squeaks.name)}<small>${SQ_GAMES.length}</small></summary><p class="arc-note" style="margin:0 0 10px">${esc(petName())} stars in all of these. Every right answer still earns XP and coins.</p><div class="modes sq-shelf">${SQ_GAMES.map(k=>sqCard(k,1)).join("")}</div></details>
+        ${ban}
+        ${groups.map((g,i)=>`<details class="mgroup" data-g="${esc(g[1])}" ${isOpen(g[1],document.documentElement.dataset.tidy!=="1"&&(i<2||g[2].includes(gotd())))?"open":""}><summary><span>${g[0]}</span>${g[1]}<small>${g[2].length}</small></summary><div class="modes">${g[2].map(card).join("")}</div></details>`).join("")}</div>`; })()}
       <p class="arc-note">Blitz, Survival and Gap Fill use the topics you've selected above${nCards?"":", so pick at least one"}. Exam Skills and Stats Lab cover the whole course. Wrong answers on revision cards are added to your still-learning pile. Use keys 1 to 4 to answer, and Enter for the next question.</p>`;
     $("#weekBan").onclick=()=>startArc("weekly");
+    area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>{ arc.sqFrom="menu"; sqStart(b.dataset.sqgo); });
+    area.querySelectorAll(".mgroup[data-g]").forEach(d=>d.addEventListener("toggle",()=>{ store.arcOpen=store.arcOpen||{}; store.arcOpen[d.dataset.g]=d.open; save(); }));
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="squeaks"){ arc.phase="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else startArc(md); });
     return;
   }
   if(arc.phase==="sqmenu") return renderSqMenu(area);
@@ -7931,7 +7935,7 @@ function renderMaze(area){ const z=mg.mz, nm=petName(), [cx,cy]=mzXY(MZ_W*MZ_H-1
       <h3>${won?`${nm} found the cheese! ${"⭐".repeat(z.stars)}`:`${nm} is still in the maze`}</h3>
       <p>${won?`Time: <b>${fmtTime(mzTime())}</b> · ${z.dead} dead end${z.dead===1?"":"s"}${z.dead?` (+${z.dead*5}s)`:""} · +${z.xp} XP`:`${z.right} of ${MZ_J} junctions passed · +${z.xp} XP`}</p>
       <p class="muted">${z.newBest?"🏆 New best time!":G.st.mazeBest?"Best time: "+fmtTime(G.st.mazeBest):""}${won?` · ${z.stars===3?"No dead ends: a perfect run!":"No dead ends gets you ⭐⭐⭐."}`:""}</p>
-      <button class="btn" id="mzAgain">New maze</button> <button class="btn ghost" id="mzBack">← ${esc(MODES.squeaks.name)}</button></div>`;
+      <button class="btn" id="mzAgain">New maze</button> <button class="btn ghost" id="mzBack">← ${esc(sqBackLbl())}</button></div>`;
     $("#mzAgain").onclick=startMaze; $("#mzBack").onclick=sqBack; return; }
   area.innerHTML=`<div class="arc-top"><span class="big">🧀 ${esc(poss(nm))} Maze</span><span class="spacer"></span><span>🚧 <b id="mzDead">${z.dead}</b></span><span class="big" id="mzClock">⏱️ ${fmtTime(mzTime())}</span><span class="big" id="mzProg">${z.at}/${MZ_J}</span></div>
     ${z.total?"":`<p class="arc-note" style="margin:0 0 8px">Get ${nm} to the cheese! Each right answer opens the way through the next junction. A wrong answer is a dead end and adds 5 seconds.</p>`}
@@ -7946,13 +7950,14 @@ function sqTopics(list, key, min){ const sel=new Set(store.sel), open=list.filte
 function sqCardQ(){ const p=mzPool(); return qFromCard(p[Math.floor(Math.random()*p.length)],Math.random); }
 const SQ_INIT={}, SQ_RENDER={};
 function sqStart(k){ if(k==="maze") return startMaze(); const S=mg.sq={k, i:0, right:0, total:0, done:false, sel:null, fb:""}; mg.phase="sq"; arc.phase="mini"; arc.mode=k; anGame(k); SQ_INIT[k](S); renderArcade(); }
-function sqBack(){ arc.phase="sqmenu"; renderArcade(); }
+function sqBack(){ arc.phase=arc.sqFrom==="sqmenu"?"sqmenu":"menu"; renderArcade(); }
+const sqBackLbl=()=>arc.sqFrom==="sqmenu"?MODES.squeaks.name:"Arcade";
 function sqFinish(bonus, label){ const S=mg.sq; if(!S||S.done) return; S.done=true; S.xp=Math.max(0,Math.round(bonus)); if(S.xp) addXP(S.xp,false); track(MODES[S.k].name, String(label)); checkBadges(); save(); renderArcade(); }
 function sqTop(extra){ const m=MODES[mg.sq.k]; return `<div class="arc-top"><span class="big">${m.icon} ${esc(m.name)}</span><span class="spacer"></span>${extra||""}</div>`; }
 function sqQuit(){ return `<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="sqQuit">End game</button></p>`; }
 function sqOpts(q, sel){ return `<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${sel!=null?(i===q.correct?"right":i===sel?"wrong":""):""}" data-sqa="${i}" ${sel!=null?"disabled":""}><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join("")}</div>`; }
 function sqQ(q, sel, tag){ return `<div class="quiz-q" style="--c:${q.c}"><div class="tag">${esc(tag||q.tname)}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(q.q)}</div>${sqOpts(q,sel)}</div>`; }
-function sqEnd(icon, title, lines){ const S=mg.sq; return `${sqTop()}<div class="esc-win"><div class="sq-endico">${icon}</div><h3>${title}</h3>${lines.map(l=>`<p>${l}</p>`).join("")}${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Play again</button> <button class="btn ghost" id="sqBack">← ${esc(MODES.squeaks.name)}</button></div>`; }
+function sqEnd(icon, title, lines){ const S=mg.sq; return `${sqTop()}<div class="esc-win"><div class="sq-endico">${icon}</div><h3>${title}</h3>${lines.map(l=>`<p>${l}</p>`).join("")}${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Play again</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; }
 function renderSq(area){ const S=mg.sq; SQ_RENDER[S.k](area,S);
   area.querySelectorAll("[data-sqa]").forEach(b=>b.onclick=()=>SQ_RENDER[S.k].pick(+b.dataset.sqa));
   const q=$("#sqQuit"); if(q) q.onclick=()=>SQ_RENDER[S.k].quit(); const nx=$("#sqNext"); if(nx) nx.onclick=()=>SQ_RENDER[S.k].next();
@@ -7980,10 +7985,11 @@ SQ_ART.snack={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C
 function sqArt(k, px){ if(k==="hide") return hsPeek(px); const a=SQ_ART[k]; if(!a) return esc((MODES[k]||{}).icon||"");
   const [w0,l0,b,mood]=a.pet, st=petStage(), k2=1/(.62+st*.076), w=w0*k2, l=l0+w0/2-w/2; /* same size whatever the growth stage */
   return `<span class="sq-art" style="--s:${px}px" aria-hidden="true"><svg viewBox="0 0 100 75">${a.back}</svg><span class="sq-artpet" style="width:${w.toFixed(1)}%;left:${l.toFixed(1)}%;bottom:${b}%">${petSVG(petStage(),mood||"happy",px)}</span><svg viewBox="0 0 100 75" class="sq-artfront">${a.front}</svg></span>`; }
+function sqCard(k,small){ const m=MODES[k]; return `<button class="mode" style="--c:${m.c}" data-sqgo="${k}" ${small?`title="${esc(m.desc)}"`:""}><span class="mi sq-mi">${sqArt(k,small?84:124)}</span><h3>${esc(m.name)}</h3>${small?"":`<p>${esc(m.desc)}</p>`}<span class="best">${bestLabel(k)}</span></button>`; }
 function renderSqMenu(area){ const nm=petName();
   area.innerHTML=`<div class="arc-top"><span class="big">🐀 ${esc(MODES.squeaks.name)}</span><span class="spacer"></span><button class="linkbtn" id="sqMenuBack">← Arcade menu</button></div>
     <p class="arc-note" style="margin:0 0 12px">${esc(nm)} stars in all of these. Every right answer still earns XP and coins.</p>
-    <div class="modes">${SQ_GAMES.map(k=>{ const m=MODES[k]; return `<button class="mode" style="--c:${m.c}" data-sqgo="${k}"><span class="mi sq-mi">${sqArt(k,124)}</span><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><span class="best">${bestLabel(k)}</span></button>`; }).join("")}</div>`;
+    <div class="modes">${SQ_GAMES.map(k=>sqCard(k)).join("")}</div>`;
   $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
 function sqBest(k){ const st=G.st;
@@ -8107,7 +8113,7 @@ const SL_STEPS=[["💡","Big light off"],["📺","TV off"],["📱","Phone on cha
 SQ_INIT.sleep=S=>{ S.n=0; S.q=sqCardQ(); };
 SQ_RENDER.sleep=(area,S)=>{ const nm=esc(petName()), dark=S.n/SL_STEPS.length;
   const room=`<div class="sl-room" style="--d:${dark.toFixed(2)}"><div class="sl-items">${SL_STEPS.map(([e,l],i)=>`<span class="${i<S.n?"off":""}" title="${esc(l)}">${e}</span>`).join("")}</div><div class="sl-pet">${petSVG(petStage(),S.done&&S.n>=SL_STEPS.length?"asleep":"happy",100)}${S.done&&S.n>=SL_STEPS.length?`<b class="sl-z">💤</b>`:""}</div></div>`;
-  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${room}${S.n<SL_STEPS.length?`<h3>${nm} is still awake 👀</h3><p>Come back to finish bedtime any time.</p>`:`<h3>Goodnight, ${nm}! 😴</h3><p>Sleep helps your brain consolidate what you learned today, so a bit of revision in the evening and then a good night's sleep is a great combination.</p>`}${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Another bedtime</button> <button class="btn ghost" id="sqBack">← ${esc(MODES.squeaks.name)}</button></div>`; return; }
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${room}${S.n<SL_STEPS.length?`<h3>${nm} is still awake 👀</h3><p>Come back to finish bedtime any time.</p>`:`<h3>Goodnight, ${nm}! 😴</h3><p>Sleep helps your brain consolidate what you learned today, so a bit of revision in the evening and then a good night's sleep is a great combination.</p>`}${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Another bedtime</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; return; }
   area.innerHTML=`${sqTop(`<span class="big">${S.n}/${SL_STEPS.length}</span>`)}${S.n?"":`<p class="arc-note" style="margin:0 0 8px">${nm} can't get to sleep! Each right answer switches something off. No timer, so take your time.</p>`}${room}
     ${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">${S.n>=SL_STEPS.length?"Goodnight":"Next"} ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
 SQ_RENDER.sleep.pick=i=>{ const S=mg.sq; if(S.sel!=null) return; S.sel=i; const ok=i===S.q.correct; answer({ok,mode:"arcade"});
@@ -8134,7 +8140,7 @@ SQ_RENDER.snack=(area,S)=>{ const nm=esc(petName()), full=S.n>=SN_MAX;
   const [mx,my]=snMouth(), pet=snPuff(petSVG(petStage(),full||S.fx==="eat"?"ecstatic":"happy",170),S.n);
   const stage=`<div class="sn-stage${S.fx==="spit"?" spit":""}"><div class="sn-pet" id="snPet" style="--mx:${mx.toFixed(1)}%;--my:${my.toFixed(1)}%">${pet}${S.fx==="eat"?`<span class="sn-fly in">${snFood()}</span>`:S.fx==="spit"?`<span class="sn-fly out">${snFood()}</span>`:""}${S.say?`<span class="sn-say">${esc(S.say)}</span>`:""}</div>
     <div class="sn-meter" aria-label="${S.n} of ${SN_MAX} snacks eaten"><i style="width:${(S.n/SN_MAX*100).toFixed(0)}%"></i></div></div>`;
-  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${stage}<h3>${full?`${nm} is stuffed! ${PT().treat}`:`${S.n} snack${S.n===1?"":"s"} eaten`}</h3><p>${full?"Ten right answers in a row-ish. That's a well-fed brain too.":S.newBest?"🏆 New best!":G.st.snackBest?`Best: ${G.st.snackBest}/${SN_MAX}`:""}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Play again</button> <button class="btn ghost" id="sqBack">← ${esc(MODES.squeaks.name)}</button></div>`; return; }
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${stage}<h3>${full?`${nm} is stuffed! ${PT().treat}`:`${S.n} snack${S.n===1?"":"s"} eaten`}</h3><p>${full?"Ten right answers in a row-ish. That's a well-fed brain too.":S.newBest?"🏆 New best!":G.st.snackBest?`Best: ${G.st.snackBest}/${SN_MAX}`:""}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Play again</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; return; }
   const q=S.q, sel=S.sel;
   area.innerHTML=`${sqTop(`<span class="big">${PT().treat} ${S.n}/${SN_MAX}</span><span class="big" style="margin-left:10px" aria-label="${S.lives} lives">${"❤️".repeat(S.lives)}${"🖤".repeat(SN_LIVES-S.lives)}</span>`)}
     ${S.n||S.sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">${nm} is starving! Drag the right answer into ${nm}'s mouth (or tap it, or press 1–4).</p>`}${stage}
@@ -9104,7 +9110,7 @@ document.getElementById("calmBtn").onclick=()=>calmSet(!store.a11y.calm);
 const CALM_GAMES=["daily","exam","mistakes","casefile","tennis","skeleton","squeaks"];
 function calmAll(on){ store.a11y.more=!!on; save(); document.documentElement.classList.toggle("calm-all",on); const b=document.getElementById("calmMoreTab"); if(b){ b.setAttribute("aria-expanded",String(on)); b.textContent=on?"Fewer tabs":"⋯ More"; } if(tab==="arcade") renderArcade(); }
 document.getElementById("calmMoreTab").onclick=()=>calmAll(!document.documentElement.classList.contains("calm-all"));
-renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ const R=document.documentElement; if((R.dataset.calm==="1"||R.dataset.tidy==="1") && arc.phase==="menu"){ const area=$("#arcArea"), all=document.documentElement.classList.contains("calm-all");
+renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ const R=document.documentElement; if(R.dataset.calm==="1" && arc.phase==="menu"){ const area=$("#arcArea"), all=document.documentElement.classList.contains("calm-all");
   const n=Object.keys(MODES).filter(k=>modeVis(k)).length; const d=document.createElement("p"); d.className="calm-games"; d.innerHTML=all?`<button class="btn ghost" type="button">Show fewer games</button>`:`<span>${document.documentElement.dataset.calm==="1"?"🌿 Calm mode is showing":"⭐ Showing the"} ${CALM_GAMES.length} essential games.</span> <button class="btn ghost" type="button">Show all ${n} games</button>`;
   d.querySelector("button").onclick=()=>calmAll(!all); const m=area.querySelector(".modes-flat"); if(m) m.before(d); } }catch(e){} return r; })(renderArcade);
 
