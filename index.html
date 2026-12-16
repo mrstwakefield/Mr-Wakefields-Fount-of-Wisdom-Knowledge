@@ -1405,6 +1405,26 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .den-fdeco{position:absolute;left:56%;bottom:34%;font-size:24px;z-index:1!important;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .den-garland>i,.den-garland>span,.den [data-paper]{pointer-events:auto;cursor:pointer}.den-sill,.den-fdeco,.den-mum,.den-win,.den-wall,.den-floor,.den-banner,.den-rainbow,.den-web{cursor:pointer}
 /* 🐀 Squeaks' Arcade */
+/* 🛡️ The Approaches Gauntlet and the Eclectic theme */
+.gt-row{display:flex;justify-content:center;gap:6px;margin:0 auto 8px;flex-wrap:wrap}.gt-row span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid var(--line);background:var(--card);opacity:.55}
+.gt-row span.cur{opacity:1;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}.gt-row span.beat{opacity:1;background:var(--good-bg);border-color:var(--good);color:var(--good);font-weight:800}
+.gt-arena{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;max-width:640px;margin:0 auto 10px;padding:16px 14px 44px;border-radius:18px;background:linear-gradient(135deg,var(--soft),color-mix(in srgb,var(--c) 16%,var(--card)));border:2px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.gt-side{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.gt-side b{font-size:14px;line-height:1.2}
+.gt-pet{width:90px;line-height:0}.gt-pet svg{width:100%;height:auto}.gt-champ{font-size:62px;line-height:1.1}
+.gt-hp{font-size:15px}.gt-bar{display:block;width:120px;height:12px;border-radius:7px;background:var(--line);overflow:hidden}.gt-bar i{display:block;height:100%;background:var(--c);transition:width .35s}
+.gt-vs{font:900 22px var(--display);color:var(--c)}
+.gt-side.hit{animation:gtHit .4s}@keyframes gtHit{25%{transform:translateX(-8px) rotate(-5deg)}75%{transform:translateX(8px) rotate(5deg)}}
+.gt-side.ko .gt-champ{animation:gtKo .7s forwards}@keyframes gtKo{to{transform:rotate(90deg) translateX(14px);opacity:.45}}
+.gt-say{position:absolute;left:12px;right:12px;bottom:10px;text-align:center;font-size:14px;font-style:italic;color:var(--ink)}
+@media (max-width:520px){.gt-champ{font-size:48px}.gt-pet{width:70px}.gt-bar{width:90px}.gt-side b{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.gt-side.hit,.gt-side.ko .gt-champ{animation:none}}
+:root[data-skin="eclectic"]{--paper:#F4F1EA;--card:#FFFDF8;--ink:#1F2A30;--muted:#5D6B70;--line:#E2DACB;--soft:#EFE8DA;--good:#2E7D5B;--good-bg:#DDF2E8;--warn:#B4531B;--warn-bg:#FBE7D9;color-scheme:light}
+:root[data-skin="eclectic"] body{background:conic-gradient(from 0deg at 50% 50%,#FBE3E1 0 16.6%,#FDEBD6 0 33.3%,#E3E6F8 0 50%,#E2F1E2 0 66.6%,#EFE4DD 0 83.3%,#FFF5D2 0) 0 0/180px 180px fixed}
+:root[data-skin="eclectic"] .card,:root[data-skin="eclectic"] .mode,:root[data-skin="eclectic"] .mgroup{border-style:dashed;border-color:#B8AC97}
+:root[data-skin="eclectic"] .btn{background:linear-gradient(90deg,#E53935 0 16.6%,#FB8C00 0 33.3%,#3949AB 0 50%,#43A047 0 66.6%,#6D4C41 0 83.3%,#F9A825 0);border-color:#1F2A30;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+:root[data-skin="eclectic"] .btn.ghost{background:transparent;color:#1F2A30;text-shadow:none}
+:root[data-skin="eclectic"] .top h1::before{content:"🌈 "}
+#tfx-eclectic .ecq{inset:0}#tfx-eclectic .ecq i{position:absolute;font-size:34px;font-style:normal;opacity:.16;animation:nthBob 8s ease-in-out infinite}
 /* 🔺 Maslow's Climb and the Self-Actualisation theme */
 .ml-wrap{display:flex;align-items:center;gap:18px;max-width:720px;margin:0 auto 10px;flex-wrap:wrap;justify-content:center}
 .ml-pyr{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(380px,100%)}
@@ -2514,7 +2534,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .calm-games{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:15px}
 
 /* 🎨 more themes (Dec 2026) */
-:root[data-skin="splitbrain"] #tfx-splitbrain,:root[data-skin="noir"] #tfx-noir,:root[data-skin="maslow"] #tfx-maslow,:root[data-skin="normal"] #tfx-normal,:root[data-skin="rosenhan"] #tfx-rosenhan,:root[data-skin="strange"] #tfx-strange,:root[data-skin="lastpush"] #tfx-lastpush,:root[data-skin="squeaksbday"] #tfx-squeaksbday,:root[data-skin="inkblot"] #tfx-inkblot,:root[data-skin="retro"] #tfx-retro,:root[data-skin="lovelab"] #tfx-lovelab,:root[data-skin="pancake"] #tfx-pancake,:root[data-skin="piday"] #tfx-piday{display:block}
+:root[data-skin="splitbrain"] #tfx-splitbrain,:root[data-skin="noir"] #tfx-noir,:root[data-skin="maslow"] #tfx-maslow,:root[data-skin="eclectic"] #tfx-eclectic,:root[data-skin="normal"] #tfx-normal,:root[data-skin="rosenhan"] #tfx-rosenhan,:root[data-skin="strange"] #tfx-strange,:root[data-skin="lastpush"] #tfx-lastpush,:root[data-skin="squeaksbday"] #tfx-squeaksbday,:root[data-skin="inkblot"] #tfx-inkblot,:root[data-skin="retro"] #tfx-retro,:root[data-skin="lovelab"] #tfx-lovelab,:root[data-skin="pancake"] #tfx-pancake,:root[data-skin="piday"] #tfx-piday{display:block}
 :root[data-skin="splitbrain"]{--paper:#F3F5FA;--card:#FFFFFF;--ink:#1B2240;--muted:#58607E;--line:#D6DBEA;--soft:#E7EBF5;--good:#2E7D5B;--good-bg:#DDF2E8;--warn:#B4531B;--warn-bg:#FBE7D9;color-scheme:light}
 :root[data-skin="splitbrain"] body{background:linear-gradient(90deg,#E3ECFF 0 50%,#FFE9DC 50% 100%) fixed}
 :root[data-skin="splitbrain"] .btn{background:linear-gradient(90deg,#3557C9 50%,#E0703A 50%);border-color:#1B2240;color:#fff}
@@ -2606,7 +2626,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 #tfx-piday .pimarq span{display:inline-block;animation:marq 60s linear infinite}
 #tfx-piday .bigpi{right:4%;bottom:2%;font:900 220px Georgia,serif;color:#FFC857;opacity:.07}
 #tfx-piday .pidig{left:14px;bottom:12px;right:14px;font:700 15px ui-monospace,Consolas,monospace;color:#FFC857;opacity:.7;word-break:break-all}
-@media (prefers-reduced-motion:reduce){#tfx-maslow *,#tfx-splitbrain *,#tfx-noir *,#tfx-normal *,#tfx-rosenhan *,#tfx-strange *,#tfx-lastpush *,#tfx-squeaksbday *,#tfx-inkblot *,#tfx-retro *,#tfx-lovelab *,#tfx-pancake *,#tfx-piday *,.noir-stamp{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#tfx-eclectic *,#tfx-maslow *,#tfx-splitbrain *,#tfx-noir *,#tfx-normal *,#tfx-rosenhan *,#tfx-strange *,#tfx-lastpush *,#tfx-squeaksbday *,#tfx-inkblot *,#tfx-retro *,#tfx-lovelab *,#tfx-pancake *,#tfx-piday *,.noir-stamp{animation:none!important}}
 
 :root[data-skin="missjones"] #tfx-missjones{display:block}
 :root[data-skin="missjones"]{--paper:#FFF8E7;--card:#FFFFFF;--ink:#2A2233;--muted:#6B6076;--line:#F0DFC0;--soft:#FFF0CC;--good:#2E7D5B;--good-bg:#DDF2E8;--warn:#C0392B;--warn-bg:#FBE1DE;color-scheme:light}
@@ -3075,6 +3095,7 @@ const SKINS=[
   {id:"lovelab", name:"Love Lab", lvl:999, hidden:true, unlock:()=>valNow()||DEMO, sw:["#FFF0F4","#C2185B"], desc:"Valentine's week: hearts pair up by the matching hypothesis 💘"},
   {id:"pancake", name:"Flip It!", lvl:999, hidden:true, unlock:()=>pancakeNow()||DEMO, sw:["#FFF7E0","#C77D0A"], desc:"Pancake Day: every right answer flips a pancake 🥞"},
   {id:"piday", name:"Pi Day", lvl:999, hidden:true, unlock:()=>piNow()||DEMO, sw:["#0E1A33","#FFC857"], desc:"14 March: each right answer adds a digit of π 🥧"},
+  {id:"eclectic", name:"Eclectic", lvl:999, hidden:true, tease:()=>true, unlock:()=>!!(G.thx||{}).eclectic||DEMO, lockMsg:()=>`🔒 Beat all 7 champions in the Approaches Gauntlet (best: ${Math.min(7,G.st.gauntBest||0)}/7)`, sw:["#F4F1EA","#00838F"], desc:"The Approaches Gauntlet: a patchwork of every approach, stitched together. Very eclectic 🌈"},
   {id:"maslow", name:"Self-Actualisation", lvl:999, hidden:true, tease:()=>true, unlock:()=>!!(G.thx||{}).maslow||DEMO, lockMsg:()=>`🔒 Climb to the top of Maslow's Climb in the arcade (best: tier ${Math.min(5,G.st.maslowBest||0)}/5)`, sw:["#FFE6C7","#8E24AA"], desc:"Maslow's Climb: you reached the top of the hierarchy of needs. A sunrise over the pyramid 🌅"},
   {id:"romeo", name:"Romeo", lvl:999, hidden:true, unlock:()=>!!G.romeo||DEMO, sw:["#FFF5EA","#CF7535"], desc:"Very, very secret: Mr W's Brussels griffon has chosen you 🐾"},
   {id:"bonfire", name:"Bonfire Night", lvl:999, hidden:true, unlock:()=>festNow(festById("bonfire"))||DEMO, sw:["#14122B","#FF7A1A"], desc:"Remember, remember the fifth of November! Fireworks over the Fount 🎆"},
@@ -3177,6 +3198,7 @@ function skinFxMake(id){ const f=SKIN_FX[id]; if(!f || document.getElementById("
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const THEME_OV={
   splitbrain:()=>`<div class="a cc"></div><span class="a sbl">LEFT</span><span class="a sbr">RIGHT</span>`+["language","logic","speech","writing","words","maths"].map((w,i)=>`<span class="a sw-w" style="left:${4+i%3*14}%;top:${12+i*14}%;animation-delay:${-i*2}s">${w}</span>`).join("")+["⭐","🔷","🔺","🔶","🎨"].map((e,i)=>`<span class="a sw-s" style="left:${58+i%3*13}%;top:${14+i*16}%;animation-delay:${-i*2.4}s">${e}</span>`).join("")+`<span class="a sbspark"></span>`,
+  eclectic:()=>`<div class="a ecq">${["🔔","👀","💻","🧠","🛋️","🌻"].map((e,i)=>`<i style="left:${6+i*16}%;top:${i%2?72:12}%;animation-delay:-${i*1.3}s">${e}</i>`).join("")}</div>`,
   maslow:()=>`<div class="a mlsun"></div><div class="a mlpyr">${["#64B5F6","#81C784","#FFD54F","#FFB74D","#E57373"].map((c,i)=>`<i style="background:${c};width:${20+i*20}%"></i>`).join("")}</div>`,
   noir:()=>`<div class="a rain"></div><div class="a blinds"></div><div class="a vig"></div>`,
   normal:()=>`<svg class="a bell" viewBox="0 0 1000 220" preserveAspectRatio="none"><path d="M0 215 C250 215 330 25 500 25 C670 25 750 215 1000 215" fill="rgba(37,99,235,.10)" stroke="#2563EB" stroke-width="3"/>${[[340,"−1 SD"],[500,"mean"],[660,"+1 SD"],[180,"−2 SD"],[820,"+2 SD"]].map(([x,l])=>`<line x1="${x}" y1="215" x2="${x}" y2="${x===500?25:x===340||x===660?95:185}" stroke="#2563EB" stroke-dasharray="6 6" opacity=".6"/><text x="${x}" y="212" font-size="16" text-anchor="middle" fill="#1E3A8A">${l}</text>`).join("")}<text x="500" y="120" font-size="22" text-anchor="middle" fill="#1E3A8A" opacity=".7">68%</text></svg><div class="a ndots" id="ndots"></div>`,
@@ -4732,6 +4754,7 @@ const MODES = {
   cafe:{icon:"☕", name:"Squeaks’ Café", c:"#6D4C41", kind:"mini", src:"sq", hidden:true, desc:"Customers order an essay. Pick the 3 evaluation (AO3) ingredients that go with it. 5 orders."},
   prof:{icon:"🎓", name:"Ask Professor Squeaks", c:"#1565C0", kind:"mini", src:"sq", hidden:true, desc:"The professor states findings from key studies, but sometimes mixes them up. Catch his mistakes and fix them. 10 claims."},
   sleep:{icon:"🌙", name:"Squeaks’ Sleepover", c:"#283593", kind:"mini", src:"sq", hidden:true, desc:"Help your pet get to sleep: every right answer switches something off. Calm, with no timer."},
+  gauntlet:{icon:"🛡️", name:"The Approaches Gauntlet", c:"#00838F", kind:"mini", src:"sq", desc:"Beat 7 champions in a row: the behaviourist, social learning, cognitive, biological, psychodynamic and humanistic approaches, then the Council that compares them all. Win the Eclectic theme."},
   maslow:{icon:"🔺", name:"Maslow’s Climb", c:"#8E24AA", kind:"mini", src:"sq", desc:"Climb Maslow's hierarchy of needs: 5 tiers, 4 questions each, and they get harder as you go up. Get 3 of 4 right to climb. Reach self-actualisation to win the Self-Actualisation theme."},
   launch:{icon:"🚀", name:"Squeaks’ Ludicrous Launch", c:"#5E35B1", kind:"mini", src:"sq", hidden:true, desc:"The most ridiculous journey ever. Every right answer upgrades your pet's ride, from a cheese cannon to a space unicorn. Can you reach the Moon? 3 lives."},
   snack:{icon:"🧀", name:"Squeaks’ Snack Attack", c:"#F9A825", kind:"mini", src:"sq", hidden:true, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its face fill up. Wrong answers get spat out! 3 lives."},
@@ -4743,7 +4766,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss","maslow"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4767,7 +4790,7 @@ function bestLabel(k){
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
   if(k==="squeaks") return `${SQ_GAMES.length} games 🐀`;
-  if(["maslow","catch","snack","launch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
+  if(["gauntlet","maslow","catch","snack","launch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
   if(k==="maze") return st.mazeBest?`Best time: ${fmtTime(st.mazeBest)} · ${st.mazes} cheese found`:"New! 🧀";
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
   if(k==="tf") return st.tfBest?`Best: ${st.tfBest} right`:"No score yet";
@@ -4807,7 +4830,7 @@ function renderArcade(){
         const dis = (m.src==="cards" && !nCards) || (m.src==="gap" && nGap<4) || (m.src==="mistakes" && !mistakeIds().filter(id=>mcOK(BY_ID[id])&&topicOpen(BY_ID[id].t)).length)
           || ((k==="detective"||k==="whoami") && !STUDIES.some(x=>topicOpen(x.t))) || (k==="sort" && !SORT_SETS.some(x=>topicOpen(x.t))) || (k==="timeline" && !TIMELINES.some(x=>topicOpen(x.t)))
           || (k==="order" && !SEQUENCES.some(x=>topicOpen(x.t))) || (k==="match" && matchPairs().length<5)
-          || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t))) || (k==="skeleton" && skelPool().length<1) || (k==="casefile" && sqSafe(()=>cfPool().length)<3) || (k==="tennis" && sqSafe(()=>tnPool().length)<2)
+          || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t))) || (k==="skeleton" && skelPool().length<1) || (k==="casefile" && sqSafe(()=>cfPool().length)<3) || (k==="gauntlet" && !topicOpen("Approaches")) || (k==="tennis" && sqSafe(()=>tnPool().length)<2)
           || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="spooky" && spookyPool().length<10) || (isMHD() && MHD_TIMED.includes(k)) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
         const tag = k===gotd() ? `<span class="new gotd">🎲 Today 2×</span>` : m.featured ? `<span class="new">2× XP</span>` : (k==="daily"&&!(dd&&dd.done)) ? '<span class="new">NEW</span>' : "";
         return `<button class="mode ${m.featured?"featured":""} ${k===gotd()?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}${m.featured?' <small>Featured</small>':""}</h3><p>${m.desc}</p><span class="best">${bestLabel(k)}</span></button>`; };
@@ -4826,7 +4849,7 @@ function renderArcade(){
     area.querySelectorAll(".mgroup[data-g]").forEach(d=>d.addEventListener("toggle",()=>{ store.arcOpen=store.arcOpen||{}; store.arcOpen[d.dataset.g]=d.open; save(); }));
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"){ arc.sqFrom="menu"; sqStart("maslow"); } else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); });
     return;
   }
   if(arc.phase==="sqmenu") return renderSqMenu(area);
@@ -8040,7 +8063,7 @@ function renderSqMenu(area){ const nm=petName();
   $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
 function sqBest(k){ const st=G.st;
-  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="maslow"?(st.maslowWins?`🌟 Self-actualised ×${st.maslowWins}`:st.maslowBest?`Best: reached ${ML_TIERS[Math.min(st.maslowBest,4)][0].toLowerCase()}`:"New! 🔺"):k==="launch"?(st.moons?`🌙 Moon landings: ${st.moons}`:st.launchBest?`Best: ride ${st.launchBest+1} of ${LN_RIDES.length}`:"New! 🚀"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
+  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="gauntlet"?(st.gauntWins?`👑 Gauntlet won ×${st.gauntWins}`:st.gauntBest?`Best: ${st.gauntBest} of ${GT_CHAMPS.length} champions beaten`:"New! 🛡️"):k==="maslow"?(st.maslowWins?`🌟 Self-actualised ×${st.maslowWins}`:st.maslowBest?`Best: reached ${ML_TIERS[Math.min(st.maslowBest,4)][0].toLowerCase()}`:"New! 🔺"):k==="launch"?(st.moons?`🌙 Moon landings: ${st.moons}`:st.launchBest?`Best: ride ${st.launchBest+1} of ${LN_RIDES.length}`:"New! 🚀"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
 
 /* 📮 Squeaks' Postbag: application (AO2) scenarios from the Apply it bank, written as letters from Squeaks' friends */
 SQ_INIT.postbag=S=>{ S.items=sqPick(sqTopics(APPLY,a=>a[0],8),8).map(a=>{ const o=shuffle([a[2],...a[3]]); return {a, fr:pickR(SQ_FRIENDS,Math.random), q:{opts:o, correct:o.indexOf(a[2])}}; }); S.n=S.items.length; };
@@ -8281,6 +8304,49 @@ function mlEnd(){ const S=mg.sq, st=G.st, reached=S.won?5:S.t; st.maslowBest=Mat
   if(S.won){ st.maslowWins=(st.maslowWins||0)+1; G.thx=G.thx||{}; S.newTheme=!G.thx.maslow; if(S.newTheme){ G.thx.maslow=today(); track("Secret theme","maslow"); } if(!reduced()) confetti(320); sfx("badge"); }
   sqFinish(reached*8+(S.won?40:0), S.won?"top":reached); }
 SQ_RENDER.maslow.quit=()=>mlEnd();
+/* 🛡️ The Approaches Gauntlet (a challenge): 7 champions in a row. Each right answer is a hit; 3 hearts for the whole run, +1 back for each champion beaten. Winning unlocks the Eclectic theme */
+const GT_CHAMPS=[ /* [key, emoji, name, colour, hp, taunt, beaten] */
+  ["beh","🔔","The Behaviourist","#E53935",4,"All behaviour is learned. I'll condition you to fail!","Extinction… my conditioned response is fading."],
+  ["slt","👀","The Social Learner","#FB8C00",4,"I learn by watching. And I've been watching you.","Vicarious reinforcement… for you, not me."],
+  ["cog","💻","The Cognitive Psychologist","#3949AB",4,"Input, processing, output. Your output will be wrong.","Error. Schema not found."],
+  ["bio","🧠","The Biological Psychologist","#43A047",4,"It's all genes, brains and neurochemistry!","My neurotransmitters can't take any more."],
+  ["psy","🛋️","The Psychodynamic Analyst","#6D4C41",4,"Your unconscious wants you to get this wrong.","Denial! This is not happening!"],
+  ["hum","🌻","The Humanistic Psychologist","#F9A825",4,"I believe in free will. I freely choose to beat you.","Unconditional positive regard: I'm proud of you anyway."],
+  ["cmp","👑","The Council of Approaches","#00838F",6,"Determinism or free will? Nature or nurture? Prove you can compare us all.","Eclectic! You've united the approaches."]];
+const GT_RE={beh:/behaviouris|classical conditioning|operant|pavlov|skinner|reinforce|punish|tabula rasa|extinction|spontaneous recovery/i, slt:/social learning|\bSLT\b|bandura|vicarious|imitat|identification|modelling|mediational/i, cog:/cognitive|schema|inference|computer analogy|computer model|theoretical model|internal mental/i, bio:/biological|genotype|phenotype|gene|evolution|neurochemi|natural selection|twin/i, psy:/psychodynamic|freud|\bego\b|superego|\bid\b|defence mechanism|repression|denial|displacement|psychosexual|oedipus|unconscious/i, hum:/humanistic|maslow|rogers|self-actualis|congruence|conditions of worth|client-centred|unconditional positive regard/i};
+let GT_POOLS=null;
+function gtPools(){ if(GT_POOLS) return GT_POOLS; const A=DATA.filter(d=>d.t==="Approaches"&&mcOK(d)&&!/wundt|introspection/i.test(d.q+" "+d.a)), P={cmp:[]};
+  Object.keys(GT_RE).forEach(k=>P[k]=[]);
+  A.forEach(d=>{ const txt=d.q+" "+d.a, hit=Object.keys(GT_RE).filter(k=>GT_RE[k].test(txt)); if(hit.length===1) P[hit[0]].push(d); else P.cmp.push(d); });
+  Object.keys(P).forEach(k=>{ if(P[k].length<8) P[k]=A; }); return GT_POOLS=P; }
+function gtQ(S){ const c=GT_CHAMPS[S.c], all=gtPools()[c[0]], left=all.filter(d=>!S.used.has(d.id)), list=left.length?left:all, d=list[Math.floor(Math.random()*list.length)]; S.used.add(d.id); return qFromCard(d,Math.random); }
+SQ_INIT.gauntlet=S=>{ S.c=0; S.hp=GT_CHAMPS[0][4]; S.hearts=3; S.used=new Set(); S.q=gtQ(S); S.say=GT_CHAMPS[0][5]; S.fx=""; S.won=false; };
+function gtArena(S){ const c=GT_CHAMPS[Math.min(S.c,GT_CHAMPS.length-1)], max=c[4];
+  return `<div class="gt-row">${GT_CHAMPS.map((x,i)=>`<span class="${i<S.c||S.won?"beat":i===S.c?"cur":""}" title="${esc(x[2])}" style="--c:${x[3]}">${i<S.c||S.won?"✓":x[1]}</span>`).join("")}</div>
+  <div class="gt-arena" style="--c:${c[3]}"><div class="gt-side you ${S.fx==="hurt"?"hit":""}"><span class="gt-pet">${petSVG(petStage(),S.fx==="hurt"?"happy":"ecstatic",90)}</span><b>${esc(petName())}</b><span class="gt-hp">${"❤️".repeat(S.hearts)}${"🖤".repeat(Math.max(0,3-S.hearts))}</span></div>
+    <span class="gt-vs">VS</span>
+    <div class="gt-side them ${S.fx==="hit"?"hit":""} ${S.won||S.fx==="ko"?"ko":""}"><span class="gt-champ">${c[1]}</span><b>${esc(c[2])}</b><span class="gt-bar"><i style="width:${(S.won?0:S.hp/max*100).toFixed(0)}%"></i></span></div>
+    ${S.say?`<span class="gt-say">“${esc(S.say)}”</span>`:""}</div>`; }
+SQ_RENDER.gauntlet=(area,S)=>{
+  if(S.done){ area.innerHTML=`${sqTop()}<div class="esc-win">${gtArena(S)}<h3>${S.won?"👑 You beat the Gauntlet!":`You beat ${S.c} of ${GT_CHAMPS.length} champions`}</h3><p>${S.won?(S.newTheme?"🎨 <b>Eclectic theme unlocked!</b> Pick it in the Themes tab.":"Every approach, beaten in one run. Truly eclectic."):`${esc(GT_CHAMPS[Math.min(S.c,GT_CHAMPS.length-1)][2])} was too strong this time. Beat all 7 in one run to win the Eclectic theme.`}</p>${S.xp?`<p class="muted">+${S.xp} XP</p>`:""}<button class="btn" id="sqAgain">Run the Gauntlet again</button> <button class="btn ghost" id="sqBack">← ${esc(sqBackLbl())}</button></div>`; return; }
+  area.innerHTML=`${sqTop(`<span class="big">${S.c+1}/${GT_CHAMPS.length}</span>`)}
+    ${S.c||S.sel!=null||S.fb?"":`<p class="arc-note" style="margin:0 0 8px">Seven champions, one run. Every right answer is a hit. You have 3 hearts for the whole Gauntlet, and win one back for each champion you beat.</p>`}${gtArena(S)}
+    ${sqQ(S.q,S.sel)}${S.fb?`<div class="sq-reply">${S.fb}<button class="btn" id="sqNext">${S.nextLbl||"Next"} ›<kbd>Enter</kbd></button></div>`:""}${sqQuit()}`; };
+SQ_RENDER.gauntlet.pick=i=>{ const S=mg.sq; if(S.sel!=null||S.done) return; S.sel=i; const ok=i===S.q.correct, c=GT_CHAMPS[S.c]; answer({ok,mode:"arcade"}); S.nextLbl="Next"; S.act="";
+  if(ok){ S.hp--; S.fx="hit"; S.fb=`<b>✅ Hit!</b>`;
+    if(S.hp<=0){ S.fx="ko"; S.say=c[6]; sfx("lvl"); if(!reduced()) confetti(90); S.act="beat"; S.fb+=` <b>${esc(c[2])} is beaten!</b>${S.c<GT_CHAMPS.length-1?(S.hearts<3?" ❤️ +1 heart.":""):""}`; S.nextLbl=S.c<GT_CHAMPS.length-1?`Next champion: ${GT_CHAMPS[S.c+1][1]}`:"Claim victory"; }
+    else S.say=""; }
+  else { S.hearts--; S.fx="hurt"; S.say=pickR(["Ha! Too easy.","Is that your best?","Predictable.","Not even close.","The evidence is against you."],Math.random); S.fb=`<b>💥 Ouch!</b> It was: ${esc(S.q.opts[S.q.correct])}`; if(S.hearts<=0){ S.act="lose"; S.fb+=" No hearts left."; S.nextLbl="See how you did"; } }
+  sqRe(); };
+SQ_RENDER.gauntlet.next=()=>{ const S=mg.sq, a=S.act; S.act=""; S.sel=null; S.fb=""; S.fx="";
+  if(a==="lose") return gtEnd();
+  if(a==="beat"){ if(S.c>=GT_CHAMPS.length-1){ S.won=true; S.c=GT_CHAMPS.length; return gtEnd(); } S.c++; S.hp=GT_CHAMPS[S.c][4]; S.hearts=Math.min(3,S.hearts+1); S.say=GT_CHAMPS[S.c][5]; }
+  else S.say="";
+  S.q=gtQ(S); sqRe(); };
+function gtEnd(){ const S=mg.sq, st=G.st, beaten=S.won?GT_CHAMPS.length:S.c; st.gauntBest=Math.max(st.gauntBest||0,beaten);
+  if(S.won){ st.gauntWins=(st.gauntWins||0)+1; G.thx=G.thx||{}; S.newTheme=!G.thx.eclectic; if(S.newTheme){ G.thx.eclectic=today(); track("Secret theme","eclectic"); } S.say=GT_CHAMPS[GT_CHAMPS.length-1][6]; if(!reduced()) confetti(320); sfx("badge"); }
+  sqFinish(beaten*8+(S.won?50:0), S.won?"won":beaten); }
+SQ_RENDER.gauntlet.quit=()=>gtEnd();
 /* 🎃 Spooky Studies (Halloween week) */
 const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
