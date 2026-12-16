@@ -292,7 +292,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .mgroup>summary small{margin-left:auto;font-weight:600;color:var(--muted);font-size:13px}
 .mgroup>summary::after{content:"▾";color:var(--muted);transition:transform .2s}
 .mgroup:not([open])>summary::after{transform:rotate(-90deg)}
-.mgroup>.modes{padding:0 0 14px}
+.mgroup>.modes{padding:0 0 14px;grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.mgroup>.modes.sq-shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .arc-daily{grid-template-columns:1fr}.sq-shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sq-shelf .mode{padding:12px 12px 10px;gap:4px;border-radius:16px}.sq-shelf .mode h3{font-size:16px;line-height:1.2}.sq-shelf .mode .best{font-size:12.5px}.modes-grouped .weekban,.modes-grouped .gotdban,.modes-grouped .focus{margin:0}
 .mode{--c:#7B5BE0;position:relative;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
 .mode:hover{transform:translateY(-3px);border-color:var(--c)}
@@ -856,8 +856,7 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .q.long{font-size:clamp(17px,2.2vw,22px);line-height:1.4;letter-spacing:0}
 .quiz-q .q.long{font-size:clamp(17px,2.1vw,21px)}
 .mode:disabled{opacity:.45;cursor:default;transform:none}
-.mode.featured{grid-column:1/-1;border-width:3px;border-color:var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card) 70%);padding:24px 24px 20px}
-.mode.featured h3{font-size:28px}
+.mode.featured{border-color:var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card) 70%)}
 .mode.featured h3 small{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c);vertical-align:middle;margin-left:6px}
 .mode.featured .new{background:var(--c)}
 .focus{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,#0F766E 12%,var(--card));border:1px solid color-mix(in srgb,#0F766E 40%,var(--line));border-radius:16px;padding:12px 16px;margin-bottom:12px}
@@ -4797,8 +4796,8 @@ function renderArcade(){
         const ao=store.arcOpen||{}, isOpen=(id,def)=>ao[id]!=null?ao[id]:def;
         return yr+`<div class="modes modes-flat">${Object.keys(MODES).map(card).join("")}</div>
         <div class="modes-grouped"><div class="modes arc-daily">${card("daily")}</div>
-        <details class="mgroup sq-group" data-g="squeaks" ${isOpen("squeaks",true)?"open":""}><summary><span>🐀</span>${esc(MODES.squeaks.name)}<small>${SQ_GAMES.length}</small></summary><p class="arc-note" style="margin:0 0 10px">${esc(petName())} stars in all of these. Every right answer still earns XP and coins.</p><div class="modes sq-shelf">${SQ_GAMES.map(k=>sqCard(k,1)).join("")}</div></details>
         ${ban}
+        <details class="mgroup sq-group" data-g="squeaks" ${isOpen("squeaks",true)?"open":""}><summary><span>🐀</span>${esc(MODES.squeaks.name)}<small>${SQ_GAMES.length}</small></summary><p class="arc-note" style="margin:0 0 10px">${esc(petName())} stars in all of these. Every right answer still earns XP and coins.</p><div class="modes sq-shelf">${SQ_GAMES.map(k=>sqCard(k,1)).join("")}</div></details>
         ${groups.map((g,i)=>`<details class="mgroup" data-g="${esc(g[1])}" ${isOpen(g[1],document.documentElement.dataset.tidy!=="1"&&(i<2||g[2].includes(gotd())))?"open":""}><summary><span>${g[0]}</span>${g[1]}<small>${g[2].length}</small></summary><div class="modes">${g[2].map(card).join("")}</div></details>`).join("")}</div>`; })()}
       <p class="arc-note">Blitz, Survival and Gap Fill use the topics you've selected above${nCards?"":", so pick at least one"}. Exam Skills and Stats Lab cover the whole course. Wrong answers on revision cards are added to your still-learning pile. Use keys 1 to 4 to answer, and Enter for the next question.</p>`;
     $("#weekBan").onclick=()=>startArc("weekly");
