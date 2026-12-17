@@ -1444,6 +1444,22 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 #tfx-maslow .mlsun{left:50%;top:-140px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,rgba(255,213,79,.55),rgba(255,183,77,.18) 45%,transparent 70%);animation:mlGlow 7s ease-in-out infinite alternate}
 #tfx-maslow .mlpyr{right:-20px;bottom:-10px;width:300px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.16}#tfx-maslow .mlpyr i{display:block;height:26px;border-radius:4px}
 @keyframes mlGlow{to{transform:scale(1.12);opacity:.8}}
+.wk-card{max-width:760px;margin:0 auto 10px;min-height:120px}.wk-qq{font-size:clamp(15px,1.8vw,18px);margin:4px 0 6px;font-weight:600}
+.wk-a{display:inline-block;font-size:clamp(17px,2.2vw,22px);font-weight:800;background:var(--card2,#FFF8E1);border:2px dashed var(--c,#795548);border-radius:12px;padding:6px 12px}
+.wk-bar{height:6px;border-radius:3px;background:#0001;margin-top:10px;overflow:hidden}.wk-bar i{display:block;height:100%;background:var(--c,#795548);transform-origin:left;animation:wkBar linear forwards}
+@keyframes wkBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.wk-garden{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;padding:18px 14px 10px;border-radius:16px;background:linear-gradient(#CDEBFA 0 18%,#A5D67F 18% 100%);user-select:none;-webkit-user-select:none}
+.wk-hole{position:relative;height:clamp(92px,15vw,130px);overflow:hidden;cursor:pointer}
+.wk-dirt{position:absolute;left:8%;right:8%;bottom:0;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#3E2723 0 55%,#6D4C41 56% 100%)}
+.wk-mole{position:absolute;left:50%;bottom:8%;width:min(78%,96px);transform:translate(-50%,105%);transition:transform .22s cubic-bezier(.3,1.4,.6,1)}
+.wk-mole svg{display:block;width:100%}
+.wk-hole.up .wk-mole{transform:translate(-50%,8%)}
+.wk-hole.bonk .wk-mole{transform:translate(-50%,40%) scaleY(.7);transition:transform .12s}
+.wk-hole.duck .wk-mole{transform:translate(-50%,105%);transition:transform .35s}
+.wk-squeak{position:absolute;left:50%;top:6px;transform:translateX(-50%) rotate(-8deg);font-weight:900;color:#E53935;font-size:15px;background:#fff;border-radius:10px;padding:2px 8px;box-shadow:0 2px 6px #0003;animation:pop .2s}
+.wk-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px auto 0;max-width:760px}.wk-btns .btn{flex:1 1 200px}
+@media (prefers-reduced-motion:reduce){.wk-mole{transition:none!important}}
+:root[data-calm="1"] .wk-mole{transition:none!important}
 .ds-q{max-width:760px;margin:0 auto 8px;min-height:84px}.ds-q .q{font-size:clamp(16px,2vw,20px);margin:4px 0 0}
 .ds-wrap{position:relative;max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:0}
 .ds-wrap canvas{display:block;max-width:100%}
@@ -4751,7 +4767,7 @@ const MODES = {
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
-  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Eleven games starring your pet: the maze, Cheese Catch, Balloon Dash, Snack Attack, the Ludicrous Launch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
+  squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Twelve games starring your pet: the maze, Cheese Catch, Balloon Dash, Whack-a-Myth, Snack Attack, the Ludicrous Launch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
   catch:{icon:"🧀", name:"Cheese Catch", c:"#E6A700", kind:"mini", src:"sq", hidden:true, desc:"Three answers fall as cheese. Catch the right one and dodge the mousetraps! 3 lives."},
   heist:{icon:"🔐", name:"Cheese Heist", c:"#455A64", kind:"mini", src:"sq", hidden:true, desc:"Each right answer reveals a digit of the vault code. Remember them all, then crack the vault. Three wrong and the guard catches you."},
   hide:{icon:"📦", name:"Hide and Squeak", c:"#7E57C2", kind:"mini", src:"sq", hidden:true, desc:"Your pet is hiding in the den. Right answers let you look somewhere, with a warmer or colder clue. No timer."},
@@ -4761,6 +4777,7 @@ const MODES = {
   sleep:{icon:"🌙", name:"Squeaks’ Sleepover", c:"#283593", kind:"mini", src:"sq", hidden:true, desc:"Help your pet get to sleep: every right answer switches something off. Calm, with no timer."},
   gauntlet:{icon:"🛡️", name:"The Approaches Gauntlet", c:"#00838F", kind:"mini", src:"sq", desc:"Beat 7 champions in a row: the behaviourist, social learning, cognitive, biological, psychodynamic and humanistic approaches, then the Council that compares them all. Win the Eclectic theme."},
   maslow:{icon:"🔺", name:"Maslow’s Climb", c:"#8E24AA", kind:"mini", src:"sq", desc:"Climb Maslow's hierarchy of needs: 5 tiers, 4 questions each, and they get harder as you go up. Get 3 of 4 right to climb. Reach self-actualisation to win the Peak Experience theme."},
+  whack:{icon:"🔨", name:"Squeaks’ Whack-a-Myth", c:"#795548", kind:"mini", src:"sq", hidden:true, desc:"Moles pop up with psychology facts, and some are myths! Bop the myths with the squeaky hammer and let the true ones go. 3 hearts."},
   dash:{icon:"🎈", name:"Squeaks’ Balloon Dash", c:"#E91E63", kind:"mini", src:"sq", hidden:true, desc:"Tap to float through the gap with the right answer. Wrong gaps and crashes pop a balloon. 3 balloons, and it speeds up as you go!"},
   launch:{icon:"🚀", name:"Squeaks’ Ludicrous Launch", c:"#5E35B1", kind:"mini", src:"sq", hidden:true, desc:"The most ridiculous journey ever. Every right answer upgrades your pet's ride, from a cheese cannon to a space unicorn. Can you reach the Moon? 3 lives."},
   snack:{icon:"🧀", name:"Squeaks’ Snack Attack", c:"#F9A825", kind:"mini", src:"sq", hidden:true, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its face fill up. Wrong answers get spat out! 3 lives."},
@@ -4796,7 +4813,7 @@ function bestLabel(k){
   if(k==="sleigh") return G.st.sleighBest?`Best: ${G.st.sleighBest} presents 🎁`:"Ho ho ho! 🎅";
   if(k==="psychle"){ const ps=(G.psychle||{})[today()+(store.year||"")]; return ps&&ps.done?(ps.won?`Today: solved in ${ps.g.length} ✓`:"Today: done. New word tomorrow"):"Today's word is waiting"; }
   if(k==="squeaks") return `${SQ_GAMES.length} games 🐀`;
-  if(["gauntlet","maslow","catch","dash","snack","launch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
+  if(["gauntlet","maslow","catch","dash","whack","snack","launch","heist","hide","postbag","cafe","prof","sleep"].includes(k)) return sqBest(k);
   if(k==="maze") return st.mazeBest?`Best time: ${fmtTime(st.mazeBest)} · ${st.mazes} cheese found`:"New! 🧀";
   if(k==="connections") return st.connWins?`Puzzles solved: ${st.connWins}`:"No score yet";
   if(k==="tf") return st.tfBest?`Best: ${st.tfBest} right`:"No score yet";
@@ -8019,7 +8036,7 @@ function renderMaze(area){ const z=mg.mz, nm=petName(), [cx,cy]=mzXY(MZ_W*MZ_H-1
   mzQ(); $("#mgQuit").onclick=mzEnd; }
 document.addEventListener("keydown",e=>{ if(arc.phase==="mini"&&mg.phase==="maze"&&mg.mz&&!mg.mz.done&&!e.target.matches("input,textarea")&&/^[1-4]$/.test(e.key)) mzPick(+e.key-1); });
 /* ===== 🐀 Squeaks' Arcade: the pet's own games, behind one button in the arcade so the main menu stays short ===== */
-const SQ_GAMES=["maze","catch","dash","snack","launch","heist","hide","postbag","cafe","prof","sleep"];
+const SQ_GAMES=["maze","catch","dash","whack","snack","launch","heist","hide","postbag","cafe","prof","sleep"];
 const SQ_FRIENDS=[["🦔","Hattie the hedgehog"],["🦉","Olive the owl"],["🐢","Ted the tortoise"],["🦊","Freya the fox"],["🐸","Finn the frog"],["🐰","Rosa the rabbit"],["🐻","Bo the bear"],["🦆","Dot the duck"],["🐿️","Sid the squirrel"],["🐌","Sam the snail"]];
 const sqPick=(arr,n)=>shuffle(arr.slice()).slice(0,n);
 function sqTopics(list, key, min){ const sel=new Set(store.sel), open=list.filter(x=>topicOpen(key(x))), mine=open.filter(x=>sel.has(key(x))); return mine.length>=min?mine:open; }
@@ -8043,6 +8060,7 @@ const sqStars=n=>"⭐".repeat(n);
 document.addEventListener("keydown",e=>{ if(arc.phase!=="mini"||mg.phase!=="sq"||!mg.sq||mg.sq.done||e.target.matches("input,textarea")||e.metaKey||e.ctrlKey||e.altKey) return; const S=mg.sq;
   if(S.k==="catch") return catchKey(e);
   if(S.k==="dash") return dashKey(e);
+  if(S.k==="whack") return wkKey(e);
   if(S.k==="heist" && S.stage==="pad"){ if(/^[0-9]$/.test(e.key)){ e.preventDefault(); heistKey(e.key); } else if(e.key==="Backspace"){ e.preventDefault(); heistKey("del"); } return; }
   if(/^[1-6]$/.test(e.key)){ const b=document.querySelector(`#arcArea [data-sqa="${+e.key-1}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } }
   else if(e.key==="Enter"){ const n=document.querySelector("#sqNext"); if(n){ e.preventDefault(); n.click(); } } });
@@ -8058,6 +8076,7 @@ const SQ_ART={
   prof:{back:`<rect x="4" y="4" width="50" height="32" rx="3" fill="#2E5E4E" stroke="#8D6E63" stroke-width="3"/><g stroke="#E8F5E9" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".9"><path d="M10 12H32M10 18H26M10 24H36"/><path d="M38 28l3 3 7-8"/></g><path d="M7 36H51" stroke="#8D6E63" stroke-width="3"/>`, pet:[46,50,-6], front:`<path d="M62 44L48 26" stroke="#795548" stroke-width="2.2" stroke-linecap="round"/>${sqBaby(9,57,0)}${sqBaby(27,58,1)}${sqBaby(44,57,0)}`},
   sleep:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#283593"/><rect x="72" y="8" width="20" height="16" rx="2" fill="#1A237E" stroke="#FFE082" stroke-width="1.5"/><path d="M84 11a4.5 4.5 0 1 0 3 7.5a3.5 3.5 0 1 1-3-7.5Z" fill="#FFF59D"/><circle cx="76" cy="12" r=".8" fill="#fff"/><rect x="6" y="20" width="62" height="44" rx="7" fill="#8D6E63"/><rect x="10" y="24" width="54" height="6" rx="3" fill="#A1887F"/><ellipse cx="36" cy="36" rx="20" ry="7" fill="#ECEFF1"/><rect x="74" y="50" width="20" height="22" rx="1" fill="#6D4C41"/><rect x="72" y="47" width="24" height="4" rx="1.5" fill="#8D6E63"/><rect x="78" y="37" width="11" height="10" rx="2" fill="#EF5350"/><path d="M89 39.5a3 3 0 0 1 0 5" fill="none" stroke="#EF5350" stroke-width="1.6"/><ellipse cx="83.5" cy="37.6" rx="5" ry="1.3" fill="#5D4037"/><circle cx="81.5" cy="37.2" r=".9" fill="#FFFFFF"/><circle cx="85" cy="37.4" r=".8" fill="#FFFFFF"/><path d="M81 34c-1.5-2.5 1.5-3.5 0-6M86 34c-1.5-2.5 1.5-3.5 0-6" fill="none" stroke="#C5CAE9" stroke-width="1.2" stroke-linecap="round" class="sq-steam"/>`, pet:[56,14,22], front:`<path d="M4 52Q36 45 70 52V69H4Z" fill="#7E57C2"/><path d="M4 52Q36 45 70 52" fill="none" stroke="#B39DDB" stroke-width="2.4"/><path d="M12 60Q36 56 62 60" fill="none" stroke="#9575CD" stroke-width="1.4"/><rect x="3" y="67" width="69" height="5" rx="2" fill="#5D4037"/><g transform="translate(22 40)"><path d="M-1 4L13 0L27 4L27 15L13 12L-1 15Z" fill="#C62828"/><path d="M0 4L13 1V12L0 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M26 4L13 1V12L26 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M3 6.5L10 4.8M3 9L10 7.3M16 4.8L23 6.5M16 7.3L23 9" stroke="#90A4AE" stroke-width=".7"/></g>`},
 };
+SQ_ART.whack={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#BFE3A0"/><rect x="3" y="3" width="94" height="22" rx="8" fill="#CDEBFA"/><ellipse cx="72" cy="58" rx="15" ry="5" fill="#4E342E"/><ellipse cx="72" cy="30" rx="11" ry="4" fill="#5D4037"/><g transform="translate(62 36)"><ellipse cx="10" cy="14" rx="9" ry="12" fill="#8D6E63"/><ellipse cx="10" cy="16" rx="5" ry="6" fill="#BCAAA4"/><circle cx="7" cy="10" r="1.3" fill="#222"/><circle cx="13" cy="10" r="1.3" fill="#222"/><ellipse cx="10" cy="13" rx="2" ry="1.4" fill="#F48FB1"/><rect x="14" y="-8" width="16" height="11" rx="2" fill="#fff" stroke="#795548"/><text x="22" y="1" font-size="8" font-weight="700" text-anchor="middle" fill="#795548">?</text><line x1="18" y1="3" x2="16" y2="12" stroke="#795548" stroke-width="1.2"/></g><ellipse cx="72" cy="58" rx="15" ry="3" fill="#BFE3A0" opacity="0"/>`, pet:[38,6,12,"ecstatic"], front:`<g transform="translate(36 18) rotate(-30)"><rect x="-1.5" y="0" width="3" height="22" rx="1.5" fill="#A1887F"/><rect x="-8" y="-6" width="16" height="9" rx="3" fill="#EF5350"/><rect x="-8" y="-6" width="4" height="9" rx="1.5" fill="#FFCA28"/></g>`};
 SQ_ART.dash={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#D9F0FF"/><ellipse cx="22" cy="18" rx="10" ry="4" fill="#fff"/><ellipse cx="60" cy="10" rx="8" ry="3" fill="#fff"/>${[["#C62828",4],["#1565C0",14],["#2E7D32",24],["#F9A825",34]].map(([c,y])=>`<rect x="76" y="${y}" width="16" height="9" rx="1.5" fill="${c}"/>`).join("")}${[["#6A1B9A",52],["#EF6C00",62]].map(([c,y])=>`<rect x="76" y="${y}" width="16" height="9" rx="1.5" fill="${c}"/>`).join("")}<path d="M30 44V26M36 44V22M42 44V27" stroke="#78909C" stroke-width=".6"/><circle cx="30" cy="22" r="5.5" fill="#EF5350"/><circle cx="37" cy="18" r="6" fill="#42A5F5"/><circle cx="43" cy="23" r="5.5" fill="#FFCA28"/>`, pet:[40,16,18,"ecstatic"], front:``};
 SQ_ART.launch={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#1B1550"/><g fill="#FFF8E1">${[[12,12],[30,8],[48,18],[20,30],[60,10],[8,48],[40,34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9"/>`).join("")}</g><circle cx="80" cy="18" r="11" fill="#FFD54F"/><circle cx="76" cy="15" r="2.2" fill="#F2B705"/><circle cx="84" cy="22" r="1.6" fill="#F2B705"/><circle cx="83" cy="13" r="1.1" fill="#F2B705"/><path d="M8 72Q50 52 97 64V72Z" fill="#7E57C2" opacity=".6"/>`, pet:[44,30,26,"ecstatic"], front:`<path d="M30 64L18 72M36 66L28 74M42 66L40 75" stroke="#FF7043" stroke-width="3" stroke-linecap="round"/><path d="M32 63L26 70" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/>${sqCheese(28,46,1.5,-18)}<path d="M66 8l2 4 4 1-4 1-2 4-2-4-4-1 4-1Z" fill="#FFF59D"/>`};
 SQ_ART.snack={back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C4"/><path d="M3 60H97" stroke="#F2D27A" stroke-width="3"/>`, pet:[58,2,-6,"ecstatic"], front:`${sqCheese(66,44,.9,-12)}<g class="sq-fall">${sqCheese(70,14,.7,24)}</g><path d="M64 26l-6 3M66 32l-7 1" stroke="#E0A100" stroke-width="1.6" stroke-linecap="round"/>`};
@@ -8072,7 +8091,7 @@ function renderSqMenu(area){ const nm=petName();
   $("#sqMenuBack").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   area.querySelectorAll("[data-sqgo]").forEach(b=>b.onclick=()=>sqStart(b.dataset.sqgo)); }
 function sqBest(k){ const st=G.st;
-  return k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="gauntlet"?(st.gauntWins?`👑 Gauntlet won ×${st.gauntWins}`:st.gauntBest?`Best: ${st.gauntBest} of ${GT_CHAMPS.length} champions beaten`:"New! 🛡️"):k==="maslow"?(st.maslowWins?`🌟 Self-actualised ×${st.maslowWins}`:st.maslowBest?`Best: reached ${ML_TIERS[Math.min(st.maslowBest,4)][0].toLowerCase()}`:"New! 🔺"):k==="dash"?(st.dashBest?`Best: ${st.dashBest} gate${st.dashBest===1?"":"s"}`:"New! 🎈"):k==="launch"?(st.moons?`🌙 Moon landings: ${st.moons}`:st.launchBest?`Best: ride ${st.launchBest+1} of ${LN_RIDES.length}`:"New! 🚀"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
+  return k==="whack"?(st.whackBest?`Best: ${st.whackBest} right`:"New! 🔨"):k==="catch"?(st.catchBest?`Best: ${st.catchBest} caught`:"New! 🧀"):k==="heist"?(st.heistN?`Vaults cracked: ${st.heistN}`:"New! 🔐"):k==="hide"?(st.hideBest?`Best: found in ${st.hideBest} look${st.hideBest===1?"":"s"}`:"New! 👀"):k==="postbag"?(st.postBest!=null?`Best: ${st.postBest}/8 letters`:"New! 📮"):k==="cafe"?(st.cafeBest!=null?`Best: ${st.cafeBest}/15 ingredients`:"New! ☕"):k==="prof"?(st.profBest!=null?`Best: ${st.profBest} points`:"New! 🎓"):k==="sleep"?(st.sleeps?`Bedtimes: ${st.sleeps}`:"New! 🌙"):k==="gauntlet"?(st.gauntWins?`👑 Gauntlet won ×${st.gauntWins}`:st.gauntBest?`Best: ${st.gauntBest} of ${GT_CHAMPS.length} champions beaten`:"New! 🛡️"):k==="maslow"?(st.maslowWins?`🌟 Self-actualised ×${st.maslowWins}`:st.maslowBest?`Best: reached ${ML_TIERS[Math.min(st.maslowBest,4)][0].toLowerCase()}`:"New! 🔺"):k==="dash"?(st.dashBest?`Best: ${st.dashBest} gate${st.dashBest===1?"":"s"}`:"New! 🎈"):k==="launch"?(st.moons?`🌙 Moon landings: ${st.moons}`:st.launchBest?`Best: ride ${st.launchBest+1} of ${LN_RIDES.length}`:"New! 🚀"):k==="snack"?(st.snackBest?`Best: ${st.snackBest}/${SN_MAX} snacks`:"New! 🧀"):""; }
 
 /* 📮 Squeaks' Postbag: application (AO2) scenarios from the Apply it bank, written as letters from Squeaks' friends */
 SQ_INIT.postbag=S=>{ S.items=sqPick(sqTopics(APPLY,a=>a[0],8),8).map(a=>{ const o=shuffle([a[2],...a[3]]); return {a, fr:pickR(SQ_FRIENDS,Math.random), q:{opts:o, correct:o.indexOf(a[2])}}; }); S.n=S.items.length; };
@@ -8293,6 +8312,44 @@ SQ_RENDER.dash=(area,S)=>{
   dsBoot(S); };
 SQ_RENDER.dash.pick=()=>{}; SQ_RENDER.dash.next=()=>{};
 SQ_RENDER.dash.quit=()=>dsEnd();
+/* 🔨 Squeaks' Whack-a-Myth: moles pop up holding statements (a card's question with its real answer, or with a wrong one). Bop the myths, let the true ones go */
+const WK_MOLE=`<svg viewBox="0 0 80 90" aria-hidden="true"><ellipse cx="40" cy="62" rx="30" ry="36" fill="#8D6E63"/><ellipse cx="40" cy="70" rx="18" ry="22" fill="#BCAAA4"/><circle cx="30" cy="46" r="4" fill="#222"/><circle cx="50" cy="46" r="4" fill="#222"/><circle cx="31.3" cy="44.6" r="1.3" fill="#fff"/><circle cx="51.3" cy="44.6" r="1.3" fill="#fff"/><ellipse cx="40" cy="56" rx="6.5" ry="4.5" fill="#F48FB1"/><path d="M34 63 q6 5 12 0" stroke="#4E342E" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="70" rx="7" ry="5" fill="#F8BBD0"/><ellipse cx="63" cy="70" rx="7" ry="5" fill="#F8BBD0"/></svg>`;
+function wkStatement(){ const pool=mzPool(); for(let k=0;k<60;k++){ const d=pool[Math.floor(Math.random()*pool.length)]; if(!d) continue; const q=qFromCard(d,Math.random); if(q.q.length>120) continue; const right=q.opts[q.correct], wrongs=q.opts.filter((o,i)=>i!==q.correct&&o.length<=70); if(right.length>70) continue; const myth=Math.random()<.55&&wrongs.length>0; return {q:q.q,a:myth?pickR(wrongs,Math.random):right,right,myth,tname:q.tname,c:q.c}; }
+  const q=sqCardQ(); return {q:q.q,a:q.opts[q.correct],right:q.opts[q.correct],myth:false,tname:q.tname,c:q.c}; }
+SQ_INIT.whack=S=>{ S.lives=3; S.score=0; S.n=0; S.built=false; S.cur=null; S.hole=-1; };
+SQ_RENDER.whack=(area,S)=>{
+  if(S.done){ area.innerHTML=sqEnd("🔨",`${S.score} right`,[S.newBest?"🏆 New best!":G.st.whackBest?`Best: ${G.st.whackBest}`:"",S.score>=20?"Myth-busting legend!":S.score>=8?"Great myth hunting!":"The moles got lucky. Have another go!"]); return; }
+  if(S.built) return; S.built=true; const nm=esc(petName());
+  area.innerHTML=`${sqTop(`<span id="wkLives" class="big">${"❤️".repeat(S.lives)}</span><span class="big" style="margin-left:10px">⭐ <span id="wkScore">0</span></span>`)}
+    <div class="quiz-q wk-card" id="wkCard"><div class="tag">Get ready</div><div class="q">A mole is about to pop up…</div><div class="wk-bar"><i id="wkBar"></i></div></div>
+    <div class="wk-garden" id="wkGarden">${[0,1,2,3,4,5].map(i=>`<div class="wk-hole" data-wk="${i}"><div class="wk-mole">${WK_MOLE}</div><div class="wk-dirt"></div></div>`).join("")}</div>
+    <div class="wk-btns"><button class="btn wk-bop" id="wkBop">🔨 Bop it! It's a myth <kbd>1</kbd></button><button class="btn ghost" id="wkLet">✅ True, let it go <kbd>2</kbd></button></div>
+    <div class="sort-fb" id="wkFb" aria-live="polite"></div>
+    <p class="arc-note" style="margin:6px 0 0">Tap the mole or press Space to bop it. Leave true facts alone, or press 2 to send them on their way.</p>${sqQuit()}`;
+  $("#wkGarden").onclick=e=>{ const h=e.target.closest(".wk-hole"); if(h&&S.cur&&+h.dataset.wk===S.cur.hole) wkJudge("bop"); };
+  $("#wkBop").onclick=()=>wkJudge("bop"); $("#wkLet").onclick=()=>wkJudge("let");
+  clearTimeout(S.tmo); S.tmo=setTimeout(()=>wkNext(S),900); };
+SQ_RENDER.whack.pick=()=>{}; SQ_RENDER.whack.next=()=>{};
+SQ_RENDER.whack.quit=()=>wkEnd();
+function wkKey(e){ const S=mg.sq; if(!S.cur) return; if(e.key===" "||e.key==="1"||e.key==="b"||e.key==="B"){ e.preventDefault(); wkJudge("bop"); } else if(e.key==="2"||e.key==="ArrowRight"||e.key==="Enter"){ e.preventDefault(); wkJudge("let"); } }
+const wkLive=S=>mg.sq===S&&!S.done&&arc.phase==="mini"&&mg.phase==="sq";
+function wkNext(S){ if(!wkLive(S)) return; if(document.hidden||document.querySelector(".overlay")){ S.tmo=setTimeout(()=>wkNext(S),600); return; }
+  let h; do h=Math.floor(Math.random()*6); while(h===S.hole); S.hole=h; const st=wkStatement(), dur=Math.max(4200,9000-S.n*300);
+  S.cur={hole:h,...st,dur}; S.n++;
+  const card=$("#wkCard"); if(!card) return; card.style.setProperty("--c",st.c);
+  card.innerHTML=`<div class="tag">${esc(st.tname)} · Fact or myth?</div><div class="q wk-qq">${esc(st.q)}</div><div class="wk-a">${esc(st.a)}</div><div class="wk-bar"><i id="wkBar" style="animation-duration:${dur}ms"></i></div>`;
+  document.querySelectorAll(".wk-hole").forEach((el,i)=>{ el.classList.remove("up","bonk","duck"); if(i===h){ void el.offsetWidth; el.classList.add("up"); } });
+  $("#wkBop").disabled=false; $("#wkLet").disabled=false;
+  clearTimeout(S.tmo); S.tmo=setTimeout(()=>wkTimeout(S),dur); }
+function wkTimeout(S){ if(!wkLive(S)||!S.cur) return; if(document.hidden||document.querySelector(".overlay")){ S.tmo=setTimeout(()=>wkTimeout(S),800); return; } wkJudge("let"); }
+function wkJudge(act){ const S=mg.sq; if(!S||S.k!=="whack"||!S.cur||!wkLive(S)) return; clearTimeout(S.tmo); const c=S.cur; S.cur=null;
+  const ok=act==="bop"?c.myth:!c.myth, hole=document.querySelector(`.wk-hole[data-wk="${c.hole}"]`), fb=$("#wkFb"); answer({ok,mode:"arcade"});
+  if(hole){ hole.classList.add(act==="bop"?"bonk":"duck"); if(act==="bop"){ const b=document.createElement("span"); b.className="wk-squeak"; b.textContent="SQUEAK!"; hole.appendChild(b); setTimeout(()=>b.remove(),900); } }
+  const bar=$("#wkBar"); if(bar) bar.style.animationPlayState="paused"; $("#wkBop").disabled=true; $("#wkLet").disabled=true;
+  if(ok){ S.score++; $("#wkScore").textContent=S.score; sfx("ok"); if(fb) fb.innerHTML=c.myth?`<b>💥 Myth busted!</b> The real answer is: ${esc(c.right)}`:`<b>✅ Spot on.</b> That one was true.`; }
+  else { S.lives--; sfx("no"); $("#wkLives").textContent="❤️".repeat(Math.max(0,S.lives))+"🖤".repeat(3-Math.max(0,S.lives)); if(fb) fb.innerHTML=c.myth?`<b>🙈 That was a myth!</b> The real answer is: ${esc(c.right)}`:`<b>😬 Oops, that one was true!</b> ${esc(c.right)} is right.`; }
+  S.tmo=setTimeout(()=>{ if(!wkLive(S)) return; if(S.lives<=0) wkEnd(); else wkNext(S); }, ok?1300:2600); }
+function wkEnd(){ const S=mg.sq; if(!S||S.done) return; clearTimeout(S.tmo); const nb=S.score>0&&(!G.st.whackBest||S.score>G.st.whackBest); if(nb) G.st.whackBest=S.score; S.newBest=nb; sqFinish(S.score*2,S.score); }
 function dashKey(e){ if(e.key===" "||e.key==="ArrowUp"){ e.preventDefault(); dsFlap(); } }
 function dsFlap(){ const S=mg.sq, D=S&&S.ds; if(!D||S.done||D.over) return; if(!D.started){ D.started=true; const st=$("#dsStart"); if(st) st.remove(); } D.vy=-D.flap; sfx("tick"); }
 function dsBoot(S){ const cv=$("#dsCv"), wrap=$("#dsWrap"), ctx=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1);
