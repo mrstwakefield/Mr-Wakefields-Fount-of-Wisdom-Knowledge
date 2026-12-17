@@ -744,6 +744,7 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .pet-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .pet-art{flex:none;position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:16px;line-height:0}
 .pet-art:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.pet-art.dance-soft .pet-body{transform-origin:80px 112px;transform-box:view-box;animation:petSoft .4s ease-in-out 4 alternate!important}@keyframes petSoft{to{transform:translateY(-7px)}}
 .pet-art.dance .pet-body,.pet-art.dance2 .pet-body,.pet-art.dance3 .pet-body{transform-origin:80px 112px;transform-box:view-box}
 .pet-art.dance .pet-body{animation:petboogie .32s ease-in-out 6 alternate!important}
 .pet-art.dance2 .pet-body{animation:pethop 1.9s ease-in-out 1!important}
@@ -755,7 +756,7 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .pet-bubble::after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink)}
 .pet-bubble.zz{font-style:italic;color:var(--muted);border-style:dashed}
 @keyframes bubblein{from{opacity:0;transform:translate(-50%,8px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-@media (prefers-reduced-motion:reduce){.pet-bubble{animation:none}.pet-pop{display:none}}
+@media (prefers-reduced-motion:reduce){.pet-bubble{animation:none}.pet-art .pet-pop{animation:petPopSoft 1.2s ease-out forwards}}@keyframes petPopSoft{0%{opacity:0}25%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .pet-pop{position:absolute;font-size:24px;line-height:1;pointer-events:none;animation:petpop 1.1s ease-out forwards}
 @keyframes petpop{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-90px) scale(1.3)}}
 .pet-info{flex:1;min-width:220px}
@@ -2309,11 +2310,11 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes leafFall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(8px,34px) rotate(160deg)}100%{transform:translate(-6px,72px) rotate(320deg)}}
 /* study buddy */
 .buddy{position:fixed;right:-110px;bottom:34vh;z-index:60;width:84px;pointer-events:none;animation:buddyIn .6s cubic-bezier(.3,1.5,.6,1) forwards}.buddy svg{transform:scaleX(-1)}
-.buddy svg{display:block;animation:hopIdle 1s ease-in-out infinite}
+.buddy svg{display:block;animation:buddyHop 1s ease-in-out infinite}@keyframes buddyHop{0%,70%,100%{transform:scaleX(-1)}78%{transform:scaleX(-1) translateY(-12px) scale(.96,1.04)}86%{transform:scaleX(-1) scale(1.05,.95)}}
 .buddy .den-bub{bottom:96%;right:6px;font-size:13px}
 .buddy.bye{animation:buddyOut .6s ease-in forwards}
 @keyframes buddyIn{to{right:10px}}@keyframes buddyOut{from{right:10px}to{right:-120px}}
-@media (prefers-reduced-motion:reduce){.den-garden .fl b,.den-cake,.den-season b,.buddy svg{animation:none!important}.buddy{right:10px;animation:none}}
+@media (prefers-reduced-motion:reduce){.den-garden .fl b,.den-cake,.den-season b,.buddy svg{animation:petSoftB .4s ease-in-out 4 alternate .3s!important}.buddy{right:10px;animation:buddyFade .4s ease-out}.buddy.bye{animation:buddyFadeOut .5s forwards}}@keyframes buddyFade{from{opacity:0}}@keyframes buddyFadeOut{to{opacity:0}}@keyframes petSoftB{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-8px)}}
 /* study rooms, unlocked with ★★★ */
 .den.room-palace .den-wall{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Crect width='90' height='60' fill='%23E3EEFA'/%3E%3Cg fill='%23fff' stroke='%2390A4C8' stroke-width='1.2'%3E%3Crect x='6' y='22' width='20' height='12' rx='2'/%3E%3Crect x='36' y='22' width='20' height='12' rx='2'/%3E%3Crect x='66' y='22' width='20' height='12' rx='2'/%3E%3C/g%3E%3Cpath d='M27 28h8M57 28h8' stroke='%2390A4C8' stroke-width='1.2'/%3E%3Cg font-family='sans-serif' font-size='5.5' font-weight='700' fill='%235C6F99' text-anchor='middle'%3E%3Ctext x='16' y='30'%3ESR%3C/text%3E%3Ctext x='46' y='30'%3ESTM%3C/text%3E%3Ctext x='76' y='30'%3ELTM%3C/text%3E%3C/g%3E%3C/svg%3E")}
 .den.room-palace .den-floor{background:conic-gradient(#ECEFF1 25%,#CFD8DC 0 50%,#ECEFF1 0 75%,#CFD8DC 0) 0 0/36px 36px}
@@ -6443,13 +6444,14 @@ function petDance(){ const a=$("#petArt"); if(!a) return;
   if(asleep){ petSay(a, pick(PET_ZZ), true); tone(196,.25,"sine",0,.04); return; }
   petSay(a, pick(PET_SAYS[t]||PET_SAYS.rat));
   [523,659,784,659,880].forEach((f,i)=>tone(f,.14,"triangle",i*.11));
-  if(petReduce()) return;
-  a.classList.remove("dance","dance2","dance3"); void a.offsetWidth; a.classList.add(pick(["dance","dance2","dance3"]));
+  if(document.documentElement.dataset.calm==="1") return;   // Calm mode: no movement at all
+  const soft=petReduce();   // the device asks for less motion (common on school laptops): one gentle hop instead of a full dance
+  a.classList.remove("dance","dance2","dance3","dance-soft"); void a.offsetWidth; a.classList.add(soft?"dance-soft":pick(["dance","dance2","dance3"]));
   const em=["🎵","🎶",PT().treat,"✨","💖"];
   for(let i=0;i<6;i++){ const s=document.createElement("span"); s.className="pet-pop"; s.textContent=em[i%em.length];
     s.style.left=(30+Math.random()*60)+"%"; s.style.top=(30+Math.random()*30)+"%"; s.style.setProperty("--dx",(Math.random()*80-40)+"px"); s.style.animationDelay=(i*.12)+"s";
     a.appendChild(s); setTimeout(()=>s.remove(),1600); }
-  clearTimeout(petDance.t); petDance.t=setTimeout(()=>a.classList.remove("dance","dance2","dance3"),2100);
+  clearTimeout(petDance.t); petDance.t=setTimeout(()=>a.classList.remove("dance","dance2","dance3","dance-soft"),2100);
 }
 function wirePet(){
   const pa=$("#petArt"); if(pa) pa.onclick=petDance;
