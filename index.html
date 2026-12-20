@@ -588,6 +588,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .mk-sec{margin:18px 0 8px;padding:6px 10px;border-left:5px solid var(--c);background:var(--soft);border-radius:8px}
 .mk-next{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:14px}.mk-next p{margin:6px 0 0}
 .mock-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;position:sticky;top:76px;z-index:5}
+.mk-net{background:var(--good-bg);border:1px solid color-mix(in srgb,var(--good,#1C8A5E) 45%,transparent);border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14.5px}
 .mock-head b{font-family:var(--display);font-size:18px}
 .mock-clock{margin-left:auto;font-family:var(--display);font-weight:800;font-size:20px}
 .mq{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px}
@@ -10128,6 +10129,13 @@ function buildSection(k, scale){
 }
 function buildFull(p){ return mockTopics(p).flatMap(k=>buildSection(k, k==="RM"?2:1)); }
 const MK_KEY="rr-mock-draft";
+/* 📵 offline-safe mocks: the whole mock works with no internet. Say so clearly, so nobody panics mid-paper if the wifi drops */
+const MK_OFF="📵 <b>You're offline, and that's fine.</b> Everything here works without the internet: your answers stay on this device, the timer keeps going, and you can still submit and mark. Nothing is lost.";
+function netChange(){ const off=navigator.onLine===false, b=$("#mkNet"); if(b) b.hidden=!off;
+  const busy=mk.phase==="sit"||!!document.querySelector("#wrText"); if(!busy) return;
+  if(off) toast("📵","You're offline: nothing is lost","Keep writing. Your answers are saved on this device.");
+  else toast("📶","Back online","Your work was saved the whole time."); }
+window.addEventListener("offline",netChange); window.addEventListener("online",netChange);
 function mkSave(){ try{ if(mk.kind==="mini"||mk.phase!=="sit") return; const f=$("#mkForm"), ans={}; if(f) f.querySelectorAll("input:checked,textarea").forEach(x=>{ ans[x.name]=x.type==="radio"?x.value:x.value; }); localStorage.setItem(MK_KEY,JSON.stringify({kind:mk.kind,paper:mk.paper,topic:mk.topic,items:mk.items,end:mk.end,ans,at:Date.now()})); }catch(e){} }
 function mkDraft(){ try{ const d=JSON.parse(localStorage.getItem(MK_KEY)||"null"); if(d && Date.now()-d.at<3*864e5) return d; }catch(e){} return null; }
 function mkClear(){ try{ localStorage.removeItem(MK_KEY); }catch(e){} }
@@ -10165,6 +10173,7 @@ function renderMock(area,seg){
     let n=0, sec="";
     area.innerHTML=`${seg}<div class="mock-head"><b>📝 ${esc(mkName())}</b><span>${total} marks</span><span class="mock-clock">⏱ <span id="mkClock">${fmtTime(Math.max(0,mk.end-Date.now()))}</span></span></div>
       ${mk.kind!=="mini"?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">Your answers save as you go, so you can come back to this if you need to.</p>`:""}
+      <p class="mk-net" id="mkNet" role="status" ${navigator.onLine===false?"":"hidden"}>${MK_OFF}</p>
       <form id="mkForm">${mk.items.map((it,i)=>{ n++; const t=TMAP[it.t], head=mk.kind==="full"&&it.t!==sec?(sec=it.t,`<h4 class="mk-sec" style="--c:${t.c}">Section: ${esc(t.name)}</h4>`):"";
         if(it.type==="mc") return head+`<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · 1 mark</span></div><p class="pre">${esc(it.q)}</p>${it.opts.map((o,j)=>`<label class="mopt"><input type="radio" name="m${i}" value="${j}"> ${esc(o)}</label>`).join("")}</div>`;
         if(it.type==="short") return head+`<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · 2 marks</span></div><p>${esc(it.q)}</p><textarea name="s${i}" style="min-height:80px" placeholder="Your answer"></textarea></div>`;
