@@ -580,6 +580,12 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sk-fb{border-radius:12px;padding:10px 14px;margin:12px 0 0;border:2px solid var(--warn);background:var(--warn-bg)}.sk-fb.ok{border-color:var(--good);background:var(--good-bg)}
 .sk-fb p{margin:6px 0 0;font-size:14.5px}.sk-model{border-top:1px solid var(--line);padding-top:6px}
 
+.mk-pick h3{text-align:center;margin:0 0 6px}.mk-count{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.mk-resume{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF8E1;border:1px solid #F4C95D;color:#3a2e00;border-radius:12px;padding:10px 12px;margin:10px 0}.mk-resume span{flex:1 1 220px}
+.mk-paper{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--card)}.mk-paper h4{margin:0 0 8px}
+.mk-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.mk-secs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.mk-secs .mk-chip{border-left:5px solid var(--c)}
+.mk-sec{margin:18px 0 8px;padding:6px 10px;border-left:5px solid var(--c);background:var(--soft);border-radius:8px}
+.mk-next{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:14px}.mk-next p{margin:6px 0 0}
 .mock-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;position:sticky;top:76px;z-index:5}
 .mock-head b{font-family:var(--display);font-size:18px}
 .mock-clock{margin-left:auto;font-family:var(--display);font-weight:800;font-size:20px}
@@ -3057,6 +3063,8 @@ function pace(){ if(isTeacher()) return null; const y12=store.year==="12";
 function paceLine(){ const p=pace(); if(!p) return "";
   if(!p.unknown) return `<p class="plan-nudge">🚀 <b>Your pace:</b> you know every ${p.y12?"question on the topics you've been taught":"question on the site"}. Amazing! Keep reviewing to keep them fresh.</p>`;
   return `<p class="plan-nudge pace-line">🚀 <b>Your pace:</b> learn <b>${p.perDay}</b> new question${p.perDay===1?"":"s"} a day and you'll know all ${p.unknown.toLocaleString()} ${p.y12?"left on the topics you've been taught":"left"} by ${fmtDay(p.by)}.${p.wait?` Leave it ${p.wd===28?"a month":"a week"} and it's <b>${p.wait}</b> a day.`:""} ${G.goal===p.goal?"Your daily goal matches ✓":`<button class="linkbtn" id="paceGoal" data-g="${p.goal}">Make ${p.goal} my daily goal</button>`}</p>${hsLine()}`; }
+function mockLine(){ if(isTeacher()) return ""; const d=daysUntil(MOCKS_AT); if(d<0||d>70) return "";
+  return `<p class="plan-nudge">📝 <b>Mocks ${d===0?"start today":`in ${d} day${d===1?"":"s"}`}</b> (${MOCKS_TXT}). Practise with a timed section: <button class="linkbtn" id="mockGo">mock papers</button></p>`; }
 function setGoal(n,msg){ const t=today(); G.goal=n; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); if(typeof renderTrophies==="function") renderTrophies(); if(msg) toast("🎯",`Daily goal set to ${n}`,msg); }
 /* 🚀 Holiday head start: during the Christmas holidays, hit your pace number on 5 different days before term starts */
 const HS_N=5;
@@ -6607,7 +6615,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([paceLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([paceLine(),mockLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -6621,6 +6629,7 @@ function renderPlan(){
   const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
   wireFest(el);
+  const mg2=el.querySelector("#mockGo"); if(mg2) mg2.onclick=()=>{ wr.mode="mock"; mk.phase="pick"; goTab("writing"); renderWriting(); go(); };
   const pg=el.querySelector("#paceGoal"); if(pg) pg.onclick=()=>{ setGoal(+pg.dataset.g,"That's your pace. Hit it every day and you'll be ready in time."); renderPlan(); };
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
@@ -9830,10 +9839,14 @@ function finishMini(){
 
 /* ---- 📝 mini mock papers ---- */
 const PAPERS={1:{name:"Paper 1",sub:"Introductory topics",t:["Social Influence","Memory","Attachment","Psychopathology"]},2:{name:"Paper 2",sub:"Psychology in context",t:["Approaches","Biopsychology","RM"]},3:{name:"Paper 3",sub:"Issues and options",t:["Issues and Debates part I","Relationships","Schizophrenia","Forensic Psychology"]}};
-const mk={phase:"pick", paper:0, items:[], end:0, timer:null, res:null};
+const mk={phase:"pick", kind:"mini", paper:0, topic:"", items:[], end:0, timer:null, res:null, ans:null};
+/* Mock kinds: "mini" (about 28 marks, 35 min), "section" (one topic, 24 marks, 30 min, with a 16-marker), "full" (the whole paper, 96 marks, 2 hours).
+   Only topics that are open for the student's year are used. Sections and full papers save as you go, so a reload doesn't lose them. */
+const MOCKS_AT="2027-02-09", MOCKS_TXT="the week of 9 February";
+const mockTopics=p=>PAPERS[p].t.filter(k=>topicOpen(k));
 function buildMock(p){
   const P=PAPERS[p], rng=Math.random, items=[];
-  P.t.forEach(k=>{
+  mockTopics(p).forEach(k=>{
     const cards=shuffle(DATA.filter(d=>d.t===k && mcOK(d)));
     cards.slice(0,2).forEach(d=>{ const q=qFromCard(d,rng); items.push({type:"mc", t:k, ao:1, marks:1, q:q.q, opts:q.opts, correct:q.correct, id:d.id}); });
     const sa=cards.find((d,i)=>i>=2 && d.a.length>=40 && d.a.length<=220);
@@ -9841,71 +9854,111 @@ function buildMock(p){
     const ap=APPLY.filter(a=>a[0]===k); if(ap.length){ const a=ap[Math.floor(rng()*ap.length)]; const o=shuffleR([a[2],...a[3]],rng); items.push({type:"mc", t:k, ao:2, marks:1, q:"Apply it: "+a[1]+" Which concept does this best show?", opts:o, correct:o.indexOf(a[2]), explain:a[4]}); }
     if(k==="RM") for(let i=0;i<3;i++){ const s=statsQ(rng); items.push({type:"mc", t:k, ao:2, marks:1, q:s.q, opts:s.opts, correct:s.correct, explain:s.explain}); }
   });
-  const es=ESSAY_BANK.map((e,i)=>({...e,id:"e"+i})).filter(e=>e.m===8 && P.t.includes(e.t)); const e=es[Math.floor(rng()*es.length)];
+  const es=ESSAY_BANK.map((e,i)=>({...e,id:"e"+i})).filter(e=>e.m===8 && mockTopics(p).includes(e.t)); const e=es[Math.floor(rng()*es.length)];
   if(e) items.push({type:"essay", t:e.t, marks:8, essay:e});
   return items;
 }
+/* one 24-mark section (48 for Research methods in a full Paper 2), laid out like the real exam: short questions first, then the extended writing */
+function buildSection(k, scale){
+  const rng=Math.random, items=[], cards=shuffle(DATA.filter(d=>d.t===k && mcOK(d))), used=new Set();
+  const mc=n=>{ for(const d of cards){ if(n<=0) break; if(used.has(d.id)) continue; used.add(d.id); const q=qFromCard(d,rng); items.push({type:"mc", t:k, ao:1, marks:1, q:q.q, opts:q.opts, correct:q.correct, id:d.id}); n--; } };
+  const short=n=>{ for(const d of cards){ if(n<=0) break; if(used.has(d.id)||d.a.length<40||d.a.length>220) continue; used.add(d.id); items.push({type:"short", t:k, ao:1, marks:2, q:d.q, model:d.a, id:d.id}); n--; } };
+  const apply=n=>{ const ap=shuffleR(APPLY.filter(a=>a[0]===k),rng).slice(0,n); ap.forEach(a=>{ const o=shuffleR([a[2],...a[3]],rng); items.push({type:"mc", t:k, ao:2, marks:1, q:"Apply it: "+a[1]+" Which concept does this best show?", opts:o, correct:o.indexOf(a[2]), explain:a[4]}); }); return ap.length; };
+  if(k==="RM"){ mc(6*scale); for(let i=0;i<4*scale;i++){ const s=statsQ(rng); items.push({type:"mc", t:k, ao:2, marks:1, q:s.q, opts:s.opts, correct:s.correct, explain:s.explain}); } mc(apply(0)); short(7*scale); }
+  else { const es=ESSAY_BANK.map((e,i)=>({...e,id:"e"+i})).filter(e=>e.m===16 && e.t===k), e=es[Math.floor(rng()*es.length)];
+    mc(3); mc(1-apply(1)); short(e?2:6); if(e) items.push({type:"essay", t:k, marks:16, essay:e}); }
+  return items;
+}
+function buildFull(p){ return mockTopics(p).flatMap(k=>buildSection(k, k==="RM"?2:1)); }
+const MK_KEY="rr-mock-draft";
+function mkSave(){ try{ if(mk.kind==="mini"||mk.phase!=="sit") return; const f=$("#mkForm"), ans={}; if(f) f.querySelectorAll("input:checked,textarea").forEach(x=>{ ans[x.name]=x.type==="radio"?x.value:x.value; }); localStorage.setItem(MK_KEY,JSON.stringify({kind:mk.kind,paper:mk.paper,topic:mk.topic,items:mk.items,end:mk.end,ans,at:Date.now()})); }catch(e){} }
+function mkDraft(){ try{ const d=JSON.parse(localStorage.getItem(MK_KEY)||"null"); if(d && Date.now()-d.at<3*864e5) return d; }catch(e){} return null; }
+function mkClear(){ try{ localStorage.removeItem(MK_KEY); }catch(e){} }
+function mkStart(kind, paper, topic, draft){
+  mk.kind=kind; mk.paper=paper; mk.topic=topic||""; mk.items=draft?draft.items:kind==="full"?buildFull(paper):kind==="section"?buildSection(topic,1):buildMock(paper);
+  mk.phase="sit"; mk.ans=draft?draft.ans:null;
+  const mins=Math.round(mk.items.reduce((a,x)=>a+x.marks,0)*1.25); mk.end=draft?draft.end:Date.now()+mins*60000;
+  if(!draft) track("Mock paper started",`Paper ${paper} ${kind}${topic?" "+topic:""}`);
+  clearInterval(mk.timer); mk.timer=setInterval(()=>{ const c=$("#mkClock"); if(!c) return; const l=mk.end-Date.now(); c.textContent=l>0?fmtTime(l):"Time's up"; if(l<=0){ clearInterval(mk.timer); toast("⏱","Time's up","Finish your sentence, then submit."); } },500);
+  renderWriting(); if(!draft) mkSave(); }
+const mkName=()=>{ const P=PAPERS[mk.paper]; return mk.kind==="full"?`${P.name} full mock`:mk.kind==="section"?`${P.name}: ${TMAP[mk.topic].name} section`:`${P.name} mini mock`; };
 function renderMock(area,seg){
-  const total=mk.items.reduce((a,x)=>a+x.marks,0);
+  const total=mk.items.reduce((a,x)=>a+x.marks,0), wire=()=>area.querySelectorAll("[data-wm]").forEach(b=>b.onclick=()=>{ wr.mode=b.dataset.wm; renderWriting(); });
   if(mk.phase==="pick"){
-    area.innerHTML=`${seg}<div class="empty" style="text-align:left"><h3 style="text-align:center">📝 Mini mock paper</h3><p style="text-align:center">A short timed paper in the style of the real exam: multiple choice, short answers, Apply it, maths (Paper 2) and an 8-mark essay. About 25–30 marks and 35 minutes. Multiple choice marks itself; you self-mark the rest against model answers.</p>
-      <div class="designs">${Object.entries(PAPERS).filter(([k])=>!(store.year==="12" && k==="3")).map(([k,P])=>`<button class="dcard" data-p="${k}"><b>${P.name}: ${esc(P.sub)}</b><span>${P.t.map(x=>TMAP[x].name).join(" · ")}</span>${(G.mocks||[]).filter(m=>m[0]==+k).length?`<small>Best: ${Math.max(...G.mocks.filter(m=>m[0]==+k).map(m=>Math.round(m[1]/m[2]*100)))}%</small>`:""}</button>`).join("")}</div></div>`;
-    area.querySelectorAll("[data-wm]").forEach(b=>b.onclick=()=>{ wr.mode=b.dataset.wm; renderWriting(); });
-    area.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ mk.paper=+b.dataset.p; track("Mock paper started","Paper "+mk.paper); mk.items=buildMock(mk.paper); mk.phase="sit"; const mins=Math.round(mk.items.reduce((a,x)=>a+x.marks,0)*1.25); mk.end=Date.now()+mins*60000; clearInterval(mk.timer); mk.timer=setInterval(()=>{ const c=$("#mkClock"); if(!c){ return; } const l=mk.end-Date.now(); c.textContent=l>0?fmtTime(l):"Time's up"; if(l<=0){ clearInterval(mk.timer); toast("⏱","Time's up","Finish your sentence, then submit."); } },500); renderWriting(); });
+    const dm=daysUntil(MOCKS_AT), dr=mkDraft(), best=(p,kind)=>{ const l=(G.mocks||[]).filter(m=>m[0]==+p&&(m[4]||"mini")===kind); return l.length?`Best ${Math.max(...l.map(m=>Math.round(m[1]/m[2]*100)))}%`:""; };
+    const papers=Object.entries(PAPERS).filter(([k])=>mockTopics(+k).length && !(store.year==="12" && k==="3"));
+    area.innerHTML=`${seg}<div class="mk-pick"><h3>📝 Mock papers</h3>
+      ${dm>=0&&dm<=70?`<p class="mk-count">Your mocks are in <b>${MOCKS_TXT}</b>: <b>${dm===0?"today":dm+" day"+(dm===1?"":"s")} to go</b>. A timed section a day is the best practice there is.</p>`:""}
+      ${dr?`<div class="mk-resume"><span>⏸ You have an unfinished <b>${esc(PAPERS[dr.paper].name)} ${dr.kind==="full"?"full mock":esc(TMAP[dr.topic]?TMAP[dr.topic].name+" section":"mock")}</b>.</span><button class="btn" id="mkResume">Carry on</button><button class="linkbtn" id="mkBin">Throw it away</button></div>`:""}
+      <p class="muted">Timed like the real exam (about a minute and a quarter per mark). Multiple choice marks itself; you mark the rest against model answers and mark schemes.</p>
+      ${papers.map(([k,P])=>{ const ts=mockTopics(+k); return `<div class="mk-paper"><h4>${P.name}: ${esc(P.sub)}</h4>
+        <div class="mk-opts"><button class="dcard" data-mk="full|${k}"><b>Full paper</b><span>${ts.length===P.t.length?"96 marks · 2 hours":`${ts.reduce((a,t)=>a+(t==="RM"?48:24),0)} marks · your topics so far`}</span><small>${best(k,"full")}</small></button>
+        <button class="dcard" data-mk="mini|${k}"><b>Mini mock</b><span>About 28 marks · 35 min</span><small>${best(k,"mini")}</small></button></div>
+        <div class="mk-secs"><span class="muted">One section (24 marks · 30 min):</span>${ts.map(t=>`<button class="petbtn mk-chip" data-mk="section|${k}|${esc(t)}" style="--c:${TMAP[t].c}">${esc(TMAP[t].name)}</button>`).join("")}</div></div>`; }).join("")}</div>`;
+    wire();
+    area.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ const [kind,p,t]=b.dataset.mk.split("|"); if(mkDraft()&&kind!=="mini"&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) return; if(kind!=="mini") mkClear(); mkStart(kind,+p,t); });
+    const rs=$("#mkResume"); if(rs) rs.onclick=()=>mkStart(dr.kind,dr.paper,dr.topic,dr);
+    const bn=$("#mkBin"); if(bn) bn.onclick=()=>{ if(confirm("Throw away your unfinished mock?")){ mkClear(); renderWriting(); } };
     return;
   }
-  const P=PAPERS[mk.paper];
   if(mk.phase==="sit"){
-    let n=0;
-    area.innerHTML=`${seg}<div class="mock-head"><b>📝 ${P.name} mini mock</b><span>${total} marks</span><span class="mock-clock">⏱ <span id="mkClock">${fmtTime(Math.max(0,mk.end-Date.now()))}</span></span></div>
-      <form id="mkForm">${mk.items.map((it,i)=>{ n++; const t=TMAP[it.t];
-        if(it.type==="mc") return `<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · ${it.marks} mark</span></div><p class="pre">${esc(it.q)}</p>${it.opts.map((o,j)=>`<label class="mopt"><input type="radio" name="m${i}" value="${j}"> ${esc(o)}</label>`).join("")}</div>`;
-        if(it.type==="short") return `<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · 2 marks</span></div><p>${esc(it.q)}</p><textarea name="s${i}" style="min-height:80px" placeholder="Your answer"></textarea></div>`;
-        return `<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · 8 marks</span></div><p><b>${esc(it.essay.q)}</b></p>${it.essay.sc?`<div class="stem">${esc(it.essay.sc)}</div>`:""}<textarea name="e${i}" class="essaytext" placeholder="Your answer"></textarea></div>`;
+    let n=0, sec="";
+    area.innerHTML=`${seg}<div class="mock-head"><b>📝 ${esc(mkName())}</b><span>${total} marks</span><span class="mock-clock">⏱ <span id="mkClock">${fmtTime(Math.max(0,mk.end-Date.now()))}</span></span></div>
+      ${mk.kind!=="mini"?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">Your answers save as you go, so you can come back to this if you need to.</p>`:""}
+      <form id="mkForm">${mk.items.map((it,i)=>{ n++; const t=TMAP[it.t], head=mk.kind==="full"&&it.t!==sec?(sec=it.t,`<h4 class="mk-sec" style="--c:${t.c}">Section: ${esc(t.name)}</h4>`):"";
+        if(it.type==="mc") return head+`<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · 1 mark</span></div><p class="pre">${esc(it.q)}</p>${it.opts.map((o,j)=>`<label class="mopt"><input type="radio" name="m${i}" value="${j}"> ${esc(o)}</label>`).join("")}</div>`;
+        if(it.type==="short") return head+`<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · 2 marks</span></div><p>${esc(it.q)}</p><textarea name="s${i}" style="min-height:80px" placeholder="Your answer"></textarea></div>`;
+        return head+`<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> <span class="muted">${esc(t.name)} · ${it.marks} marks${it.marks===16?" · about 20 minutes":""}</span></div><p><b>${esc(it.essay.q)}</b></p>${it.essay.sc?`<div class="stem">${esc(it.essay.sc)}</div>`:""}<textarea name="e${i}" class="essaytext" placeholder="Your answer"></textarea></div>`;
       }).join("")}</form>
       <div class="card-actions"><button class="btn" id="mkSubmit">Submit and mark</button><button class="btn ghost" id="mkQuit">Abandon</button></div>`;
-    area.querySelectorAll("[data-wm]").forEach(b=>b.onclick=()=>{ wr.mode=b.dataset.wm; renderWriting(); });
-    $("#mkQuit").onclick=()=>{ if(confirm("Abandon this mock?")){ clearInterval(mk.timer); mk.phase="pick"; renderWriting(); } };
+    wire(); const f=$("#mkForm");
+    if(mk.ans){ Object.entries(mk.ans).forEach(([nm,v])=>{ const r=f.querySelector(`input[name="${nm}"][value="${v}"]`); if(r) r.checked=true; else { const ta=f.querySelector(`textarea[name="${nm}"]`); if(ta) ta.value=v; } }); mk.ans=null; }
+    let st=0; f.addEventListener("input",()=>{ clearTimeout(st); st=setTimeout(mkSave,600); }); f.addEventListener("change",mkSave);
+    $("#mkQuit").onclick=()=>{ if(confirm("Abandon this mock?")){ clearInterval(mk.timer); mkClear(); mk.phase="pick"; renderWriting(); } };
     $("#mkSubmit").onclick=()=>{
-      const f=$("#mkForm");
       mk.items.forEach((it,i)=>{ if(it.type==="mc"){ const v=f.querySelector(`input[name=m${i}]:checked`); it.ans=v?+v.value:-1; it.got=it.ans===it.correct?1:0; if(it.id) recAcc(it.id,!!it.got); } else it.text=(f.querySelector(`[name=${it.type==="short"?"s":"e"}${i}]`)||{}).value||""; });
-      clearInterval(mk.timer); mk.phase="mark"; renderWriting(); window.scrollTo({top:$("#wrArea").offsetTop-80,behavior:reduced()?"auto":"smooth"});
+      clearInterval(mk.timer); mkClear(); mk.phase="mark"; renderWriting(); window.scrollTo({top:$("#wrArea").offsetTop-80,behavior:reduced()?"auto":"smooth"});
     };
     return;
   }
   if(mk.phase==="mark"){
     let n=0;
-    area.innerHTML=`${seg}<div class="mock-head"><b>📝 Mark your ${P.name} mini mock</b><span>Multiple choice is marked. Mark the rest yourself.</span></div>
+    area.innerHTML=`${seg}<div class="mock-head"><b>📝 Mark your ${esc(mkName())}</b><span>Multiple choice is marked. Mark the rest yourself.</span></div>
       ${mk.items.map((it,i)=>{ n++; const t=TMAP[it.t];
         if(it.type==="mc") return `<div class="mq ${it.got?"ok":"no"}" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> ${it.got?"✅ 1/1":"❌ 0/1"}</div><p class="pre">${esc(it.q)}</p><p><b>Answer:</b> ${esc(it.opts[it.correct])}${it.explain?` <span class="muted">${esc(it.explain)}</span>`:""}</p></div>`;
         if(it.type==="short") return `<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> Self-mark out of 2</div><p>${esc(it.q)}</p><div class="compare"><div><h4>Your answer</h4>${it.text?esc(it.text):'<span class="muted">Blank</span>'}</div><div class="model"><h4>Model answer</h4>${esc(it.model)}</div></div><div class="pj-row" style="margin-top:8px">${[0,1,2].map(v=>`<button class="pj-pill ${it.got===v?"on":""}" data-sm="${i}" data-v="${v}">${v}</button>`).join("")}</div></div>`;
-        const L=ESSAY_LEVELS[8]; return `<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> 8-mark essay: pick a level and mark</div><p><b>${esc(it.essay.q)}</b></p><div class="plan"><b>AO1</b>${it.essay.a1.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>${it.essay.a2?`<div class="plan"><b>AO2</b>${it.essay.a2.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>`:""}<div class="plan"><b>AO3</b>${it.essay.a3.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>
-          <div class="pj-row">${Array.from({length:9},(_,v)=>`<button class="pj-pill ${it.got===v?"on":""}" data-sm="${i}" data-v="${v}">${v}</button>`).join("")}</div><p class="muted" style="font-size:13px">${L.map(l=>l[0]+" "+l[1]).join(" · ")}</p></div>`;
+        const m=it.marks, L=ESSAY_LEVELS[m]; return `<div class="mq" style="--c:${t.c}"><div class="mq-h"><b>${n}.</b> ${m}-mark essay: pick a level, then a mark</div><p><b>${esc(it.essay.q)}</b></p><div class="compare"><div><h4>Your answer</h4>${it.text?esc(it.text):'<span class="muted">Blank</span>'}</div><div class="model"><h4>What a top answer covers</h4><div class="plan"><b>AO1</b>${it.essay.a1.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>${it.essay.a2?`<div class="plan"><b>AO2</b>${it.essay.a2.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>`:""}<div class="plan"><b>AO3</b>${it.essay.a3.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div></div></div>
+          ${typeof essayChecklist==="function"?essayChecklist(it.essay,"mk"+i):""}
+          <div class="pj-row">${Array.from({length:m+1},(_,v)=>`<button class="pj-pill ${it.got===v?"on":""}" data-sm="${i}" data-v="${v}">${v}</button>`).join("")}</div><p class="muted" style="font-size:13px">${L.map(l=>l[0]+" "+l[1]).join(" · ")}</p></div>`;
       }).join("")}
       <div class="card-actions"><button class="btn" id="mkDone">See my results</button></div>`;
-    area.querySelectorAll("[data-wm]").forEach(b=>b.onclick=()=>{ wr.mode=b.dataset.wm; renderWriting(); });
+    wire(); if(typeof wireChecklists==="function") wireChecklists(area);
     area.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{ mk.items[+b.dataset.sm].got=+b.dataset.v; area.querySelectorAll(`[data-sm="${b.dataset.sm}"]`).forEach(x=>x.classList.toggle("on",x===b)); });
     $("#mkDone").onclick=()=>{
-      if(mk.items.some(it=>it.type!=="mc" && it.got==null)){ toast("✏️","Mark every question first","Pick a mark for each short answer and the essay."); return; }
+      if(mk.items.some(it=>it.type!=="mc" && it.got==null)){ toast("✏️","Mark every question first","Pick a mark for each short answer and essay."); return; }
       const score=mk.items.reduce((a,x)=>a+x.got,0), byT={}, byAO={1:[0,0],2:[0,0],3:[0,0]};
       mk.items.forEach(it=>{ (byT[it.t]=byT[it.t]||[0,0]); byT[it.t][0]+=it.got; byT[it.t][1]+=it.marks;
-        if(it.type==="essay"){ const sp=aoSplit(it.essay), f=it.got/8; [1,2,3].forEach((a,j)=>{ byAO[a][0]+=sp[j]*f; byAO[a][1]+=sp[j]; }); } else { byAO[it.ao][0]+=it.got; byAO[it.ao][1]+=it.marks; } });
+        if(it.type==="essay"){ const sp=aoSplit(it.essay), f=it.got/it.marks; [1,2,3].forEach((a,j)=>{ byAO[a][0]+=sp[j]*f; byAO[a][1]+=sp[j]; }); } else { byAO[it.ao][0]+=it.got; byAO[it.ao][1]+=it.marks; } });
       const xpScore=mk.items.reduce((a,x)=>a+(x.type==="mc" || wordCount(x.text)>=(x.type==="short"?5:40) ? x.got : 0),0);
       const tried=mk.items.filter(x=>x.type==="mc"?x.ans>=0:wordCount(x.text)>=(x.type==="short"?5:40)).length, realGo=tried>=mk.items.length/2;
-      const mockOK=writingXPLeft("mock")>0, xp=mockOK?((realGo?40:0)+xpScore*3)*WRITING_BOOST:0; if(mockOK) useWritingXP("mock"); else toast("📝","No XP for this mock",`Mocks earn XP ${MOCK_XP_PER_DAY} times a day. Your marks are still saved.`);
-      G.mocks=(G.mocks||[]).concat([[mk.paper,score,total,today()]]).slice(-30); if(score/total>=0.8) G.st.mock80=1;
+      const mockOK=writingXPLeft("mock")>0, xp=mockOK?Math.min(400,((realGo?40:0)+xpScore*3)*WRITING_BOOST):0; if(mockOK) useWritingXP("mock"); else toast("📝","No XP for this mock",`Mocks earn XP ${MOCK_XP_PER_DAY} times a day. Your marks are still saved.`);
+      G.mocks=(G.mocks||[]).concat([[mk.paper,score,total,today(),mk.kind,mk.topic]]).slice(-30); if(score/total>=0.8) G.st.mock80=1;
       mk.res={score, byT, byAO, xp}; mk.phase="done"; G.st.mocksN=Math.max(G.st.mocksN||0,(G.mocks||[]).length-1)+1; addXP(xp,false); confetti(140); sfx("lvl"); save(); checkBadges(); renderWriting(); window.scrollTo({top:$("#wrArea").offsetTop-80,behavior:reduced()?"auto":"smooth"});
     };
     return;
   }
   const r=mk.res, pct=Math.round(r.score/total*100);
   const bar=(name,a,b,c)=>`<div class="wrow"><span class="wl">${esc(name)}</span><span class="wb"><i style="width:${b?Math.round(a/b*100):0}%;background:${c}"></i></span><span class="wv">${Math.round(a*10)/10}/${b}</span></div>`;
-  area.innerHTML=`${seg}<div class="empty"><h3>📝 ${P.name} mini mock</h3><p class="score">${r.score}/${total}</p><p class="muted">${pct}% · +${r.xp} XP (double XP for long writing)</p>
+  const tl=Object.entries(r.byT).filter(([,v])=>v[1]>=3).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]), weak=tl.length>1?tl[0][0]:"";
+  const aoW=[[1,"AO1 knowledge"],[2,"AO2 application"],[3,"AO3 evaluation"]].filter(([a])=>r.byAO[a][1]>=3).sort((a,b)=>r.byAO[a[0]][0]/r.byAO[a[0]][1]-r.byAO[b[0]][0]/r.byAO[b[0]][1])[0];
+  area.innerHTML=`${seg}<div class="empty"><h3>📝 ${esc(mkName())}</h3><p class="score">${r.score}/${total}</p><p class="muted">${pct}% · +${r.xp} XP (double XP for long writing)</p>
     <div style="text-align:left;max-width:560px;margin:16px auto 0"><h4>By topic</h4>${Object.entries(r.byT).map(([k,v])=>bar(TMAP[k].name,v[0],v[1],TMAP[k].c)).join("")}
-    <h4>By assessment objective</h4>${[["AO1 knowledge",1],["AO2 application",2],["AO3 evaluation",3]].filter(([,a])=>r.byAO[a][1]).map(([nm,a])=>bar(nm,r.byAO[a][0],r.byAO[a][1],"var(--ink)")).join("")}</div>
+    <h4>By assessment objective</h4>${[["AO1 knowledge",1],["AO2 application",2],["AO3 evaluation",3]].filter(([,a])=>r.byAO[a][1]).map(([nm,a])=>bar(nm,r.byAO[a][0],r.byAO[a][1],"var(--ink)")).join("")}
+    ${weak||aoW?`<div class="mk-next"><b>🎯 Fix this next</b>${weak?`<p>Your weakest topic here was <b>${esc(TMAP[weak].name)}</b>. <button class="linkbtn" id="mkWeak">Revise ${esc(TMAP[weak].name)} flashcards</button></p>`:""}${aoW?`<p>Your weakest skill was <b>${aoW[1]}</b>. ${aoW[0]===3?"Practise one strength and one limitation per study, each with a 'this means…' link.":aoW[0]===2?"Try the Apply it questions and the Postbag game: always link your answer to the scenario.":"Keep doing flashcards: accurate, detailed knowledge is the base for everything else."}</p>`:""}</div>`:""}</div>
     <div class="card-actions" style="justify-content:center"><button class="btn" id="mkAgain">Another mock</button></div></div>`;
-  area.querySelectorAll("[data-wm]").forEach(b=>b.onclick=()=>{ wr.mode=b.dataset.wm; renderWriting(); });
+  wire();
   $("#mkAgain").onclick=()=>{ mk.phase="pick"; renderWriting(); };
+  const mw=$("#mkWeak"); if(mw) mw.onclick=()=>{ store.sel=[weak]; save(); renderChips(); goTab("cards"); setFilter("all"); };
 }
 
 
