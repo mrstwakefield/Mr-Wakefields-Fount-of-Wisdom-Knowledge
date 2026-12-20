@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=3" as="script">
+<link rel="preload" href="data.js?v=4" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2962,7 +2962,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -4722,23 +4722,23 @@ const ES_C="#0F766E", ST_C="#2596B0";
 function qFromCard(d,rng){ const m=mcFor(d,rng), t=TMAP[d.t]; return {q:d.q, opts:m.opts, correct:m.correct, tname:t.name, c:t.c, id:d.id, explain:d.a+(d.y?" 💡 "+d.y:"")}; }
 /* 🎄 Christmas application questions (December only): [topic, scenario, answer, wrong options, explanation] */
 const XMAS_APPLY=[
- ["Social Influence","At the work Christmas party, Dan wears a reindeer jumper because everyone else is, but secretly thinks it's silly.","Compliance",["Internalisation","Identification","Minority influence"],"He changes his public behaviour but not his private view: compliance."],
- ["Social Influence","Ava copies the way her older cousins celebrate Christmas because she wants to be accepted as one of them.","Identification",["Compliance","Internalisation","Informational social influence"],"She conforms to a group she values and wants to belong to, at least while she is with them: identification."],
+ ["Social Influence","At the work Christmas party, Dan wears a reindeer jumper because everyone else is, but secretly thinks it's silly.","Compliance",["Internalisation","Obedience","Minority influence"],"He changes his public behaviour but not his private view: compliance."],
+ ["Social Influence","At a new friend's Christmas dinner, Ava isn't sure which cutlery to use, so she watches the others and copies them, assuming they know best.","Informational social influence",["Normative social influence","Compliance","Obedience"],"She copies others because she is unsure of the right answer and thinks they know: informational social influence."],
  ["Social Influence","Children queue quietly when a shopping-centre Santa in full uniform tells them to.","Uniform as a situational variable in obedience",["Minority influence","Normative social influence","Autonomous state"],"Milgram's variations and Bickman's study suggest a uniform signals legitimate authority and increases obedience."],
- ["Social Influence","One cousin keeps arguing, calmly and every year, that the family should give money to charity instead of presents. Slowly others start agreeing.","Minority influence (consistency)",["Compliance","Obedience","Identification"],"A consistent minority can change the majority's view over time: minority influence."],
- ["Memory","Gran can describe, in detail, the Christmas morning in 1965 when she got her first bike.","Episodic memory",["Semantic memory","Procedural memory","Sensory register"],"A personal event tied to a time and place is an episodic memory."],
+ ["Social Influence","One cousin keeps arguing, calmly and every year, that the family should give money to charity instead of presents. Slowly others start agreeing.","Minority influence (consistency)",["Compliance","Obedience","Normative social influence"],"A consistent minority can change the majority's view over time: minority influence."],
+ ["Memory","After watching a festive TV clip of two cars crashing, Gran is asked how fast the cars were going when they 'smashed' into each other. She guesses a much higher speed than Grandad, who was asked about the cars that 'hit' each other.","Leading question",["Post-event discussion","Retroactive interference","Context-dependent forgetting"],"The verb in the question changed her estimate of speed, as Loftus and Palmer found."],
  ["Memory","Leo keeps repeating the words of a carol over and over so he doesn't forget them before the concert.","Maintenance rehearsal",["Proactive interference","Context-dependent forgetting","Chunking"],"Repeating information keeps it in STM and, with enough rehearsal, transfers it to LTM."],
  ["Memory","Sophie keeps saying last year's nativity lines instead of her new ones.","Proactive interference",["Retroactive interference","Retrieval failure","Displacement"],"Old learning disrupting new learning is proactive interference."],
- ["Memory","Sam forgets what he needed from the supermarket, but remembers as soon as he walks back into the same aisle.","Context-dependent retrieval",["State-dependent retrieval","Episodic memory","Retroactive interference"],"Being back in the same environment gives external cues that trigger recall."],
+ ["Memory","Sam forgets what he needed from the supermarket, but remembers as soon as he walks back into the same aisle.","Context-dependent retrieval",["State-dependent retrieval","Proactive interference","Retroactive interference"],"Being back in the same environment gives external cues that trigger recall."],
  ["Attachment","At a busy family Christmas party, a toddler wanders off to explore, but keeps looking back to check her mum is still there.","Secure base behaviour",["Stranger anxiety","Separation anxiety","Imprinting"],"A securely attached child explores using the caregiver as a safe base."],
- ["Attachment","A nine-month-old baby cries when a relative they've never met picks them up at Christmas dinner.","Stranger anxiety",["Separation anxiety","Reciprocity","Secure base behaviour"],"Distress at unfamiliar adults usually appears from around 7 months (Schaffer and Emerson)."],
- ["Attachment","A one-year-old is happy to be held by Mum, Dad, Grandad and an older sister over the holidays.","Multiple attachments",["Monotropy","Stranger anxiety","Asocial stage"],"Forming attachments to several people is the multiple attachments stage."],
+ ["Attachment","A nine-month-old baby cries when a relative they've never met picks them up at Christmas dinner.","Stranger anxiety",["Separation anxiety","Imprinting","Secure base behaviour"],"Distress at unfamiliar adults is one of the behaviours that shows an attachment has formed."],
+ ["Attachment","Over Christmas dinner, Toby (25) admits he finds it hard to trust his partners. As a baby, his bond with his mum was insecure.","Internal working model",["Monotropy","Social releaser","Critical period"],"Bowlby's internal working model: the first attachment acts as a template for later relationships."],
  ["Approaches","Hearing the jingle from a famous Christmas advert makes Kai feel excited, even though it's only a sound.","Classical conditioning",["Operant conditioning","Vicarious reinforcement","Identification"],"The jingle (neutral stimulus) has been paired with the fun of Christmas, so it now triggers excitement on its own."],
  ["Approaches","Mia helps with the washing up after Christmas dinner and is praised, so she does it again the next day.","Positive reinforcement",["Negative reinforcement","Punishment","Classical conditioning"],"Something pleasant (praise) is added, which makes the behaviour more likely."],
  ["Approaches","Josh sees his brother praised for neatly wrapping presents, so he starts wrapping neatly too.","Vicarious reinforcement",["Positive reinforcement","Classical conditioning","Negative reinforcement"],"Seeing a model rewarded makes us more likely to imitate the behaviour (social learning theory)."],
- ["Biopsychology","Dad notices the turkey is on fire: his heart races, his breathing speeds up and his mouth goes dry.","Fight or flight (sympathetic nervous system)",["Parasympathetic nervous system","Infradian rhythm","Somatic nervous system"],"The sympathetic nervous system and adrenaline prepare the body for action."],
- ["Biopsychology","Every winter, as the days get shorter, Ruth feels low and tired. In spring she feels better.","Infradian rhythm (seasonal affective disorder)",["Circadian rhythm","Ultradian rhythm","Fight or flight"],"A cycle that lasts longer than a day, here yearly, is an infradian rhythm."],
- ["Biopsychology","Staying up until 2am on Christmas Eve leaves Ben groggy and out of sync the next day.","Disruption of the circadian rhythm",["Infradian rhythm","Ultradian rhythm","Fight or flight"],"The 24-hour sleep-wake cycle is disrupted, and endogenous pacemakers and exogenous zeitgebers fall out of step."],
+ ["Biopsychology","Dad notices the turkey is on fire: his heart races, his breathing speeds up and his mouth goes dry.","Fight or flight (sympathetic nervous system)",["Parasympathetic nervous system","Localisation of function","Somatic nervous system"],"The sympathetic nervous system and adrenaline prepare the body for action."],
+ ["Biopsychology","After a skiing accident over the holidays, Ruth has damage to part of her brain. Over the following months, undamaged areas start to take over its job.","Functional recovery (brain plasticity)",["Localisation of function","Hemispheric lateralisation","Fight or flight"],"Undamaged areas of the brain take over the functions of damaged areas: functional recovery."],
+ ["Biopsychology","After a stroke, Grandad understands everything people say at Christmas dinner, but he struggles to produce words himself.","Damage to Broca's area",["Damage to Wernicke's area","Damage to the motor cortex","Damage to the visual cortex"],"Broca's area, in the left frontal lobe, is responsible for speech production. His understanding is intact."],
  ["Psychopathology","Before leaving for the Christmas carol service, Mark checks the oven is off ten times, and feels very anxious if he doesn't.","Compulsion (OCD)",["Obsession","Phobia","Depression"],"A repetitive behaviour performed to reduce anxiety is a compulsion."],
  ["Psychopathology","Priya avoids every Christmas party because she's terrified others will judge her.","Social phobia",["Specific phobia","Agoraphobia","OCD"],"An irrational fear of social situations and being judged is social phobia."],
  ["RM","Students rate how stressed they feel about Christmas shopping on a scale from 1 to 10.","Ordinal data",["Nominal data","Interval data","Qualitative data"],"Ratings can be put in order, but the gaps between points aren't equal or objective."],
@@ -4793,7 +4793,7 @@ const MODES = {
   whoami:{icon:"🎭", name:"Who Am I?", c:"#9A7440", kind:"round", n:6, src:"whoami", desc:"Clues about a famous study appear one at a time. Guess the researcher early for up to triple XP, or reveal more clues to play it safe."},
   xmasapp:{icon:"🎄", name:"Christmas Applications", c:"#C62828", kind:"round", n:10, src:"xmas", dec:true, desc:"Ten festive scenarios: which psychology concept is hiding in each one? December only."},
   sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B71C1C", kind:"mini", src:"sleigh", dec:true, desc:"Drop each present down the right topic's chimney before it lands. It gets faster! December only."},
-  spooky:{icon:"🎃", name:"Spooky Studies", c:"#E65100", kind:"round", n:10, src:"spooky", fest:"halloween", desc:"Ten questions on psychology's spookiest studies and fears: Zimbardo, Milgram, Little Albert and phobias. Halloween week only."},
+  spooky:{icon:"🎃", name:"Spooky Studies", c:"#E65100", kind:"round", n:10, src:"spooky", fest:"halloween", desc:"Ten questions on psychology's spookiest studies and fears: Milgram, Little Albert, Phineas Gage and phobias. Halloween week only."},
   dragon:{icon:"🐉", name:"Dragon Dash", c:"#C62828", kind:"mini", fest:"lunarny", desc:"Grow the longest dragon you can in 60 seconds: one segment per right answer, but a wrong answer breaks the chain! Lunar New Year only."},
   rangoli:{icon:"🕯️", name:"Rangoli", c:"#E65100", kind:"mini", fest:"diwali", desc:"Colour in a rangoli, one petal per right answer. Can you finish it without a slip? Diwali only."},
   splash:{icon:"🎨", name:"Colour Splash", c:"#8E24AA", kind:"mini", fest:"holi", desc:"15 questions. Every right answer splashes that topic's colour onto your canvas. Holi only."},
@@ -5415,7 +5415,7 @@ const ESSAY_BANK = [
    sc:"Ana spent her first three years in an orphanage with little individual care before being adopted. She is now very friendly with strangers and is behind her classmates at school.",
    a1:["The English and Romanian Adoptees project (Rutter): adoption before 6 months led to better outcomes","Zeanah et al. (2005): Bucharest Early Intervention Project","Effects: disinhibited attachment and intellectual disability"],
    a2:["Being very friendly with strangers is disinhibited attachment","Being adopted after 6 months fits the poorer intellectual outcomes found in the ERA project"],
-   a3:["Few confounding variables, because children were adopted from the same conditions","Real-world application: key workers and better institutional care","Natural experiment: children could not be randomly allocated","Romanian orphanages were extreme, so findings may not generalise"]},
+   a3:["Few extraneous variables, because children were adopted from the same conditions","Real-world application: key workers and better institutional care","Natural experiment: children could not be randomly allocated","Romanian orphanages were extreme, so findings may not generalise"]},
   {t:"Attachment", m:8, q:"Discuss Bowlby's theory of maternal deprivation.", sc:"",
    a1:["Separation from the mother in the critical period (to about 2.5 years) can cause lasting harm","Effects: affectionless psychopathy and intellectual problems","44 thieves study"],
    a3:["The 44 thieves study had researcher bias and was correlational","Lewis (1954) failed to replicate the link","Rutter: Bowlby confused deprivation with privation"]},
@@ -5815,11 +5815,11 @@ const SEQUENCES = [
 
 /* ===== 🔎 SPOT THE FLAW: one methodological problem per study [question, answer, wrong answers, explanation] ===== */
 const FLAWS = [
-  ["A researcher tests whether caffeine improves reaction time. The caffeine group is tested at 9am and the water group at 4pm.","Time of day is a confounding variable",["The sample is too large","The DV isn't operationalised","There is no hypothesis"],"Tiredness at different times of day could explain the difference instead of caffeine. Test both groups at the same time."],
+  ["A researcher tests whether caffeine improves reaction time. The caffeine group is tested at 9am and the water group at 4pm.","Time of day is an uncontrolled extraneous variable",["The sample is too large","The DV isn't operationalised","There is no hypothesis"],"Tiredness at different times of day could explain the difference instead of caffeine. Test both groups at the same time."],
   ["To study stress in teenagers, a psychologist puts up a poster asking for volunteers and 20 students reply.","Volunteer bias",["Order effects","Investigator effects","Low inter-rater reliability"],"Volunteers may be more motivated or confident than other teenagers, so the sample may not be representative."],
   ["Participants complete a memory test with music and then the same test in silence. Everyone does the music condition first.","Order effects (no counterbalancing)",["Volunteer bias","Social desirability bias","Lack of a hypothesis"],"Practice or fatigue could explain the results. Half should do silence first (counterbalancing)."],
   ["A researcher who knows the hypothesis interviews participants and smiles when they give the 'right' answer.","Investigator effects",["Order effects","Ethnocentrism","Sampling bias"],"The researcher's behaviour could influence answers. A double-blind design would prevent this."],
-  ["A questionnaire asks students, 'How many hours do you revise each night?' and finds everyone revises at least 3 hours.","Social desirability bias",["Order effects","Confounding by time of day","Low test-retest reliability"],"Students may overstate revision to look good. Anonymous answers or a revision log would help."],
+  ["A questionnaire asks students, 'How many hours do you revise each night?' and finds everyone revises at least 3 hours.","Social desirability bias",["Order effects","Experimenter bias","Low test-retest reliability"],"Students may overstate revision to look good. Anonymous answers or a revision log would help."],
   ["Two observers record aggression in a playground, but each uses their own idea of what counts as 'aggressive'.","Low inter-observer reliability (no shared behavioural categories)",["Order effects (both observers watched in the same order)", "Demand characteristics (children guessed the aim of the study)", "Volunteer bias (only confident children agreed to take part)"],"Without agreed, operationalised categories, the observers' tallies can't be compared. They should agree categories and check reliability."],
   ["A study concludes that eating breakfast causes better grades because the two are positively correlated.","A correlation can't show cause and effect",["The sample was too small to correlate","Correlations need a control group","Breakfast is a nominal variable"],"A third variable (e.g. a stable home routine) could explain both. Only an experiment can show cause."],
   ["Participants are told, 'We're testing whether this new app makes you happier,' before rating their mood after using it.","Demand characteristics",["Order effects","Sampling bias","Low inter-rater reliability"],"Knowing the aim may lead participants to rate their mood higher. The aim should be hidden or a placebo condition used."],
@@ -5875,7 +5875,7 @@ const PETS={
   cat:{lvl:120,emo:"🐈",noun:"cat",label:"Thorndike's cat",def:"Thorndike's Cat",treat:"🐟",treatName:"Fish",stages:["Kitten","Young cat","Lab cat","Research cat","Wise cat","Professor cat"],
     fact:"Thorndike put cats in a puzzle box. They escaped faster each time because the action that opened the door was 'stamped in' by the reward: the law of effect, which inspired Skinner's operant conditioning."},
   peacock:{lvl:100,emo:"🐦",noun:"peacock",label:"Darwin's peacock",def:"Darwin's Peacock",treat:"🍇",treatName:"Berries",stages:["Peachick","Young peacock","Lab peacock","Research peacock","Wise peacock","Professor peacock"],
-    fact:"The peacock's tail is the classic example of sexual selection: peahens choose males with the most impressive tails (intersexual selection)."},
+    fact:"Darwin's theory of evolution underpins the biological approach: behaviours that helped our ancestors survive and reproduce were passed on."},
   bobo:{lvl:0,bonus:true,emo:"🎈",noun:"Bobo doll",label:"Bandura's Bobo doll",def:"Bandura's Bobo",treat:"🎈",treatName:"Balloons",stages:["Mini Bobo","Young Bobo","Lab Bobo","Research Bobo","Wise Bobo","Professor Bobo"],
     fact:"In Bandura's Bobo doll study, children who watched an adult model hit the doll were more likely to copy them: learning by observing a model."},
   hans:{lvl:0,bonus:true,emo:"🐴",noun:"horse",label:"Clever Hans",def:"Clever Hans",treat:"🥕",treatName:"Carrots",stages:["Foal","Young horse","Lab horse","Research horse","Wise horse","Professor horse"],
@@ -7024,7 +7024,7 @@ const SORT_SETS = [
 const TIMELINES = [
   {t:"Social Influence", title:"Social influence research", items:[["Asch's line study",1951],["Milgram's obedience study",1963],["Hofling's hospital obedience study",1966],["Moscovici's blue-green slides",1969],["Burger's partial replication of Milgram",2009]]},
   {t:"Memory", title:"Memory research", items:[["Jacobs' digit span study",1887],["Miller's 'magic number 7 ± 2'",1956],["Peterson and Peterson's trigram study",1959],["Atkinson and Shiffrin's multi-store model",1968],["Baddeley and Hitch's working memory model",1974]]},
-  {t:"Attachment", title:"Attachment research", items:[["Lorenz's goslings",1935],["Bowlby's 44 thieves",1944],["Harlow's monkeys",1958],["Schaffer and Emerson's Glasgow babies",1964],["Van IJzendoorn and Kroonenberg's meta-analysis",1988]]},
+  {t:"Attachment", title:"Attachment research", items:[["Lorenz's goslings",1935],["Bowlby's 44 thieves",1944],["Harlow's monkeys",1958],["Van IJzendoorn and Kroonenberg's meta-analysis",1988],["Rutter's English and Romanian Adoptees project",1998]]},
   {t:"Approaches", title:"The history of psychology", items:[["Freud publishes The Interpretation of Dreams",1900],["Watson launches behaviourism",1913],["Maslow's hierarchy of needs",1943],["Bandura's Bobo doll study",1961]]},
   {t:"Biopsychology", title:"Discovering the brain", items:[["Phineas Gage's accident",1848],["Broca identifies a speech area",1861],["Wernicke identifies a language comprehension area",1874],["Sperry's split-brain research",1968],["Maguire's London taxi drivers",2000]]},
   {t:"Psychopathology", title:"Treatments and explanations", items:[["Ellis develops rational therapy",1955],["Wolpe develops systematic desensitisation",1958],["Beck's cognitive triad",1967],["Prozac (an SSRI) is approved in the USA",1987]]},
@@ -7288,48 +7288,37 @@ const HILO=[
 
 /* ---- extra game content ---- */
 STUDIES.push(
-  {who:"Zimbardo et al (1973)", t:"Social Influence", m:"Controlled observation", p:"24 male student volunteers judged to be emotionally stable", d:"Students were randomly given the role of prisoner or guard in a mock prison in the basement of Stanford University.", f:"Guards became increasingly brutal and prisoners became passive and distressed, so the study was stopped after 6 days instead of 14.", c:"Banuazizi and Movahedi argued participants were acting out stereotypes they'd seen in films, not really conforming to roles.", x:"My mock prison showed how quickly people conform to social roles."},
-  {who:"Siffre (1975)", t:"Biopsychology", m:"Case study", p:"Michel Siffre himself", d:"Siffre spent six months living in a cave in Texas with no daylight, clocks or other time cues.", f:"His sleep-wake cycle settled at just over 24 hours, around 25, showing it is free-running without zeitgebers.", c:"There was only one participant, so the findings may not generalise to other people.", x:"I lived underground with no clocks to test my body's own rhythm."},
-  {who:"Aschoff and Wever (1976)", t:"Biopsychology", m:"Lab experiment", p:"A group of volunteers", d:"Participants lived in an underground bunker for four weeks with no natural light.", f:"Most had circadian rhythms of between 24 and 25 hours, but one had a rhythm of 29 hours.", c:"Artificial light was still used, which may have acted as a zeitgeber and affected the rhythms.", x:"We studied the body clock in a bunker with no daylight."},
   {who:"Dion et al (1972)", t:"Relationships", m:"Lab experiment", p:"60 university students", d:"Participants rated photos of people who were attractive, average-looking or unattractive on a range of personality traits.", f:"Attractive people were rated as kinder, more sociable and more successful: the halo effect.", c:"Rating photos is artificial, so it may not reflect real-life attraction (low ecological validity).", x:"'What is beautiful is good.' I found the halo effect."}
 );
 TIMELINES.push(
   {t:"Social Influence", title:"Obedience research", items:[["Adorno's F-scale",1950],["Milgram's obedience study",1963],["Holland's locus of control replication",1967],["Bickman's uniform study",1974],["Rank and Jacobson's hospital study",1977],["Burger's partial replication",2009]]},
-  {t:"Social Influence", title:"Conformity and minority influence", items:[["Sherif's autokinetic effect study",1935],["Asch's line study",1951],["Moscovici's blue-green slides",1969],["Zimbardo's prison study",1973],["Lucas et al's maths problems",2006]]},
+  {t:"Social Influence", title:"Social influence research", items:[["Sherif's autokinetic effect study",1935],["Asch's line study",1951],["Milgram's obedience study",1963],["Moscovici's blue-green slides",1969],["Lucas et al's maths problems",2006]]},
   {t:"Memory", title:"Forgetting and eyewitness research", items:[["McGeoch and McDonald's interference study",1931],["Tulving and Pearlstone's cue study",1966],["Loftus and Palmer's car crash study",1974],["Godden and Baddeley's divers",1975],["Fisher's cognitive interview field test",1987],["Gabbert's post-event discussion study",2003]]},
   {t:"Attachment", title:"Later attachment research", items:[["Ainsworth's Strange Situation",1970],["Hazan and Shaver's love quiz",1987],["Takahashi's Japanese Strange Situation",1990],["Zeanah's Bucharest study",2005],["Rutter's ERA study findings",2011]]},
   {t:"Approaches", title:"Learning theory research", items:[["Pavlov's salivating dogs",1897],["Thorndike's puzzle box",1898],["Watson and Rayner's Little Albert",1920],["Skinner's The Behavior of Organisms",1938],["Bandura's Bobo doll study",1961]]},
   {t:"Approaches", title:"Milestones of the approaches", items:[["Freud publishes The Interpretation of Dreams",1900],["Watson launches behaviourism",1913],["Rogers' Client-Centred Therapy",1951],["Bandura's Bobo doll study",1961],["Neisser's Cognitive Psychology",1967]]},
   {t:"Biopsychology", title:"Plasticity research", items:[["Maguire's taxi drivers",2000],["Davidson's meditating monks",2004],["Tajiri's stem cells in rats",2010],["Danelli's EB case study",2013],["Kühn's video game study",2014]]},
   {t:"Schizophrenia", title:"Schizophrenia research", items:[["Bleuler names schizophrenia",1911],["Chlorpromazine first used",1952],["Bateson's double bind theory",1956],["Gottesman's family studies",1991],["Tienari's Finnish adoption study",2004],["Leucht's antipsychotic meta-analysis",2012]]},
-  {t:"Forensic Psychology", title:"Offending and profiling research", items:[["Lombroso's L'uomo delinquente",1876],["Brunner's MAOA family study",1993],["Palmer and Hollin's moral reasoning study",1998],["Lundrigan and Canter's spatial study",2001],["Canter's bottom-up profiling study",2004]]},
+  {t:"Forensic Psychology", title:"Offending and profiling research", items:[["Sutherland's differential association theory",1939],["Brunner's MAOA family study",1993],["Palmer and Hollin's moral reasoning study",1998],["Lundrigan and Canter's spatial study",2001],["Canter's data-driven profiling study",2004]]},
   {t:"Relationships", title:"Attraction and relationships research", items:[["Walster's computer dance",1966],["Dion's halo effect study",1972],["Rusbult's student couples",1983],["Sprecher and Hendrick's self-disclosure study",2004],["Maltby's celebrity worship study",2005]]},
   {t:"Issues and Debates part I", title:"Issues and debates research", items:[["Freud's Little Hans",1909],["Gilligan's In a Different Voice",1982],["Libet's free will study",1983],["Arnett's 'neglected 95%'",2008]]}
 );
 SEQUENCES.push(
   {t:"Psychopathology", title:"Mowrer's two-process model of phobias", steps:["A neutral stimulus is paired with a frightening experience","The stimulus now triggers fear (classical conditioning)","The person avoids the stimulus","Avoiding it reduces anxiety (negative reinforcement)","The phobia is maintained (operant conditioning)"]},
-  {t:"Biopsychology", title:"A sleep cycle (ultradian rhythm)", steps:["Stage 1: light sleep","Stage 2: light sleep with sleep spindles","Stage 3: deep sleep with delta waves","Stage 4: the deepest slow-wave sleep","REM sleep: rapid eye movements and dreaming"]},
   {t:"Relationships", title:"Thibaut and Kelley's stages of relationship development", steps:["Sampling","Bargaining","Commitment","Institutionalisation"]},
   {t:"Forensic Psychology", title:"Restorative justice", steps:["The offender and victim both agree to take part","A trained mediator sets up the meeting","The victim explains the impact of the crime","The offender takes responsibility and apologises","They agree how the offender can make amends"]},
   {t:"Forensic Psychology", title:"A token economy in prison", steps:["Target behaviours are identified","Tokens are given straight after good behaviour","Tokens are swapped for rewards","Good behaviour is reinforced and repeated"]},
   {t:"RM", title:"Carrying out a content analysis", steps:["Decide on the research question","Choose a sample of material, e.g. adverts","Create coding categories","Go through the material and tally each category","Analyse the tallies"]},
-  {t:"Social Influence", title:"How minority influence leads to social change", steps:["A minority draws attention to an issue","The majority experience cognitive conflict","The minority stay consistent and committed","More people convert: the snowball effect","The change is accepted but its source is forgotten (social cryptomnesia)"]},
   {t:"Social Influence", title:"Asch's procedure", steps:["A participant joins a group of confederates","Everyone is shown a standard line and three comparison lines","Each person says aloud which line matches","The participant answers last or second to last","On 12 of the 18 trials, the confederates all give the same wrong answer"]},
-  {t:"Attachment", title:"Schaffer's stages of attachment", steps:["Asocial stage","Indiscriminate attachment","Specific attachment","Multiple attachments"]},
   {t:"Memory", title:"Godden and Baddeley's divers", steps:["Divers learn a list of words on land or underwater","They recall the words either in the same place or the other place","Recall is lower when the places don't match","This supports context-dependent forgetting"]}
 );
 SORT_SETS.push(
-  {t:"Social Influence", title:"Compliance, identification or internalisation?", b:["Compliance","Identification","Internalisation"], items:[["Agreeing publicly but not privately",0],["Stops when the group isn't there",0],["The most superficial type",0],["Fitting in with a group you value",1],["Wanting to be like the group",1],["Genuinely accepting the group's views",2],["A permanent change in private views",2],["Continues even without the group",2]]},
-  {t:"Memory", title:"Episodic, semantic or procedural memory?", b:["Episodic","Semantic","Procedural"], items:[["Remembering your last birthday",0],["Your first day at school",0],["Personal events with a time stamp",0],["Knowing Paris is in France",1],["Knowing what a dog is",1],["Facts and general knowledge",1],["Riding a bike",2],["Touch-typing without thinking",2],["Recalled without conscious effort",2]]},
-  {t:"Attachment", title:"Reciprocity or interactional synchrony?", b:["Reciprocity","Interactional synchrony"], items:[["Turn-taking, like a conversation",0],["Baby signals an alert phase, carer responds",0],["Feldman and Eidelman: alert phases",0],["Each one responds to the other's signals",0],["Mirroring each other's actions",1],["Moving in the same pattern at the same time",1],["Meltzoff and Moore: babies copied faces",1],["Isabella et al: linked to secure attachment",1]]},
+  {t:"Social Influence", title:"Compliance or internalisation?", b:["Compliance","Internalisation"], items:[["Agreeing publicly but not privately",0],["Stops when the group isn't there",0],["The most superficial type",0],["A temporary change",0],["Genuinely accepting the group's views",1],["A permanent change in private views",1],["Continues even without the group",1],["Public and private change",1]]},
   {t:"Approaches", title:"Id, ego or superego?", b:["Id","Ego","Superego"], items:[["Pleasure principle",0],["Present from birth",0],["Demands instant gratification",0],["Reality principle",1],["Mediates between the other two",1],["Uses defence mechanisms",1],["Morality principle",2],["Forms at the end of the phallic stage",2],["Punishes us with guilt",2]]},
   {t:"Approaches", title:"Which defence mechanism?", b:["Repression","Denial","Displacement"], items:[["Forcing a distressing memory out of awareness",0],["Being unable to recall a traumatic event",0],["Refusing to accept reality",1],["Still going to a job you've lost",1],["Refusing to accept a relationship has ended",1],["Taking out feelings on a substitute target",2],["Slamming a door after a row with your boss",2],["Snapping at a sibling after a bad day",2]]},
-  {t:"Biopsychology", title:"Circadian, ultradian or infradian?", b:["Circadian","Ultradian","Infradian"], items:[["The sleep-wake cycle",0],["Body temperature over a day",0],["Siffre's cave study",0],["Stages of sleep",1],["Repeats more than once a day",1],["Cycles of about 90 minutes",1],["The menstrual cycle",2],["Seasonal affective disorder",2],["Lasts longer than a day",2]]},
-  {t:"Biopsychology", title:"Endogenous pacemaker or exogenous zeitgeber?", b:["Endogenous pacemaker","Exogenous zeitgeber"], items:[["Suprachiasmatic nucleus",0],["Pineal gland",0],["Internal body clock",0],["Releases melatonin",0],["Light",1],["Social cues like mealtimes",1],["An external cue that resets the clock",1],["Changes in these cause jet lag",1]]},
   {t:"Psychopathology", title:"Behavioural, emotional or cognitive characteristic of phobias?", b:["Behavioural","Emotional","Cognitive"], items:[["Avoidance",0],["Panic, e.g. crying or running away",0],["Endurance",0],["Anxiety",1],["Fear",1],["A response out of proportion to the danger",1],["Selective attention to the phobic stimulus",2],["Irrational beliefs",2],["Cognitive distortions",2]]},
   {t:"Schizophrenia", title:"Typical or atypical antipsychotic?", b:["Typical","Atypical"], items:[["Chlorpromazine",0],["Older, first-generation drugs",0],["Mainly block dopamine D2 receptors",0],["Higher risk of tardive dyskinesia",0],["Clozapine",1],["Risperidone",1],["Also act on serotonin",1],["Newer, second-generation drugs",1]]},
-  {t:"Forensic Psychology", title:"Top-down or bottom-up profiling?", b:["Top-down","Bottom-up"], items:[["Organised and disorganised types",0],["The US (FBI) approach",0],["Fits offenders into existing types",0],["Based on interviews with 36 murderers",0],["Investigative psychology",1],["Geographical profiling",1],["Data-driven, using statistics",1],["Canter's circle theory",1]]},
-  {t:"Relationships", title:"Intrasexual or intersexual selection?", b:["Intrasexual","Intersexual"], items:[["Males compete with each other",0],["Favours size and strength",0],["Leads to males being bigger than females",0],["Mate competition",0],["Female choice",1],["The peacock's tail",1],["Females are choosy",1],["Quality over quantity",1]]},
+  {t:"Forensic Psychology", title:"Typology or data-driven profiling?", b:["Typology (top-down)","Data-driven (bottom-up)"], items:[["Organised and disorganised types",0],["The US (FBI) approach",0],["Fits offenders into existing types",0],["Based on interviews with 36 murderers",0],["Investigative psychology",1],["Geographical profiling",1],["Uses statistics from many crimes",1],["Canter's circle theory",1]]},
   {t:"Issues and Debates part I", title:"Free will or determinism?", b:["Free will","Determinism"], items:[["The humanistic approach",0],["We are self-determining",0],["Rogers and Maslow",0],["Fits our legal idea of moral responsibility",0],["Behaviour is caused by internal or external forces",1],["The behaviourist approach",1],["The psychodynamic approach",1],["Libet's brain activity study",1]]},
   {t:"RM", title:"Positive, negative or no correlation?", b:["Positive","Negative","None"], items:[["As one goes up, so does the other",0],["A coefficient of +0.8",0],["Revision hours and exam scores",0],["As one goes up, the other goes down",1],["A coefficient of -0.7",1],["Hours awake and alertness",1],["A coefficient close to 0",2],["Dots scattered at random",2],["Shoe size and IQ in adults",2]]}
 );
@@ -7434,13 +7423,10 @@ const DEEP_SETS=[
   ["Biopsychology","Name a lobe of the brain",[["frontal lobe","frontal"],["parietal lobe","parietal"],["temporal lobe","temporal"],["occipital lobe","occipital"]]],
   ["Biopsychology","Name a hormone or neurotransmitter",[["adrenaline","epinephrine"],["noradrenaline"],["cortisol"],["serotonin"],["dopamine"],["melatonin"],["oxytocin"],["testosterone"],["oestrogen","estrogen"],["GABA"],["glutamate"],["acetylcholine"]]],
   ["Biopsychology","Name a way of studying the brain",[["fMRI"],["EEG"],["ERP","event-related potentials","event related potentials"],["post-mortem","post mortem"]]],
-  ["Biopsychology","Name a type of biological rhythm",[["circadian rhythm","circadian"],["ultradian rhythm","ultradian"],["infradian rhythm","infradian"]]],
-  ["Social Influence","Name a type of conformity",[["compliance"],["identification"],["internalisation","internalization"]]],
+  ["Social Influence","Name a type of conformity",[["compliance"],["internalisation","internalization"]]],
   ["Social Influence","Name a situational factor affecting obedience",[["proximity"],["location"],["uniform"]]],
   ["Social Influence","Name a factor in minority influence",[["consistency"],["commitment"],["flexibility"],["augmentation principle","augmentation"],["snowball effect","snowball"]]],
   ["Attachment","Name one of Ainsworth's attachment types",[["secure attachment","secure"],["insecure-avoidant","insecure avoidant","avoidant"],["insecure-resistant","insecure resistant","resistant","ambivalent"],["disorganised attachment","disorganised","disorganized"]]],
-  ["Attachment","Name a stage of attachment (Schaffer and Emerson)",[["asocial","asocial stage"],["indiscriminate attachment","indiscriminate"],["specific attachment","specific"],["multiple attachments","multiple attachment","multiple"]]],
-  ["Memory","Name a type of long-term memory",[["episodic memory","episodic"],["semantic memory","semantic"],["procedural memory","procedural"]]],
   ["Memory","Name a part of the working memory model",[["central executive"],["phonological loop"],["visuo-spatial sketchpad","visuospatial sketchpad","sketchpad"],["episodic buffer"],["articulatory process","articulatory control"],["phonological store"],["inner scribe"],["visual cache"]]],
   ["Psychopathology","Name a definition of abnormality",[["statistical infrequency"],["deviation from social norms","social norms"],["failure to function adequately"],["deviation from ideal mental health","ideal mental health"]]],
   ["Schizophrenia","Name a symptom of schizophrenia",[["hallucinations","hallucination"],["delusions","delusion"],["speech poverty","alogia"],["avolition"],["disorganised speech","disorganized speech"],["catatonia"],["word salad"],["neologisms","neologism"]]],
@@ -7914,8 +7900,8 @@ const ADVENT=[ // [prize type, value, label]
  ["coins",15],["fact",0],["den","x_cookies"],["xp",30],["coins",20],["den","x_stock"],["fact",1],["den","x_globe"],["coins",25],["acc","antlers"],["fact",2],["xp",40],
  ["den","x_plush"],["coins",30],["fact",3],["den","x_snowman"],["den","x_fire"],["fact",4],["xp",50],["den","x_bigtree"],["fact",5],["coins",40],["fact",6],["acc","jumper"]];
 const XMAS_FACTS=["Christmas songs stick because of repetition (maintenance rehearsal) and emotion, which both strengthen encoding into long-term memory.",
- "Remembering last Christmas, where you were, who was there and how it felt, is episodic memory: personal events tied to a time and place.",
- "Feeling low in the dark winter months can be seasonal affective disorder, linked to less daylight and changes in melatonin: a yearly (infradian) rhythm.",
+ "Asked whether the Christmas lights were 'twinkling' or 'flashing'? The wording of a leading question can change what an eyewitness remembers.",
+ "Catching a yawn from someone across the Christmas table? Copying others without thinking shows how much we are shaped by the people around us.",
  "Wearing a Christmas jumper just because everyone else is? That's normative social influence: wanting to fit in.",
  "If jingle bells make you excited, that's classical conditioning: a neutral sound paired again and again with presents and fun.",
  "Waiting until Christmas morning to open presents is delay of gratification, the idea behind Mischel's marshmallow studies.",
@@ -8587,7 +8573,7 @@ function gtEnd(){ const S=mg.sq, st=G.st, beaten=S.won?GT_CHAMPS.length:S.c; st.
   sqFinish(beaten*8+(S.won?50:0), S.won?"won":beaten); }
 SQ_RENDER.gauntlet.quit=()=>gtEnd();
 /* 🎃 Spooky Studies (Halloween week) */
-const SPOOKY_RE=/Zimbardo|Milgram|Little Albert|Watson|phobi|fear|Stanford|prison|Gage|ghost/i;
+const SPOOKY_RE=/Milgram|Little Albert|Watson|phobi|fear|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
 function qSpooky(rng){ const p=spookyPool(), q=qFromCard(p[Math.floor(rng()*p.length)],rng); q.tname="🎃 Spooky Studies · "+q.tname; return q; }
 function modeVis(k){ const m=MODES[k]; if(!m || m.hidden) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; return true; }
@@ -8780,18 +8766,18 @@ function denBoop(el){ el.classList.remove("den-boop"); void el.offsetWidth; el.c
 let denWinI=0;
 function denWinLines(){ const tod=denTOD(), v=denWinView(), wx=v.snow?"snow":denWeather(), se=denSeason(), room=(denData().room||"classic"), L=[];
   if(room==="space") L.push("🌍 Earth from orbit. Astronauts see about 16 sunrises a day, which really confuses the body clock.");
-  else L.push(tod==="night"?"🌙 Night-time: melatonin is high. Sleep helps lock in today's revision.":tod==="evening"||tod==="sunset"?"🌇 As it gets dark, the pineal gland releases more melatonin. Wind-down time.":"☀️ Daylight is an exogenous zeitgeber: it resets your body clock every morning.");
+  else L.push(tod==="night"?"🌙 Night-time: melatonin is high. Sleep helps lock in today's revision.":tod==="evening"||tod==="sunset"?"🌇 As it gets dark, the pineal gland releases more melatonin. Wind-down time.":"☀️ Daylight helps you feel alert. A good time for a tricky topic.");
   if(room==="beach") L.push("🌊 Sea view! A short break between revision sessions helps you come back focused.");
   if(room==="lab") L.push("🔬 Blinds down: lab experiments control extraneous variables, like light.");
-  if(wx==="snow") L.push("❄️ Shorter, darker winter days can bring seasonal affective disorder (SAD), an infradian rhythm.");
+  if(wx==="snow") L.push("❄️ Snow day! Wrap up warm and squeeze in a quick Daily 10.");
   else if(wx==="rain") L.push("🌧️ Rainy day. Perfect weather for a Daily 10 indoors.");
-  L.push(se==="winter"?"❄️ Winter: get some daylight in the morning to keep your sleep/wake cycle on track.":se==="spring"?"🌸 Spring blossom. A good time to plan your revision for the summer.":se==="summer"?"☀️ Summer sun. Little and often still works, even in the holidays.":"🍂 Autumn leaves. New term, new topics.");
+  L.push(se==="winter"?"❄️ Winter: a walk in the morning daylight can help you feel more awake.":se==="spring"?"🌸 Spring blossom. A good time to plan your revision for the summer.":se==="summer"?"☀️ Summer sun. Little and often still works, even in the holidays.":"🍂 Autumn leaves. New term, new topics.");
   const fn=denFestName(); if(fn) L.push(`✨ ${fn} outside the window!`); else if(new Date().getMonth()===9) L.push("🎃 Spooky season is here.");
   return L; }
 function denWinTap(el, tgt){ const tod=denTOD(), q=s=>tgt.closest(s);
   let t=q(".den-earth")?"🌍 Earth from orbit. Astronauts see about 16 sunrises a day, which really confuses the body clock."
     :q(".den-moon")?"🌙 Night-time: melatonin is high. Sleep helps lock in today's revision."
-    :q(".den-sun")?(tod==="evening"||tod==="sunset"?"🌇 As it gets dark, the pineal gland releases more melatonin. Wind-down time.":"☀️ Daylight is an exogenous zeitgeber: it resets your body clock every morning.")
+    :q(".den-sun")?(tod==="evening"||tod==="sunset"?"🌇 As it gets dark, the pineal gland releases more melatonin. Wind-down time.":"☀️ Daylight helps you feel alert. A good time for a tricky topic.")
     :q(".den-sea")?"🌊 Sea view! A short break between revision sessions helps you come back focused."
     :q(".den-blinds")?"🔬 Blinds down: lab experiments control extraneous variables, like light."
     :q(".den-snow")?"❄️ Shorter, darker winter days can bring seasonal affective disorder (SAD), an infradian rhythm."
@@ -8841,7 +8827,7 @@ function denAct(){ clearTimeout(denActT); const den=document.querySelector(".den
   if(!pet || den.classList.contains("den-water") || pet.classList.contains("den-monkey") || pet.classList.contains("on-wheel")) return;
   denActT=setTimeout(denAct, 6500+Math.random()*3000);
   if(pet.classList.contains("on-stage") && !denMoving){ const before=pet.style.left; denStageGo(den, pet); if(pet.style.left!==before){ pet.setAttribute("data-act","walk"); clearTimeout(pet._t); pet._t=setTimeout(()=>{ pet.setAttribute("data-act","idle"); },1600); }
-    else if(!pet.classList.contains("napping") && Math.random()<.5){ const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=pickR(["✨ Look at my tail!","💃 Strutting my stuff!","👀 Are the peahens watching?","✨ Intersexual selection, darling!"],Math.random); pet.appendChild(b); setTimeout(()=>b.remove(),3500); }
+    else if(!pet.classList.contains("napping") && Math.random()<.5){ const o=pet.querySelector(".den-bub"); if(o) o.remove(); const b=document.createElement("span"); b.className="den-bub"; b.textContent=pickR(["✨ Look at my tail!","💃 Strutting my stuff!","👀 Are the peahens watching?","✨ Feeling fabulous, darling!"],Math.random); pet.appendChild(b); setTimeout(()=>b.remove(),3500); }
     return; }
   const W=den.clientWidth, H=den.clientHeight, d=denData(), sleepy=pet.classList.contains("napping");
   const opts=[]; for(const sl in DEN_SEL){ const id=d.slots[sl], el=id&&den.querySelector(DEN_SEL[sl]); if(!el) continue;
@@ -8992,7 +8978,7 @@ window.addEventListener("resize",()=>{ try{ denPosApply(); }catch(err){} });
 const ESC_ROOMS=[
  {id:"si", t:"Social Influence", name:"Milgram's Lab", icon:"⚡", story:"Professor Squeaks is locked in Milgram's lab. Open all five locks to escape!", locks:[
   {o:"🗄️",n:"Filing cabinet", k:"code", q:"The code is the % who went to 450V in Milgram's baseline study, then the % of conforming answers on the critical trials in Asch's study.", a:"6537", h:"Milgram: about two-thirds. Asch: just over a third."},
-  {o:"📋",n:"Clipboard", k:"pick", q:"Which type of conformity changes both public behaviour AND private beliefs?", opts:["Internalisation","Compliance","Identification","Normative social influence"], a:0, h:"It's the deepest level of conformity."},
+  {o:"📋",n:"Clipboard", k:"pick", q:"Which type of conformity changes both public behaviour AND private beliefs?", opts:["Internalisation","Compliance","Obedience","Normative social influence"], a:0, h:"It's the deepest level of conformity."},
   {o:"💻",n:"Computer", k:"word", q:"Password: the state where someone sees themselves as acting for an authority figure, not responsible for their actions (_____ state).", a:["agentic","agentic state"], h:"Milgram's agency theory."},
   {o:"🔬",n:"Lab coat", k:"pick", q:"In Milgram's variation where the experimenter was replaced by an 'ordinary member of the public', obedience fell to…", opts:["20%","47.5%","65%","92.5%"], a:0, h:"It shows the power of uniform and legitimate authority."},
   {o:"🚪",n:"Door", k:"word", q:"Final lock: who studied minority influence using blue slides that a consistent minority called 'green'?", a:["moscovici"], h:"Moscovici et al. (1969)."}]},
@@ -9003,7 +8989,7 @@ const ESC_ROOMS=[
   {o:"🚗",n:"Toy car", k:"pick", q:"In Loftus and Palmer (1974), which verb gave the highest speed estimates?", opts:["Smashed","Contacted","Hit","Bumped"], a:0, h:"About 40.5 mph."},
   {o:"🚪",n:"Door", k:"word", q:"Final lock: forgetting when NEW learning disrupts OLD memories is called _____ interference.", a:["retroactive","retroactive interference"], h:"Retro = backwards."}]},
  {id:"att", t:"Attachment", name:"Harlow's Nursery", icon:"🐒", story:"Find the keys hidden around the nursery to get out.", locks:[
-  {o:"🐻",n:"Toy box", k:"code", q:"The code is the number of babies in Schaffer and Emerson's study, then the age in months when most formed a specific attachment.", a:"607", h:"60 Glasgow babies; around 7 months."},
+  {o:"🐻",n:"Toy box", k:"code", q:"The code is the number of Romanian orphans that Rutter's ERA project followed after they were adopted by British families.", a:"165", h:"It's more than 150 but fewer than 170."},
   {o:"🍼",n:"Bottle shelf", k:"pick", q:"Which attachment type was most common in Ainsworth's Strange Situation?", opts:["Secure","Insecure-avoidant","Insecure-resistant","Disorganised"], a:0, h:"About two-thirds of babies."},
   {o:"📖",n:"Bowlby's book", k:"word", q:"Password: Bowlby's idea that a baby has one special, primary attachment.", a:["monotropy","monotropic"], h:"Mono = one."},
   {o:"🐒",n:"Monkey cage", k:"pick", q:"Harlow's baby monkeys spent most of their time with…", opts:["The cloth mother","The wire mother with milk","Other monkeys","Their keeper"], a:0, h:"Contact comfort."},
@@ -9088,23 +9074,17 @@ document.addEventListener("keydown",e=>{ if(tab!=="arcade" || arc.phase!=="mini"
 const CONN_SETS=[
   {t:"Social Influence", label:"Minority influence", items:["Consistency","Commitment","Flexibility","Augmentation principle","Snowball effect","Social cryptomnesia"]},
   {t:"Social Influence", label:"Traits of the authoritarian personality", items:["Hostility to 'inferiors'","Respect for status","Fixed stereotypes","Conventional values","Black-and-white thinking","Obedience to authority"]},
-  {t:"Social Influence", label:"Types of conformity (Kelman)", items:["Compliance","Identification","Internalisation","Conformity to social roles"]},
   {t:"Social Influence", label:"Resisting social influence", items:["Social support","Locus of control","Disobedient models","Internal locus","External locus","Dissenting peer"]},
   {t:"Social Influence", label:"Milgram's variations", items:["Touch proximity","Orders by phone","Run-down office block","Experimenter in ordinary clothes","Two rebel 'teachers'"]},
   {t:"Social Influence", label:"Explanations for conformity", items:["Normative social influence","Informational social influence","Need to be liked","Need to be right","Ambiguous situations"]},
-  {t:"Social Influence", label:"Social change", items:["Drawing attention to an issue","Cognitive conflict","Social cryptomnesia","Social norms interventions","Disobedient role models","Snowball effect"]},
   {t:"Social Influence", label:"Criticisms of Milgram's research", items:["Deception","Psychological harm","Pressure not to withdraw","Shocks may have seemed fake"]},
-  {t:"Social Influence", label:"Zimbardo's prison study", items:["Mock prison","Guards","Prisoners","Uniforms","De-individuation","Stopped after 6 days"]},
   {t:"Memory", label:"Retrieval failure research", items:["Tulving","Godden and Baddeley","Carter and Cassaday","Cue-dependent forgetting","Context","State"]},
   {t:"Memory", label:"Working memory model", items:["Central executive","Phonological loop","Visuospatial sketchpad","Episodic buffer","Articulatory process","Phonological store","Inner scribe","Visual cache"]},
   {t:"Memory", label:"Multi-store model", items:["Sensory register","Short-term memory","Long-term memory","Maintenance rehearsal","Attention","Retrieval","Encoding"]},
   {t:"Memory", label:"Explanations for forgetting", items:["Proactive interference","Retroactive interference","Retrieval failure","Context-dependent forgetting","State-dependent forgetting","Encoding specificity"]},
   {t:"Memory", label:"Eyewitness testimony", items:["Leading questions","Post-event discussion","Anxiety","Weapon focus","Memory conformity","Response bias","Substitution explanation","Yerkes-Dodson law"]},
   {t:"Memory", label:"Cognitive interview techniques", items:["Report everything","Reinstate the context","Reverse the order","Change perspective"]},
-  {t:"Memory", label:"Types of long-term memory", items:["Episodic memory","Semantic memory","Procedural memory","Declarative memory"]},
-  {t:"Attachment", label:"Schaffer's stages of attachment", items:["Asocial stage","Indiscriminate attachment","Specific attachment","Multiple attachments"]},
   {t:"Attachment", label:"Measured in the Strange Situation", items:["Proximity seeking","Exploration","Secure-base behaviour","Stranger anxiety","Separation anxiety","Reunion behaviour"]},
-  {t:"Attachment", label:"Caregiver-infant interaction", items:["Reciprocity","Interactional synchrony","Alert phases","Mirroring","Active involvement"]},
   {t:"Attachment", label:"Bowlby's monotropic theory", items:["Monotropy","Critical period","Internal working model","Social releasers","Law of continuity","Law of accumulated separation"]},
   {t:"Attachment", label:"Effects of institutionalisation", items:["Disinhibited attachment","Intellectual disability","Physical underdevelopment","Deprivation dwarfism","Poor parenting later"]},
   {t:"Attachment", label:"Animal studies of attachment", items:["Imprinting","Sexual imprinting","Contact comfort","Wire mother","Cloth mother","Goslings","Rhesus monkeys"]},
@@ -9118,7 +9098,7 @@ const CONN_SETS=[
   {t:"Approaches", label:"Psychodynamic approach", items:["Id","Ego","Superego","Repression","Denial","Displacement","Oedipus complex","Electra complex"]},
   {t:"Approaches", label:"Freud's psychosexual stages", items:["Oral","Anal","Phallic","Latency","Genital"]},
   {t:"Approaches", label:"Humanistic psychology", items:["Hierarchy of needs","Congruence","Conditions of worth","Unconditional positive regard","Free will","Client-centred therapy","Self-actualisation"]},
-  {t:"Approaches", label:"Social learning theory", items:["Imitation","Identification","Modelling","Vicarious reinforcement","Attention","Retention","Motor reproduction","Motivation"]},
+  {t:"Approaches", label:"Social learning theory", items:["Imitation","Identification","Vicarious reinforcement","Attention","Retention","Motor reproduction","Motivation"]},
   {t:"Approaches", label:"Cognitive approach", items:["Schema","Inference","Computer models","Theoretical models","Cognitive neuroscience","Internal mental processes"]},
   {t:"Approaches", label:"Biological approach", items:["Genotype","Phenotype","Neurochemistry","Evolution","Natural selection","Twin studies","Concordance rate"]},
   {t:"Approaches", label:"Behaviourist approach", items:["Classical conditioning","Operant conditioning","Positive reinforcement","Negative reinforcement","Punishment","Skinner box","Unconditioned stimulus"]},
@@ -9127,8 +9107,6 @@ const CONN_SETS=[
   {t:"Biopsychology", label:"Endocrine glands", items:["Pituitary gland","Adrenal gland","Thyroid gland","Pineal gland","Ovaries","Testes"]},
   {t:"Biopsychology", label:"Hormones", items:["Adrenaline","Cortisol","Melatonin","Oxytocin","Testosterone","Thyroxine"]},
   {t:"Biopsychology", label:"Ways of studying the brain", items:["fMRI","EEG","ERPs","Post-mortem examinations"]},
-  {t:"Biopsychology", label:"Biological rhythms", items:["Circadian rhythm","Ultradian rhythm","Infradian rhythm","Menstrual cycle","Sleep-wake cycle","Seasonal affective disorder","Stages of sleep"]},
-  {t:"Biopsychology", label:"Controlling biological rhythms", items:["Suprachiasmatic nucleus","Pineal gland","Melatonin","Light","Social cues","Endogenous pacemakers","Exogenous zeitgebers"]},
   {t:"Biopsychology", label:"Localisation of function", items:["Motor area","Somatosensory area","Visual area","Auditory area","Broca's area","Wernicke's area"]},
   {t:"Biopsychology", label:"Plasticity and functional recovery", items:["Axonal sprouting","Synaptic pruning","Denervation supersensitivity","Recruitment of homologous areas","Neural unmasking","Stem cells"]},
   {t:"Biopsychology", label:"Split-brain research", items:["Sperry","Corpus callosum","Hemispheric lateralisation","Left visual field","Right visual field","Commissurotomy"]},
@@ -9154,7 +9132,6 @@ const CONN_SETS=[
   {t:"Relationships", label:"Virtual relationships", items:["Reduction of cues theory","Hyperpersonal model","Gating","Absence of gating","Selective self-presentation"]},
   {t:"Relationships", label:"Parasocial relationships", items:["Entertainment-social","Intense-personal","Borderline-pathological","Absorption-addiction model","Attachment theory explanation"]},
   {t:"Relationships", label:"Duck's phases of breakdown", items:["Intra-psychic phase","Dyadic phase","Social phase","Grave-dressing phase","Resurrection phase"]},
-  {t:"Relationships", label:"Sexual selection", items:["Anisogamy","Intrasexual selection","Intersexual selection","Sexy sons hypothesis"]},
   {t:"Relationships", label:"Social exchange theory", items:["Rewards","Costs","Profit","Comparison level","Comparison level for alternatives"]},
   {t:"Schizophrenia", label:"Symptoms of schizophrenia", items:["Hallucinations","Delusions","Speech poverty","Avolition"]},
   {t:"Schizophrenia", label:"Biological explanations of schizophrenia", items:["Genetics","Dopamine hypothesis","Hyperdopaminergia","Hypodopaminergia","Neural correlates","Enlarged ventricles"]},
@@ -9162,13 +9139,11 @@ const CONN_SETS=[
   {t:"Schizophrenia", label:"Antipsychotic drugs", items:["Chlorpromazine","Clozapine","Risperidone","Typical antipsychotics","Atypical antipsychotics"]},
   {t:"Schizophrenia", label:"Psychological therapies for schizophrenia", items:["CBTp","Family therapy","Token economies","Psychoeducation"]},
   {t:"Schizophrenia", label:"Classification and diagnosis", items:["Reliability","Validity","Co-morbidity","Symptom overlap","Gender bias in diagnosis","Culture bias in diagnosis","DSM-5","ICD-10"]},
-  {t:"Forensic Psychology", label:"Offender profiling", items:["Top-down approach","Bottom-up approach","Organised offender","Disorganised offender","Investigative psychology","Geographical profiling"]},
+  {t:"Forensic Psychology", label:"Offender profiling", items:["Typology approach","Data-driven approach","Organised offender","Disorganised offender","Investigative psychology","Geographical profiling"]},
   {t:"Forensic Psychology", label:"Bottom-up profiling", items:["Interpersonal coherence","Forensic awareness","Smallest space analysis","Circle theory","Marauder","Commuter"]},
-  {t:"Forensic Psychology", label:"Biological explanations of offending", items:["Atavistic form","MAOA gene","CDH13 gene","Prefrontal cortex","Mirror neurons","Twin studies of offending"]},
-  {t:"Forensic Psychology", label:"Lombroso's atavistic features", items:["Narrow sloping brow","Strong prominent jaw","High cheekbones","Facial asymmetry","Extra toes or nipples","Insensitivity to pain"]},
+  {t:"Forensic Psychology", label:"Biological explanations of offending", items:["MAOA gene","CDH13 gene","Prefrontal cortex","Mirror neurons","Twin studies of offending"]},
   {t:"Forensic Psychology", label:"Eysenck's criminal personality", items:["Extraversion","Neuroticism","Psychoticism","EPQ","Nervous system type"]},
   {t:"Forensic Psychology", label:"Cognitive explanations of offending", items:["Hostile attribution bias","Minimalisation","Moral reasoning","Cognitive distortions","Pre-conventional level","Kohlberg"]},
-  {t:"Forensic Psychology", label:"Psychodynamic explanations of offending", items:["Inadequate superego","Weak superego","Deviant superego","Over-harsh superego","Maternal deprivation","Affectionless psychopathy"]},
   {t:"Forensic Psychology", label:"Dealing with offending", items:["Custodial sentencing","Behaviour modification","Anger management","Restorative justice","Token economy"]},
   {t:"Forensic Psychology", label:"Aims of custodial sentencing", items:["Deterrence","Incapacitation","Retribution","Rehabilitation"]}
 ];
@@ -9323,7 +9298,7 @@ const PC_PLACES=[
  ["Bucharest, Romania","🏠","Rutter followed children from Romanian orphanages who were adopted by UK families. Those adopted before 6 months did best. Early care matters."],
  ["Vienna, Austria","🛋️","Saw Freud's house at Berggasse 19. There was a couch. I did not lie on it. My superego stopped me."],
  ["Yale University, USA","⚡","Milgram ran his obedience study here in 1961. A man in a lab coat told me to buy a postcard, so I did."],
- ["Stanford, California","🏫","Zimbardo's prison study was in a basement here in 1971, and Bandura's Bobo doll study was here too. Busy place."],
+ ["Stanford, California","🏫","Bandura's Bobo doll study took place at the university nursery school here in 1961. The children copied what the adult model did."],
  ["Swarthmore College, USA","📏","Asch tested conformity with lines here. Everyone picked the wrong line on purpose. I picked the right one. Hero."],
  ["Baltimore, USA","👶","Ainsworth watched babies here in the Strange Situation. I left the room and came back, just to see."],
  ["Glasgow, Scotland","👶","Schaffer and Emerson visited 60 babies here every month for a year. That's a lot of nappies."],
