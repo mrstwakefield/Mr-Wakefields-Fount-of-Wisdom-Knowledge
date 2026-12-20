@@ -2801,6 +2801,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .mis-n{width:30px;color:#5A6072;font-weight:700}.mis-q{width:50%;font-weight:600}
 .mis-a{border-left:2px dashed #9AA3B2;color:#2C3550;position:relative}
 .mis-t tr:first-child .mis-a::before{content:"✂ fold";position:absolute;top:-17px;left:-16px;font-size:10px;color:#9AA3B2;background:#fff;padding:0 3px}
+.pl-q{font-family:var(--display);font-size:18px;font-weight:700;margin:6px 0 10px}.pl-ol{margin:0 0 6px;padding-left:22px}.pl-ol li{margin:3px 0}.pl-peel{margin:8px 0 10px;break-inside:avoid}.pl-sheet .mis-qz small{display:block;font-weight:400;color:#5A6072;margin-top:6px}
 .mis-qz{padding:6px 0 4px;break-inside:avoid;font-weight:600}.mis-qz i{display:block;border-bottom:1px solid #C9CED9;height:22px}
 .mis-key{break-before:page;margin-top:18px}.mis-key ol{margin:0;padding-left:26px;columns:2;column-gap:24px;font-size:12.5px}.mis-key li{break-inside:avoid;margin-bottom:5px}
 .mis-empty{font-size:16px;text-align:center;padding:30px 10px}
@@ -5776,7 +5777,7 @@ function renderPB(area,seg){
       ${a2.length?`<div class="pb-sec"><b>AO2 · ${sp[1]} marks</b><ol>${a2.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p class="pb-tip">Use the names and details in the scenario every time, not just once.</p></div>`:""}
       <div class="pb-sec"><b>AO3 · ${sp[2]} marks: PEEL each point</b>${a3.map((x,i)=>`<div class="peel"><span class="pn">${i+1}</span><div><p><i>P</i><i>E</i> ${esc(x)}</p><p><i>E</i> <span class="muted">Explain:</span> why does this make the explanation more (or less) convincing?</p><p><i>L</i> <span class="muted">Link back:</span> ${pbLink(x)}</p></div></div>`).join("")}</div>
       ${e.m===16?`<div class="pb-sec"><b>Conclusion</b><p class="pb-tip">A short judgement: which point matters most, and what's the overall verdict?</p></div>`:""}
-      <div class="card-actions"><button class="btn" id="pbWrite">✍️ Write this essay</button><button class="btn ghost" id="pbAgain">New question</button></div></div>`; };
+      <div class="card-actions"><button class="btn" id="pbWrite">✍️ Write this essay</button><button class="btn ghost" id="pbPrint">🖨️ Print the plan</button><button class="btn ghost" id="pbAgain">New question</button></div></div>`; };
   area.innerHTML=`${seg}<div class="bar-row wrfilters"><label class="muted">Topic <select id="pbTopic"><option value="">All topics</option>${topics.map(k=>`<option value="${esc(k)}" ${wr.topic===k?"selected":""}>${esc(TMAP[k].name)}</option>`).join("")}</select></label>
     <label class="muted">Marks <select id="pbMarks"><option value="">Any</option><option value="16" ${wr.marks==="16"?"selected":""}>16 marks</option><option value="8" ${wr.marks==="8"?"selected":""}>8 marks</option></select></label><span class="muted" style="font-size:14px">${G.st.pbs||0} plans built</span></div>
     <div class="quiz-q essay pb" style="--c:${t.c}">
@@ -5804,6 +5805,7 @@ function renderPB(area,seg){
     toast("🔀",`Plan checked: ${sc}/${P.cards.length}`, P.xp?`+${P.xp} XP (double XP for writing)`:G.pbx.n>=5?"That's 5 plans today. They earn XP again tomorrow.":"You've already earned XP for this plan today.");
     renderWriting(); const m=$(".pb-model"); if(m) m.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
   const sk=$("#pbSkip"); if(sk) sk.onclick=()=>{ pbNew(); renderWriting(); };
+  const pp=$("#pbPrint"); if(pp) pp.onclick=()=>showPlanSheet(P);
   const ag=$("#pbAgain"); if(ag) ag.onclick=()=>{ pbNew(); renderWriting(); window.scrollTo({top:$("#wrArea").offsetTop-80,behavior:reduced()?"auto":"smooth"}); };
   const wb=$("#pbWrite"); if(wb) wb.onclick=()=>{ const d=drafts()[e.id]||""; if(!d.trim()) saveDraft(e.id, pbSkeleton(P)); wr.mode="essay"; wr.cur={...e}; wr.revealed=false; wr.result=null; stopTimer(); renderWriting(); toast("✍️","Your plan is in the answer box","Write your essay underneath it."); window.scrollTo({top:$("#wrArea").offsetTop-80,behavior:reduced()?"auto":"smooth"}); };
 }
@@ -6098,6 +6100,21 @@ function showReport(){ const T=repTerm(); if(!T) return; const s=repStats(T), C=
   document.body.appendChild(o); render(); confetti(120); track("Report card",""); if(!G.repSeen||G.repSeen!==T.y){ G.repSeen=T.y; save(); } }
 function repLine(){ const T=repTerm(); if(!T) return ""; return `<p class="plan-nudge"><b>📜 Your end-of-term report is ${today()>T.to?"here":"ready"}!</b> See how your ${T.name.toLowerCase()} went, with grades and comments from ${esc(petName())}. <button class="linkbtn" data-report type="button">Open my report</button></p>`; }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-report]")) showReport(); });
+/* 🖨️ printable essay plan: the model plan with writing lines under each PEEL step, to fill in by hand or take into a lesson */
+function showPlanSheet(P){ const e=P.e, t=TMAP[e.t]||{}, sp=aoSplit(e), o=document.createElement("div"); o.className="cert-ov mis-ov";
+  const a2=e.sc&&e.a2?e.a2:[], a3=P.cards.filter(c=>c.ans==="a3").map(c=>c.t), lines=n=>"<i></i>".repeat(n);
+  o.innerHTML=`<div class="cert-tools noprint"><button class="btn" id="plPrint">🖨️ Print / save as PDF</button><button class="btn ghost" id="plClose">Close</button></div>
+    <div class="mis pl-sheet"><div class="mis-h"><div><div class="mis-kick">📋 Essay plan</div><div class="mis-site">Mr Wakefield's Fount of Knowledge and Wisdom · A-level Psychology</div></div><div class="mis-meta"><b>${e.m} marks</b><small>${esc(t.name||e.t)} · AO1 ${sp[0]} · AO2 ${sp[1]} · AO3 ${sp[2]}</small></div></div>
+      <p class="pl-q">${esc(e.q)}</p>${e.sc?`<p class="mis-how"><b>Scenario</b> ${esc(e.sc)}</p>`:""}
+      <p class="mis-how">⏱ About ${e.m===16?"20":"10"} minutes. Roughly a third on AO1${a2.length?", with AO2 woven in":""}, the rest on developed evaluation. Fill in the lines in your own words.</p>
+      <h3 style="--c:${t.c||"#555"}">AO1: knowledge · ${sp[0]} marks</h3><ol class="pl-ol">${e.a1.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+      ${a2.length?`<h3 style="--c:${t.c||"#555"}">AO2: apply it to the scenario · ${sp[1]} marks</h3><ol class="pl-ol">${a2.map(x=>`<li>${esc(x)}<div class="mis-qz">${lines(1)}</div></li>`).join("")}</ol>`:""}
+      <h3 style="--c:${t.c||"#555"}">AO3: evaluation · ${sp[2]} marks (PEEL each point)</h3>
+      ${a3.map((x,i)=>`<div class="pl-peel"><b>${i+1}. Point and evidence:</b> ${esc(x)}<div class="mis-qz"><small>Explain: why does this make the explanation more (or less) convincing?</small>${lines(2)}<small>Link back to the question:</small>${lines(1)}</div></div>`).join("")}
+      ${e.m===16?`<h3 style="--c:#1E2233">Conclusion</h3><div class="mis-qz"><small>Which point matters most, and what's your overall judgement?</small>${lines(2)}</div>`:""}
+    </div>`;
+  document.body.appendChild(o); track("Essay plan printed",e.t);
+  $("#plPrint").onclick=()=>window.print(); $("#plClose").onclick=()=>o.remove(); }
 /* 🖨️ printable mistakes sheet: questions on the left and answers on the right (fold down the middle to test yourself), or a quiz sheet with the answers at the end */
 const MIS_MAX=200;
 function misItems(src){ const ids=new Set(mistakeIds()); if(src==="plus") DATA.forEach(d=>{ if(status(d.id)==="l") ids.add(d.id); });
