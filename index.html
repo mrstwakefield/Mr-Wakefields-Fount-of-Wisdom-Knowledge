@@ -2828,6 +2828,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @page mis{size:A4 portrait;margin:12mm}
 @media print{.mis{box-shadow:none;width:100%;border-radius:0;padding:0}}
 @media (max-width:520px){.mis{padding:16px 12px;font-size:12.5px}.mis-kick{font-size:19px}.mis-n{width:22px}.mis-key ol{columns:1}}
+@media (max-width:600px){ .hw-card .btn{padding:9px 14px;font-size:15px}.hw-card{padding:10px 12px;gap:10px}.hw-card svg{width:30px}.hw-card span{font-size:14px;line-height:1.4}h1{font-size:30px}}
 </style>
 </head>
 <body>
@@ -3053,6 +3054,7 @@ function nextExam(){ return EXAMS.find(e=>daysUntil(e[1])>=0); }
    Year 12: the topics you've been taught, by the Easter holidays. Every week you wait makes the daily number bigger. */
 const PACE_Y12_BY="2027-03-27";
 const dayAdd=(d,n)=>{ const x=new Date(d+"T12:00"); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+const fmtShort=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const fmtDay=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
 function pace(){ if(isTeacher()) return null; const y12=store.year==="12";
   let by=y12?PACE_Y12_BY:dayAdd(EXAMS[0][1],-15);
@@ -3063,7 +3065,13 @@ function pace(){ if(isTeacher()) return null; const y12=store.year==="12";
   return {y12, by, days, total:pool.length, unknown, perDay, wait, wd, goal:Math.max(10,Math.ceil(perDay/5)*5)}; }
 function paceLine(){ const p=pace(); if(!p) return "";
   if(!p.unknown) return `<p class="plan-nudge">🚀 <b>Your pace:</b> you know every ${p.y12?"question on the topics you've been taught":"question on the site"}. Amazing! Keep reviewing to keep them fresh.</p>`;
-  return `<p class="plan-nudge pace-line">🚀 <b>Your pace:</b> learn <b>${p.perDay}</b> new question${p.perDay===1?"":"s"} a day and you'll know all ${p.unknown.toLocaleString()} ${p.y12?"left on the topics you've been taught":"left"} by ${fmtDay(p.by)}.${p.wait?` Leave it ${p.wd===28?"a month":"a week"} and it's <b>${p.wait}</b> a day.`:""} ${G.goal===p.goal?"Your daily goal matches ✓":`<button class="linkbtn" id="paceGoal" data-g="${p.goal}">Make ${p.goal} my daily goal</button>`}</p>${hsLine()}`; }
+  return `<p class="plan-nudge pace-line">🚀 <b>Your pace:</b> <b>${p.perDay}</b> new question${p.perDay===1?"":"s"} a day gets you through all ${p.unknown.toLocaleString()}${p.y12?" on your taught topics":""} by ${fmtShort(p.by)}${p.wait?` (<b>${p.wait}</b> a day if you wait ${p.wd===28?"a month":"a week"})`:""}. ${G.goal===p.goal?"Your daily goal matches ✓":`<button class="linkbtn" id="paceGoal" data-g="${p.goal}">Make ${p.goal} my daily goal</button>`}</p>${hsLine()}`; }
+/* 🗓️ Seasons: "mocks" for the three weeks before the mocks (and mock week), "exams" from the Easter holidays to the last Year 13 paper.
+   In a season the home screen drops the festive extras and the Start button points at timed practice. */
+const EXAM_SEASON_FROM="2027-03-27";
+function season(){ if(isTeacher()) return null; const dm=daysUntil(MOCKS_AT), t=today();
+  if(dm<=21 && dm>=-5) return "mocks";
+  if(store.year!=="12" && t>=EXAM_SEASON_FROM && t<=EXAMS[EXAMS.length-1][1]) return "exams"; return null; }
 function mockLine(){ if(isTeacher()) return ""; const d=daysUntil(MOCKS_AT); if(d<0||d>70) return "";
   return `<p class="plan-nudge">📝 <b>Mocks ${d===0?"start today":`in ${d} day${d===1?"":"s"}`}</b> (${MOCKS_TXT}). Practise with a timed section: <button class="linkbtn" id="mockGo">mock papers</button></p>`; }
 function setGoal(n,msg){ const t=today(); G.goal=n; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); if(typeof renderTrophies==="function") renderTrophies(); if(msg) toast("🎯",`Daily goal set to ${n}`,msg); }
@@ -3075,7 +3083,7 @@ function hsData(){ const h=holNow(); if(!h||today()>=h[1]||isTeacher()) return n
 const hsCount=d=>Object.keys(d.days).length;
 function hsLine(){ const d=hsData(); if(!d) return ""; const n=hsCount(d), td=tdN();
   if(d.done) return `<p class="plan-nudge">🚀 <b>Holiday head start complete!</b> You're ahead before term even starts. Your Head Start poster is in the den.</p>`;
-  return `<p class="plan-nudge">🚀 <b>Holiday head start:</b> answer ${d.need} questions on ${HS_N} different days before term starts on ${fmtDay(d.end)} to win 50 ${sbi()} Squeaks Bucks and a Head Start poster for the den (${n}/${HS_N}${d.days[today()]?" · done today ✓":` · today ${Math.min(td,d.need)}/${d.need}`}).</p>`; }
+  return `<p class="plan-nudge">🚀 <b>Holiday head start:</b> do ${d.need} questions on ${HS_N} days before ${fmtShort(d.end)} to win 50 ${sbi()} Squeaks Bucks and a den poster (${n}/${HS_N}${d.days[today()]?" · done today ✓":` · today ${Math.min(td,d.need)}/${d.need}`}).</p>`; }
 function hsCheck(){ const d=hsData(); if(!d||d.done||d.days[today()]||tdN()<d.need) return; d.days[today()]=1; const n=hsCount(d);
   if(n>=HS_N){ d.done=1; G.coins=(G.coins||0)+50; denData().own.p_headstart=1; save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🚀","Holiday head start complete!","+50 Squeaks Bucks and a Head Start poster for the den."); },600); }
   else { save(); setTimeout(()=>toast("🚀",`Head start: day ${n} of ${HS_N} done`,`${d.need} questions today. ${HS_N-n} more day${HS_N-n===1?"":"s"} before term starts.`),600); } track("Head start",String(n)); }
@@ -6589,7 +6597,7 @@ function openBox(){ if(!boxReady()) return; G.box=today(); const r=Math.random()
   else { const xp=[15,20,25,30,40,50][Math.floor(Math.random()*6)]; addXP(xp,false); G.coins=(G.coins||0)+10; icon="✨"; title=`+${xp} bonus XP and 10 Squeaks Bucks!`; sub="Come back tomorrow for another box."; }
   save(); confetti(120); sfx("badge"); toast(icon,"🎁 "+title,sub); track("Mystery box",title.replace(/\d+/g,"#")); }
 const trialOk=id=>!!(G.trial && G.trial.id===id && Date.now()<G.trial.until);
-function planNotes(a){ a=a.filter(Boolean); if(!a.length) return ""; const rest=a.slice(1); return a[0]+(rest.length?`<details class="plan-more"><summary>More for today (${rest.length})</summary>${rest.join("")}</details>`:""); }
+function planNotes(a){ a=[...new Set(a.filter(Boolean))]; if(!a.length) return ""; const rest=a.slice(1); return a[0]+(rest.length?`<details class="plan-more"><summary>More for today (${rest.length})</summary>${rest.join("")}</details>`:""); }
 /* ---- 🌱 first visit: a simple three-step start, then the full home screen ---- */
 function starterOn(){ if(G.starterDone) return false; const c=G.st.cards||0;
   if(c>=40 || (c>=10 && !G.starter) || (typeof isTeacher==="function" && isTeacher()) || (typeof DEMO!=="undefined" && DEMO)){ G.starterDone=1; return false; } return true; }
@@ -6626,8 +6634,8 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([paceLine(),mockLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()])}</div>`;
-  const fz=$("#festZone"); if(fz){ fz.innerHTML=adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes((season()==="exams"?[examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+  const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.plan;
@@ -6680,6 +6688,7 @@ function smartNext(){
   const due=dueCount(true), dd=G.daily[today()], pl=ensurePlan();
   if((window.fountGap||0)>=7 && ((G.hist||{})[today()]||0)<5) return {icon:"👋", label:"Welcome back! A quick 5 to get going", run:()=>{ goTab("arcade"); startArc("comeback"); }};
   if(due>0) return {icon:"📅", label:`${due} card${due===1?"":"s"} due today · about ${Math.max(1,Math.round(due/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
+  const sz2=season(); if(sz2 && !(G.mocks||[]).some(m=>m[3]===today())){ const pk=Object.keys(PAPERS).find(k=>mockTopics(+k).includes(pl.weak)); if(pk) return {icon:"📝", label:`A timed ${TMAP[pl.weak].name} section · 30 min (${sz2==="mocks"?"mock practice":"exam practice"})`, run:()=>{ goTab("writing"); wr.mode="mock"; mkStart("section",+pk,pl.weak); }}; }
   if(!(dd&&dd.done)) return {icon:"📰", label:"Play today's Daily 10", run:()=>{ goTab("arcade"); startArc("daily"); }};
   if(pl.weakN<10) return {icon:"🎯", label:`10 cards on ${TMAP[pl.weak].name}, your weakest topic`, run:()=>{ store.sel=[pl.weak]; save(); renderChips(); goTab("cards"); setFilter("all"); }};
   return {icon:"⚡", label:"A 60-second Blitz on your topics", run:()=>{ goTab("arcade"); startArc("blitz"); }};
