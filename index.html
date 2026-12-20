@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=5" as="script">
+<link rel="preload" href="data.js?v=6" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2972,7 +2972,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -4751,6 +4751,7 @@ const APPLY = [
 ];
 const ESSAYS = [[16,0],[16,1],[8,0],[8,1]];
 const EXAM = {
+  cmd: rng=>qCmd(rng),
   bank(rng){ const [q,a,w,ex]=pickOpen(EXAM_MC,rng); return mcq(q,a,w,ex,rng,"Exam technique"); },
   ao(rng){ const [s,ao,ex]=pickOpen(AO_SENT,rng); return mcq(`Which assessment objective does this sentence mostly show?\n“${s}”`, ao, ["AO1","AO2","AO3"], ex, rng, "Spot the AO"); },
   best(rng){ const b=pickOpen(BEST_EVAL,rng); return mcq(`Which is the best-developed AO3 point about ${b.topic}?`, b.best, shuffleR(b.others,rng), "The best point is specific, backed by evidence and explains why it matters (PEEL). The others are generic, descriptive (AO1) or undeveloped.", rng, "Best evaluation point"); },
@@ -4763,7 +4764,14 @@ const EXAM = {
   apply(rng){ const ok=APPLY.filter(x=>topicOpen(x[0])); const [t,stem,a,w,ex]=pickR(ok.length?ok:APPLY,rng); return mcq(`Apply it: ${stem}\nWhich concept does this best show?`, a, shuffleR(w,rng), ex, rng, "Apply it"); },
   levels(rng){ const bands=[["Level 4","13–16"],["Level 3","9–12"],["Level 2","5–8"],["Level 1","1–4"]], [l,b]=pickR(bands,rng); return mcq(`In a 16-mark essay, which marks are ${l}?`, b, bands.map(x=>x[1]).filter(x=>x!==b), `16-mark bands: Level 4 13–16, Level 3 9–12, Level 2 5–8, Level 1 1–4.`, rng, "Mark bands"); }
 };
-const EXAM_W={bank:5,apply:4,ao:3,best:3,split:2,timing:1,levels:1};
+const EXAM_W={bank:5,apply:4,ao:3,best:3,split:2,cmd:2,timing:1,levels:1};
+/* 📣 AQA command words: definitions from AQA's own list (A-level Psychology 7182), plus what each one means for your answer */
+const CMD_WORDS=[["Analyse","Separate information into components and identify their characteristics.","Break the information into parts and say what each part shows","Analyse the data in Table 1.",""],["Calculate","Work out the value of something.","Work out a number, showing your working","Calculate the mean score for Condition A.",""],["Choose","Select from a range of alternatives.","Pick the right option from those given","Choose the most suitable statistical test from the list.","pick"],["Comment","Present an informed opinion.","Give an informed opinion, e.g. on what the results suggest","Comment on what the scattergram shows.",""],["Compare","Identify similarities and/or differences.","Give similarities and/or differences, referring to both things in each point","Compare the cognitive and behaviourist approaches.",""],["Complete","Finish a task by adding to given information.","Add to the information you are given, e.g. fill in a table","Complete Table 2 by adding the missing median.",""],["Consider","Review and respond to given information.","Look at the information you are given and respond to it","Consider the researcher's sampling method.",""],["Describe","Give an account of.","Give an account in detail, with no evaluation","Describe Bowlby's monotropic theory.",""],["Design","Set out how something will be done.","Set out a plan for how something will be done, e.g. a study","Design a study to test whether music affects recall.",""],["Discuss","Present key points about different ideas or strengths and weaknesses of an idea.","Describe and evaluate: the key points plus strengths and weaknesses","Discuss the dopamine hypothesis.",""],["Distinguish","Explain ways in which two things differ.","Explain how two things are different","Distinguish between compliance and internalisation.",""],["Draw","Produce a diagram.","Produce a diagram, e.g. a graph or a sketch","Draw a bar chart to show the results.",""],["Evaluate","Judge from available evidence.","Make judgements using evidence: strengths, limitations and what they mean","Evaluate Milgram's research into obedience.",""],["Explain","Set out purposes or reasons.","Say why or how, not just what","Explain one limitation of the working memory model.","explain"],["Explain how","Give a detailed account of a process or way of doing something.","Give the steps of a process in detail","Explain how the researcher could use a matched pairs design.","explain"],["Explain why","Give a detailed account of reasons in relation to a particular situation.","Give detailed reasons linked to the situation in the question","Explain why this is a natural experiment.","explain"],["Give","Produce an answer from recall or from given information.","Produce an answer from memory or from the information given","Give one strength of lab experiments.",""],["Identify","Name or otherwise characterise.","Name it: a word or short phrase is enough","Identify the independent variable in this study.","name"],["Justify","Provide reasons, reasoned argument to support, possibly provide evidence.","Give reasons, and evidence if you can, to support your answer","Justify your choice of statistical test.",""],["Label","Provide appropriate names on a diagram.","Put the correct names on a diagram","Label the components of the working memory model.",""],["Name","Identify using a recognised technical term.","Give the correct technical term","Name the sampling method used in this study.","name"],["Outline","Set out main characteristics.","Give the main points briefly, without detail or evaluation","Outline the multi-store model of memory.",""],["Select","Choose or pick out from alternatives.","Pick out the right option or options from those given","Select two statements that describe a negative symptom.","pick"],["State","Express in clear terms.","Write it clearly and briefly","State a directional hypothesis for this study.",""],["Suggest","Present a possible case/solution.","Propose a possible answer, applying your knowledge to the situation","Suggest one way the researcher could improve this study.",""],["Which is","Select from alternatives.","Pick the right option from those given","Which is an example of a negative symptom? Shade one box.","pick"],["What is meant by","Give a definition.","Give a definition of the term","What is meant by 'monotropy'?",""],["Write","Provide information in verbatim form.","Write it out word for word, e.g. instructions to read to participants","Write a set of standardised instructions for this study.",""]];
+function qCmd(rng){ const c=pickR(CMD_WORDS,rng), others=shuffleR(CMD_WORDS.filter(x=>x!==c && (!c[4]||x[4]!==c[4])),rng), k=Math.floor(rng()*3);
+  if(k===0) return mcq(`AQA definition: "${c[1]}"\nWhich command word is this?`, c[0], others.map(x=>x[0]), `'${c[0]}' means: ${c[1]} In practice: ${c[2].charAt(0).toLowerCase()+c[2].slice(1)}.`, rng, "Command words");
+  if(k===1) return mcq(`What does the command word '${c[0].toLowerCase()}' mean?`, c[1], others.map(x=>x[1]), `That's AQA's definition. In practice: ${c[2].charAt(0).toLowerCase()+c[2].slice(1)}.`, rng, "Command words");
+  return mcq(`"${c[3]}"\nWhat is the command word asking you to do?`, c[2], others.map(x=>x[2]), `The command word is '${c[0].toLowerCase()}': ${c[1]}`, rng, "Command words"); }
+function qCmdRound(rng){ return {...qCmd(rng), tname:"Exam skills · Command words", c:ES_C}; }
 function examQ(rng,kind){ if(!kind){ const bag=[]; Object.keys(EXAM).forEach(k=>{ for(let i=0;i<(EXAM_W[k]||1);i++) bag.push(k); }); kind=pickR(bag,rng); } return EXAM[kind](rng); }
 
 /* ---------- GAP FILL (key terms, built from definition cards) ---------- */
@@ -4939,6 +4947,7 @@ const MODES = {
   casefile:{icon:"🗂️", name:"Case File", c:"#8A5A2B", kind:"mini", src:"casefile", desc:"Three real-life cases a day, the same for the whole class. Spot the psychology in each one, then compare with your friends."},
   tennis:{icon:"🎾", name:"Evaluation Tennis", c:"#3C8D2F", kind:"mini", src:"tennis", desc:"The examiner serves a topic. Return it with a real evaluation point. Description or off-topic points lose the rally."},
   skeleton:{icon:"🏗️", name:"Essay Skeleton", c:"#7C3AED", kind:"mini", src:"skeleton", desc:"Put the paragraphs of a 16-mark essay in the best order, and bin the one that doesn't belong."},
+  cmdw:{icon:"📣", name:"Command Words", c:"#0F766E", kind:"round", n:10, src:"cmdw", desc:"Outline, evaluate, distinguish, justify… Learn exactly what each AQA command word asks you to do."},
   examiner:{icon:"🎯", name:"Be the Examiner", c:"#B45309", kind:"round", n:8, src:"examiner", desc:"Read a student's answer and decide how many marks it gets, then see why."},
   sort:{icon:"🗂️", name:"Sort It", c:"#0F766E", kind:"mini", src:"sort", desc:"Tap each card into the right box: NSI or ISI, STM or LTM, positive or negative symptoms and more. Three quick sets."},
   timeline:{icon:"📅", name:"Timeline", c:"#C2410C", kind:"mini", src:"timeline", desc:"Tap famous studies and theories into date order, from oldest to newest. The years are revealed when you check."},
@@ -4970,7 +4979,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -5002,7 +5011,7 @@ function bestLabel(k){
   if(k==="tennis") return st.tennisBest?`Longest rally: ${st.tennisBest} shot${st.tennisBest===1?"":"s"}`:"New! 🎾";
   if(k==="skeleton") return st.skelBest!=null?`Best: ${st.skelBest}/3 essays`:"New! 🏗️";
   if(k==="paragraph") return st.parBest?`Best: ${st.parBest}/4 paragraphs`:"No score yet";
-  if(k==="truths"||k==="hilo"||k==="examiner") return st[k+"Best"]!=null?`Best: ${st[k+"Best"]}/${MODES[k].n}`:"No score yet";
+  if(k==="truths"||k==="hilo"||k==="examiner"||k==="cmdw") return st[k+"Best"]!=null?`Best: ${st[k+"Best"]}/${MODES[k].n}`:"No score yet";
   if(k==="sort") return st.sortBest?`Best: ${st.sortBest}% sorted`:"No score yet";
   if(k==="timeline") return st.timelineBest?`Best: ${st.timelineBest}/4 timelines`:"No score yet";
   if(k==="whoami") return st.whoFirst?`Guessed on the first clue: ${st.whoFirst}`:"No score yet";
@@ -5147,7 +5156,7 @@ function nextQ(){
     else if(m.src==="mistakes"){ const ids=mistakeIds().filter(id=>mcOK(BY_ID[id])&&topicOpen(BY_ID[id].t)); q=qFromCard(BY_ID[ids[Math.floor(rng()*ids.length)]],rng); q.tname="🛠️ Mistake · "+q.tname; }
     else if(m.src==="detective") q=qDetective(rng); else if(m.src==="whoami") q=qWhoAmI(rng);
     else if(m.src==="truths") q=qTruths(rng); else if(m.src==="hilo") q=qHilo(rng); else if(m.src==="examiner") q=qExaminer(rng); else if(m.src==="tf") q=qTF(rng);
-    else if(m.src==="exam") q=qExam(rng); else if(m.src==="stats") q=qStats(rng); else if(m.src==="gap") q=qGap(rng); else if(m.src==="xmas") q=qXmas(rng); else if(m.src==="spooky") q=qSpooky(rng);
+    else if(m.src==="exam") q=qExam(rng); else if(m.src==="cmdw") q=qCmdRound(rng); else if(m.src==="stats") q=qStats(rng); else if(m.src==="gap") q=qGap(rng); else if(m.src==="xmas") q=qXmas(rng); else if(m.src==="spooky") q=qSpooky(rng);
     else if(m.src==="comeback"){ const ev=pool().filter(d=>mcOK(d)&&topicOpen(d.t)), kn=ev.filter(d=>G.ever[d.id]||store.p[d.id]==="k"), p=kn.length>=8?kn:ev; q=qFromCard(p[Math.floor(rng()*p.length)],rng); }
     else { const p=pool().filter(d=>mcOK(d)&&topicOpen(d.t)); q=qFromCard(p[Math.floor(rng()*p.length)],rng); }
     const key=q.q.slice(0,90); if(!arc.seen.has(key) || tries===24){ arc.seen.add(key); return q; }
@@ -5267,7 +5276,7 @@ function recheckDue(){ const r=(arc.retry||[]).find(x=>x.due<=arc.i); if(!r) ret
   q.recheck=true; q.tname="🔁 Has it stuck? · "+(q.tname||r.q.tname||"");
   arc.cur=q; arc.locked=false; arc.fb=false; if(M().kind==="surv") arc.qEnd=Date.now()+12000;
   renderArcade(); return true; }
-function arcFinishHook(){ if(["truths","hilo","examiner"].includes(arc.mode)) G.st[arc.mode+"Best"]=Math.max(G.st[arc.mode+"Best"]||0,arc.right); if(arc.mode==="tf") G.st.tfBest=Math.max(G.st.tfBest||0,arc.right); if(arc.mode==="detective") G.st.detBest=Math.max(G.st.detBest||0,arc.right); if(arc.mode==="flaw" && arc.log.length>=MODES.flaw.n) G.st.flaws=(G.st.flaws||0)+1; }
+function arcFinishHook(){ if(["truths","hilo","examiner","cmdw"].includes(arc.mode)) G.st[arc.mode+"Best"]=Math.max(G.st[arc.mode+"Best"]||0,arc.right); if(arc.mode==="tf") G.st.tfBest=Math.max(G.st.tfBest||0,arc.right); if(arc.mode==="detective") G.st.detBest=Math.max(G.st.detBest||0,arc.right); if(arc.mode==="flaw" && arc.log.length>=MODES.flaw.n) G.st.flaws=(G.st.flaws||0)+1; }
 function arcFinish(){ arcFinishHook();
   if(arc.phase!=="play") return;
   clearInterval(arc.timer); arc.phase="done"; arc.best=false; arc.fb=false;

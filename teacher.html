@@ -155,7 +155,7 @@ async function loadCohort(){ const box=document.getElementById("cohort"); if(!bo
     box.innerHTML=`<h2>Every student, every topic <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2><p class="note">Right answers across all students and both year groups, weakest first. Topics with fewer than 20 answers are left out.</p>`+rows.map(x=>{ const pc=Math.round(x.r/x.a*100); return `<div class="cbar"><span class="cl">${esc(x.n)}</span><span class="cb"><i style="width:${pc}%;background:${x.c}"></i></span><span class="cv">${pc}% <small>(${x.a.toLocaleString()})</small></span></div>`; }).join("");
   }catch(e){ box.querySelector(".note").textContent="Couldn't load the stats sheet just now (are you offline?)."; } }
 loadCohort();
-async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=5")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
+async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=6")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
 function flagList(){ const agg={}; rows.forEach(r=>(r.flags||[]).forEach(([id,why])=>{ const a=agg[id]=agg[id]||{id,n:0,why:{},who:[]}; a.n++; a.why[why]=(a.why[why]||0)+1; a.who.push(r.name); }));
   return Object.values(agg).sort((x,y)=>y.n-x.n||x.id-y.id); }
 function flagsBox(){ const L=flagList(); if(!L.length) return `<div class="box"><h2>Reported cards</h2><p class="note">No students have reported a card yet. When they tap ⚑ on a card, it shows up here.</p></div>`;
