@@ -2861,6 +2861,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .boot-line{background:linear-gradient(120deg,#FFF3C4,#DDF0D8);color:#2B2410;border-radius:12px;padding:8px 12px!important}
 .boot-dots{display:inline-flex;gap:4px;margin:0 6px;vertical-align:middle}.boot-dots i{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #2E7D32}.boot-dots i.on{background:#2E7D32}
 .boot-line small{display:block;opacity:.8;margin-top:2px}
+.luck-m{max-width:520px}.luck-m h2{margin:0;font-family:var(--display)}.luck-e{font-size:64px;line-height:1}.luck-l{text-align:left;margin:10px 0 16px;padding-left:1.1em;line-height:1.5}
 </style>
 </head>
 <body>
@@ -3618,6 +3619,7 @@ function newDeck(){
   rfFrom=null; syncGapBtn(); renderWeak();
   let p = pool();
   if(gapMode) p=p.filter(d=>gapById(d.id));
+  if(filter==="all" && finalOn() && !store.finalNew){ const sn=p.filter(d=>cardSeen(d.id)); if(sn.length>=20) p=sn; }
   if(filter==="weak") p=weakDeck();
   if(filter==="spec") p=specIds?DATA.filter(d=>specIds.has(d.id)):[];
   if(filter==="mistakes"){ p=DATA.filter(d=>d.id in G.mistakes); if(gapMode) p=p.filter(d=>gapById(d.id)); }
@@ -3912,8 +3914,10 @@ function renderWeak(){
   const el=$("#weakNudge"); if(!el) return;
   const w=weakest(2);
   if(filter==="weak"){ el.innerHTML=w.length?`<div class="weaknudge on"><span>🎯</span><div><b>Fixing your weak spots</b><span>${w.map(x=>`${esc(x.name)} (${Math.round(x.acc*100)}% right)`).join(" and ")}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`:""; }
-  else if(filter==="spec"){ el.innerHTML=`<div class="weaknudge on"><span>🗺️</span><div><b>Spec point: ${esc(specLabel)}</b><span>Every question on this part of the spec</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`; }
+  else if(filter==="spec"){ el.innerHTML=`<div class="weaknudge on"><span>${specIcon}</span><div><b>${esc(specLabel)}</b><span>${esc(specSub)}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`; }
   else if(rfFrom){ el.innerHTML=`<div class="weaknudge on" style="border-left-color:${TMAP[rfFrom.t].c}"><span>📖</span><div><b>Testing you on what you just read</b><span>${esc(TMAP[rfFrom.t].name)}, section ${rfFrom.sec+1}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`; }
+  else if(filter==="all" && finalOn() && !store.finalNew){ el.innerHTML=`<div class="weaknudge"><span>🏁</span><div><b>Final review: new cards are paused</b><span>You're only seeing cards you've already met.</span></div><button class="linkbtn" id="finNew">Show new cards too</button></div>`;
+    $("#finNew").onclick=()=>{ store.finalNew=1; save(); newDeck(); }; }
   else if(rfNew()){ const t=rfNew(); el.innerHTML=`<div class="weaknudge" style="border-left-color:${TMAP[t].c}"><span>📖</span><div><b>New to ${esc(TMAP[t].name)}?</b><span>Skim the first section for 1 minute, then test yourself on it.</span></div><button class="btn" data-readfirst="${esc(t)}">Read first</button><button class="linkbtn" id="rfNo">Not now</button></div>`;
     $("#rfNo").onclick=()=>{ store.rfNo=store.rfNo||{}; store.rfNo[t]=1; save(); renderWeak(); }; }
   else el.innerHTML=w.length&&w[0].acc<0.85?`<div class="weaknudge"><span>🎯</span><div><b>Weak spot: ${esc(w[0].name)}</b><span>You've got ${Math.round(w[0].acc*100)}% right in this topic so far.</span></div><button class="btn" id="weakOn">Fix my weak spots</button></div>`:"";
@@ -4021,7 +4025,7 @@ const SPEC_MAP={
  ["Idiographic and nomothetic approaches",/idiograph|nomothet/i],
  ["Ethical implications of research",/ethical implication|socially sensitive|sieber|stanley|social sensitiv/i]]
 };
-let specCache=null, specIds=null, specLabel="";
+let specCache=null, specIds=null, specLabel="", specIcon="🗺️", specSub="";
 function specPoints(t){ specCache=specCache||{}; if(specCache[t]) return specCache[t]; const pts=(SPEC_MAP[t]||[]).map(p=>({label:p[0], re:p[1], ids:[]})), other={label:"Other questions", ids:[]};
   DATA.filter(d=>d.t===t).forEach(d=>{ let p=pts.find(x=>x.re.test(d.q))||pts.find(x=>x.re.test(d.a)); (p||other).ids.push(d.id); });
   return specCache[t]=pts.concat(other.ids.length?[other]:[]); }
@@ -4039,7 +4043,7 @@ function specBoxHTML(){ const ts=specTopics(); if(!ts.length) return "";
 function wireSpec(){ document.querySelectorAll("[data-spect]").forEach(b=>b.onclick=()=>{ store.specT=b.dataset.spect; save(); const bx=$("#specBox"); if(bx){ bx.outerHTML=specBoxHTML(); wireSpec(); } });
   document.querySelectorAll("[data-spec]").forEach(b=>b.onclick=()=>{ const t=document.querySelector("[data-spect][aria-pressed=true]").dataset.spect, p=specPoints(t)[+b.dataset.spec]; if(!p) return;
     specGo(t,p); }); }
-function specGo(t,p){ specIds=new Set(p.ids); specLabel=p.label; store.sel=[t]; save(); renderChips(); goTab("cards"); setFilter("spec"); const pc=document.querySelector("#p-cards"); if(pc) pc.scrollIntoView({behavior:reduced()?"auto":"smooth"}); track("Spec map",p.label); }
+function specGo(t,p){ specIds=new Set(p.ids); specLabel="Spec point: "+p.label; specIcon="🗺️"; specSub="Every question on this part of the spec"; store.sel=[t]; save(); renderChips(); goTab("cards"); setFilter("spec"); const pc=document.querySelector("#p-cards"); if(pc) pc.scrollIntoView({behavior:reduced()?"auto":"smooth"}); track("Spec map",p.label); }
 function arcPlay(k){ goTab("arcade"); arc.phase="menu"; renderArcade(); const b=document.querySelector('#p-arcade [data-mode="'+k+'"]'); if(b) b.click(); }
 function weakDeck(){
   const w=new Set(weakest(2).map(x=>x.key)); let p=DATA.filter(d=>w.has(d.t));
@@ -6318,7 +6322,7 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ adventCheck(); try{ eotCheck(); }catch(e){} psychmasCheck(); try{ bootCheck(); ritCheck(); resCheck(); hsCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🎉",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
+function accCheck(){ adventCheck(); try{ eotCheck(); }catch(e){} psychmasCheck(); try{ bootCheck(); luckCheck(); ritCheck(); resCheck(); hsCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🎉",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
 function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||sp==="pumpkin"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers","pumpkin"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; const out=accAdd(raw, stage, petType()); return stage>=6 ? out.replace('viewBox="0 0 160 120"','viewBox="-10 -22 180 145"') : out; }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
@@ -6805,7 +6809,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine()].concat(season()==="exams"?[examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine()].concat(season()==="exams"?[finalLine(),examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -6820,6 +6824,7 @@ function renderPlan(){
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
   wireFest(el);
   const tg2=el.querySelector("#towGo"); if(tg2) tg2.onclick=()=>{ const k=towTopic(); if(!k) return; store.sel=[k]; save(); renderChips(); goTab("cards"); setFilter("all"); go(); };
+  const fm=el.querySelector("#finMix"); if(fm) fm.onclick=finalMixGo; const fs2=el.querySelector("#finShaky"); if(fs2) fs2.onclick=()=>{ G.shakyDay=today(); save(); shakyGo(); };
   const mt2=el.querySelector("#mtGo"); if(mt2) mt2.onclick=()=>{ wr.mode="mock"; goTab("writing"); if(mkDraft()&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) { mk.phase="pick"; renderWriting(); return; } mkClear(); mkStart("section",+mt2.dataset.p,mt2.dataset.t); };
   const mg2=el.querySelector("#mockGo"); if(mg2) mg2.onclick=()=>{ wr.mode="mock"; mk.phase="pick"; goTab("writing"); renderWriting(); go(); };
   const pg=el.querySelector("#paceGoal"); if(pg) pg.onclick=()=>{ setGoal(+pg.dataset.g,"That's your pace. Hit it every day and you'll be ready in time."); renderPlan(); };
@@ -6857,10 +6862,33 @@ function hwCard(){ return hwList().map(h=>{
   return `<div class="hw-card"><svg viewBox="0 0 46 56" aria-hidden="true"><rect x="3" y="2" width="40" height="52" rx="4" fill="#7E57C2"/><rect x="3" y="2" width="8" height="52" rx="3" fill="#5E35B1"/><rect x="16" y="12" width="22" height="9" rx="2" fill="#EDE7F6"/></svg><div><b>${isTeacher()?`Year ${h.year} holiday homework`:"Holiday homework"}: ${esc(h.title)} (${h.marks} marks)</b><span>From Mr Wakefield. Answer the questions in your purple book, and do your green pen from your assessment. <b style="display:inline;font-size:inherit">Due: ${esc(h.due)}.</b></span><p><a class="btn" href="${h.page}">Open the homework</a> ${isTeacher()?"":`<button class="linkbtn" data-hwdone="${h.id}" type="button">I've done it ✓</button>`}</p></div></div>`; }).join(""); }
 document.addEventListener("click",e=>{ const d=e.target.closest("[data-hwdone]"), u=e.target.closest("[data-hwundo]"); if(!d&&!u) return; G.hwDone=G.hwDone||{}; if(d){ G.hwDone[d.dataset.hwdone]=1; toast("📒","Homework ticked off","Nice work. Bring your purple book to your first lesson back."); } else delete G.hwDone[u.dataset.hwundo]; save(); renderPlan(); });
 /* ---- ▶ Start revising: one tap picks the most useful next thing ---- */
+/* 🏁 Final review (Year 13, from 3 May to the last paper): no new flashcards, a mixed 20 from every topic each day,
+   "your 20 shakiest cards", and a good-luck screen the evening before each paper. */
+const FINAL_FROM="2027-05-03";
+const finalOn=()=>store.year==="13" && !DEMO && today()>=FINAL_FROM && today()<=EXAMS[EXAMS.length-1][1];
+const cardSeen=id=>!!(store.p[id]||store.sr[id]||(id in (G.mistakes||{})));
+function finalMixIds(){ const rng=rngFrom("mix-"+today()), out=[]; const ts=TOPICS.filter(t=>t.key!=="Exam skills"&&topicOpen(t.key));
+  ts.forEach(t=>{ const all=DATA.filter(d=>d.t===t.key), seen=all.filter(d=>cardSeen(d.id)); out.push(...shuffleR(seen.length>=2?seen:all,rng).slice(0,2)); });
+  return shuffleR(out,rng).slice(0,20).map(d=>d.id); }
+function shakyIds(){ const m=G.mistakes||{}, sc=d=>{ let v=0; if(d.id in m) v+=3-m[d.id]; if(status(d.id)==="l") v+=1.5; const e=store.sr[d.id]; if(e&&e.b<=0) v+=1; return v; };
+  return DATA.filter(d=>d.t!=="Exam skills"&&topicOpen(d.t)).map(d=>[d,sc(d)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0].id); }
+function deckGo(ids,icon,label,sub){ if(!ids.length){ toast(icon,"Nothing here yet","Answer some questions first."); return; } specIds=new Set(ids); specIcon=icon; specLabel=label; specSub=sub; store.sel=[...new Set(ids.map(id=>BY_ID[id].t))]; save(); renderChips(); goTab("cards"); setFilter("spec"); }
+const finalMixGo=()=>{ G.finalMix=today(); save(); deckGo(finalMixIds(),"🏁","Today's mixed 20","Two questions from every topic: today's final-review set"); };
+const shakyGo=()=>deckGo(shakyIds(),"😬","Your 20 shakiest cards","The ones you've got wrong or marked still learning most");
+function finalLine(){ if(!finalOn()) return ""; const mixDone=G.finalMix===today(), n=shakyIds().length;
+  return `<p class="plan-nudge">🏁 <b>Final review mode.</b> New cards are paused: it's all about what you've already met. <button class="linkbtn" id="finMix">Today's mixed 20${mixDone?" ✓":""}</button>${n?` · <button class="linkbtn" id="finShaky">your ${n} shakiest cards</button>`:""}</p>`; }
+function luckCheck(){ if(!finalOn()) return; const tm=EXAMS.find(e=>e[1]===dayAdd(today(),1)); if(!tm || new Date().getHours()<16) return; G.luck=G.luck||{}; if(G.luck[tm[1]]) return; G.luck[tm[1]]=1; save();
+  const n=Object.values(G.hist||{}).reduce((a,b)=>a+b,0), o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="qrbox luck-m" role="dialog" aria-modal="true" aria-label="Good luck"><div class="luck-e">🍀</div><h2>${esc(tm[0])} tomorrow. Good luck!</h2>
+    <p>You've answered <b>${n.toLocaleString()}</b> questions this year. That work is in there now.</p>
+    <ul class="luck-l"><li>😴 An early night beats a late cram: sleep helps lock in what you know.</li><li>🥣 Eat breakfast and bring water and spare black pens.</li><li>📣 Read the command word in every question: outline, explain, evaluate…</li><li>⏱ About a minute and a quarter per mark: around 20 minutes for a 16-marker.</li><li>💪 If you get stuck, move on and come back.</li></ul>
+    <button class="btn" id="luckOk">Thanks, Squeaks!</button></div>`;
+  document.body.appendChild(o); confetti(160); const kd=e=>{ if(e.key==="Escape"||e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); close(); } }, close=()=>{ o.remove(); document.removeEventListener("keydown",kd,true); }; document.addEventListener("keydown",kd,true); o.querySelector("#luckOk").onclick=close; o.onclick=e=>{ if(e.target===o) close(); }; }
 function smartNext(){
   const due=dueCount(true), dd=G.daily[today()], pl=ensurePlan();
   if((window.fountGap||0)>=7 && ((G.hist||{})[today()]||0)<5) return {icon:"👋", label:"Welcome back! A quick 5 to get going", run:()=>{ goTab("arcade"); startArc("comeback"); }};
   if(due>0) return {icon:"📅", label:`${due} card${due===1?"":"s"} due today · about ${Math.max(1,Math.round(due/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
+  if(finalOn() && G.finalMix!==today()) return {icon:"🏁", label:"Today's mixed 20: every topic, final review", run:finalMixGo};
+  if(finalOn() && G.finalMix===today() && G.shakyDay!==today() && shakyIds().length>=5) return {icon:"😬", label:"Your shakiest cards", run:()=>{ G.shakyDay=today(); save(); shakyGo(); }};
   const sz2=season(); if(sz2 && !(G.mocks||[]).some(m=>m[3]===today())){ const pk=Object.keys(PAPERS).find(k=>mockTopics(+k).includes(pl.weak)); if(pk) return {icon:"📝", label:`A timed ${TMAP[pl.weak].name} section · 30 min (${sz2==="mocks"?"mock practice":"exam practice"})`, run:()=>{ goTab("writing"); wr.mode="mock"; mkStart("section",+pk,pl.weak); }}; }
   if(!(dd&&dd.done)) return {icon:"📰", label:"Play today's Daily 10", run:()=>{ goTab("arcade"); startArc("daily"); }};
   if(pl.weakN<10) return {icon:"🎯", label:`10 cards on ${TMAP[pl.weak].name}, ${pl.weak===towTopic()?"the topic of the week":"your weakest topic"}`, run:()=>{ store.sel=[pl.weak]; save(); renderChips(); goTab("cards"); setFilter("all"); }};
@@ -6897,6 +6925,7 @@ function anFlush(beacon){
   try{ if(beacon && navigator.sendBeacon) navigator.sendBeacon(ANALYTICS_URL, new Blob([body],{type:"text/plain"}));
        else fetch(ANALYTICS_URL,{method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body, keepalive:true}).catch(()=>{}); }catch(e){}
 }
+setTimeout(()=>{ try{ if(!document.querySelector(".overlay")) luckCheck(); }catch(e){} },3000);
 if(ANALYTICS_URL){ setTimeout(classFetch,2500); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") anFlush(true); }); setInterval(()=>anFlush(false), 5*60*1000);
   // time on the site: counts 15-second blocks while the page is open and on screen
   setInterval(()=>{ if(anOn() && document.visibilityState==="visible"){ AN.sec+=15; anSave(); } }, 15000);
