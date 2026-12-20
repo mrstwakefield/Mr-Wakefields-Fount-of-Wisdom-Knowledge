@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=4" as="script">
+<link rel="preload" href="data.js?v=5" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2972,7 +2972,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -9981,7 +9981,7 @@ const PAPERS={1:{name:"Paper 1",sub:"Introductory topics",t:["Social Influence",
 const mk={phase:"pick", kind:"mini", paper:0, topic:"", items:[], end:0, timer:null, res:null, ans:null};
 /* Mock kinds: "mini" (about 28 marks, 35 min), "section" (one topic, 24 marks, 30 min, with a 16-marker), "full" (the whole paper, 96 marks, 2 hours).
    Only topics that are open for the student's year are used. Sections and full papers save as you go, so a reload doesn't lose them. */
-const MOCKS_AT="2027-02-09", MOCKS_TXT="the week of 9 February";
+const MOCKS_AT="2027-02-08", MOCKS_TXT="the week of 8 February";
 const mockTopics=p=>PAPERS[p].t.filter(k=>topicOpen(k));
 function buildMock(p){
   const P=PAPERS[p], rng=Math.random, items=[];
