@@ -2851,6 +2851,13 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .mr-fix{border-left:5px solid var(--c);padding:6px 10px;margin:8px 0;border-radius:6px;background:color-mix(in srgb,var(--c) 8%,transparent)}
 .mr-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 @media (max-width:600px){ .mr-in{display:grid;grid-template-columns:1fr 62px 34px;margin-right:0} }
+.pj-quick{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}.pj-quick .btn small{display:block;font-weight:600;opacity:.8;font-size:12px}
+.pj-last{font-size:15px;background:var(--soft);border-radius:10px;padding:8px 12px;margin:6px 0 4px}
+.pj-num{color:var(--c);font-size:1.4em;display:block;margin:6px 0}
+.et-votes{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.et-vote{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:170px;padding:16px 22px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.et-vote .et-e{font-size:64px;line-height:1}.et-vote b{font-family:var(--display);font-size:48px}.et-vote small{font-size:15px;color:var(--muted)}
+.et-flags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0;max-width:1000px}
 </style>
 </head>
 <body>
@@ -6979,6 +6986,39 @@ const PJ_DESC={points:"Give a point to every team that gets it right. Most point
   gold:"Like the points quiz, but about one question in four is a ⭐ golden question worth 3 points. You'll see it coming!"};
 const PJ_TAPMODES=["points","speed","lives","box","wager","gold"];   // reveal, then tap the teams that got it right
 const pj={teams:["Team A","Team B","Team C","Team D","Team E","Team F"], n:2, q:10, secs:30, mode:"points", qs:[], i:0, scores:[], pos:[], prev:[], bet:[], gold:new Set(), box:{}, spd:1, ans:"mc", mc:[], phase:"setup", revealed:false, steal:false, end:0, timer:null, award:new Set()};
+/* 🎟️ Exit ticket: 3 questions on today's topic, then hands up 👍 / 👌 / 👎. Saved on this device so the next lesson's projector shows what to recap.
+   👥 Class total: this week's anonymous class total from the stats sheet, one big number. */
+const pjTY=ys=>ys.includes(pj.ty)?pj.ty:ys[0];
+function pjLastExit(){ const l=store.exitLog||[]; return l[l.length-1]; }
+function pjQuickHTML(){ const x=pjLastExit(), v=x&&x.votes;
+  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button></div>
+  ${x?`<p class="pj-last">Last exit ticket (${esc(fmtShort(x.d))}, ${esc(x.topics)}): 👍 ${v[0]} · 👌 ${v[1]} · 👎 ${v[2]}${x.flag.length?` · <b>Recap:</b> ${x.flag.map(i=>esc(x.qs[i])).join("; ")}`:""}</p>`:""}`; }
+function wirePjQuick(o){ const ex=o.querySelector("#pjExit"); if(ex) ex.onclick=()=>{ const qs=shuffle(pool().filter(d=>d.t!=="Exam skills"&&d.a.length<=180)).slice(0,3); if(!qs.length){ toast("🎟️","Pick today's topic first","Choose it in the topics bar on the main page."); return; }
+    pj.et={qs, i:0, rev:false, step:"q", votes:[0,0,0], flag:[]}; pj.phase="et"; renderProj(); };
+  const tt=o.querySelector("#pjTotal"); if(tt) tt.onclick=()=>{ pj.phase="total"; if(typeof classFetch==="function") classFetch(); renderProj(); setTimeout(()=>{ if(pj.phase==="total") renderProj(); },2500); }; }
+function etNext(){ const et=pj.et; if(!et.rev){ et.rev=true; } else { et.i++; et.rev=false; if(et.i>=et.qs.length) et.step="vote"; } renderProj(); }
+function etSave(){ const et=pj.et; store.exitLog=(store.exitLog||[]).concat([{d:today(), topics:[...new Set(et.qs.map(d=>TMAP[d.t].name))].join(", "), votes:et.votes, qs:et.qs.map(d=>d.q), flag:et.flag}]).slice(-10); save(); }
+function renderPjExtra(o,top){ const back=`<button class="btn ghost" id="pjBack">← Back to the menu</button>`;
+  if(pj.phase==="total"){ const cw=classWeek, ys=["y12","y13"].filter(y=>cw&&cw[y]&&cw[y].this!=null);
+    o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#7C3AED"><div class="pj-meta"><span>👥 Class total</span></div>${ys.length>1?`<div class="pj-row" style="justify-content:center">${ys.map(y=>`<button class="pj-pill ${y===pjTY(ys)?"on":""}" data-ty="${y}">Year ${y.slice(1)}</button>`).join("")}</div>`:""}${ys.length?[pjTY(ys)].map(y=>`<div class="pj-text">This week, Year ${y.slice(1)} answered <span class="pj-num">${(cw[y].this||0).toLocaleString()}</span> questions together</div>${cw[y].last?`<p class="pj-hint">Last week: ${cw[y].last.toLocaleString()}${cw[y].this>cw[y].last?" 🚀 Already beaten!":""}</p>`:""}`).join(""):`<div class="pj-text">No class totals yet</div><p class="pj-hint">They come from your stats sheet. Redeploy the Apps Script (New version), then try again.</p>`}
+      <p class="pj-hint">One anonymous number for the whole year group. Nobody's own score is shown.</p>${back}</div>`;
+  } else { const et=pj.et;
+    if(et.step==="q"){ const d=et.qs[et.i], t=TMAP[d.t];
+      o.innerHTML=`${top}<div class="pj-q" style="--c:${t.c}"><div class="pj-meta"><span>🎟️ Exit ticket · ${esc(t.name)}</span><span>Question ${et.i+1} of ${et.qs.length}</span></div>
+        <div class="pj-text">${esc(d.q)}</div>${et.rev?`<div class="pj-ans">${esc(d.a)}</div>`:`<p class="pj-hint">Write your answer down, then we'll check.</p>`}
+        <button class="btn big" id="etGo">${!et.rev?"Show the answer":et.i+1>=et.qs.length?"Thumbs vote →":"Next question →"}<kbd>Space</kbd></button></div>`;
+    } else { const v=et.votes, tot=v[0]+v[1]+v[2], L=[["👍","Got it"],["👌","Nearly"],["👎","Not yet"]];
+      o.innerHTML=`${top}<div class="pj-q" style="--c:#0F766E"><div class="pj-meta"><span>🎟️ Exit ticket</span></div><div class="pj-text">How do you feel about today's topic?</div>
+        <div class="et-votes">${L.map((x,i)=>`<button class="et-vote" data-v="${i}"><span class="et-e">${x[0]}</span><b>${v[i]}</b><small>${x[1]} · key ${i+1}</small></button>`).join("")}</div>
+        <p class="pj-hint">Count the hands and tap each card (or press 1, 2, 3).${tot?` ${Math.round(v[0]/tot*100)}% got it.`:""}</p>
+        <div class="et-flags"><span class="pj-hint">Recap next lesson? Tap a question:</span>${et.qs.map((d,i)=>`<button class="pj-pill ${et.flag.includes(i)?"on":""}" data-f="${i}">Q${i+1}: ${esc(d.q.length>60?d.q.slice(0,58)+"…":d.q)}</button>`).join("")}</div>
+        <button class="btn big" id="etDone">Save and finish</button></div>`; } }
+  const bk=o.querySelector("#pjBack"); if(bk) bk.onclick=()=>{ pj.phase="setup"; renderProj(); };
+  o.querySelectorAll("[data-ty]").forEach(b=>b.onclick=()=>{ pj.ty=b.dataset.ty; renderProj(); });
+  const go=o.querySelector("#etGo"); if(go) go.onclick=etNext;
+  o.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ pj.et.votes[+b.dataset.v]++; sfx("ok"); renderProj(); });
+  o.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ const f=pj.et.flag, i=+b.dataset.f; pj.et.flag=f.includes(i)?f.filter(x=>x!==i):f.concat(i); renderProj(); });
+  const dn=o.querySelector("#etDone"); if(dn) dn.onclick=()=>{ etSave(); toast("🎟️","Exit ticket saved","You'll see it at the top of projector mode next lesson."); pj.phase="setup"; renderProj(); }; }
 function openProjector(){ pj.phase="setup"; let o=$("#proj"); if(!o){ o=document.createElement("div"); o.id="proj"; o.className="proj"; document.body.appendChild(o); document.addEventListener("keydown",projKeys,true); } renderProj(); }
 function closeProjector(){ clearInterval(pj.timer); const o=$("#proj"); if(o) o.remove(); document.removeEventListener("keydown",projKeys,true); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
 const projPool=()=>pool().filter(d=>d.t!=="Exam skills" && (pj.ans==="mc"?mcOK(d):d.a.length<=180));
@@ -7032,6 +7072,7 @@ function projKeys(e){
   if(e.target.matches && e.target.matches("input")) return;
   e.stopPropagation();
   if(e.key==="Escape"){ e.preventDefault(); if(confirm("Leave projector mode?")) closeProjector(); return; }
+  if(pj.phase==="et"){ const et=pj.et; if(e.key===" "||e.key==="Enter"){ e.preventDefault(); if(et.step==="q") etNext(); } else if(et.step==="vote" && /^[123]$/.test(e.key)){ e.preventDefault(); et.votes[+e.key-1]++; renderProj(); } return; }
   if(pj.phase!=="q") return;
   if(pj.mode==="battle" && !pj.revealed && !pj.steal && /^[yn]$/i.test(e.key)){ e.preventDefault(); projBattle(e.key.toLowerCase()==="y"); return; }
   if(e.key===" "||e.key==="Enter"){ e.preventDefault(); if(pj.mode==="battle" && !pj.revealed && !pj.steal) return; if(!pj.revealed) projReveal(); else projNext(); }
@@ -7050,7 +7091,7 @@ function renderProj(){
   const top=`<div class="pj-top"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pjFull">⛶ Full screen</button><button class="btn ghost" id="pjClose">✕ Close</button></div>`;
   if(pj.phase==="setup"){
     const n=projPool().length, desc=PJ_DESC[pj.mode];
-    o.innerHTML=`${top}<div class="pj-setup"><h2>Team quiz for the board</h2><p class="muted">Uses the topics selected on the main page (${store.sel.map(k=>TMAP[k].name).join(", ")||"none"}): ${n} questions available. Students' XP isn't affected.</p>
+    o.innerHTML=`${top}<div class="pj-setup">${pjQuickHTML()}<h2>Team quiz for the board</h2><p class="muted">Uses the topics selected on the main page (${store.sel.map(k=>TMAP[k].name).join(", ")||"none"}): ${n} questions available. Students' XP isn't affected.</p>
       <h3>Game</h3><div class="pj-row">${PJ_MODES.map(([k,l])=>`<button class="pj-pill ${pj.mode===k?"on":""}" data-m="${k}">${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:15px">${desc}</p>
       <h3>Answers</h3><div class="pj-row">${[["mc","🔤 A, B, C or D (easy to judge)"],["open","💬 Open answer"]].map(([k,l])=>`<button class="pj-pill ${pj.ans===k?"on":""}" data-ans="${k}">${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:15px">${pj.ans==="mc"?"Each question shows four options. Teams write down or hold up a letter, so marking is simply right or wrong.":"Teams answer in their own words and you judge whether it's right."}</p>
       <h3>Teams</h3><div class="pj-row">${[2,3,4,5,6].map(k=>`<button class="pj-pill ${pj.n===k?"on":""}" data-n="${k}">${k}</button>`).join("")}</div>
@@ -7065,7 +7106,8 @@ function renderProj(){
     o.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ pj.q=+b.dataset.q; renderProj(); });
     o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ pj.secs=+b.dataset.s; renderProj(); });
     o.querySelectorAll("[data-t]").forEach(i=>i.oninput=()=>{ pj.teams[+i.dataset.t]=i.value||("Team "+"ABCDEF"[+i.dataset.t]); });
-    $("#pjGo").onclick=projStart;
+    $("#pjGo").onclick=projStart; wirePjQuick(o);
+  } else if(pj.phase==="et"||pj.phase==="total"){ renderPjExtra(o,top);
   } else if(pj.phase==="q"){
     const d=pj.qs[pj.i], t=TMAP[d.t], turn=pjTurn(), last=pj.i+1>=pj.qs.length, won=[...pj.award][0];
     const m=pj.mode, gold=m==="gold"&&pj.gold.has(pj.i), mc=pj.mc[pj.i];
