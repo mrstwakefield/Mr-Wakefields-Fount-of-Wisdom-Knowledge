@@ -84,6 +84,11 @@ function doGet(e) {
     out.tow = tow_();
     return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
   }
+  if (e && e.parameter && e.parameter.cards) {   // per-question totals for the teacher page's class spec map: {card id: [right, answers]}
+    const sh = SpreadsheetApp.getActive().getSheetByName("Cards"), out = {};
+    if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(r => { const id = Number(r[0]); if (id) out[id] = [Number(r[3]) || 0, Number(r[5]) || 0]; });
+    return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  }
   if (e && e.parameter && e.parameter.topics) {
     return ContentService.createTextOutput(JSON.stringify(topics_())).setMimeType(ContentService.MimeType.JSON);
   }

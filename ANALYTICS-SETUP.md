@@ -51,3 +51,4 @@ The script now does two more things. To switch them on, paste the latest `analyt
 
 - **Topic of the week.** A new **Settings** tab appears in the sheet. Type a topic next to `y12` and/or `y13` (for example `Memory` or `Research methods`, as the site names them). Within a few hours, students in that year see it on their plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.
 - **Every student, every topic.** The teacher page (`teacher.html`) shows right-answer rates per topic across all students, weakest first. It uses the anonymous card totals already in the **Cards** tab: no names.
+- **Class spec map.** The teacher page also lists every AQA spec point with the share of its questions the class has tried and how often they get them right, plus the six least practised points. It reads the same anonymous **Cards** tab. Until the script is redeployed (New version), the box says it is waiting.
