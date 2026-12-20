@@ -580,6 +580,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .sk-fb{border-radius:12px;padding:10px 14px;margin:12px 0 0;border:2px solid var(--warn);background:var(--warn-bg)}.sk-fb.ok{border-color:var(--good);background:var(--good-bg)}
 .sk-fb p{margin:6px 0 0;font-size:14.5px}.sk-model{border-top:1px solid var(--line);padding-top:6px}
 
+.echk{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.echk>b{display:block;margin-bottom:4px}.echk-s{margin:8px 0 0;font-size:14px}
 .mk-pick h3{text-align:center;margin:0 0 6px}.mk-count{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .mk-resume{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF8E1;border:1px solid #F4C95D;color:#3a2e00;border-radius:12px;padding:10px 12px;margin:10px 0}.mk-resume span{flex:1 1 220px}
 .mk-paper{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--card)}.mk-paper h4{margin:0 0 8px}
@@ -5621,6 +5622,15 @@ function renderWriting(){
   if(wr.revealed) wireMarking(e);
 }
 function tickTimer(){ const c=$("#wrClock"); if(!wr.timerEnd||!c) return; const left=Math.max(0,wr.timerEnd-Date.now()); c.textContent=fmtTime(left); if(left<=0){ stopTimer(); toast("⏱","Time's up","Finish your sentence, then mark it."); sfx("tick"); renderWriting(); } }
+/* ✅ Self-assessment: skill checks for extended writing, and a suggested level from everything ticked. A guide to help students mark honestly, not an official mark scheme */
+function essaySkills(e){ const big=e.m>=16; return ["I used specialist terms accurately","My answer is in clear paragraphs, in a sensible order","I answered the actual question (e.g. evaluated, not just described)",
+  ...(e.sc?["I used details from the scenario, not just its topic"]:[]), big?"I made at least 3 developed evaluation points":"I made at least 2 developed evaluation points",
+  "I used research evidence to support or challenge a point", ...(big?["I ended with a balanced judgement or conclusion"]:[])]; }
+function essayChecklist(e,key){ return `<div class="echk" data-ek="${key}" data-m="${e.m}"><b>✅ Skills check</b>${essaySkills(e).map((x,i)=>`<label class="chk2"><input type="checkbox" data-sk="${i}"> ${esc(x)}</label>`).join("")}<p class="echk-s muted" aria-live="polite">Tick honestly, then look at the suggested level.</p></div>`; }
+function echkSuggest(box,scope){ const all=[...scope.querySelectorAll('input[type=checkbox]')], n=all.filter(x=>x.checked).length, f=all.length?n/all.length:0, m=+box.dataset.m, L=ESSAY_LEVELS[m];
+  const li=f>=.8?0:f>=.55?1:f>=.3?2:f>0?3:-1, out=box.querySelector(".echk-s"); if(!out) return;
+  out.innerHTML=li<0?"Tick honestly, then look at the suggested level.":`Your ticks suggest <b>${L[li][0]} (${L[li][1]})</b>. Check it against the level descriptions before you pick your mark.`; }
+function wireChecklists(area){ area.querySelectorAll(".echk").forEach(box=>{ const scope=box.closest("#wrMark")||box; scope.addEventListener("change",()=>echkSuggest(box,scope)); }); }
 function essayMarking(e){
   const L=ESSAY_LEVELS[e.m], chk=(arr,k)=>arr.map((x,i)=>`<label class="chk2"><input type="checkbox" data-pt="${k}${i}"> ${esc(x)}</label>`).join("");
   if(wr.result) return `<div class="marked" id="wrMark"><p class="score">${wr.result.mark}/${e.m}</p><p><b>${esc(wr.result.level)}</b> (self-marked) · +${wr.result.xp} XP</p><div class="card-actions"><button class="btn" id="wrNext">Next question</button></div></div>`;
@@ -5629,6 +5639,7 @@ function essayMarking(e){
     <div class="plan"><b>AO1: knowledge (${aoSplit(e)[0]} marks)</b>${chk(e.a1,"a")}</div>
     ${e.sc&&e.a2?`<div class="plan"><b>AO2: applying it to the scenario (${aoSplit(e)[1]} marks)</b>${chk(e.a2,"b")}<label class="chk2"><input type="checkbox" data-pt="bx"> I linked to the scenario throughout, not just once</label></div>`:""}
     <div class="plan"><b>AO3: evaluation (${aoSplit(e)[2]} marks)</b>${chk(e.a3,"c")}<label class="chk2"><input type="checkbox" data-pt="cx"> Each point was developed: point, evidence, explain, link back</label></div>
+    ${essayChecklist(e,"wr")}
     <h4>Which level is it?</h4>
     <div class="levels">${L.map(([nm,band,desc],i)=>`<label class="lvlopt"><input type="radio" name="wrLvl" value="${i}"><span><b>${nm} · ${band}</b>${esc(desc)}</span></label>`).join("")}</div>
     <div class="bar-row" style="margin-top:10px"><label class="muted">My mark <select id="wrMarkSel" disabled><option>Pick a level first</option></select></label><button class="btn" id="wrSave" disabled>Save my mark</button></div>
@@ -5636,7 +5647,7 @@ function essayMarking(e){
 }
 function wireMarking(e){
   const nx=$("#wrNext"); if(nx){ nx.onclick=()=>{ pickEssay(); renderWriting(); window.scrollTo({top:$("#wrArea").offsetTop-80,behavior:reduced()?"auto":"smooth"}); }; return; }
-  const sel=$("#wrMarkSel"), sv=$("#wrSave");
+  const sel=$("#wrMarkSel"), sv=$("#wrSave"); wireChecklists($("#wrMark"));
   document.querySelectorAll('input[name="wrLvl"]').forEach(r=>r.onchange=()=>{ const [lo,hi]=ESSAY_LEVELS[e.m][+r.value][1].split("–").map(Number); sel.innerHTML=Array.from({length:hi-lo+1},(_,i)=>`<option ${i===hi-lo?"selected":""}>${lo+i}</option>`).join(""); sel.disabled=false; sv.disabled=false; });
   sv.onclick=()=>{
     const ticks=document.querySelectorAll('#wrMark input[type=checkbox]:checked').length, mark=+sel.value, li=+document.querySelector('input[name="wrLvl"]:checked').value;
