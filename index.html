@@ -5035,7 +5035,7 @@ function renderArcade(){
           || ((k==="detective"||k==="whoami") && !STUDIES.some(x=>topicOpen(x.t))) || (k==="sort" && !SORT_SETS.some(x=>topicOpen(x.t))) || (k==="timeline" && !TIMELINES.some(x=>topicOpen(x.t)))
           || (k==="order" && !SEQUENCES.some(x=>topicOpen(x.t))) || (k==="match" && matchPairs().length<5)
           || (k==="truths" && !STUDIES.some(x=>topicOpen(x.t))) || (k==="hilo" && HILO.filter(x=>topicOpen(x[2])).length<2) || (k==="paragraph" && !PARAGRAPHS.some(x=>topicOpen(x.t))) || (k==="skeleton" && skelPool().length<1) || (k==="casefile" && sqSafe(()=>cfPool().length)<3) || (k==="gauntlet" && !topicOpen("Approaches")) || (k==="tennis" && sqSafe(()=>tnPool().length)<2)
-          || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepPool().length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="spooky" && spookyPool().length<10) || (isMHD() && MHD_TIMED.includes(k)) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
+          || (k==="examiner" && !EXAMINER.some(x=>topicOpen(x[0]))) || (k==="psychle" && !PSY_WORDS.some(x=>topicOpen(x[1]))) || (k==="deep" && deepBuild(true).filter(b=>topicOpen(b.t)).length<7) || (k==="escape" && !escRooms().length) || (k==="sleigh" && sleighPool().length<10) || (k==="spooky" && spookyPool().length<10) || (isMHD() && MHD_TIMED.includes(k)) || (k==="xmasapp" && !XMAS_APPLY.some(a=>topicOpen(a[0]))) || (k==="connections" && connGroups(Math.random).length<4);
         const tag = k===gotd() ? `<span class="new gotd">🎲 Today 2×</span>` : m.featured ? `<span class="new">2× XP</span>` : (k==="daily"&&!(dd&&dd.done)) ? '<span class="new">NEW</span>' : "";
         return `<button class="mode ${m.featured?"featured":""} ${k===gotd()?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}${m.featured?' <small>Featured</small>':""}</h3><p>${m.desc}</p><span class="best">${bestLabel(k)}</span></button>`; };
         const used=new Set(ARC_GROUPS.flatMap(g=>g[2])), rest=Object.keys(MODES).filter(k=>!used.has(k)&&modeVis(k));
@@ -7569,19 +7569,27 @@ const DEEP_SETS=[
 const DEEP_NOT=new Set(["Ethics","Council","March","Best","Back","Frame","Field","Read","King","Brown","Stanley","Smith","Taylor","Davis","Miller","Martin","Wood","Lewis","Morgan","Powell","Peterson","Scott","Simon","Mann","Hamilton","Holland","Lee","Bell","Wolf","Hess","Lamb","Dye","Mills","Ryan","Allen","Houston","Wong","Haan","Cohen","Ali","Klein","Terry","Bull","Rogers","Kuhn","Roberts","Murray","Best","Kirby"]);
 let DEEP_BANK=null;
 const deepNorm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(the|et al|al)\b/g," ").replace(/\b(19|20)\d\d\b/g," ").replace(/\s+/g," ").trim();
-function deepFreq(words){ let n=0; const res=words.map(w=>new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i"));
-  for(const d of DATA){ const t=d.q+" "+d.a+" "+(d.y||""); if(res.some(r=>r.test(t))) n++; } return n; }
-function deepBuild(){ if(DEEP_BANK) return DEEP_BANK; const bank=[];
+/* how many cards mention a word or phrase: a word index built once (much faster on phones than a regex over every card) */
+let DEEP_IDX=null;
+const deepTok=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function deepIdx(){ if(DEEP_IDX) return DEEP_IDX; const txt=DATA.map(d=>" "+deepTok(d.q+" "+d.a+" "+(d.y||""))+" "), post=new Map();
+  txt.forEach((t,i)=>{ new Set(t.trim().split(" ")).forEach(w=>{ let l=post.get(w); if(!l) post.set(w,l=[]); l.push(i); }); }); return DEEP_IDX={txt,post}; }
+function deepFreq(words){ const {txt,post}=deepIdx(), w=deepTok(words[0]), parts=w.split(" ").filter(Boolean); if(!parts.length) return 0;
+  let best=null; for(const p of parts){ const l=post.get(p)||[]; if(!best||l.length<best.length) best=l; }
+  return parts.length===1 ? best.length : best.filter(i=>txt[i].includes(" "+w+" ")).length; }
+/* lite: just the questions (cheap, for deciding whether to show the game); full: also the depth of every answer */
+function deepBuild(lite){ if(DEEP_BANK && (lite||DEEP_BANK.full)) return DEEP_BANK.bank; if(!DEEP_BANK){ const bank=[];
   const re=/\b([A-Z][a-z’'\-]{2,})(?:’s|'s)?(?:\s+(?:et al\.?|and [A-Z][a-z]+|& [A-Z][a-z]+))?\s*\(((?:19|20)\d\d)\)/g;
   TOPICS.filter(t=>t.key!=="Exam skills" && t.key!=="RM").forEach(t=>{ const names=new Set();
     DATA.filter(d=>d.t===t.key).forEach(d=>{ const txt=d.q+" "+d.a+" "+(d.y||""); let x; re.lastIndex=0; while((x=re.exec(txt))){ const n=x[1].replace(/(’s|'s)$/,""); if(!DEEP_NOT.has(n)) names.add(n); } });
     if(names.size>=6) bank.push({t:t.key, q:"Name a researcher whose study appears in "+t.name, ans:[...names].map(n=>({label:n, alias:[n]}))}); });
   DEEP_SETS.forEach(([t,q,list])=>bank.push({t, q, ans:list.map(a=>({label:a[0].replace(/^./,c=>c.toUpperCase()), alias:a}))}));
+  DEEP_BANK={bank, full:false}; } if(lite) return DEEP_BANK.bank; const bank=DEEP_BANK.bank;
   bank.forEach(b=>{ b.ans.forEach(a=>{ a.f=Math.max(1,deepFreq([a.alias[0]])); a.n=a.alias.map(deepNorm); });
     const lf=b.ans.map(a=>Math.log(a.f)), hi=Math.max(...lf), lo=Math.min(...lf);
     b.ans.forEach((a,i)=>{ a.depth=hi===lo?500:Math.round((50+950*(hi-lf[i])/(hi-lo))/10)*10; });
     b.ans.sort((x,y)=>y.depth-x.depth); });
-  return DEEP_BANK=bank; }
+  DEEP_BANK.full=true; return bank; }
 const deepPool=()=>deepBuild().filter(b=>topicOpen(b.t));
 /* a new dive on Mondays (Mon–Wed) and Thursdays (Thu–Sun) */
 const deepKey=()=>weekStart()+([1,2,3].includes(new Date().getDay())?"a":"b")+(store.year||"");
