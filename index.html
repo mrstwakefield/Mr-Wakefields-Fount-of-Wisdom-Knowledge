@@ -2717,6 +2717,16 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 #bdIn{text-transform:uppercase;letter-spacing:.15em;font-weight:700}.bd-err{color:var(--warn-ink);font-size:14px;margin:4px 0 0;min-height:1px}
 .bd-new{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px}.bd-code{display:block;font:800 34px/1.1 var(--display);letter-spacing:.18em}.bd-code.sm{display:inline;font-size:inherit;letter-spacing:.1em}
 .bd-past{list-style:none;margin:6px 0 0;padding:0;font-size:14.5px}.bd-past li{margin:4px 0}.bd-past .linkbtn{font-weight:800;letter-spacing:.1em}
+/* 🎯 pace card (from the GCSE site) */
+.pace{margin:-6px 0 16px}.pace-in{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 40px 12px 14px}
+.pace-in>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pace-in small{font-size:13px;color:var(--muted)}.pace-n{color:#6D28D9;font-size:1.15em}
+.pace-bar{display:block;height:6px;margin:3px 0}.pace-wait{font-weight:600}.pace-ring{position:relative;flex:none;width:52px;height:52px}.pace-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.pace-ring.hit b{color:#16A34A}
+.pace-big{font-size:34px;flex:none}.pace-wk i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin:0 1px;vertical-align:0}.pace-wk i.on{background:#16A34A}.pace-go{flex:none;white-space:nowrap}.pace-x{position:absolute;top:6px;right:8px;font-size:14px;color:var(--muted)}
+@media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-go{width:100%}}
+.pp-slide{max-width:1100px;margin:0 auto;padding:10px 16px 30px;text-align:left}.pp-slide h2{font-size:clamp(24px,min(3.4vw,5vh),44px);margin:4px 0}.pp-slide>p{font-size:clamp(15px,min(1.6vw,2.6vh),22px);margin:4px 0}
+.pp-rows{display:flex;flex-direction:column;gap:2px;margin:10px 0}.pp-row{display:grid;grid-template-columns:minmax(110px,16%) 1fr 56px;align-items:center;gap:12px;height:max(22px,calc((100vh - 430px)/var(--rows)));font-size:clamp(13px,min(1.5vw,calc((100vh - 430px)/var(--rows)*.55)),21px)}
+.pp-row b{font-size:1.25em;text-align:right}.pp-track{height:min(60%,22px);background:var(--line);border-radius:99px;overflow:hidden}.pp-track i{display:block;height:100%;border-radius:99px;background:hsl(var(--h) 70% 45%)}
+.pp-row.now{font-weight:800}.pp-row.now .pp-track{outline:3px solid hsl(120 70% 45%);outline-offset:2px}.pp-foot{font-size:clamp(15px,min(1.9vw,3vh),26px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .wk-m{max-width:520px;text-align:left}.wk-txt{white-space:pre-wrap;font:15px/1.5 var(--body,inherit);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
 .rep-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rep-box b{font:800 18px var(--display)}.rep-box span{flex:1 1 240px;color:var(--muted);font-size:14.5px}
 .rep{background:#FFFDF6;color:#2B1D0A;width:min(760px,100%);padding:26px 28px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif;border-top:10px solid #1F3B5C;page:rep}
@@ -2921,6 +2931,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   <div id="startZone"></div>
   <div id="evBanner"></div>
   <div id="festZone"></div>
+  <div class="pace" id="pace" hidden></div>
   <div id="plan"></div>
 
   <div class="tabs" role="tablist" aria-label="Revision mode">
@@ -3126,6 +3137,62 @@ function pace(){ if(isTeacher()) return null; const y12=store.year==="12";
 function paceLine(){ const p=pace(); if(!p) return "";
   if(!p.unknown) return `<p class="plan-nudge">🚀 <b>Your pace:</b> you know every ${p.y12?"question on the topics you've been taught":"question on the site"}. Amazing! Keep reviewing to keep them fresh.</p>`;
   return `<p class="plan-nudge pace-line">🚀 <b>Your pace:</b> <b>${p.perDay}</b> new question${p.perDay===1?"":"s"} a day gets you through all ${p.unknown.toLocaleString()}${p.y12?" on your taught topics":""} by ${fmtShort(p.by)}${p.wait?` (<b>${p.wait}</b> a day if you wait ${p.wd===28?"a month":"a week"})`:""}. ${G.goal===p.goal?"Your daily goal matches ✓":`<button class="linkbtn" id="paceGoal" data-g="${p.goal}">Make ${p.goal} my daily goal</button>`}</p>${hsLine()}`; }
+/* 🎯 the pace card: today's new-question target as a ring, "pace weeks" (5 days on pace), milestones and where to start. Ported from the GCSE site.
+   It uses pace() above, so Year 12 counts only their taught topics. From 3 May (final review) it steps aside for the final-review line. */
+const PACE_WEEK=5, PACE_MILES=[25,50,75,100];
+const paceOn=()=>!!pace() && !(typeof finalOn==="function" && finalOn());
+const paceMon=d=>{ const x=new Date(d+"T12:00"); x.setDate(x.getDate()-(x.getDay()+6)%7); return x.toISOString().slice(0,10); };
+function paceWeeks(){ const H=G.paceHits||{}, by={}; Object.keys(H).forEach(d=>{ const w=paceMon(d); by[w]=(by[w]||0)+1; });
+  const thisW=paceMon(today()), inHol=w=>HOLS.some(([a,b])=>w>=a && dayAdd(w,6)<=b); let run=0, w=by[thisW]>=PACE_WEEK?thisW:dayAdd(thisW,-7);
+  while((by[w]||0)>=PACE_WEEK || (run>0 && inHol(w) && !by[w])){ if((by[w]||0)>=PACE_WEEK) run++; w=dayAdd(w,-7); }
+  return {now:by[thisW]||0, total:Object.values(by).filter(n=>n>=PACE_WEEK).length, run}; }
+function paceTopic(){ const dm=daysUntil(MOCKS_AT), f=dm<=0&&dm>=-60&&typeof mrFix==="function"?mrFix():null;
+  if(f && f.worst.length) return {k:f.worst[0].t, why:"top of your mock fix list"};
+  const y12=store.year==="12", ts=TOPICS.map(t=>t.key).filter(k=>k!=="Exam skills" && topicOpen(k) && !(y12 && Y12_OPEN[k]==="y13"));
+  const pc=k=>{ const c=DATA.filter(d=>d.t===k); return c.length?c.filter(d=>status(d.id)==="k").length/c.length:1; };
+  const k=ts.filter(k=>pc(k)<1).sort((a,b)=>pc(a)-pc(b))[0]; return k?{k, why:"the topic you know least"}:null; }
+function paceMilestone(pct){ const hit=PACE_MILES.filter(m=>pct>=m).pop()||0; if(hit<=(G.paceMile||0)) return; G.paceMile=hit; G.coins=(G.coins||0)+50; save();
+  const msg={25:["A quarter of the way there!","You know 25% of your questions."],50:["Halfway!","You know half of your questions. The second half is easier now the basics are in."],75:["Three quarters done!","Only a quarter left to learn."],100:["Every question known!","Keep them fresh with the Daily 10 and your reviews."]}[hit];
+  setTimeout(()=>{ toast("🏁",msg[0]+" +50 Squeaks Bucks",msg[1]); confetti(hit===100?260:150); sfx("lvl"); },700); }
+let paceT=0; const paceSoon=()=>{ clearTimeout(paceT); paceT=setTimeout(()=>{ try{ renderPace(); }catch(e){} },250); };
+function renderPace(){ const el=$("#pace"); if(!el) return; const t=today(), p=pace();
+  if(!p || !paceOn() || G.paceHide===t || (typeof starterOn==="function" && starterOn())){ el.hidden=true; return; }
+  const N=p.total, k=N-p.unknown; if(!G.pace || G.pace.d!==t){ G.pace={d:t, k0:k}; save(); }
+  const k0=Math.min(G.pace.k0,k), done=Math.max(0,k-k0), pct=N?Math.floor(k/N*100):100; if(!p.y12) paceMilestone(pct);
+  const what=p.y12?"questions on your taught topics":"questions";
+  let body;
+  if(!p.unknown) body=`<span class="pace-big" aria-hidden="true">🏆</span><div><b>You know all ${N.toLocaleString()} ${what}!</b><small>Keep them fresh with the Daily 10 and your reviews.</small></div>`;
+  else { const need=Math.max(1,Math.ceil((N-k0)/p.days)), hit=done>=need, wait=p.days>1?Math.ceil((N-k)/(p.days-1)):N-k;
+    const gap=[[1,"until tomorrow"],[2,"2 days"],[3,"3 days"],[7,"a week"],[14,"2 weeks"],[21,"3 weeks"],[28,"4 weeks"],[42,"6 weeks"]].find(([n])=>p.days-n>=1 && Math.ceil((N-k0)/(p.days-n))>need);
+    const later=gap?`⏳ Put it off ${gap[1]} and it goes up to ${Math.ceil((N-k0)/(p.days-gap[0]))} a day.`:"⏳ Every day you wait adds to the days that are left.";
+    if(hit && G.pace.hit!==t){ G.pace.hit=t; G.paceHits=G.paceHits||{}; G.paceHits[t]=1; Object.keys(G.paceHits).forEach(d=>{ if(dayNum(t)-dayNum(d)>400) delete G.paceHits[d]; }); save();
+      const pw=paceWeeks(); if(pw.now===PACE_WEEK){ G.coins=(G.coins||0)+30; save(); setTimeout(()=>{ toast("📅","Pace week! +30 Squeaks Bucks",`${PACE_WEEK} days on pace this week.${pw.run>1?` That's ${pw.run} weeks in a row!`:""}`); confetti(120); },3400); }
+      setTimeout(()=>{ toast("🎯","Today's new questions: done!",`${done} learnt today. ${wait<need?`Tomorrow it drops to ${wait} a day.`:"Same again tomorrow!"}`); confetti(90); sfx("badge"); },300); }
+    const r=16, c=2*Math.PI*r, fr=Math.min(1,done/need), pw=paceWeeks(), tp=hit?null:paceTopic();
+    body=`<span class="pace-ring ${hit?"hit":""}" role="img" aria-label="${Math.min(done,need)} of ${need} new questions learnt today"><svg viewBox="0 0 40 40" width="52" height="52"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="${hit?"#16A34A":"#6D28D9"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-fr)).toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b>${hit?"✓":Math.min(done,need)}</b></span>
+      <div><b>${hit?`Today's ${need} new questions: done! 🎉`:`Today: learn <span class="pace-n">${need}</span> new questions`}</b> <small>${Math.min(done,need)}/${need} · tap <b>Got it</b> on a flashcard to count one</small>
+      <small>You know ${k.toLocaleString()} of ${N.toLocaleString()} ${what} (${pct}%). ${need} a day gets you to all of them by ${fmtShort(p.by)}.${G.goal!==p.goal?` <button class="linkbtn" id="paceGoal2" data-g="${p.goal}" type="button">Make ${p.goal} my daily goal</button>`:""}</small>
+      <span class="xpbar pace-bar"><i style="width:${N?k/N*100:100}%"></i></span>
+      <small class="pace-wk" aria-label="${Math.min(pw.now,PACE_WEEK)} of ${PACE_WEEK} days on pace this week">📅 This week: ${Array.from({length:PACE_WEEK},(_,i)=>`<i class="${i<pw.now?"on":""}"></i>`).join("")} ${pw.now>=PACE_WEEK?"pace week ✓":`${pw.now}/${PACE_WEEK} days for a pace week (+30 Squeaks Bucks)`}${pw.run>1?` · 🔥 ${pw.run} weeks in a row`:pw.total?` · ${pw.total} pace week${pw.total===1?"":"s"} so far`:""}</small>
+      ${tp?`<small>👉 Start with <b>${esc(TMAP[tp.k].name)}</b>, ${tp.why}.</small>`:""}
+      <small class="pace-wait">${hit?(wait<need?`✅ You're ahead: tomorrow it drops to ${wait} a day.`:`✅ Same again tomorrow: ${wait} new questions.`):later}</small></div>
+      ${hit?"":`<button class="btn pace-go" id="paceGo" type="button">Learn questions</button>`}`; }
+  el.innerHTML=`<div class="pace-in">${body}<button class="linkbtn pace-x" id="paceX" type="button" aria-label="Hide this until tomorrow" title="Hide until tomorrow">✕</button></div>`; el.hidden=false;
+  const g=$("#paceGo"); if(g) g.onclick=()=>{ const tp=paceTopic(); if(tp){ store.sel=[tp.k]; save(); renderChips(); } goTab("cards"); setFilter("notknown"); const a=$("#p-cards"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
+  const pg=$("#paceGoal2"); if(pg) pg.onclick=()=>{ setGoal(+pg.dataset.g,"That's your pace. Hit it every day and you'll be ready in time."); renderPlan(); };
+  $("#paceX").onclick=()=>{ G.paceHide=t; save(); el.hidden=true; }; }
+/* 📽️ projector slide: how the daily number grows the longer you wait */
+function pjPaceHTML(){ const y=pj.py||(store.year==="12"?"12":"13"), y12=y==="12", t=today();
+  const pool=y12?DATA.filter(d=>d.t!=="Exam skills" && Y12_OPEN[d.t]!=="y13"):DATA, N=pool.length, by=y12?PACE_Y12_BY:dayAdd(EXAMS[0][1],-15), per=d=>Math.ceil(N/Math.max(1,dayNum(by)-dayNum(d)));
+  const rows=[], mon=dayAdd(t,(8-new Date(t+"T12:00").getDay())%7); if(mon!==t) rows.push([t,"Today"]);
+  for(let d=mon; dayNum(by)-dayNum(d)>=20; d=dayAdd(d,7)) rows.push([d,fmtShort(d)]);
+  if(!rows.length || dayNum(by)<=dayNum(t)) return `<div class="pp-slide"><h2>Year ${y}: the deadline has passed</h2><p class="muted">From now on it's all about reviewing what you know.</p></div>`;
+  const vals=rows.map(([d])=>per(d)), mx=Math.max(...vals);
+  return `<div class="pp-slide"><div class="pj-row" style="justify-content:flex-start">${["12","13"].map(x=>`<button class="pj-pill ${x===y?"on":""}" data-py="${x}">Year ${x}</button>`).join("")}</div>
+    <h2>Learn all ${N.toLocaleString()} ${y12?"Year 12 ":""}questions by ${fmtShort(by)}</h2><p class="muted">New questions you'd need to learn <b>every day</b>, depending on when you start:</p>
+    <div class="pp-rows" style="--rows:${rows.length}">${rows.map(([d,l],i)=>{ const v=vals[i], h=Math.round(120-(v-vals[0])/((mx-vals[0])||1)*120);
+      return `<div class="pp-row ${i===0?"now":""}"><span class="pp-d">${i===0?"⭐ ":""}${esc(l)}</span><span class="pp-track"><i style="width:${(v/mx*100).toFixed(1)}%;--h:${h}"></i></span><b>${v}</b></div>`; }).join("")}</div>
+    <p class="pp-foot">Start ${rows[0][1]==="Today"?"today":"on "+esc(rows[0][1])}: <b>${vals[0]} a day</b>. Leave it until ${esc(rows[rows.length-1][1])}: <b>${vals[vals.length-1]} a day</b>, ${Math.round(vals[vals.length-1]/vals[0]*10)/10}× as many.</p></div>`; }
 /* 🗓️ Seasons: "mocks" for the three weeks before the mocks (and mock week), "exams" from the Easter holidays to the last Year 13 paper.
    In a season the home screen drops the festive extras and the Start button points at timed practice. */
 const EXAM_SEASON_FROM="2027-03-27";
@@ -3467,7 +3534,7 @@ const BOSS_LINES={
 const BOSS_HITS=["Ouch!","Direct hit!","Lucky guess…","That's going in the mark scheme…"];
 const bossHP=()=>arc.hard?BOSS_HP_HARD:BOSS_HP;
 function topicPct(id){ const t=BY_ID[id].t, it=DATA.filter(x=>x.t===t); return it.filter(x=>status(x.id)==="k").length/it.length; }
-function mark(id, s){ if(s && BY_ID[id]) G.lastT=[BY_ID[id].t, today()]; const prev=store.p[id], pp=(s==="k"&&prev!=="k")?topicPct(id):0; if(s) store.p[id]=s; else delete store.p[id]; srMark(id,s); if(s==="k"&&prev!=="k") onKnown(id,pp); save(); renderMeter(); renderChips(); }
+function mark(id, s){ if(s && BY_ID[id]) G.lastT=[BY_ID[id].t, today()]; const prev=store.p[id], pp=(s==="k"&&prev!=="k")?topicPct(id):0; if(s) store.p[id]=s; else delete store.p[id]; srMark(id,s); if(s==="k"&&prev!=="k"){ onKnown(id,pp); if(typeof paceSoon==="function") paceSoon(); } save(); renderMeter(); renderChips(); }
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -6839,6 +6906,7 @@ function renderPlan(){
   const sz=$("#startZone"); if(sz) sz.innerHTML="";
   if(starterOn()){ if(sz) sz.innerHTML=hwCard(); return renderStarter(el); }
   const tasks=planTasks(), n=tasks.filter(x=>x.done).length, pl=G.plan;
+  renderPace();
   if(n===3 && !pl.done){ pl.done=true; G.st.plans=(G.st.plans||0)+1; save(); setTimeout(()=>{ toast("📋","Today's plan complete! +40 XP","See you tomorrow."); confetti(140); sfx("badge"); addXP(40,false); checkBadges(); },300); }
   const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label;
   const startRow=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>`;
@@ -6847,7 +6915,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),(paceOn()?hsLine():paceLine()),mockLine()]:season()==="mocks"?[mockLine(),(paceOn()?hsLine():paceLine())]:[(paceOn()?hsLine():paceLine()),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -7062,15 +7130,17 @@ const pj={teams:["Team A","Team B","Team C","Team D","Team E","Team F"], n:2, q:
 const pjTY=ys=>ys.includes(pj.ty)?pj.ty:ys[0];
 function pjLastExit(){ const l=store.exitLog||[]; return l[l.length-1]; }
 function pjQuickHTML(){ const x=pjLastExit(), v=x&&x.votes;
-  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button></div>
+  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button><button class="btn ghost" id="pjPace">📅 Start now: it's easier</button></div>
   ${x?`<p class="pj-last">Last exit ticket (${esc(fmtShort(x.d))}, ${esc(x.topics)}): 👍 ${v[0]} · 👌 ${v[1]} · 👎 ${v[2]}${x.flag.length?` · <b>Recap:</b> ${x.flag.map(i=>esc(x.qs[i])).join("; ")}`:""}</p>`:""}`; }
 function wirePjQuick(o){ const ex=o.querySelector("#pjExit"); if(ex) ex.onclick=()=>{ const qs=shuffle(pool().filter(d=>d.t!=="Exam skills"&&d.a.length<=180)).slice(0,3); if(!qs.length){ toast("🎟️","Pick today's topic first","Choose it in the topics bar on the main page."); return; }
     pj.et={qs, i:0, rev:false, step:"q", votes:[0,0,0], flag:[]}; pj.phase="et"; renderProj(); };
+  const pp=o.querySelector("#pjPace"); if(pp) pp.onclick=()=>{ pj.phase="pace"; renderProj(); };
   const tt=o.querySelector("#pjTotal"); if(tt) tt.onclick=()=>{ pj.phase="total"; if(typeof classFetch==="function") classFetch(); renderProj(); setTimeout(()=>{ if(pj.phase==="total") renderProj(); },2500); }; }
 function etNext(){ const et=pj.et; if(!et.rev){ et.rev=true; } else { et.i++; et.rev=false; if(et.i>=et.qs.length) et.step="vote"; } renderProj(); }
 function etSave(){ const et=pj.et; store.exitLog=(store.exitLog||[]).concat([{d:today(), topics:[...new Set(et.qs.map(d=>TMAP[d.t].name))].join(", "), votes:et.votes, qs:et.qs.map(d=>d.q), flag:et.flag}]).slice(-10); save(); }
 function renderPjExtra(o,top){ const back=`<button class="btn ghost" id="pjBack">← Back to the menu</button>`;
-  if(pj.phase==="total"){ const cw=classWeek, ys=["y12","y13"].filter(y=>cw&&cw[y]&&cw[y].this!=null);
+  if(pj.phase==="pace"){ o.innerHTML=`${top}${pjPaceHTML()}<div style="text-align:center">${back}</div>`; o.querySelectorAll("[data-py]").forEach(b=>b.onclick=()=>{ pj.py=b.dataset.py; renderProj(); }); }
+  else if(pj.phase==="total"){ const cw=classWeek, ys=["y12","y13"].filter(y=>cw&&cw[y]&&cw[y].this!=null);
     o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#7C3AED"><div class="pj-meta"><span>👥 Class total</span></div>${ys.length>1?`<div class="pj-row" style="justify-content:center">${ys.map(y=>`<button class="pj-pill ${y===pjTY(ys)?"on":""}" data-ty="${y}">Year ${y.slice(1)}</button>`).join("")}</div>`:""}${ys.length?[pjTY(ys)].map(y=>`<div class="pj-text">This week, Year ${y.slice(1)} answered <span class="pj-num">${(cw[y].this||0).toLocaleString()}</span> questions together</div>${cw[y].last?`<p class="pj-hint">Last week: ${cw[y].last.toLocaleString()}${cw[y].this>cw[y].last?" 🚀 Already beaten!":""}</p>`:""}`).join(""):`<div class="pj-text">No class totals yet</div><p class="pj-hint">They come from your stats sheet. Redeploy the Apps Script (New version), then try again.</p>`}
       <p class="pj-hint">One anonymous number for the whole year group. Nobody's own score is shown.</p>${back}</div>`;
   } else { const et=pj.et;
@@ -7178,7 +7248,7 @@ function renderProj(){
     o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ pj.secs=+b.dataset.s; renderProj(); });
     o.querySelectorAll("[data-t]").forEach(i=>i.oninput=()=>{ pj.teams[+i.dataset.t]=i.value||("Team "+"ABCDEF"[+i.dataset.t]); });
     $("#pjGo").onclick=projStart; wirePjQuick(o);
-  } else if(pj.phase==="et"||pj.phase==="total"){ renderPjExtra(o,top);
+  } else if(pj.phase==="et"||pj.phase==="total"||pj.phase==="pace"){ renderPjExtra(o,top);
   } else if(pj.phase==="q"){
     const d=pj.qs[pj.i], t=TMAP[d.t], turn=pjTurn(), last=pj.i+1>=pj.qs.length, won=[...pj.award][0];
     const m=pj.mode, gold=m==="gold"&&pj.gold.has(pj.i), mc=pj.mc[pj.i];
