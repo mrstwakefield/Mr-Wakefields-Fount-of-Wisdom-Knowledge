@@ -2712,6 +2712,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @media (prefers-reduced-motion:reduce){.romeo-big{animation:none}}
 
 /* 📜 report card */
+.wk-m{max-width:520px;text-align:left}.wk-txt{white-space:pre-wrap;font:15px/1.5 var(--body,inherit);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
 .rep-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rep-box b{font:800 18px var(--display)}.rep-box span{flex:1 1 240px;color:var(--muted);font-size:14.5px}
 .rep{background:#FFFDF6;color:#2B1D0A;width:min(760px,100%);padding:26px 28px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif;border-top:10px solid #1F3B5C;page:rep}
 .rep-h{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #1F3B5C;padding-bottom:10px}
@@ -6098,6 +6099,33 @@ function showReport(){ const T=repTerm(); if(!T) return; const s=repStats(T), C=
     const sh=$("#repShare"); if(sh) sh.onclick=()=>navigator.share({text:repText(s,T)}).then(()=>track("Report card shared","")).catch(()=>{});
     $("#repCopy").onclick=e=>{ try{ navigator.clipboard.writeText(repText(s,T)); e.target.textContent="Copied ✓"; }catch(x){} }; };
   document.body.appendChild(o); render(); confetti(120); track("Report card",""); if(!G.repSeen||G.repSeen!==T.y){ G.repSeen=T.y; save(); } }
+/* 👪 weekly summary for parents and carers: the last 7 days in plain English, to share or copy. Built only from this device; nothing is sent anywhere */
+function wkStats(){ const t=today(), days=Array.from({length:7},(_,i)=>dayAdd(t,i-6)), act=days.filter(k=>(G.hist||{})[k]>0), qs=days.reduce((a,k)=>a+((G.hist||{})[k]||0),0);
+  const acc={}, cnt={}; days.forEach(k=>{ for(const [tp,[a,n]] of Object.entries((G.accD||{})[k]||{})){ const x=acc[tp]=acc[tp]||[0,0]; x[0]+=a; x[1]+=n; } for(const [tp,n] of Object.entries((G.tday||{})[k]||{})) cnt[tp]=(cnt[tp]||0)+n; });
+  const tr=Object.values(acc).reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]), pct=tr[1]?Math.round(tr[0]/tr[1]*100):null, TN=k=>(TMAP[k]||{}).name||k;
+  const tops=Object.keys(cnt).filter(k=>k!=="Exam skills").sort((a,b)=>cnt[b]-cnt[a]).slice(0,3).map(TN);
+  const wk=Object.entries(acc).filter(([k,x])=>x[1]>=8&&k!=="Exam skills").map(([k,x])=>[k,x[0]/x[1]]).sort((a,b)=>a[1]-b[1]), weak=wk.length>1&&wk[0][1]<.75?TN(wk[0][0]):null, strong=wk.length?wk[wk.length-1]:null;
+  const streak=G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak||0:0, essays=(G.essayLog||[]).filter(x=>days.includes(x[3])).length;
+  return {days:act.length, qs, pct, tops, weak, strong:strong&&strong[1]>=.75?[TN(strong[0]),Math.round(strong[1]*100)]:null, streak, essays, from:days[0], to:t}; }
+function wkText(w){ const d=k=>new Date(k+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}), nm=(store.reportName||"").trim(), who=nm||"I";
+  const L=[`👪 ${nm?poss(nm)+" psychology":"Psychology"} revision: ${d(w.from)} to ${d(w.to)}`];
+  if(!w.qs) L.push(`${who} didn't revise on the Fount this week. A gentle nudge would help: even 10 minutes a day makes a real difference.`);
+  else { L.push(`📅 Revised on ${w.days} of the last 7 days${w.streak>=2?` (${w.streak}-day streak 🔥)`:""}`); L.push(`📚 ${w.qs.toLocaleString()} questions answered${w.pct!=null?`, ${w.pct}% right`:""}`);
+    if(w.tops.length) L.push(`🧠 Topics: ${w.tops.join(", ")}`); if(w.strong) L.push(`⭐ Going well: ${w.strong[0]} (${w.strong[1]}%)`); if(w.weak) L.push(`🎯 Needs more work: ${w.weak}`);
+    if(w.essays) L.push(`✍️ ${w.essays} practice essay${w.essays===1?"":"s"} written`); }
+  const m=daysUntil(MOCKS_AT); if(m>0&&m<=42) L.push(`📝 Mocks start in ${m} day${m===1?"":"s"} (${MOCKS_TXT})`);
+  L.push(w.weak?`How you can help: ask ${nm?"them":"me"} to explain ${w.weak} to you in two minutes, or use the 👪 Parent Mode quiz in the Arcade (the answers are on screen, no psychology needed).`:`How you can help: use the 👪 Parent Mode quiz in the Arcade for 5 minutes. The answers are on screen, so no psychology knowledge is needed.`);
+  L.push(SITE_URL); return L.join("\n"); }
+function showWeek(){ const w=wkStats(), o=document.createElement("div"); o.className="overlay"; const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
+  const render=()=>{ const txt=wkText(w); o.innerHTML=`<div class="qrbox wk-m" role="dialog" aria-modal="true" aria-labelledby="wkH"><h3 id="wkH">👪 My week, for home</h3><p class="muted" style="margin:0 0 8px;font-size:14px">A short summary of your last 7 days to send to a parent or carer. It only uses what's on this device. You choose whether to send it.</p>
+    <label class="muted" style="font-size:14px">Your first name (optional) <input id="wkName" class="search" value="${esc(store.reportName||"")}" style="width:100%;margin-top:4px"></label>
+    <pre class="wk-txt">${esc(txt)}</pre><div class="card-actions">${navigator.share?'<button class="btn" id="wkShare">📤 Share</button>':""}<button class="btn ${navigator.share?"ghost":""}" id="wkCopy">📋 Copy</button><button class="btn ghost" id="wkClose">Close</button></div></div>`;
+    $("#wkName").onchange=e=>{ store.reportName=e.target.value.trim(); save(); render(); };
+    const sh=$("#wkShare"); if(sh) sh.onclick=()=>navigator.share({text:wkText(w)}).then(()=>track("Week summary shared","")).catch(()=>{});
+    $("#wkCopy").onclick=e=>{ try{ navigator.clipboard.writeText(wkText(w)); e.target.textContent="Copied ✓"; track("Week summary copied",""); }catch(x){} };
+    $("#wkClose").onclick=close; };
+  o.onclick=e=>{ if(e.target===o) close(); }; document.addEventListener("keydown",k,true); document.body.appendChild(o); render(); track("Week summary",""); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-week]")) showWeek(); });
 function repLine(){ const T=repTerm(); if(!T) return ""; return `<p class="plan-nudge"><b>📜 Your end-of-term report is ${today()>T.to?"here":"ready"}!</b> See how your ${T.name.toLowerCase()} went, with grades and comments from ${esc(petName())}. <button class="linkbtn" data-report type="button">Open my report</button></p>`; }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-report]")) showReport(); });
 /* 🖨️ printable essay plan: the model plan with writing lines under each PEEL step, to fill in by hand or take into a lesson */
@@ -10424,6 +10452,7 @@ ${sqSafe(()=>`<section data-sec="squeaks" class="ts-diary">${diaryHTML()}</secti
 <section data-sec="planner" class="ts-rem">${sqSafe(remHTML)}</section>
 <section data-sec="planner" class="ts-tt">${ttHTML()}</section>
 <section data-sec="planner" class="ts-cal">${streakCalHTML()}</section>
+<section data-sec="progress" class="ts-wk"><div class="box rep-box"><b>👪 My week, for home</b><span>A short summary of your last 7 days (days revised, topics, what's going well) to send to a parent or carer.</span><button class="btn ghost" data-week type="button">See my week</button></div></section>
 ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box"><b>📜 End-of-term report</b><span>Your ${esc(repTerm().name.toLowerCase())}: grades, best topic and comments from ${esc(petName())}.</span><button class="btn" data-report type="button">Open my report</button>${sqSafe(()=>wrOK(repTerm()))?`<button class="btn wr-btn" data-wrapped type="button">🎁 Fount Wrapped</button>`:""}</div></section>`:""}
 <section data-sec="progress" class="ts-tiles">
     <div class="tiles">
