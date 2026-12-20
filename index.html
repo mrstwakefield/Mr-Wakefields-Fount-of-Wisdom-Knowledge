@@ -2865,6 +2865,8 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .et-vote{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:170px;padding:16px 22px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 .et-vote .et-e{font-size:64px;line-height:1}.et-vote b{font-family:var(--display);font-size:48px}.et-vote small{font-size:15px;color:var(--muted)}
 .et-flags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0;max-width:1000px}
+.val-line{background:linear-gradient(120deg,#FFE3EC,#FFF0F4);color:#4A1030;border-radius:12px;padding:8px 12px!important}
+.match.val .mcard.done{background:#FCE4EC;border-color:#E91E63;color:#880E4F}.match.val .mcard.sel{box-shadow:0 0 0 3px #E91E63}
 .boot-line{background:linear-gradient(120deg,#FFF3C4,#DDF0D8);color:#2B2410;border-radius:12px;padding:8px 12px!important}
 .boot-dots{display:inline-flex;gap:4px;margin:0 6px;vertical-align:middle}.boot-dots i{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #2E7D32}.boot-dots i.on{background:#2E7D32}
 .boot-line small{display:block;opacity:.8;margin-top:2px}
@@ -4894,6 +4896,7 @@ const MODES = {
   mistakes:{icon:"🛠️", name:"Fix My Mistakes", c:"#B4531B", kind:"round", n:10, src:"mistakes", desc:"Questions you've got wrong before. Each one leaves your mistakes bank once it's right twice in a row."},
   boss:{icon:"👹", name:"Boss Battles", c:"#B91C1C", kind:"boss", src:"boss", desc:"One boss per topic. Land 15 hits with hard questions before you lose 3 lives. Beat a boss to earn its badge."},
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
+  valmatch:{icon:"💘", name:"Perfect Match", c:"#C2185B", kind:"mini", val:1, desc:"Pair each researcher with their finding and watch the hearts join up. Valentine's week only."},
   buddy:{icon:"🤝", name:"Study Buddy", c:"#7C3AED", kind:"buddy", n:10, src:"buddy", desc:"Make a code for 10 questions and send it to a friend. Same questions, same order: who scores higher?"},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
@@ -4919,7 +4922,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -5002,7 +5005,7 @@ function renderArcade(){
     area.querySelectorAll(".mgroup[data-g]").forEach(d=>d.addEventListener("toggle",()=>{ store.arcOpen=store.arcOpen||{}; store.arcOpen[d.dataset.g]=d.open; save(); }));
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="buddy") return openBuddy(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="buddy") return openBuddy(); if(md==="valmatch") return startVal(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); });
     return;
   }
   if(arc.phase==="sqmenu") return renderSqMenu(area);
@@ -6801,7 +6804,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine()].concat(season()==="exams"?[finalLine(),examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -6817,6 +6820,7 @@ function renderPlan(){
   wireFest(el);
   const tg2=el.querySelector("#towGo"); if(tg2) tg2.onclick=()=>{ const k=towTopic(); if(!k) return; store.sel=[k]; save(); renderChips(); goTab("cards"); setFilter("all"); go(); };
   const fm=el.querySelector("#finMix"); if(fm) fm.onclick=finalMixGo; const fs2=el.querySelector("#finShaky"); if(fs2) fs2.onclick=()=>{ G.shakyDay=today(); save(); shakyGo(); };
+  const vg=el.querySelector("#valGo"); if(vg) vg.onclick=()=>{ goTab("arcade"); startVal(); };
   const mt2=el.querySelector("#mtGo"); if(mt2) mt2.onclick=()=>{ wr.mode="mock"; goTab("writing"); if(mkDraft()&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) { mk.phase="pick"; renderWriting(); return; } mkClear(); mkStart("section",+mt2.dataset.p,mt2.dataset.t); };
   const mg2=el.querySelector("#mockGo"); if(mg2) mg2.onclick=()=>{ wr.mode="mock"; mk.phase="pick"; goTab("writing"); renderWriting(); go(); };
   const pg=el.querySelector("#paceGoal"); if(pg) pg.onclick=()=>{ setGoal(+pg.dataset.g,"That's your pace. Hit it every day and you'll be ready in time."); renderPlan(); };
@@ -7782,7 +7786,7 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["r_red","rug","#C0392B","Red rug",10],["r_blue","rug","#2E5BD6","Blue rug",10],["r_green","rug","#2E7D32","Green rug",10],["r_rainbow","rug","rainbow","Rainbow rug",30],
   ["x_cookies","shelf","🍪🥛","Milk and cookies",0,"","advent"],["x_globe","shelf","❄️","Snow globe",0,"","advent"],["x_stock","poster","🧦🧦🧦","Christmas stockings",0,"","advent"],
   ["x_fire","big","fireplace","Fireplace",0,"","advent"],["x_plush","bed","🦌","Reindeer plush",0,"","advent"],["x_snowman","corner","⛄","Snowman",0,"","advent"],["x_bigtree","corner","🎄","Giant tree",0,"","advent"],
-  ["f_lanterns","shelf","🏮🏮🏮","Ramadan lanterns",0,"","fest"],["f_diyas","shelf","🕯️🕯️🕯️","Diwali diyas",0,"","fest"],["f_menorah","shelf","🕎","Menorah",0,"","fest"],["f_basket","shelf","🥚","Easter egg basket",0,"","fest"],["p_headstart","poster","HEAD\nSTART","Head Start poster",0,"","head"],["p_bootcamp","poster","EASTER\nBOOTCAMP","Easter Bootcamp poster",0,"","boot"],
+  ["f_lanterns","shelf","🏮🏮🏮","Ramadan lanterns",0,"","fest"],["f_diyas","shelf","🕯️🕯️🕯️","Diwali diyas",0,"","fest"],["f_menorah","shelf","🕎","Menorah",0,"","fest"],["f_basket","shelf","🥚","Easter egg basket",0,"","fest"],["p_headstart","poster","HEAD\nSTART","Head Start poster",0,"","head"],["p_bootcamp","poster","EASTER\nBOOTCAMP","Easter Bootcamp poster",0,"","boot"],["p_valentine","poster","PERFECT\nMATCH 💘","Perfect Match poster",0,"","val"],
   ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40],["c_skinner","corner","skinner","Skinner's food dispenser",0,"","win"]];
 const DEN_SLOTS=[["wheel","🎡 Wheel"],["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🔴 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
@@ -7814,7 +7818,7 @@ const DEN_SETS=[
 const DEN_SET_BONUS=50;
 function denBadgeN(){ return BADGES.filter(b=>G.badges[b[0]]).length; }
 function denUnlocked(it){ const u=it[6]; return u==="mastery" ? mastery(it[5]).s===3 : u==="lvl50" ? lvlFor(G.xp)>=50 : u==="badges" ? denBadgeN()>=10 : false; }
-function denLockLabel(it){ const u=it[6]; return u==="advent"?"Advent calendar prize":u==="win"?"win it: 15 right in a row":u==="rare"?"rare: mystery box":u==="mastery"?`get ★★★ in ${(TMAP[it[5]]||{}).name||"this topic"}`:u==="lvl50"?"reach level 50":u==="badges"?"earn 10 badges":u==="fest"?"festival prize":u==="head"?"holiday head-start prize":u==="boot"?"Easter Bootcamp prize":"escape room prize"; }
+function denLockLabel(it){ const u=it[6]; return u==="advent"?"Advent calendar prize":u==="win"?"win it: 15 right in a row":u==="rare"?"rare: mystery box":u==="mastery"?`get ★★★ in ${(TMAP[it[5]]||{}).name||"this topic"}`:u==="lvl50"?"reach level 50":u==="badges"?"earn 10 badges":u==="fest"?"festival prize":u==="head"?"holiday head-start prize":u==="boot"?"Easter Bootcamp prize":u==="val"?"Perfect Match week prize":"escape room prize"; }
 function denSetCheck(){ const d=denData(); d.sets=d.sets||{}; for(const s of DEN_SETS){ if(d.sets[s.id]) continue; const all=s.items.every(id=>{ const it=DEN_ITEMS.find(x=>x[0]===id); return it && !!(d.own[id] || denUnlocked(it)); }); if(all && !isTeacher() && !DEMO){ d.sets[s.id]=today(); G.coins=(G.coins||0)+DEN_SET_BONUS; save(); setTimeout(()=>{ confetti(180); sfx("badge"); toast("🏅",`Room set complete: ${s.name}!`,`+${DEN_SET_BONUS} Squeaks Bucks. ${petName()} is very impressed.`); },600); } } }
 /* the clock and the weather */
 function denTOD(){ const h=new Date().getHours(); return h>=21||h<6?"night":h<11?"morning":h<15?"day":h<19?"sunset":"evening"; }
@@ -8826,7 +8830,7 @@ SQ_RENDER.gauntlet.quit=()=>gtEnd();
 const SPOOKY_RE=/Milgram|Little Albert|Watson|phobi|fear|Gage|ghost/i;
 function spookyPool(){ return DATA.filter(d=>topicOpen(d.t)&&mcOK(d)&&SPOOKY_RE.test(d.q+" "+d.a)); }
 function qSpooky(rng){ const p=spookyPool(), q=qFromCard(p[Math.floor(rng()*p.length)],rng); q.tname="🎃 Spooky Studies · "+q.tname; return q; }
-function modeVis(k){ const m=MODES[k]; if(!m || m.hidden) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; return true; }
+function modeVis(k){ const m=MODES[k]; if(!m || m.hidden) return false; if(DEMO) return true; if(m.dec && !isDec()) return false; if(m.fest && !fOn(m.fest)) return false; if(m.val && !valEvt()) return false; return true; }
 function denData(){ G.den=G.den||{wall:DEN_WALLS[0], slots:{}, own:{}}; G.den.slots=G.den.slots||{}; G.den.own=G.den.own||{}; return G.den; }
 const denOwned=it=>!!(denData().own[it[0]] || isTeacher() || DEMO || denUnlocked(it));
 function denLook(slot){ const d=denData(), it=DEN_ITEMS.find(x=>x[0]===d.slots[slot]); return it && denOwned(it) ? it : null; }
@@ -9761,7 +9765,17 @@ renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ const R=docum
   d.querySelector("button").onclick=()=>calmAll(!all); const m=area.querySelector(".modes-flat"); if(m) m.before(d); } }catch(e){} return r; })(renderArcade);
 
 /* ===== 🎨 more themes (Dec 2026): each unlocks a different way ===== */
-const valNow=()=>{ const m=today().slice(5); return m>="02-07" && m<="02-14"; };
+const valNow=()=>{ const m=today().slice(5); return m>="02-07" && m<="02-21"; };   // Love Lab theme: Valentine's week, kept on until the Perfect Match event ends
+/* 💘 Perfect Match week: Valentine's falls in mock week, so the event runs from the last day of mocks into half-term.
+   Match VAL_N researcher–finding pairs in Perfect Match to win the den poster. */
+const VAL_MD=["02-12","02-21"], VAL_N=30;
+const valEvt=()=>{ if(DEMO) return true; const m=today().slice(5); return m>=VAL_MD[0] && m<=VAL_MD[1]; };
+function valData(){ if(!valEvt()) return null; const y=today().slice(0,4); if(!G.val||G.val.y!==y) G.val={y, n:0, done:0}; return G.val; }
+function valPairs(){ const sel=new Set(store.sel), open=STUDIES.map((x,i)=>({...x,i})).filter(x=>topicOpen(x.t)&&x.f&&x.f.length<=170); let src=open.filter(x=>sel.has(x.t)); if(src.length<15) src=open;
+  const seen=new Set(), out=[]; for(const x of shuffle(src)){ const k=x.who.toLowerCase(); if(seen.has(k)) continue; seen.add(k); out.push({id:1e6+x.i, who:x.who, find:x.f, c:(TMAP[x.t]||{}).c||"#C2185B"}); if(out.length===15) break; } return out; }
+function startVal(){ mg.val=true; mg.pairs=valPairs(); mg.round=0; mg.wrong=0; mg.xp=0; mg.t0=Date.now(); mg.phase="match"; arc.phase="mini"; arc.mode="valmatch"; setupRound(); renderArcade(); }
+function valAdd(n){ const v=valData(); if(!v||v.done||!n) return; v.n+=n; if(v.n>=VAL_N){ v.done=1; G.coins=(G.coins||0)+30; denData().own.p_valentine=1; setTimeout(()=>{ confetti(220); sfx("badge"); toast("💘","Perfect Match complete!",VAL_N+" pairs matched. +30 Squeaks Bucks and a Perfect Match poster for the den."); },700); } }
+function valLine(){ const v=valData(); if(!v||v.done) return ""; return `<p class="plan-nudge val-line"><b>💘 Perfect Match week!</b> Mocks are done, so here’s a treat. Match ${VAL_N} researchers to their findings in Perfect Match to win a den poster (${Math.min(v.n,VAL_N)}/${VAL_N}). <button class="linkbtn" id="valGo" type="button">Play Perfect Match</button></p>`; }
 const pancakeNow=()=>{ const t=today(); return [["2027-02-08","2027-02-10"],["2028-02-28","2028-03-01"],["2029-02-12","2029-02-14"]].some(([a,b])=>t>=a&&t<=b); };
 const piNow=()=>{ const m=today().slice(5); return m>="03-13" && m<="03-15"; };
 const bdayFirst=()=>Object.keys(G.hist||{}).filter(k=>G.hist[k]>0).sort()[0]||"";
@@ -9970,7 +9984,7 @@ function matchPairs(){
   return out;
 }
 const mg={phase:"", pairs:[], round:0, left:[], right:[], sel:null, matched:new Set(), wrong:0, xp:0, t0:0, seqs:[], si:0, picked:[], checked:false, right2:0};
-function startMatch(){ mg.pairs=matchPairs(); mg.round=0; mg.wrong=0; mg.xp=0; mg.t0=Date.now(); mg.phase="match"; arc.phase="mini"; arc.mode="match"; setupRound(); renderArcade(); }
+function startMatch(){ mg.val=false; mg.pairs=matchPairs(); mg.round=0; mg.wrong=0; mg.xp=0; mg.t0=Date.now(); mg.phase="match"; arc.phase="mini"; arc.mode="match"; setupRound(); renderArcade(); }
 function setupRound(){ const r=mg.pairs.slice(mg.round*5, mg.round*5+5); mg.left=shuffle(r); mg.right=shuffle(r); mg.sel=null; mg.matched=new Set(); }
 function startTimeline(){ const sel=new Set(store.sel), all=TIMELINES.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<4) s=all;
   mg.seqs=freshOrder("tl",s,x=>x.title).slice(0,4).map(x=>({t:x.t, title:x.title, steps:x.items.map(i=>i[0]), years:Object.fromEntries(x.items)})); freshSaw("tl",mg.seqs.map(x=>x.title));
@@ -10007,9 +10021,9 @@ function renderMini(area){
   }
   if(mg.phase==="match"){
     const n=Math.ceil(mg.pairs.length/5);
-    area.innerHTML=`<div class="arc-top"><span class="big">🔗 Study matcher</span><span class="spacer"></span><span>Round</span><span class="big">${mg.round+1}/${n}</span></div>
-      <p class="arc-note" style="margin:0 0 10px">Tap a researcher, then the finding that goes with it.</p>
-      <div class="match"><div>${mg.left.map(p=>`<button class="mcard who ${mg.matched.has(p.id)?"done":""} ${mg.sel===p.id?"sel":""}" data-w="${p.id}" style="--c:${p.c}" ${mg.matched.has(p.id)?"disabled":""}>${esc(p.who)}</button>`).join("")}</div>
+    area.innerHTML=`<div class="arc-top"><span class="big">${mg.val?"💘 Perfect Match":"🔗 Study matcher"}</span><span class="spacer"></span><span>Round</span><span class="big">${mg.round+1}/${n}</span></div>
+      <p class="arc-note" style="margin:0 0 10px">${mg.val?"💘 Tap a researcher, then their perfect match: the finding that goes with it.":"Tap a researcher, then the finding that goes with it."}</p>
+      <div class="match ${mg.val?"val":""}"><div>${mg.left.map(p=>`<button class="mcard who ${mg.matched.has(p.id)?"done":""} ${mg.sel===p.id?"sel":""}" data-w="${p.id}" style="--c:${p.c}" ${mg.matched.has(p.id)?"disabled":""}>${mg.val&&mg.matched.has(p.id)?"💞 ":""}${esc(p.who)}</button>`).join("")}</div>
       <div>${mg.right.map(p=>`<button class="mcard find ${mg.matched.has(p.id)?"done":""}" data-f="${p.id}" ${mg.matched.has(p.id)?"disabled":""}>${esc(p.find)}</button>`).join("")}</div></div>
       <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="mgQuit">End game</button></p>`;
     area.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ mg.sel=+b.dataset.w; renderArcade(); });
@@ -10017,7 +10031,7 @@ function renderMini(area){
       if(mg.sel==null){ toast("🔗","Pick a researcher first",""); return; }
       const ok=+b.dataset.f===mg.sel; recAcc(mg.sel,ok); mg.xp+=answer({ok, el:b, mode:"arcade"});
       if(ok){ mg.matched.add(mg.sel); mg.sel=null; if(mg.matched.size===mg.left.length){ mg.round++; if(mg.round*5>=mg.pairs.length){ return finishMini(); } setTimeout(()=>{ setupRound(); renderArcade(); },400); } }
-      else { mg.wrong++; b.classList.add("shake"); }
+      else { mg.wrong++; b.classList.add("shake"); if(mg.val) floater("💔",b,"meh"); }
       renderArcade();
     });
     $("#mgQuit").onclick=finishMini; return;
@@ -10045,10 +10059,10 @@ function renderMini(area){
     $("#mgQuit").onclick=finishMini; return;
   }
   // results
-  area.innerHTML=`<div class="empty"><h3>${mg.phase==="matchdone"?"🔗 Study matcher":mg.phase==="sortdone"?"🗂️ Sort it":mg.par?"🔨 Build the paragraph":mg.tl?"📅 Timeline":"🔀 Put it in order"} over</h3>
+  area.innerHTML=`<div class="empty"><h3>${mg.phase==="matchdone"?(mg.val?"💘 Perfect Match":"🔗 Study matcher"):mg.phase==="sortdone"?"🗂️ Sort it":mg.par?"🔨 Build the paragraph":mg.tl?"📅 Timeline":"🔀 Put it in order"} over</h3>
     ${mg.phase==="sortdone"?`<p class="score">${mg.right2}/${mg.total}</p><p class="muted">cards sorted correctly</p>`:mg.phase==="matchdone"?`<p class="score">${mg.matchedTotal}/${mg.pairs.length}</p><p class="muted">pairs matched · ${mg.wrong} wrong guess${mg.wrong===1?"":"es"} · ${fmtTime(Date.now()-mg.t0)}</p>`:`<p class="score">${mg.right2}/${mg.seqs.length}</p><p class="muted">${mg.par?"paragraphs":mg.tl?"timelines":"sequences"} in perfect order · ${mg.places||0}/${mg.placesTotal||0} items in the right place</p>`}
     <p style="margin-top:10px">+${mg.xp} XP earned</p><button class="btn" id="mgAgain">Play again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
-  $("#mgAgain").onclick=()=>mg.phase==="matchdone"?startMatch():mg.phase==="sortdone"?startSort():mg.par?startParagraph():mg.tl?startTimeline():startOrder();
+  $("#mgAgain").onclick=()=>mg.phase==="matchdone"?(mg.val?startVal():startMatch()):mg.phase==="sortdone"?startSort():mg.par?startParagraph():mg.tl?startTimeline():startOrder();
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
 }
 function wireOrderDrag(area){
@@ -10080,7 +10094,7 @@ function sortPick(bin){
 document.addEventListener("keydown",e=>{ if(tab!=="arcade" || arc.phase!=="mini" || mg.phase!=="sort" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey || document.querySelector(".overlay")) return;
   const n=mg.sets[mg.si].b.length; if(/^[1-3]$/.test(e.key) && +e.key<=n){ e.preventDefault(); sortPick(+e.key-1); } });
 function finishMini(){
-  if(mg.phase==="match"){ mg.matchedTotal=mg.round*5+(mg.round*5<mg.pairs.length?mg.matched.size:0); const bonus=mg.matchedTotal*2; mg.xp+=bonus; addXP(bonus,false); G.st.matchBest=Math.max(G.st.matchBest||0,mg.matchedTotal); if(mg.matchedTotal>=15 && mg.wrong===0) G.st.matchPerfect=1; mg.phase="matchdone"; }
+  if(mg.phase==="match"){ mg.matchedTotal=mg.round*5+(mg.round*5<mg.pairs.length?mg.matched.size:0); const bonus=mg.matchedTotal*2; mg.xp+=bonus; addXP(bonus,false); if(mg.val){ G.st.valBest=Math.max(G.st.valBest||0,mg.matchedTotal); valAdd(mg.matchedTotal); } else { G.st.matchBest=Math.max(G.st.matchBest||0,mg.matchedTotal); if(mg.matchedTotal>=15 && mg.wrong===0) G.st.matchPerfect=1; } mg.phase="matchdone"; }
   else if(mg.phase==="order"){ const bonus=mg.right2*10; mg.xp+=bonus; addXP(bonus,false); if(mg.par){ G.st.parBest=Math.max(G.st.parBest||0,mg.right2); } else if(mg.tl){ G.st.timelineBest=Math.max(G.st.timelineBest||0,mg.right2); G.st.timelines=(G.st.timelines||0)+1; } else { G.st.orderBest=Math.max(G.st.orderBest||0,mg.right2); G.st.orders=(G.st.orders||0)+1; } mg.phase="orderdone"; }
   else if(mg.phase==="sort"){ const bonus=mg.right2; mg.xp+=bonus; addXP(bonus,false); G.st.sortBest=Math.max(G.st.sortBest||0,Math.round(mg.right2/Math.max(1,mg.total)*100)); G.st.sorts=(G.st.sorts||0)+1; mg.phase="sortdone"; }
   if(mg.xp>0) confetti(90);
