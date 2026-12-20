@@ -2858,6 +2858,9 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .et-vote{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:170px;padding:16px 22px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 .et-vote .et-e{font-size:64px;line-height:1}.et-vote b{font-family:var(--display);font-size:48px}.et-vote small{font-size:15px;color:var(--muted)}
 .et-flags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0;max-width:1000px}
+.boot-line{background:linear-gradient(120deg,#FFF3C4,#DDF0D8);color:#2B2410;border-radius:12px;padding:8px 12px!important}
+.boot-dots{display:inline-flex;gap:4px;margin:0 6px;vertical-align:middle}.boot-dots i{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #2E7D32}.boot-dots i.on{background:#2E7D32}
+.boot-line small{display:block;opacity:.8;margin-top:2px}
 </style>
 </head>
 <body>
@@ -6315,7 +6318,7 @@ const accKnownIn=t=>{ let n=0; for(const d of DATA) if(d.t===t && store.p[d.id]=
 nyLabel();
 const accOwned=a=>!!(a[4]() || (G.petAccs||{})[a[0]] || isTeacher() || DEMO);
 const accOn=()=>{ const a=ACCS.find(x=>x[0]===G.petAcc); return a&&accOwned(a)?a:null; };
-function accCheck(){ adventCheck(); try{ eotCheck(); }catch(e){} psychmasCheck(); try{ ritCheck(); resCheck(); hsCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🎉",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
+function accCheck(){ adventCheck(); try{ eotCheck(); }catch(e){} psychmasCheck(); try{ bootCheck(); ritCheck(); resCheck(); hsCheck(); skinCheck(); starCheck(); trickCheck(); bdayCheck(); }catch(e){} G.accSeen=G.accSeen||{}; festActive().forEach(f=>{ G.festAccs=G.festAccs||{}; if(!G.festAccs[f.id]) G.festAccs[f.id]=1; }); if(nyWindow()){ const y=nyYearNow(); G.nyYears=G.nyYears||[]; if(!G.nyYears.includes(y)){ G.nyYears.push(y); nyLabel(); if(G.accSeen.nyglasses){ setTimeout(()=>toast("🎉",`New Year glasses: ${y}!`,"Your pet's party glasses have updated for the new year."),1500); } } } ACCS.forEach(a=>{ if(a[4]() && !G.accSeen[a[0]]){ G.accSeen[a[0]]=1; save(); setTimeout(()=>toast(a[1],`Pet accessory unlocked: ${a[2]}!`,"Put it on your pet in the 🐀 Squeaks tab."),1500); } }); }
 let ACC_HIDE={glasses:false,cap:false};
 function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"):""; ACC_HIDE={glasses:sp==="face"||sp==="ny", cap:sp==="head"||sp==="ears"||sp==="santahat"||sp==="antlers"||sp==="pumpkin"||(typeof crownToday==="function"&&crownToday()&&!["head","ears","santahat","antlers","pumpkin"].includes(sp))}; const raw=petSVGraw(stage,mood,px); ACC_HIDE={glasses:false,cap:false}; const out=accAdd(raw, stage, petType()); return stage>=6 ? out.replace('viewBox="0 0 160 120"','viewBox="-10 -22 180 145"') : out; }
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
@@ -6802,7 +6805,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes((season()==="exams"?[examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine()].concat(season()==="exams"?[examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -7758,7 +7761,7 @@ const DEN_ITEMS=[ // id, slot, look, name, cost (0 = won in an escape room), roo
   ["r_red","rug","#C0392B","Red rug",10],["r_blue","rug","#2E5BD6","Blue rug",10],["r_green","rug","#2E7D32","Green rug",10],["r_rainbow","rug","rainbow","Rainbow rug",30],
   ["x_cookies","shelf","🍪🥛","Milk and cookies",0,"","advent"],["x_globe","shelf","❄️","Snow globe",0,"","advent"],["x_stock","poster","🧦🧦🧦","Christmas stockings",0,"","advent"],
   ["x_fire","big","fireplace","Fireplace",0,"","advent"],["x_plush","bed","🦌","Reindeer plush",0,"","advent"],["x_snowman","corner","⛄","Snowman",0,"","advent"],["x_bigtree","corner","🎄","Giant tree",0,"","advent"],
-  ["f_lanterns","shelf","🏮🏮🏮","Ramadan lanterns",0,"","fest"],["f_diyas","shelf","🕯️🕯️🕯️","Diwali diyas",0,"","fest"],["f_menorah","shelf","🕎","Menorah",0,"","fest"],["f_basket","shelf","🥚","Easter egg basket",0,"","fest"],["p_headstart","poster","HEAD\nSTART","Head Start poster",0,"","head"],
+  ["f_lanterns","shelf","🏮🏮🏮","Ramadan lanterns",0,"","fest"],["f_diyas","shelf","🕯️🕯️🕯️","Diwali diyas",0,"","fest"],["f_menorah","shelf","🕎","Menorah",0,"","fest"],["f_basket","shelf","🥚","Easter egg basket",0,"","fest"],["p_headstart","poster","HEAD\nSTART","Head Start poster",0,"","head"],["p_bootcamp","poster","EASTER\nBOOTCAMP","Easter Bootcamp poster",0,"","boot"],
   ["c_cactus","corner","🌵","Cactus",10],["c_candle","corner","🕯️","Candle",10],["c_globe","corner","🌍","Globe",20],["c_tree","corner","🎄","Christmas tree",15],["c_trophy","corner","🏆","Trophy",40],["c_skinner","corner","skinner","Skinner's food dispenser",0,"","win"]];
 const DEN_SLOTS=[["wheel","🎡 Wheel"],["poster","🖼️ Poster"],["shelf","📚 Shelf"],["big","🛋️ Furniture"],["bed","🛏️ Pet's spot"],["rug","🔴 Rug"],["corner","🌵 Corner"]];
 const DEN_WALLS=["#F4E6D4","#DCEBF7","#E3F2E1","#F6DDE6","#E8E0F7","#2E3446"];
@@ -7790,7 +7793,7 @@ const DEN_SETS=[
 const DEN_SET_BONUS=50;
 function denBadgeN(){ return BADGES.filter(b=>G.badges[b[0]]).length; }
 function denUnlocked(it){ const u=it[6]; return u==="mastery" ? mastery(it[5]).s===3 : u==="lvl50" ? lvlFor(G.xp)>=50 : u==="badges" ? denBadgeN()>=10 : false; }
-function denLockLabel(it){ const u=it[6]; return u==="advent"?"Advent calendar prize":u==="win"?"win it: 15 right in a row":u==="rare"?"rare: mystery box":u==="mastery"?`get ★★★ in ${(TMAP[it[5]]||{}).name||"this topic"}`:u==="lvl50"?"reach level 50":u==="badges"?"earn 10 badges":u==="fest"?"festival prize":u==="head"?"holiday head-start prize":"escape room prize"; }
+function denLockLabel(it){ const u=it[6]; return u==="advent"?"Advent calendar prize":u==="win"?"win it: 15 right in a row":u==="rare"?"rare: mystery box":u==="mastery"?`get ★★★ in ${(TMAP[it[5]]||{}).name||"this topic"}`:u==="lvl50"?"reach level 50":u==="badges"?"earn 10 badges":u==="fest"?"festival prize":u==="head"?"holiday head-start prize":u==="boot"?"Easter Bootcamp prize":"escape room prize"; }
 function denSetCheck(){ const d=denData(); d.sets=d.sets||{}; for(const s of DEN_SETS){ if(d.sets[s.id]) continue; const all=s.items.every(id=>{ const it=DEN_ITEMS.find(x=>x[0]===id); return it && !!(d.own[id] || denUnlocked(it)); }); if(all && !isTeacher() && !DEMO){ d.sets[s.id]=today(); G.coins=(G.coins||0)+DEN_SET_BONUS; save(); setTimeout(()=>{ confetti(180); sfx("badge"); toast("🏅",`Room set complete: ${s.name}!`,`+${DEN_SET_BONUS} Squeaks Bucks. ${petName()} is very impressed.`); },600); } } }
 /* the clock and the weather */
 function denTOD(){ const h=new Date().getHours(); return h>=21||h<6?"night":h<11?"morning":h<15?"day":h<19?"sunset":"evening"; }
@@ -8158,6 +8161,24 @@ const tdN=()=>(G.hist||{})[today()]||0, tdT=t=>(((G.tday||{})[today()]||{})[t]||
 function psychmasDay(){ const d=decDay(); return isDec()&&d>=13&&d<=24 ? d-12 : 0; }
 function psychmasCheck(){ const n=psychmasDay(); if(!n) return; const y=new Date().getFullYear(); G.pmas=G.pmas||{}; if(G.pmas.y!==y) G.pmas={y, done:{}}; if(G.pmas.done[n]) return;
   const [txt,f,need]=PSYCHMAS[n-1]; if(f()>=need){ G.pmas.done[n]=1; G.coins=(G.coins||0)+15; save(); setTimeout(()=>{ confetti(140); sfx("badge"); toast("🎄",`Day ${n} of Psychmas complete!`,`${txt}: done. +15 Squeaks Bucks.${Object.keys(G.pmas.done).length===12?" All 12 days done: you're a Psychmas legend!":""}`); checkBadges(); },900); } }
+/* 🏋️ Easter Bootcamp: over the Easter holiday, one mission a day. Complete 10 for 50 Squeaks Bucks and a den poster. */
+const BOOT_WIN=[["2027-03-27","2027-04-11"],["2028-04-08","2028-04-23"]], BOOT_N=10;
+const gdHas=m=>!!(G.gday&&G.gday[0]===today()&&G.gday[1].includes(m)), mockToday=()=>(G.mocks||[]).some(m=>m[3]===today()&&m[4]!=="mini");
+const bootWeak=()=>{ const t=ensurePlan().weak; return [`Answer 15 ${TMAP[t].name} questions (your weak spot)`,()=>tdT(t),15]; };
+const BOOT_TASKS=[()=>["Answer 30 questions",()=>tdN(),30],()=>["Do a timed mock section",()=>mockToday()?1:0,1],bootWeak,()=>["Play Command Words",()=>gdHas("cmdw")?1:0,1],
+ ()=>["Finish today's Daily 10",()=>G.daily[today()]&&G.daily[today()].done?1:0,1],()=>["Answer 20 Research methods questions",()=>tdT("RM"),20],()=>["Play 3 different games",()=>gdN(),3],()=>["Hit your daily goal",()=>tdN()>=goalNow()?1:0,1],
+ ()=>["Do a timed mock section",()=>mockToday()?1:0,1],()=>["Answer 50 questions",()=>tdN(),50],()=>["Play Evaluation Tennis",()=>gdHas("tennis")?1:0,1],()=>["Get 10 right in a row",()=>G.comboDay&&G.comboDay[0]===today()?G.comboDay[1]:0,10],
+ bootWeak,()=>["Play Stats Lab",()=>gdHas("stats")?1:0,1],()=>["Do a timed mock section",()=>mockToday()?1:0,1],()=>["Answer 30 questions",()=>tdN(),30]];
+const bootWin=()=>{ const t=today(); return isTeacher()?null:BOOT_WIN.find(([a,b])=>t>=a&&t<=b)||null; };
+function bootData(){ const w=bootWin(); if(!w) return null; G.boot=G.boot||{}; if(G.boot.w!==w[0]) G.boot={w:w[0], days:{}, done:0}; return G.boot; }
+function bootTask(){ const w=bootWin(); return w?BOOT_TASKS[(dayNum(today())-dayNum(w[0]))%BOOT_TASKS.length]():null; }
+function bootCheck(){ const b=bootData(); if(!b||b.done||b.days[today()]) return; const [txt,f,need]=bootTask(); if(f()<need) return; b.days[today()]=1; const n=Object.keys(b.days).length;
+  if(n>=BOOT_N){ b.done=1; G.coins=(G.coins||0)+50; denData().own.p_bootcamp=1; save(); setTimeout(()=>{ confetti(220); sfx("badge"); toast("🏋️","Easter Bootcamp complete!","10 missions done. +50 Squeaks Bucks and a Bootcamp poster for the den."); },700); }
+  else { G.coins=(G.coins||0)+10; save(); setTimeout(()=>{ confetti(100); sfx("badge"); toast("🏋️",`Bootcamp mission ${n} of ${BOOT_N} done!`,`${txt}: done. +10 Squeaks Bucks. A new mission tomorrow.`); },700); } }
+function bootLine(){ const b=bootData(); if(!b) return ""; const n=Object.keys(b.days).length, w=bootWin(), left=daysUntil(w[1])+1;
+  if(b.done) return `<p class="plan-nudge boot-line">🏋️ <b>Easter Bootcamp complete!</b> All ${BOOT_N} missions done. Your poster is in the den.</p>`;
+  const [txt,f,need]=bootTask(), today_=b.days[today()], v=Math.min(need,f());
+  return `<p class="plan-nudge boot-line">🏋️ <b>Easter Bootcamp</b> · today's mission: ${esc(txt)} ${today_?"✅":need>1?`(${v}/${need})`:""}<span class="boot-dots" aria-label="${n} of ${BOOT_N} missions done">${Array.from({length:BOOT_N},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span><small>${n} of ${BOOT_N} done · ${left} day${left===1?"":"s"} of the holiday left${BOOT_N-n>left?" · you can still earn Squeaks Bucks for each one":""}</small></p>`; }
 function psychmasLine(){ const n=psychmasDay(); if(!n) return ""; const [txt,f,need]=PSYCHMAS[n-1], done=G.pmas&&G.pmas.y===new Date().getFullYear()&&G.pmas.done[n], v=Math.min(need,f());
   return `<p class="plan-nudge">🎄 <b>Day ${n} of the 12 Days of Psychmas:</b> ${esc(txt)} ${done?"✅":`(${v}/${need}) · ${sbi()}15`}</p>`; }
 /* ===== 🎉 Festival rituals, gifts, games and New Year / Mental Health Day extras ===== */
