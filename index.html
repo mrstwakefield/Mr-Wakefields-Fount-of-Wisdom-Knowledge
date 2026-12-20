@@ -2845,6 +2845,12 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .mt-list{list-style:none;margin:8px 0 0;padding:0}.mt-list li{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:14px}
 .mt-list li.mt-today{font-weight:600;background:color-mix(in srgb,#F2C94C 22%,transparent);border-radius:8px;padding:5px 6px}.mt-d{opacity:.75}
 .mt-more summary{cursor:pointer;font-size:13px;margin-top:6px}
+.mr-paper{margin:8px 0}.mr-paper>b{display:block;margin-bottom:4px}
+.mr-in{display:inline-flex;align-items:center;gap:6px;margin:3px 14px 3px 0;font-size:14px}.mr-in input{width:62px;font:inherit;padding:5px 6px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--card,#fff);color:inherit}
+.mr-skills{display:flex;flex-direction:column;gap:5px;font-size:14px;margin-bottom:8px}.mr-h{margin:12px 0 6px}
+.mr-fix{border-left:5px solid var(--c);padding:6px 10px;margin:8px 0;border-radius:6px;background:color-mix(in srgb,var(--c) 8%,transparent)}
+.mr-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+@media (max-width:600px){ .mr-in{display:grid;grid-template-columns:1fr 62px 34px;margin-right:0} }
 </style>
 </head>
 <body>
@@ -3088,8 +3094,9 @@ const EXAM_SEASON_FROM="2027-03-27";
 function season(){ if(isTeacher()) return null; const dm=daysUntil(MOCKS_AT), t=today();
   if(dm<=21 && dm>=-5) return "mocks";
   if(store.year!=="12" && t>=EXAM_SEASON_FROM && t<=EXAMS[EXAMS.length-1][1]) return "exams"; return null; }
-function mockLine(){ if(isTeacher()) return ""; const d=daysUntil(MOCKS_AT); if(d<-1||d>70) return "";
+function mockLine(){ if(isTeacher()) return ""; const d=daysUntil(MOCKS_AT); if(d<-60||d>70) return "";
   const x=mockDay(today()); if(x) return `<p class="plan-nudge">📅 <b>Mock plan for today:</b> ${mtLabel(x)}${x.kind==="study"&&x.timed?` <button class="linkbtn" id="mtGo" data-p="${x.p}" data-t="${esc(x.t)}">start the timed section</button>`:""} · <button class="linkbtn" id="mockGo">see the whole plan</button></p>`;
+  if(d<-3&&d>=-60&&!(G.mockRes&&G.mockRes.d)) return `<p class="plan-nudge">📋 <b>Got your mock marks back?</b> Turn them into a fix list of what to revise first: <button class="linkbtn" id="mockGo">add my marks</button></p>`;
   if(d<0) return "";
   return `<p class="plan-nudge">📝 <b>Mocks ${d===0?"start today":`in ${d} day${d===1?"":"s"}`}</b> (${MOCKS_TXT}). Practise with a timed section: <button class="linkbtn" id="mockGo">mock papers</button></p>`; }
 function setGoal(n,msg){ const t=today(); G.goal=n; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); if(typeof renderTrophies==="function") renderTrophies(); if(msg) toast("🎯",`Daily goal set to ${n}`,msg); }
@@ -4021,7 +4028,9 @@ function specBoxHTML(){ const ts=specTopics(); if(!ts.length) return "";
   <p class="sp-key"><i class="sp-k"></i> Known <i class="sp-lr"></i> Still learning <i class="sp-u"></i> Not seen yet</p></div>`; }
 function wireSpec(){ document.querySelectorAll("[data-spect]").forEach(b=>b.onclick=()=>{ store.specT=b.dataset.spect; save(); const bx=$("#specBox"); if(bx){ bx.outerHTML=specBoxHTML(); wireSpec(); } });
   document.querySelectorAll("[data-spec]").forEach(b=>b.onclick=()=>{ const t=document.querySelector("[data-spect][aria-pressed=true]").dataset.spect, p=specPoints(t)[+b.dataset.spec]; if(!p) return;
-    specIds=new Set(p.ids); specLabel=p.label; store.sel=[t]; save(); renderChips(); goTab("cards"); setFilter("spec"); const pc=document.querySelector("#p-cards"); if(pc) pc.scrollIntoView({behavior:reduced()?"auto":"smooth"}); track("Spec map",p.label); }); }
+    specGo(t,p); }); }
+function specGo(t,p){ specIds=new Set(p.ids); specLabel=p.label; store.sel=[t]; save(); renderChips(); goTab("cards"); setFilter("spec"); const pc=document.querySelector("#p-cards"); if(pc) pc.scrollIntoView({behavior:reduced()?"auto":"smooth"}); track("Spec map",p.label); }
+function arcPlay(k){ goTab("arcade"); arc.phase="menu"; renderArcade(); const b=document.querySelector('#p-arcade [data-mode="'+k+'"]'); if(b) b.click(); }
 function weakDeck(){
   const w=new Set(weakest(2).map(x=>x.key)); let p=DATA.filter(d=>w.has(d.t));
   if(gapMode) p=p.filter(d=>gapById(d.id));
@@ -10025,6 +10034,33 @@ function mockTTHTML(){ const ps=mockPapers(), md=G.mockDays||{}, papers=Object.k
   return `<div class="mt-box" id="mtBox"><h4>📅 My mock timetable</h4><p class="muted">Pick the day of each paper and you'll get a plan for every day until then. Your daily plan follows it too.</p>
   <div class="mt-sel">${papers.map(p=>`<label>${PAPERS[p].name}<select data-mtp="${p}"><option value="">Not sure yet</option>${MOCK_WEEK.map(d=>`<option value="${d}" ${md[p]===d?"selected":""}>${fmtShort(d)}</option>`).join("")}</select></label>`).join("")}</div>
   ${tt.length?`<ol class="mt-list">${tt.slice(0,7).map(row).join("")}</ol>${tt.length>7?`<details class="mt-more"><summary>The rest of the plan (${tt.length-7} more days)</summary><ol class="mt-list">${tt.slice(7).map(row).join("")}</ol></details>`:""}`:ps.length?"":`<p class="muted" style="margin:0">Not sure of your dates yet? Ask your teacher, then come back.</p>`}</div>`; }
+/* 📋 After the mocks: students type in their real marks per section and tick where they lost marks; they get a fix list */
+const MR_SKILLS=[["time","I ran out of time","⏱","A timed section","mock"],["ao3","My evaluation wasn't developed enough","🎾","Evaluation Tennis","tennis"],["peel","My AO3 points weren't in a clear order","🔨","Build the Paragraph","paragraph"],["ao2","I didn't apply my answers to the scenario","🎓","Exam Skills","exam"],["cmd","I misread what the question asked for","📣","Command Words","cmdw"],["maths","Research methods maths and stats","🔢","Stats Lab","stats"],["essay","My essays were badly structured","🏗️","Essay Skeleton","skeleton"]];
+const mrMax=t=>t==="RM"?48:24;
+function mrPapers(){ return Object.keys(PAPERS).map(Number).filter(p=>mockTopics(p).length && !(store.year==="12"&&p===3)); }
+function mrFix(){ const r=G.mockRes; if(!r) return null; const secs=[]; Object.entries(r.m||{}).forEach(([t,v])=>{ if(v!==""&&v!=null&&TMAP[t]) secs.push({t, v:+v, max:mrMax(t), pc:+v/mrMax(t)}); });
+  secs.sort((a,b)=>a.pc-b.pc); return {secs, worst:secs.slice(0,3).filter(x=>x.pc<0.8), skills:MR_SKILLS.filter(x=>(r.s||[]).includes(x[0]))}; }
+function mrHTML(){ const r=G.mockRes||{m:{},s:[]}, f=mrFix(), ps=mrPapers();
+  if(f && f.secs.length && !mr.edit){ const tot=f.secs.reduce((a,x)=>a+x.v,0), max=f.secs.reduce((a,x)=>a+x.max,0);
+    return `<div class="mt-box mr-box" id="mrBox"><h4>📋 My mock fix list</h4><p class="muted">From your real mock marks: ${tot}/${max} (${Math.round(tot/max*100)}%). Work down this list, top first.</p>
+    ${f.worst.length?f.worst.map((x,i)=>{ const pts=specPoints(x.t).filter(p=>p.label!=="Other questions").map((p,j)=>({p,j,st:specStats(p)})).filter(o=>o.st.n).sort((a,b)=>a.st.k/a.st.n-b.st.k/b.st.n).slice(0,2);
+      return `<div class="mr-fix" style="--c:${TMAP[x.t].c}"><b>${i+1}. ${esc(TMAP[x.t].name)}</b> <span class="muted">${x.v}/${x.max} (${Math.round(x.pc*100)}%)</span>
+      <div class="mr-acts">${pts.map(o=>`<button class="petbtn" data-mrspec="${esc(x.t)}|${specPoints(x.t).indexOf(o.p)}">Revise: ${esc(o.p.label)}</button>`).join("")}<button class="petbtn" data-mrsec="${esc(x.t)}">⏱ Redo a timed ${esc(TMAP[x.t].name)} section</button></div></div>`; }).join(""):`<p>🎉 Every section was 80% or more. Keep it ticking over with timed sections.</p>`}
+    ${f.skills.length?`<h4 class="mr-h">Exam technique to fix</h4><div class="mr-acts">${f.skills.map(x=>`<button class="petbtn" data-mrskill="${x[4]}">${x[2]} ${esc(x[1])}: <b>${esc(x[3])}</b></button>`).join("")}</div>`:""}
+    <button class="linkbtn" id="mrEdit">Change my marks</button></div>`; }
+  return `<div class="mt-box mr-box" id="mrBox"><h4>📋 Got your mock marks back?</h4><p class="muted">Type in your mark for each section and tick where you lost marks. You'll get a fix list of what to revise first. Leave out any section you didn't sit.</p>
+  ${ps.map(p=>`<div class="mr-paper"><b>${PAPERS[p].name}</b>${mockTopics(p).map(t=>`<label class="mr-in"><span>${esc(TMAP[t].name)}</span><input type="number" inputmode="numeric" min="0" max="${mrMax(t)}" data-mrt="${esc(t)}" value="${r.m&&r.m[t]!=null?r.m[t]:""}"><small>/ ${mrMax(t)}</small></label>`).join("")}</div>`).join("")}
+  <h4 class="mr-h">Where did you lose marks?</h4><div class="mr-skills">${MR_SKILLS.map(x=>`<label><input type="checkbox" data-mrs="${x[0]}" ${(r.s||[]).includes(x[0])?"checked":""}> ${esc(x[1])}</label>`).join("")}</div>
+  <p id="mrMsg" class="savemsg"></p><button class="btn" id="mrSave">Make my fix list</button></div>`; }
+const mr={edit:false};
+function wireMR(){ const box=$("#mrBox"); if(!box) return; const redraw=()=>{ box.outerHTML=mrHTML(); wireMR(); };
+  const sv=$("#mrSave"); if(sv) sv.onclick=()=>{ const m={}; let bad=""; box.querySelectorAll("[data-mrt]").forEach(i=>{ if(i.value==="") return; const v=Math.round(+i.value), t=i.dataset.mrt; if(isNaN(v)||v<0||v>mrMax(t)) bad=TMAP[t].name; else m[t]=v; });
+    const msg=$("#mrMsg"); if(bad){ msg.className="savemsg"; msg.textContent=`Check your ${bad} mark: it should be between 0 and the total.`; return; } if(!Object.keys(m).length){ msg.className="savemsg"; msg.textContent="Type in at least one mark first."; return; }
+    G.mockRes={m, s:[...box.querySelectorAll("[data-mrs]:checked")].map(c=>c.dataset.mrs), d:today()}; mr.edit=false; save(); track("Mock reflection",""); redraw(); };
+  const ed=$("#mrEdit"); if(ed) ed.onclick=()=>{ mr.edit=true; redraw(); };
+  box.querySelectorAll("[data-mrspec]").forEach(b=>b.onclick=()=>{ const [t,i]=b.dataset.mrspec.split("|"), p=specPoints(t)[+i]; if(p) specGo(t,p); });
+  box.querySelectorAll("[data-mrsec]").forEach(b=>b.onclick=()=>{ const t=b.dataset.mrsec, p=+Object.keys(PAPERS).find(k=>PAPERS[k].t.includes(t)); if(mkDraft()&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) return; mkClear(); mkStart("section",p,t); });
+  box.querySelectorAll("[data-mrskill]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mrskill; if(k==="mock"){ const f=mrFix(), w=f&&f.worst[0]; if(w){ const p=+Object.keys(PAPERS).find(x=>PAPERS[x].t.includes(w.t)); mkClear(); mkStart("section",p,w.t); } else { mk.phase="pick"; renderWriting(); } } else arcPlay(k); }); }
 function wireMockTT(){ document.querySelectorAll("[data-mtp]").forEach(sl=>sl.onchange=()=>{ G.mockDays=G.mockDays||{}; if(sl.value) G.mockDays[sl.dataset.mtp]=sl.value; else delete G.mockDays[sl.dataset.mtp];
   if(G.plan && G.plan.d===today() && !G.plan.weakN){ const f=mockFocusTopic(); if(f) G.plan.weak=f; } save(); const b=$("#mtBox"); if(b){ b.outerHTML=mockTTHTML(); wireMockTT(); } track("Mock timetable",""); }); }
 function buildMock(p){
@@ -10072,6 +10108,7 @@ function renderMock(area,seg){
     const papers=Object.entries(PAPERS).filter(([k])=>mockTopics(+k).length && !(store.year==="12" && k==="3"));
     area.innerHTML=`${seg}<div class="mk-pick"><h3>📝 Mock papers</h3>
       ${dm>=0&&dm<=70?`<p class="mk-count">Your mocks are in <b>${MOCKS_TXT}</b>: <b>${dm===0?"today":dm+" day"+(dm===1?"":"s")} to go</b>. A timed section a day is the best practice there is.</p>`:""}
+      ${dm<=0&&dm>=-90&&!isTeacher()?mrHTML():""}
       ${dm>=-1&&dm<=70&&!isTeacher()?mockTTHTML():""}
       ${dr?`<div class="mk-resume"><span>⏸ You have an unfinished <b>${esc(PAPERS[dr.paper].name)} ${dr.kind==="full"?"full mock":esc(TMAP[dr.topic]?TMAP[dr.topic].name+" section":"mock")}</b>.</span><button class="btn" id="mkResume">Carry on</button><button class="linkbtn" id="mkBin">Throw it away</button></div>`:""}
       <p class="muted">Timed like the real exam (about a minute and a quarter per mark). Multiple choice marks itself; you mark the rest against model answers and mark schemes.</p>
@@ -10081,7 +10118,7 @@ function renderMock(area,seg){
         <div class="mk-secs"><span class="muted">One section (24 marks · 30 min):</span>${ts.map(t=>`<button class="petbtn mk-chip" data-mk="section|${k}|${esc(t)}" style="--c:${TMAP[t].c}">${esc(TMAP[t].name)}</button>`).join("")}</div></div>`; }).join("")}</div>`;
     wire();
     area.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ const [kind,p,t]=b.dataset.mk.split("|"); if(mkDraft()&&kind!=="mini"&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) return; if(kind!=="mini") mkClear(); mkStart(kind,+p,t); });
-    wireMockTT();
+    wireMockTT(); wireMR();
     const rs=$("#mkResume"); if(rs) rs.onclick=()=>mkStart(dr.kind,dr.paper,dr.topic,dr);
     const bn=$("#mkBin"); if(bn) bn.onclick=()=>{ if(confirm("Throw away your unfinished mock?")){ mkClear(); renderWriting(); } };
     return;
