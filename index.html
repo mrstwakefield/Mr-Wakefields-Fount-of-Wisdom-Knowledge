@@ -9766,7 +9766,7 @@ renderArcade=(f=>function(){ const r=f.apply(this,arguments); try{ const R=docum
 
 /* ===== 🎨 more themes (Dec 2026): each unlocks a different way ===== */
 const valNow=()=>{ const m=today().slice(5); return m>="02-07" && m<="02-21"; };   // Love Lab theme: Valentine's week, kept on until the Perfect Match event ends
-/* 💘 Perfect Match week: Valentine's falls in mock week, so the event runs from the last day of mocks into half-term.
+/* 💘 Perfect Match week: Valentine's falls in mock week, so the event runs from the end of the first mock week into half-term.
    Match VAL_N researcher–finding pairs in Perfect Match to win the den poster. */
 const VAL_MD=["02-12","02-21"], VAL_N=30;
 const valEvt=()=>{ if(DEMO) return true; const m=today().slice(5); return m>=VAL_MD[0] && m<=VAL_MD[1]; };
@@ -9775,7 +9775,7 @@ function valPairs(){ const sel=new Set(store.sel), open=STUDIES.map((x,i)=>({...
   const seen=new Set(), out=[]; for(const x of shuffle(src)){ const k=x.who.toLowerCase(); if(seen.has(k)) continue; seen.add(k); out.push({id:1e6+x.i, who:x.who, find:x.f, c:(TMAP[x.t]||{}).c||"#C2185B"}); if(out.length===15) break; } return out; }
 function startVal(){ mg.val=true; mg.pairs=valPairs(); mg.round=0; mg.wrong=0; mg.xp=0; mg.t0=Date.now(); mg.phase="match"; arc.phase="mini"; arc.mode="valmatch"; setupRound(); renderArcade(); }
 function valAdd(n){ const v=valData(); if(!v||v.done||!n) return; v.n+=n; if(v.n>=VAL_N){ v.done=1; G.coins=(G.coins||0)+30; denData().own.p_valentine=1; setTimeout(()=>{ confetti(220); sfx("badge"); toast("💘","Perfect Match complete!",VAL_N+" pairs matched. +30 Squeaks Bucks and a Perfect Match poster for the den."); },700); } }
-function valLine(){ const v=valData(); if(!v||v.done) return ""; return `<p class="plan-nudge val-line"><b>💘 Perfect Match week!</b> Mocks are done, so here’s a treat. Match ${VAL_N} researchers to their findings in Perfect Match to win a den poster (${Math.min(v.n,VAL_N)}/${VAL_N}). <button class="linkbtn" id="valGo" type="button">Play Perfect Match</button></p>`; }
+function valLine(){ const v=valData(); if(!v||v.done) return ""; return `<p class="plan-nudge val-line"><b>💘 Perfect Match week!</b> First week of mocks done! Here’s a half-term treat that still counts as revision for the next round: match ${VAL_N} researchers to their findings in Perfect Match to win a den poster (${Math.min(v.n,VAL_N)}/${VAL_N}). <button class="linkbtn" id="valGo" type="button">Play Perfect Match</button></p>`; }
 const pancakeNow=()=>{ const t=today(); return [["2027-02-08","2027-02-10"],["2028-02-28","2028-03-01"],["2029-02-12","2029-02-14"]].some(([a,b])=>t>=a&&t<=b); };
 const piNow=()=>{ const m=today().slice(5); return m>="03-13" && m<="03-15"; };
 const bdayFirst=()=>Object.keys(G.hist||{}).filter(k=>G.hist[k]>0).sort()[0]||"";
