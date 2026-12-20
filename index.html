@@ -5850,7 +5850,7 @@ function planWeakTopic(){
   const w=weakest(1)[0]; if(w && w.key!=="Exam skills") return w.key;
   const ts=topicStats().filter(x=>x.key!=="Exam skills" && topicOpen(x.key)).sort((a,b)=>a.known-b.known); return (ts[0]||topicStats()[0]).key;
 }
-function ensurePlan(){ const t=today(); if(!G.plan || G.plan.d!==t) G.plan={d:t, weak:planWeakTopic(), weakN:0, done:false}; else if(!topicOpen(G.plan.weak)) G.plan.weak=planWeakTopic(); return G.plan; }
+function ensurePlan(){ const t=today(), tw=typeof towTopic==="function"?towTopic():""; if(!G.plan || G.plan.d!==t) G.plan={d:t, weak:tw||planWeakTopic(), weakN:0, done:false}; else if(!topicOpen(G.plan.weak)) G.plan.weak=planWeakTopic(); else if(tw && G.plan.weak!==tw && !G.plan.weakN) G.plan.weak=tw; return G.plan; }
 function planTasks(){
   const pl=ensurePlan(), due=dueCount(true), dd=G.daily[today()];
   return [
@@ -6582,6 +6582,10 @@ const FEST_HI={"holi":"🌈 Happy Holi!","ramadan": "🌙 Ramadan Mubarak!", "ei
 function ttPlanLine(){ const xs=ttToday(); if(!xs.length) return ""; return `<p class="plan-nudge">📅 <b>Timetable today:</b> ${xs.map((x,i)=>{ const t=TMAP[x.t], done=ttSessionDone(x); return `${done?"✅ ":""}${t?esc(t.name):"Mixed review"} (${x.m} min)${done?"":` <button class="linkbtn" data-ttplan="${i}">Start ▸</button>`}`; }).join(" · ")}</p>`; }
 function festLine(){ return festActive().slice(0,2).map(festLine1).join(""); }
 function festLine1(f){ if(f.id==="christmas" && !G.santaWon && new Date().getDate()<=24) return `<p class="plan-nudge"><b>🎄 Merry Christmas!</b> 🎅 Advent challenge: revise on ${ADVENT_N} days before Christmas to win the Santa on Skis theme (${adventDays()}/${ADVENT_N}). You'll earn the 🧣 festive scarf for your pet too.</p>`; const a=ACCS.find(x=>x[0]==="fest_"+f.id), sk=SKINS.find(k=>k.id===f.id)||(f.id==="christmas"?SKINS.find(k=>k.id==="xmas"):null); return `<p class="plan-nudge"><b>${FEST_HI[f.id]||""}</b> ${a?`Revise today to earn the ${a[1]} ${esc(a[2].replace(/^(Crescent|Diya|Pumpkin|Spring|Harvest|Red|Festive|Sparkler)/,m=>m.toLowerCase()))} for your pet`:""}${sk?`, and try the ${esc(sk.name)} theme`:""}.</p>`; }
+/* 📌 Topic of the week: Mr W types it in the stats sheet's Settings tab; it arrives with the class totals */
+function towTopic(){ const y=store.year==="12"?"y12":store.year==="13"?"y13":"", raw=classWeek&&classWeek.tow&&classWeek.tow[y]; if(!raw) return "";
+  const r=String(raw).trim().toLowerCase(), t=TOPICS.find(x=>x.key.toLowerCase()===r||x.name.toLowerCase()===r||x.name.toLowerCase().startsWith(r)); return t&&topicOpen(t.key)?t.key:""; }
+function towLine(){ const k=towTopic(); if(!k) return ""; return `<p class="plan-nudge">📌 <b>Topic of the week from Mr Wakefield: ${esc(TMAP[k].name)}.</b> <button class="linkbtn" id="towGo">Revise it now</button></p>`; }
 function classLine(){ const y=store.year==="12"?"y12":store.year==="13"?"y13":""; if(!y || !classWeek || !classWeek[y]) return ""; const c=classWeek[y], now=c.this||0, last=c.last||0;
   const goal=Math.max(500, Math.ceil(Math.max(last*1.1, now+100)/100)*100);
   return `<p class="plan-nudge">👥 <b>This week Year ${y.slice(1)} has answered ${now.toLocaleString()} questions together.</b> ${now>=goal?"Target smashed!":`Can we reach ${goal.toLocaleString()}?`}${last?` <span class="muted">(Last week: ${last.toLocaleString()})</span>`:""}</p>`; }
@@ -6634,7 +6638,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes((season()==="exams"?[examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes((season()==="exams"?[examNudge(),paceLine(),mockLine()]:season()==="mocks"?[mockLine(),paceLine()]:[paceLine(),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -6648,6 +6652,7 @@ function renderPlan(){
   const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
   wireFest(el);
+  const tg2=el.querySelector("#towGo"); if(tg2) tg2.onclick=()=>{ const k=towTopic(); if(!k) return; store.sel=[k]; save(); renderChips(); goTab("cards"); setFilter("all"); go(); };
   const mg2=el.querySelector("#mockGo"); if(mg2) mg2.onclick=()=>{ wr.mode="mock"; mk.phase="pick"; goTab("writing"); renderWriting(); go(); };
   const pg=el.querySelector("#paceGoal"); if(pg) pg.onclick=()=>{ setGoal(+pg.dataset.g,"That's your pace. Hit it every day and you'll be ready in time."); renderPlan(); };
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
@@ -6690,7 +6695,7 @@ function smartNext(){
   if(due>0) return {icon:"📅", label:`${due} card${due===1?"":"s"} due today · about ${Math.max(1,Math.round(due/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
   const sz2=season(); if(sz2 && !(G.mocks||[]).some(m=>m[3]===today())){ const pk=Object.keys(PAPERS).find(k=>mockTopics(+k).includes(pl.weak)); if(pk) return {icon:"📝", label:`A timed ${TMAP[pl.weak].name} section · 30 min (${sz2==="mocks"?"mock practice":"exam practice"})`, run:()=>{ goTab("writing"); wr.mode="mock"; mkStart("section",+pk,pl.weak); }}; }
   if(!(dd&&dd.done)) return {icon:"📰", label:"Play today's Daily 10", run:()=>{ goTab("arcade"); startArc("daily"); }};
-  if(pl.weakN<10) return {icon:"🎯", label:`10 cards on ${TMAP[pl.weak].name}, your weakest topic`, run:()=>{ store.sel=[pl.weak]; save(); renderChips(); goTab("cards"); setFilter("all"); }};
+  if(pl.weakN<10) return {icon:"🎯", label:`10 cards on ${TMAP[pl.weak].name}, ${pl.weak===towTopic()?"the topic of the week":"your weakest topic"}`, run:()=>{ store.sel=[pl.weak]; save(); renderChips(); goTab("cards"); setFilter("all"); }};
   return {icon:"⚡", label:"A 60-second Blitz on your topics", run:()=>{ goTab("arcade"); startArc("blitz"); }};
 }
 /* ---- 📊 anonymous usage counts → Mr W's Google Sheet (same as the GCSE site) ----

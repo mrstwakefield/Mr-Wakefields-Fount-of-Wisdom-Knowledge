@@ -44,3 +44,10 @@ Run **wipeData** from the Apps Script editor. It keeps the tabs and headings.
 4. Put the URL in `ANALYTICS_URL` in `index.html`.
 
 "Anyone" only means the site can send numbers without students logging in. Nobody can read the sheet unless you share it.
+
+## Topic of the week and the class topic chart (added December 2026)
+
+The script now does two more things. To switch them on, paste the latest `analytics-script.gs` into Apps Script, save, then **Deploy → Manage deployments → ✏️ Edit → Version: "New version" → Deploy**, and run `setup` once.
+
+- **Topic of the week.** A new **Settings** tab appears in the sheet. Type a topic next to `y12` and/or `y13` (for example `Memory` or `Research methods`, as the site names them). Within a few hours, students in that year see it on their plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.
+- **Every student, every topic.** The teacher page (`teacher.html`) shows right-answer rates per topic across all students, weakest first. It uses the anonymous card totals already in the **Cards** tab: no names.

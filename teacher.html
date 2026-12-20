@@ -50,6 +50,8 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
 @media print{ .noprint{display:none!important} body{background:#fff;color:#000} .box{border-color:#ccc;break-inside:avoid} }
 .heat .st{display:block;font-size:10px;line-height:1;color:#B7791F;letter-spacing:1px}
 .yearf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cbar{display:grid;grid-template-columns:minmax(140px,240px) 1fr 110px;gap:10px;align-items:center;margin:6px 0}.cb{height:12px;background:#0001;border-radius:6px;overflow:hidden}.cb i{display:block;height:100%}.cv{font-weight:700;text-align:right}.cv small{font-weight:400;color:#667}
+@media (max-width:560px){.cbar{grid-template-columns:1fr 70px}.cb{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
@@ -69,6 +71,9 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
     </div>
     <p class="msg" id="msg" aria-live="polite"></p>
   </div>
+
+  <div class="box noprint" id="cohort"><h2>Every student, every topic <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2><p class="note">Loading accuracy by topic from your stats sheet…</p></div>
+  <div class="box noprint"><h2>📌 Topic of the week</h2><p class="note">Open your stats Google Sheet, go to the <b>Settings</b> tab and type a topic next to <b>y12</b> and/or <b>y13</b> (for example <i>Memory</i> or <i>Research methods</i>). Within a few hours it shows on every student's plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.</p></div>
 
   <div id="out"></div>
   <p class="note">If two codes have the same name, the newest one is used. "💤" marks students with no revision in the last 7 days of their report, or whose report is more than 14 days old.</p>
@@ -142,7 +147,15 @@ function render(){
 /* ---- cards students have reported with ⚑ ---- */
 const FLAG_REASONS=["Answer is wrong","Question unclear","A 'wrong' option is right","Too easy to guess","Something else"];
 let CARD_TEXT=null;
-async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=1")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
+/* whole-cohort topic accuracy from the anonymous stats sheet (totals only, no names) */
+const ANALYTICS_URL="https://script.google.com/macros/s/AKfycbzLt7BqToSWwdeo30YCt9ucdlBHI_rsgTfvc6t7MaGfcOPaKDNNK-0ZCTUlapycPYP0Vw/exec";
+async function loadCohort(){ const box=document.getElementById("cohort"); if(!box) return;
+  try{ const j=await (await fetch(ANALYTICS_URL+"?topics=1")).json(); const rows=TOPICS.map(([n,c])=>({n,c,r:(j[n]||[0,0])[0],a:(j[n]||[0,0])[1]})).filter(x=>x.a>=20).sort((x,y)=>x.r/x.a-y.r/y.a);
+    if(!rows.length){ box.querySelector(".note").textContent="Not enough answers yet. (If this never changes, update the Apps Script to the latest version: see ANALYTICS-SETUP.md.)"; return; }
+    box.innerHTML=`<h2>Every student, every topic <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2><p class="note">Right answers across all students and both year groups, weakest first. Topics with fewer than 20 answers are left out.</p>`+rows.map(x=>{ const pc=Math.round(x.r/x.a*100); return `<div class="cbar"><span class="cl">${esc(x.n)}</span><span class="cb"><i style="width:${pc}%;background:${x.c}"></i></span><span class="cv">${pc}% <small>(${x.a.toLocaleString()})</small></span></div>`; }).join("");
+  }catch(e){ box.querySelector(".note").textContent="Couldn't load the stats sheet just now (are you offline?)."; } }
+loadCohort();
+async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=3")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
 function flagList(){ const agg={}; rows.forEach(r=>(r.flags||[]).forEach(([id,why])=>{ const a=agg[id]=agg[id]||{id,n:0,why:{},who:[]}; a.n++; a.why[why]=(a.why[why]||0)+1; a.who.push(r.name); }));
   return Object.values(agg).sort((x,y)=>y.n-x.n||x.id-y.id); }
 function flagsBox(){ const L=flagList(); if(!L.length) return `<div class="box"><h2>Reported cards</h2><p class="note">No students have reported a card yet. When they tap ⚑ on a card, it shows up here.</p></div>`;

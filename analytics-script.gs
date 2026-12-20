@@ -36,6 +36,11 @@ function tabs_() {
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
   });
+  if (!ss.getSheetByName("Settings")) {   // Mr W types the topic of the week here; the site picks it up within a few hours
+    const st = ss.insertSheet("Settings");
+    st.getRange(1, 1, 3, 3).setValues([["Year group", "Topic of the week", "Type a topic name exactly as the site shows it (e.g. Memory, Social influence, Research methods). Leave blank for none."], ["y12", "", ""], ["y13", "", ""]]);
+    st.getRange(1, 1, 1, 2).setFontWeight("bold"); st.setFrozenRows(1);
+  }
   const old = ss.getSheetByName("Card text");   // left over from the first version
   if (old) ss.deleteSheet(old);
   const first = ss.getSheetByName("Sheet1");
@@ -52,6 +57,20 @@ function setup() {
   buildSummary();
 }
 
+/** Topic of the week for each year group, from the Settings tab. */
+function tow_() {
+  const st = SpreadsheetApp.getActive().getSheetByName("Settings"), out = {};
+  if (!st || st.getLastRow() < 2) return out;
+  st.getRange(2, 1, st.getLastRow() - 1, 2).getValues().forEach(r => { const y = String(r[0]).trim().toLowerCase(); if (["y12", "y13"].includes(y) && String(r[1]).trim()) out[y] = clean_(String(r[1]).trim(), 40); });
+  return out;
+}
+/** Accuracy per topic across every student (anonymous totals from the Cards tab). */
+function topics_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Cards"), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(r => { const t = String(r[1]); if (!t) return; out[t] = out[t] || [0, 0]; out[t][0] += Number(r[3]) || 0; out[t][1] += Number(r[5]) || 0; });
+  return out;
+}
 /** Visiting the URL checks it's working. ?week=1 gives this week's and last week's question totals per year group (anonymous totals only) for the class challenge on the site. */
 function doGet(e) {
   if (e && e.parameter && e.parameter.week) {
@@ -62,7 +81,11 @@ function doGet(e) {
     const out = { y12: { this: 0, last: 0 }, y13: { this: 0, last: 0 } };
     rows.forEach(r => { const y = String(r[1]); if (!out[y]) return; const d = r[0] instanceof Date ? r[0] : new Date(String(r[0]) + "T12:00:00"); const w = monday(d), n = Number(r[2]) || 0;
       if (w === thisW) out[y].this += n; else if (w === lastW) out[y].last += n; });
+    out.tow = tow_();
     return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (e && e.parameter && e.parameter.topics) {
+    return ContentService.createTextOutput(JSON.stringify(topics_())).setMimeType(ContentService.MimeType.JSON);
   }
   return ContentService.createTextOutput("The Fount analytics endpoint is working.");
 }
