@@ -2713,6 +2713,10 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @media (prefers-reduced-motion:reduce){.romeo-big{animation:none}}
 
 /* 📜 report card */
+.bd-m{max-width:500px;text-align:left}.bd-m,.wk-m{align-items:stretch}.bd-m h3,.wk-m h3{text-align:center}#bdIn::placeholder{text-transform:none;letter-spacing:normal;font-weight:400}.bd-sec{border-top:1px solid var(--line);padding:10px 0 4px}.bd-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.bd-row .search{flex:1 1 160px;min-width:0}
+#bdIn{text-transform:uppercase;letter-spacing:.15em;font-weight:700}.bd-err{color:var(--warn-ink);font-size:14px;margin:4px 0 0;min-height:1px}
+.bd-new{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px}.bd-code{display:block;font:800 34px/1.1 var(--display);letter-spacing:.18em}.bd-code.sm{display:inline;font-size:inherit;letter-spacing:.1em}
+.bd-past{list-style:none;margin:6px 0 0;padding:0;font-size:14.5px}.bd-past li{margin:4px 0}.bd-past .linkbtn{font-weight:800;letter-spacing:.1em}
 .wk-m{max-width:520px;text-align:left}.wk-txt{white-space:pre-wrap;font:15px/1.5 var(--body,inherit);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
 .rep-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rep-box b{font:800 18px var(--display)}.rep-box span{flex:1 1 240px;color:var(--muted);font-size:14.5px}
 .rep{background:#FFFDF6;color:#2B1D0A;width:min(760px,100%);padding:26px 28px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif;border-top:10px solid #1F3B5C;page:rep}
@@ -4890,6 +4894,7 @@ const MODES = {
   mistakes:{icon:"🛠️", name:"Fix My Mistakes", c:"#B4531B", kind:"round", n:10, src:"mistakes", desc:"Questions you've got wrong before. Each one leaves your mistakes bank once it's right twice in a row."},
   boss:{icon:"👹", name:"Boss Battles", c:"#B91C1C", kind:"boss", src:"boss", desc:"One boss per topic. Land 15 hits with hard questions before you lose 3 lives. Beat a boss to earn its badge."},
   weekly:{icon:"🏁", name:"Weekly Challenge", c:"#C2410C", kind:"weekly", n:15, src:"weekly", desc:"This week's topic, the same 15 questions for everyone in the class. One scored go per week, so make it count."},
+  buddy:{icon:"🤝", name:"Study Buddy", c:"#7C3AED", kind:"buddy", n:10, src:"buddy", desc:"Make a code for 10 questions and send it to a friend. Same questions, same order: who scores higher?"},
   parent:{icon:"👪", name:"Parent Mode", c:"#1C8A5E", kind:"parent", src:"parent", desc:"For parents and carers: quiz your young person with the answers in front of you. No psychology knowledge needed."},
   proj:{icon:"📽️", name:"Projector Mode", c:"#18203A", kind:"proj", src:"proj", desc:"For teachers: a team quiz for the board, with a timer, scoreboard and podium. Doesn't affect anyone's XP."},
   squeaks:{icon:"🐀", name:"Squeaks Arcade", c:"#6D4C41", kind:"hub", src:"hub", desc:"Twelve games starring your pet: the maze, Cheese Catch, Balloon Dash, Whack-a-Myth, Snack Attack, the Ludicrous Launch, Cheese Heist, Hide and Squeak, the Postbag, the Café and more."},
@@ -4914,7 +4919,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4997,7 +5002,7 @@ function renderArcade(){
     area.querySelectorAll(".mgroup[data-g]").forEach(d=>d.addEventListener("toggle",()=>{ store.arcOpen=store.arcOpen||{}; store.arcOpen[d.dataset.g]=d.open; save(); }));
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="buddy") return openBuddy(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); });
     return;
   }
   if(arc.phase==="sqmenu") return renderSqMenu(area);
@@ -5048,6 +5053,9 @@ function renderArcade(){
     head=`<p class="score">${w.score}/15</p><p class="muted">Weekly Challenge #${weekNo()} · ${esc(weekTopic().name)} · ${fmtTime(w.time)}</p>`;
     extra=`<div class="share" id="shareTxt">${esc(weeklyShare())}</div><br>${navigator.share?'<button class="btn" id="nativeShare">📤 Share</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> `;
   }
+  if(k==="buddy"){ const r=arc.bdRes||{score:arc.right,time:0}, me=(G.buddy||{})[arc.buddy];
+    head=`<p class="score">${r.score}/10</p><p class="muted">🤝 Challenge <b class="bd-code sm">${esc(arc.buddy)}</b> · ${esc(bdTopicName(arc.buddy))} · ${fmtTime(r.time)}</p>${!r.first&&me?`<p class="muted">A practice go: your first (scored) go on this code was ${me.s}/10.</p>`:""}`;
+    extra=`<div class="share" id="shareTxt">${esc(bdShare())}</div><br>${navigator.share?'<button class="btn" id="nativeShare">📤 Send to a friend</button> ':""}<button class="btn ghost" id="copyShare">Copy</button> <button class="btn ghost" id="bdNew">🤝 New challenge</button> `; }
   if(k==="daily"){
     const dd=G.daily[today()];
     head=`<p class="score">${dd.score}/10</p><p class="muted">Daily 10 #${dailyNo()} · ${fmtTime(dd.time)}</p>`;
@@ -5061,12 +5069,44 @@ function renderArcade(){
   const a=$("#arcAgain"); if(a) a.onclick=()=>startArc(arc.mode);
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   const kg=$("#keepGo"); if(kg) kg.onclick=()=>{ try{ track("Keep going",smartNext().label.slice(0,30)); }catch(e){} smartNext().run(); $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
+  const bdn=$("#bdNew"); if(bdn) bdn.onclick=()=>openBuddy();
   const bp=$("#bossPick"); if(bp) bp.onclick=()=>{ arc.phase="bossmenu"; renderArcade(); };
-  const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(k==="weekly"?weeklyShare():shareText()).then(()=>{ c.textContent="Copied ✓"; track("Result shared","Copied"); }).catch(()=>{}); };
+  const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText((k==="buddy"?bdShare():k==="weekly"?weeklyShare():shareText())).then(()=>{ c.textContent="Copied ✓"; track("Result shared","Copied"); }).catch(()=>{}); };
   const crr=$("#crackerRes"); if(crr) crr.onclick=()=>{ pullCracker(); crr.remove(); };
   const bxr=$("#boxRes"); if(bxr) bxr.onclick=()=>{ openBox(); bxr.remove(); };
-  const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:k==="weekly"?weeklyShare():shareText()}).then(()=>track("Result shared",k==="weekly"?"Weekly 10":"Daily 10")).catch(()=>{}); };
+  const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:(k==="buddy"?bdShare():k==="weekly"?weeklyShare():shareText())}).then(()=>track("Result shared",k==="weekly"?"Weekly 10":"Daily 10")).catch(()=>{}); };
 }
+/* 🤝 study buddy challenge codes: a 5-character code fixes the topic and the 10 questions (same order, same options) for everyone who types it in.
+   Nothing is sent anywhere: friends compare their scores themselves. First character = topic, the other 4 = the seed. */
+const BD_AB="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const bdTopics=()=>TOPICS.filter(t=>t.key!=="Exam skills");
+function bdParse(c){ c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(c.length!==5 || [...c].some(ch=>!BD_AB.includes(ch))) return null; const t=bdTopics()[BD_AB.indexOf(c[0])]; return t?{code:c, t:t.key}:null; }
+function bdMake(key){ const i=bdTopics().findIndex(t=>t.key===key); const L="BCDFGHJKMNPQRSTVWXZ", D="23456789", r=x=>x[Math.floor(Math.random()*x.length)]; return BD_AB[i]+r(L)+r(D)+r(L)+r(D); } // letters and digits alternate, so a code can never spell a word
+const bdTopicName=c=>{ const p=bdParse(c); return p?(TMAP[p.t]||{}).name||p.t:""; };
+function bdQs(c){ const p=bdParse(c), rng=rngFrom("buddy|"+p.code), pool=DATA.filter(d=>d.t===p.t&&mcOK(d)).sort((a,b)=>a.id-b.id);
+  return shuffleR(pool,rng).slice(0,10).map(d=>{ const q=qFromCard(d,rng); q.tname="🤝 "+q.tname; return q; }); }
+function bdShare(){ const r=arc.bdRes||{score:arc.right,time:0}, c=arc.buddy; return `🤝 Psychology study buddy challenge\n${bdTopicName(c)} · 10 questions\nI scored ${r.score}/10 in ${fmtTime(r.time)}. Can you beat me?\nCode: ${c}\n${SITE_URL}#buddy=${c}`; }
+function bdPlay(c){ const p=bdParse(c); if(!p) return false; arc.buddy=p.code; goTab("arcade"); startArc("buddy"); return true; }
+function openBuddy(pre){ const o=document.createElement("div"); o.className="overlay"; const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
+  const ts=bdTopics().filter(t=>topicOpen(t.key)), def=store.sel.find(x=>ts.some(t=>t.key===x))||(ts[0]||{}).key;
+  const past=Object.entries(G.buddy||{}).sort((a,b)=>a[1].d<b[1].d?1:-1).slice(0,6);
+  o.innerHTML=`<div class="qrbox bd-m" role="dialog" aria-modal="true" aria-labelledby="bdH"><h3 id="bdH">🤝 Study Buddy challenge</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">A code gives everyone the same 10 questions in the same order. Play it, send the code to a friend, and compare scores. Nothing is sent anywhere, and no names are needed.</p>
+    <div class="bd-sec"><b>Got a code from a friend?</b><div class="bd-row"><input id="bdIn" class="search" maxlength="7" placeholder="e.g. BK7Q2" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(pre||"")}" aria-label="Challenge code"><button class="btn" id="bdGo">Play it</button></div><p class="bd-err" id="bdErr" role="alert"></p></div>
+    <div class="bd-sec"><b>Make a new challenge</b><div class="bd-row"><select id="bdT" class="search" aria-label="Topic">${ts.map(t=>`<option value="${esc(t.key)}" ${t.key===def?"selected":""}>${esc(t.name)}</option>`).join("")}</select><button class="btn ghost" id="bdMk">Make a code</button></div><div id="bdOut"></div></div>
+    ${past.length?`<div class="bd-sec"><b>Your challenges</b><ul class="bd-past">${past.map(([c,r])=>`<li><button class="linkbtn" data-bdc="${esc(c)}">${esc(c)}</button> ${esc(bdTopicName(c))} · <b>${r.s}/10</b> in ${fmtTime(r.t)}</li>`).join("")}</ul></div>`:""}
+    <div class="card-actions"><button class="btn ghost" id="bdClose">Close</button></div></div>`;
+  o.onclick=e=>{ if(e.target===o) close(); }; document.addEventListener("keydown",k,true); document.body.appendChild(o);
+  const go=c=>{ if(bdParse(c)){ close(); bdPlay(c); } else $("#bdErr").textContent="That code doesn't look right. Codes are 5 letters and numbers, like BK7Q2."; };
+  $("#bdGo").onclick=()=>go($("#bdIn").value); $("#bdIn").onkeydown=e=>{ if(e.key==="Enter") go(e.target.value); };
+  $("#bdMk").onclick=()=>{ const c=bdMake($("#bdT").value), txt=`🤝 Psychology study buddy challenge: ${bdTopicName(c)}, 10 questions. Can you beat me?\nCode: ${c}\n${SITE_URL}#buddy=${c}`; track("Buddy challenge","made");
+    $("#bdOut").innerHTML=`<div class="bd-new"><span class="muted">Your code</span><b class="bd-code">${c}</b><div class="bd-row">${navigator.share?'<button class="btn ghost" id="bdSh">📤 Send</button>':""}<button class="btn ghost" id="bdCp">Copy</button><button class="btn" id="bdP">Play it now</button></div></div>`;
+    const sh=$("#bdSh"); if(sh) sh.onclick=()=>navigator.share({text:txt}).catch(()=>{});
+    $("#bdCp").onclick=e=>{ try{ navigator.clipboard.writeText(txt); e.target.textContent="Copied ✓"; }catch(x){} }; $("#bdP").onclick=()=>go(c); };
+  o.querySelectorAll("[data-bdc]").forEach(b=>b.onclick=()=>go(b.dataset.bdc));
+  $("#bdClose").onclick=close; setTimeout(()=>{ const i=$("#bdIn"); if(i&&!pre) i.focus(); },50); }
+function buddyLink(){ const m=/^#buddy=([A-Za-z0-9-]+)/.exec(location.hash); if(!m || DEMO) return; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  setTimeout(()=>{ if(document.querySelector(".tour,.yearpick")) return; goTab("arcade"); openBuddy(m[1].toUpperCase()); },700); }
 function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function untilMidnight(){ const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const h=Math.floor((m-n)/36e5), mi=Math.floor((m-n)%36e5/6e4); return h?`${h}h ${mi}m`:`${mi}m`; }
 function shareText(){ const dd=G.daily[today()]; return `⛲ Fount Daily 10 #${dailyNo()} · A-level\n${dd.score}/10 · ${fmtTime(dd.time)}\n${shareRows(dd.log, dd.tp, 5)}\n${SITE_URL}`; }
@@ -5084,7 +5124,7 @@ function bossQs(key){
 }
 function nextQ(){
   const m=M(), rng=Math.random;
-  if(m.kind==="daily"||m.kind==="boss"||m.kind==="weekly") return arc.qs[arc.i];
+  if(m.kind==="daily"||m.kind==="boss"||m.kind==="weekly"||m.kind==="buddy") return arc.qs[arc.i];
   for(let tries=0;tries<25;tries++){
     let q;
     if(m.src==="flaw"){ const f=FLAWS[Math.floor(rng()*FLAWS.length)]; q={...mcq("Spot the flaw: "+f[0]+"\nWhat is the main problem with this study?", f[1], shuffleR(f[2],rng), f[3], rng, "Spot the flaw"), tname:"Spot the flaw", c:"#2596B0"}; }
@@ -5098,6 +5138,7 @@ function nextQ(){
   }
 }
 function startArc(mode){
+  if(mode==="buddy" && !bdParse(arc.buddy)){ openBuddy(); return; }
   if(mode==="weekly"){
     G.weekly=G.weekly||{}; const w=G.weekly[weekStart()];
     if(w && (w.done || w.started)){ if(!w.done){ w.done=true; save(); } arc.mode="weekly"; arc.phase="done"; arc.xp=0; arc.best=false; arc.log=(w.qa||[]).map((x,i)=>({q:x[0],a:x[1],ok:w.log[i]})); renderArcade(); return; }
@@ -5112,6 +5153,7 @@ function startArc(mode){
   const m=M();
   if(m.kind==="boss"){ arc.qs=bossQs(arc.bossTopic); if(arc.hard) arc.lives=2; arc.say=(BOSS_LINES[arc.bossTopic]||[])[0]||""; }
   if(mode==="mistakes") MODES.mistakes.n=Math.max(1,Math.min(10,mistakeIds().filter(id=>mcOK(BY_ID[id])).length));
+  if(m.kind==="buddy") arc.qs=bdQs(arc.buddy);
   if(m.kind==="weekly"){ arc.qs=weeklyQs(); G.weekly[weekStart()]={started:true, done:false, score:0, time:0, log:[], qa:arc.qs.map(q=>[q.q,q.opts[q.correct]])}; save(); }
   if(m.kind==="daily"){
     arc.qs=dailyQs();
@@ -5161,13 +5203,13 @@ function arcPick(i){
     if(arc.phase!=="play") return;
     if(!re) arc.i++;
     if(m.kind==="boss" && (arc.right>=bossHP() || arc.lives<=0 || arc.i>=arc.qs.length)) return arcFinish();
-    if((m.kind==="surv" && arc.lives<=0) || (m.kind==="daily" && arc.i>=10) || (m.kind==="weekly" && arc.i>=15) || (m.kind==="round" && arc.i>=m.n)) return arcFinish();
+    if((m.kind==="surv" && arc.lives<=0) || (m.kind==="daily" && arc.i>=10) || (m.kind==="weekly" && arc.i>=15) || (m.kind==="buddy" && arc.i>=arc.qs.length) || (m.kind==="round" && arc.i>=m.n)) return arcFinish();
     if(m.kind==="blitz" && arc.end<=Date.now()) return arcFinish();
     if(recheckDue()) return;
     arcNewQ(); renderArcade();
   };
   // wrong answer: show the revision card, and (in practice games only) ask it again a few questions later. Scored challenges like the Daily 10 never repeat a question.
-  if(!ok){ if(!["daily","weekly","boss","blitz","surv"].includes(m.kind)) recheckAdd(q); revShow(q, advance); return; }
+  if(!ok){ if(!["daily","weekly","boss","blitz","surv","buddy"].includes(m.kind)) recheckAdd(q); revShow(q, advance); return; }
   if(m.kind==="round" || (m.kind==="daily" && q.explain && (q.tname.startsWith("Exam")||q.tname.startsWith("Stats")))){
     const fb=$("#fb"); arc.fb=advance;
     fb.innerHTML=`<div class="explain ${ok?"ok":"no"}"><b>${ok?"✓ Correct":"✗ Not quite"}</b> ${esc(q.explain||"")}</div>${q.id?flagBtn(q.id):""}<div class="card-actions"><button class="btn" id="nextQ">${(m.kind==="round"&&arc.i+1>=m.n)||(m.kind==="daily"&&arc.i+1>=10)?"See results":"Next question"}<kbd>Enter</kbd></button></div>`;
@@ -5241,6 +5283,9 @@ function arcFinish(){ arcFinishHook();
     if(realW){ G.st.weeklies=(G.st.weeklies||0)+1; if(score===15) G.st.weeklyPerfect=1; }
     bonus=(realW?40:0)+score*5; if(score===15) bonus+=60; if(score>=12) arc.best=true;
   }
+  if(m.kind==="buddy"){ const score=arc.right, time=Date.now()-arc.t0, done=arc.log.length>=arc.qs.length; G.buddy=G.buddy||{}; const first=done&&!G.buddy[arc.buddy];
+    if(first){ G.buddy[arc.buddy]={s:score,t:time,d:today()}; const ks=Object.keys(G.buddy).sort((a,b)=>G.buddy[a].d<G.buddy[b].d?-1:1); while(ks.length>30) delete G.buddy[ks.shift()]; bonus=10+score*3; if(score===10) arc.best=true; }
+    arc.bdRes={score,time,first}; track("Buddy challenge","played"); }
   if(m.kind==="daily"){
     const log=arc.qs.map((q,i)=>arc.log[i]?arc.log[i].ok:false), score=log.filter(Boolean).length;
     const answeredD=arc.log.filter(Boolean).length;   // a real go: at least 5 of the 10 answered
@@ -6884,7 +6929,7 @@ if(ANALYTICS_URL){ setTimeout(classFetch,2500); document.addEventListener("visib
 const LAST_TABS={cards:"Flashcards", quiz:"Quiz", writing:"Writing practice"};
 (function(){ const _go=goTab, _arc=startArc;
   goTab=function(name){ track("Tab opened", ({cards:"Flashcards",quiz:"Quiz",arcade:"Arcade",browse:"Browse",writing:"Writing",progress:"Progress",weak:"Weak spots",badges:"Badges",scrolls:"Secret scrolls",themes:"Themes",saves:"Saves",leaderboard:"Leaderboard"})[name]||name); if(LAST_TABS[name]){ G.lastAct={k:"tab", tab:name, label:LAST_TABS[name], t:Date.now()}; save(); } return _go.apply(this,arguments); };
-  startArc=function(mode){ if(MODES[mode]) anGame(mode); if(MODES[mode] && !["boss","parent","proj","weekly"].includes(mode)){ G.lastAct={k:"arc", mode, label:MODES[mode].icon+" "+MODES[mode].name, t:Date.now()}; save(); } return _arc.apply(this,arguments); };
+  startArc=function(mode){ if(MODES[mode]) anGame(mode); if(MODES[mode] && !["boss","parent","proj","weekly","buddy"].includes(mode)){ G.lastAct={k:"arc", mode, label:MODES[mode].icon+" "+MODES[mode].name, t:Date.now()}; save(); } return _arc.apply(this,arguments); };
   // the mini-games start through their own functions: count them in the stats under their own names
   startMatch=(f=>function(){ anGame("match"); return f.apply(this,arguments); })(startMatch);
   startTimeline=(f=>function(){ anGame("timeline"); return f.apply(this,arguments); })(startTimeline);
@@ -10710,6 +10755,7 @@ document.addEventListener("click",e=>{ const d=e.target.closest && e.target.clos
 /* a link straight to today's Daily 10: …#daily (used by the calendar reminder) */
 function dailyLink(){ if(location.hash!=="#daily" || DEMO) return; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} setTimeout(()=>{ if(document.querySelector(".tour,.yearpick")) return; goTab("arcade"); setTimeout(()=>{ try{ startArc("daily"); }catch(e){} },150); },700); }
 dailyLink(); window.addEventListener("hashchange",dailyLink);
+buddyLink(); window.addEventListener("hashchange",buddyLink);
 /* a progress link from another device: …#restore=CODE */
 if(/^#restore=/.test(location.hash) && !DEMO){ const rc=decodeURIComponent(location.hash.slice(9)); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   setTimeout(()=>{ goTab("saves"); setTimeout(()=>loadSave(rc),150); },900); }
