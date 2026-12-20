@@ -2829,6 +2829,16 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @media print{.mis{box-shadow:none;width:100%;border-radius:0;padding:0}}
 @media (max-width:520px){.mis{padding:16px 12px;font-size:12.5px}.mis-kick{font-size:19px}.mis-n{width:22px}.mis-key ol{columns:1}}
 @media (max-width:600px){ .hw-card .btn{padding:9px 14px;font-size:15px}.hw-card{padding:10px 12px;gap:10px}.hw-card svg{width:30px}.hw-card span{font-size:14px;line-height:1.4}h1{font-size:30px}}
+#specBox .sp-topics{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.sp-sum{margin:4px 0 10px;font-size:14px}
+.sp-row{display:grid;grid-template-columns:minmax(140px,260px) 1fr 58px auto;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.sp-l{line-height:1.25}.sp-tag{font-style:normal;font-size:11px;font-weight:700;background:var(--warn,#F2C94C);color:#222;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.sp-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.sp-k{background:#27AE60}.sp-lr{background:#F2994A}.sp-u{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.sp-bar i{display:block;height:100%}
+.sp-v{text-align:right;font-variant-numeric:tabular-nums}.sp-go{padding:4px 10px;font-size:13px}
+.sp-key{font-size:12px;opacity:.8;margin-top:10px}.sp-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 10px;vertical-align:-1px}.sp-key i:first-child{margin-left:0}
+@media (max-width:600px){ .sp-row{grid-template-columns:1fr 50px auto} .sp-bar{grid-column:1/-1;grid-row:2} }
 </style>
 </head>
 <body>
@@ -3584,6 +3594,7 @@ function newDeck(){
   let p = pool();
   if(gapMode) p=p.filter(d=>gapById(d.id));
   if(filter==="weak") p=weakDeck();
+  if(filter==="spec") p=specIds?DATA.filter(d=>specIds.has(d.id)):[];
   if(filter==="mistakes"){ p=DATA.filter(d=>d.id in G.mistakes); if(gapMode) p=p.filter(d=>gapById(d.id)); }
   if(filter==="due") p=p.filter(d=>isDue(d.id));
   if(filter==="notknown") p=p.filter(d=>status(d.id)!=="k");
@@ -3876,6 +3887,7 @@ function renderWeak(){
   const el=$("#weakNudge"); if(!el) return;
   const w=weakest(2);
   if(filter==="weak"){ el.innerHTML=w.length?`<div class="weaknudge on"><span>🎯</span><div><b>Fixing your weak spots</b><span>${w.map(x=>`${esc(x.name)} (${Math.round(x.acc*100)}% right)`).join(" and ")}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`:""; }
+  else if(filter==="spec"){ el.innerHTML=`<div class="weaknudge on"><span>🗺️</span><div><b>Spec point: ${esc(specLabel)}</b><span>Every question on this part of the spec</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`; }
   else if(rfFrom){ el.innerHTML=`<div class="weaknudge on" style="border-left-color:${TMAP[rfFrom.t].c}"><span>📖</span><div><b>Testing you on what you just read</b><span>${esc(TMAP[rfFrom.t].name)}, section ${rfFrom.sec+1}</span></div><button class="btn ghost" id="weakOff">Back to all cards</button></div>`; }
   else if(rfNew()){ const t=rfNew(); el.innerHTML=`<div class="weaknudge" style="border-left-color:${TMAP[t].c}"><span>📖</span><div><b>New to ${esc(TMAP[t].name)}?</b><span>Skim the first section for 1 minute, then test yourself on it.</span></div><button class="btn" data-readfirst="${esc(t)}">Read first</button><button class="linkbtn" id="rfNo">Not now</button></div>`;
     $("#rfNo").onclick=()=>{ store.rfNo=store.rfNo||{}; store.rfNo[t]=1; save(); renderWeak(); }; }
@@ -3883,6 +3895,125 @@ function renderWeak(){
   const on=$("#weakOn"); if(on) on.onclick=()=>setFilter("weak");
   const off=$("#weakOff"); if(off) off.onclick=()=>setFilter("all");
 }
+/* 🗺️ Spec map: every question sorted into an AQA spec point by keywords (first match on the question, then the answer) */
+const SPEC_MAP={
+"Social Influence":[
+ ["Types and explanations of conformity",/conform|compliance|internalis|normative|informational|\bNSI\b|\bISI\b|jenness|sherif|lucas|fit in|be liked|be right/i],
+ ["Asch and variables affecting conformity",/asch|group size|unanimity|task difficulty|line (study|judg)|confederate/i],
+ ["Milgram and situational variables",/milgram|proximity|location|uniform|bickman|hofling|burger|shock|teacher|learner|obedien/i],
+ ["Agentic state and legitimacy of authority",/agentic|autonom|legitimacy|authority|moral strain|binding factor/i],
+ ["Authoritarian personality",/authoritarian|adorno|f-scale|dispositional/i],
+ ["Resisting social influence",/resist|social support|locus of control|\bLOC\b|rotter|disobedient|ally|dissenter/i],
+ ["Minority influence",/minority|moscovici|consisten|commitment|flexib|augmentation/i]],
+"Memory":[
+ ["Multi-store model",/multi-?store|\bMSM\b|sensory register|capacity|duration|encoding|coding|jacobs|peterson|bahrick|baddeley \(1966\)|digit span|serial position|primacy|recency|rehearsal|glanzer|\bHM\b|clive wearing|\bSTM\b|\bLTM\b/i],
+ ["Working memory model",/working memory|\bWMM\b|central executive|phonological|articulatory|visuo-?spatial|episodic buffer|slave system|\bKF\b|dual.task|word length/i],
+ ["Forgetting: interference",/interference|proactive|retroactive|mcgeoch|similarity/i],
+ ["Forgetting: retrieval failure",/retrieval|cue|context|state-dependent|godden|carter|tulving|encoding specificity/i],
+ ["Eyewitness testimony: leading questions and post-event discussion",/leading question|post-event|\bPED\b|loftus|palmer|gabbert|misleading|response.bias|substitution|memory conformity|eyewitness|\bEWT\b/i],
+ ["Eyewitness testimony: anxiety",/anxiety|weapon|johnson and scott|yuille|cutshall|stress|arousal|yerkes/i],
+ ["The cognitive interview",/cognitive interview|enhanced|fisher|report everything|reinstate|change.*order|change.*perspective|\bCI\b/i]],
+"Attachment":[
+ ["Animal studies of attachment",/lorenz|harlow|imprint|gosling|monkey|wire mother|cloth/i],
+ ["Learning theory of attachment",/learning theory|classical conditioning|operant|cupboard love|drive reduction|primary drive|secondary drive|food/i],
+ ["Bowlby's monotropic theory",/monotrop|bowlby|social releaser|critical period|sensitive period|internal working model|law of continuity|law of accumulated/i],
+ ["Ainsworth's Strange Situation",/strange situation|ainsworth|secure|insecure|avoidant|resistant|disorganised|separation anxiety|stranger anxiety|reunion|proximity seeking/i],
+ ["Cultural variations in attachment",/cultur|van ijzendoorn|kroonenberg|takahashi|japan|germany|grossmann|simonelli|jin et al|imposed etic/i],
+ ["Maternal deprivation",/maternal deprivation|deprivation|44 thieves|thieves|affectionless|separation/i],
+ ["Institutionalisation and the ERA project",/romanian|\bERA\b|rutter|institution|orphan|zeanah|bucharest|disinhibited|hodges|tizard|quasi-autis/i],
+ ["Early attachment and later relationships",/later relationship|adult relationship|hazan|shaver|love quiz|bailey|internal working|childhood friend|mckoy|myron-wilson/i]],
+"Psychopathology":[
+ ["Definitions in the field of mental health",/defin|deviation|statistical|failure to function|ideal mental health|jahoda|rosenhan and seligman|norm|abnormal/i],
+ ["Phobias: characteristics, explanation and treatment",/phobi|two-process|mowrer|little albert|watson|systematic desensiti|\bSD\b|flooding|hierarchy|exposure/i],
+ ["Depression: characteristics, explanation and treatment",/depress|beck|ellis|\bABC\b|negative triad|schema|cognitive behav|\bCBT\b|irrational/i],
+ ["OCD: characteristics, explanation and treatment",/\bOCD\b|obsess|compuls|SSRI|serotonin|COMT|SERT|polygenic|caudate|orbitofrontal|nestadt|drug therap/i]],
+"Approaches":[
+ ["Behaviourist approach",/behaviouris|classical conditioning|operant|pavlov|skinner|reinforce|punish|stimulus|blank slate/i],
+ ["Social learning theory",/social learning|\bSLT\b|bandura|imitat|identification|vicarious|mediational|role model|bobo/i],
+ ["Cognitive approach",/cognitive|schema|inference|computer model|theoretical model|neuroscience/i],
+ ["Biological approach",/biological|gene|genotype|phenotype|evolution|neurochem|twin|darwin|brain/i],
+ ["Psychodynamic approach",/psychodynamic|freud|\bid\b|ego|superego|unconscious|defence mechanism|repress|denial|displacement|psychosexual|oedipus|electra|little hans/i],
+ ["Humanistic approach",/humanis|rogers|maslow|self-actuali|hierarchy of needs|congruence|conditions of worth|free will/i],
+ ["Comparing the approaches",/compar|which approach|approaches/i]],
+"Biopsychology":[
+ ["Nervous system and neurons",/nervous system|\bCNS\b|\bPNS\b|autonomic|somatic|neuron|synap|neurotransmitter|excitat|inhibit|axon|dendrite|vesicle|receptor|summation|spinal|reflex|myelin|ranvier|brain stem|cerebral cortex|cerebellum|hippocampus|ridges|troughs|limbic|middle of the brain|function of the brain/i],
+ ["Endocrine system and fight or flight",/endocrine|hormone|gland|adrenal|adrenaline|pituitar|thyro|fight or flight|sympathetic|tend and befriend|pancreas|testes|ovar|testosterone|oestrogen|cortisol|stress|hypothalamus|homeostasis/i],
+ ["Localisation of function",/locali|broca|wernicke|motor (cortex|area)|somatosensory|visual (cortex|area)|auditory (cortex|area)|lobe|equipotential|lashley|holistic theory|aphasia|connectivity/i],
+ ["Lateralisation and split-brain research",/laterali|hemispher|split.brain|sperry|corpus callosum|commissur|fink|fleet and heilman/i],
+ ["Plasticity and functional recovery",/plastic|recovery|maguire|taxi|k[uü]hn|danelli|tajiri|axonal sprouting|recruitment|stroke|draganski|davidson|schneider|cognitive reserve|bezzola|elbert/i],
+ ["Ways of studying the brain",/\bfMRIs?\b|\bEEGs?\b|\bERPs?\b|post-mortem|scan|event-related|resolution/i]],
+"RM":[
+ ["Experiments and types of experiment",/experiment|\bIV\b|\bDV\b|natural|quasi|field|lab/i],
+ ["Observational techniques",/observ|covert|overt|participant|behavioural categor|event sampling|time sampling|inter-observer/i],
+ ["Self-report: questionnaires and interviews",/questionnaire|interview|self-report|open question|closed question|social desirability/i],
+ ["Correlations",/correlat|co-variable|scattergram|coefficient/i],
+ ["Case studies and content analysis",/case stud|content analysis|coding/i],
+ ["Aims, hypotheses and variables",/aim|hypothes|operationali|extraneous|variable|directional|null/i],
+ ["Sampling",/sampl|population|random|opportunity|volunteer|systematic|stratified|generalis/i],
+ ["Experimental designs",/design|independent groups|repeated measures|matched pairs|counterbalanc|order effect|random allocation/i],
+ ["Pilot studies, control and demand characteristics",/pilot|demand characteristic|investigator effect|single.blind|double.blind|standardis|control/i],
+ ["Ethics",/ethic|\bBPS\b|consent|deception|protection from harm|right to withdraw|confidential|debrief|cost-benefit/i],
+ ["Peer review and the economy",/peer review|econom|journal/i],
+ ["Reliability and validity",/reliab|validity|valid|test-retest|face|concurrent|ecological|temporal/i],
+ ["Features of science",/scien|empiric|objectiv|replica|falsifi|paradigm|popper|kuhn|theory construction/i],
+ ["Data: types, descriptive statistics and graphs",/data|mean|median|mode|range|standard deviation|graph|histogram|bar chart|table|distribution|skew|qualitative|quantitative|primary|secondary|meta-analysis|percentage|fraction|ratio|significant figure|decimal|standard form/i],
+ ["Inferential testing",/sign test|inferential|probability|significan|critical value|type I|type II|chi|mann|wilcoxon|spearman|pearson|related t|unrelated t|nominal|ordinal|interval|p ?[<≤]/i],
+ ["Reporting psychological investigations",/abstract|introduction|method|results|discussion|referenc|report/i]],
+"Relationships":[
+ ["Self-disclosure",/self-disclos|disclos|altman|taylor|social penetration|breadth|depth|reis|sprecher/i],
+ ["Physical attractiveness",/physical attract|attractiv|matching|halo|walster|dion|symmetr|baby face|neoten/i],
+ ["Filter theory",/filter|kerckhoff|davis|social demography|similarity in attitude|complementarity/i],
+ ["Social exchange theory",/social exchange|\bSET\b|thibaut|kelley|rewards|costs|comparison level|\bCL\b|CLalt/i],
+ ["Equity theory",/equity|walster et al \(1978\)|under-?benefit|over-?benefit|fairness/i],
+ ["Rusbult's investment model",/rusbult|investment|satisfaction|commitment|alternatives/i],
+ ["Duck's phase model of breakdown",/duck|breakdown|intrapsychic|dyadic|social phase|grave-dressing|resurrection/i],
+ ["Online relationships",/online|virtual|computer-mediated|\bCMC\b|gating|absence of gating|reduced cues|hyperpersonal|deception/i],
+ ["Parasocial relationships",/parasocial|celebrit|mccutcheon|maltby|absorption-addiction|attachment theory explanation/i]],
+"Schizophrenia":[
+ ["Symptoms and issues in diagnosis",/symptom|hallucinat|delusion|speech poverty|avolition|disorganised speech|co-?morbid|overlap|gender bias|culture bias|diagnos/i],
+ ["Biological explanations",/gene|genetic|twin|gottesman|dopamine|neural correlate|ventral striatum|ripke|tienari|candidate|polygenic|brain/i],
+ ["Psychological explanations",/family|schizophrenogenic|double.bind|expressed emotion|cognitive|dysfunctional thought|metarepresentation|central control|frith/i],
+ ["Drug therapy",/drug|antipsychotic|typical|atypical|chlorpromazine|clozapine|risperidone|leucht|placebo|side effect|tardive/i],
+ ["CBT and family therapy",/\bCBT\b|cognitive behav|family therapy|psychoeducation|jauhar|pharoah|tarrier|reality testing/i],
+ ["The interactionist approach",/interactionist|diathesis|stress|vulnerab|trigger/i]],
+"Forensic Psychology":[
+ ["Defining and measuring crime",/defin|official statistic|victim survey|offender survey|self-report|crime survey|dark figure|measur/i],
+ ["Offender profiling",/profil|typology|data-driven|top-down|bottom-up|organised|disorganised|investigative|geographical|canter|lundrigan|circle theory|smallest space/i],
+ ["Biological explanations of offending",/biolog|gene|genetic|MAOA|CDH13|neural|prefrontal|mirror neuron|twin|brunner|raine|christiansen|tiihonen|adoption/i],
+ ["Eysenck's theory of the criminal personality",/eysenck|extravers|neurotic|psychotic|personality/i],
+ ["Cognitive explanations of offending",/cognitive distort|moral reasoning|kohlberg|hostile attribution|minimis|palmer|hollin|level of moral/i],
+ ["Differential association theory",/differential association|sutherland|osborn|farrington|learn/i],
+ ["Custodial sentencing",/custod|prison|deterren|incapacitat|retribution|rehabilitat|institutionalis|universities of crime/i],
+ ["Behaviour modification in custody",/behaviour modification|token|hobbs|holt|reinforce/i],
+ ["Anger management",/anger|novaco|cognitive preparation|skill acquisition|application practice|blacker|ireland/i],
+ ["Restorative justice",/restorative|victim|shapland|reparation/i]],
+"Issues and Debates part I":[
+ ["Gender bias",/gender|androcentr|alpha bias|beta bias|universality|women|female|male/i],
+ ["Culture bias",/cultur|ethnocentr|eurocentr|cultural relativism|etic|emic|WEIRD/i],
+ ["Free will and determinism",/free will|determinis|hard|soft|libet|scientific emphasis on causal/i],
+ ["Nature and nurture",/nature|nurture|heritab|interactionis|epigenet|diathesis/i],
+ ["Holism and reductionism",/holis|reductionis|levels of explanation|biological reductionism|environmental reductionism/i],
+ ["Idiographic and nomothetic approaches",/idiograph|nomothet/i],
+ ["Ethical implications of research",/ethical implication|socially sensitive|sieber|stanley|social sensitiv/i]]
+};
+let specCache=null, specIds=null, specLabel="";
+function specPoints(t){ specCache=specCache||{}; if(specCache[t]) return specCache[t]; const pts=(SPEC_MAP[t]||[]).map(p=>({label:p[0], re:p[1], ids:[]})), other={label:"Other questions", ids:[]};
+  DATA.filter(d=>d.t===t).forEach(d=>{ let p=pts.find(x=>x.re.test(d.q))||pts.find(x=>x.re.test(d.a)); (p||other).ids.push(d.id); });
+  return specCache[t]=pts.concat(other.ids.length?[other]:[]); }
+function specStats(p){ let k=0,l=0; p.ids.forEach(id=>{ const s=status(id); if(s==="k") k++; else if(s==="l"||(id in (G.mistakes||{}))) l++; }); return {n:p.ids.length,k,l,u:p.ids.length-k-l}; }
+function specTopics(){ return TOPICS.filter(t=>SPEC_MAP[t.key]&&topicOpen(t.key)); }
+function specBoxHTML(){ const ts=specTopics(); if(!ts.length) return "";
+  let t=store.specT; if(!ts.some(x=>x.key===t)) t=(G.plan&&ts.some(x=>x.key===G.plan.weak)&&G.plan.weak)||ts[0].key;
+  const pts=specPoints(t).map(p=>Object.assign({p},specStats(p))), named=pts.filter(x=>x.p.label!=="Other questions"), untouched=named.filter(x=>x.n&&x.u===x.n).length, weakP=named.filter(x=>x.n&&x.u<x.n).sort((a,b)=>a.k/a.n-b.k/b.n)[0];
+  const row=(x,i)=>{ const kp=x.n?Math.round(x.k/x.n*100):0, lp=x.n?Math.round(x.l/x.n*100):0; return `<div class="sp-row${x.n&&x.u===x.n?" sp-new":""}"><span class="sp-l">${esc(x.p.label)}${x.n&&x.u===x.n?' <em class="sp-tag">not started</em>':""}</span><span class="sp-bar" role="img" aria-label="${x.k} known, ${x.l} learning, ${x.u} not seen yet"><i class="sp-k" style="width:${kp}%"></i><i class="sp-lr" style="width:${lp}%"></i></span><span class="sp-v">${x.k}/${x.n}</span><button class="btn ghost sp-go" data-spec="${i}" ${x.n?"":"disabled"}>Practise</button></div>`; };
+  return `<div class="box" id="specBox"><h3>🗺️ Spec map <small>Every point on the AQA spec, and how much of it you know</small></h3>
+  <div class="sp-topics" role="group" aria-label="Topic">${ts.map(x=>`<button class="chip" data-spect="${esc(x.key)}" aria-pressed="${x.key===t}">${esc(x.name)}</button>`).join("")}</div>
+  <p class="sp-sum">${untouched?`<b>${untouched} spec point${untouched===1?"":"s"} not started yet.</b> `:"You've started every spec point here. "}${weakP&&weakP.k<weakP.n?`Least known: <b>${esc(weakP.p.label)}</b>.`:""}</p>
+  ${pts.map(row).join("")}
+  <p class="sp-key"><i class="sp-k"></i> Known <i class="sp-lr"></i> Still learning <i class="sp-u"></i> Not seen yet</p></div>`; }
+function wireSpec(){ document.querySelectorAll("[data-spect]").forEach(b=>b.onclick=()=>{ store.specT=b.dataset.spect; save(); const bx=$("#specBox"); if(bx){ bx.outerHTML=specBoxHTML(); wireSpec(); } });
+  document.querySelectorAll("[data-spec]").forEach(b=>b.onclick=()=>{ const t=document.querySelector("[data-spect][aria-pressed=true]").dataset.spect, p=specPoints(t)[+b.dataset.spec]; if(!p) return;
+    specIds=new Set(p.ids); specLabel=p.label; store.sel=[t]; save(); renderChips(); goTab("cards"); setFilter("spec"); const pc=document.querySelector("#p-cards"); if(pc) pc.scrollIntoView({behavior:reduced()?"auto":"smooth"}); track("Spec map",p.label); }); }
 function weakDeck(){
   const w=new Set(weakest(2).map(x=>x.key)); let p=DATA.filter(d=>w.has(d.t));
   if(gapMode) p=p.filter(d=>gapById(d.id));
@@ -10226,6 +10357,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
     ${(()=>{ const ts=topicStats().filter(x=>x.n>0).sort((a,b)=>a.acc-b.acc), ys=Object.entries(G.acc.y).filter(([,v])=>v[1]>0).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
       const bar=(name,acc,n,c)=>`<div class="wrow"><span class="wl">${esc(name)}</span><span class="wb"><i style="width:${Math.round(acc*100)}%;background:${c}"></i></span><span class="wv">${Math.round(acc*100)}% <small>(${n})</small></span></div>`;
       return `<div class="box" id="weakBox"><h3>Weak spots <small>How often you get each topic right</small></h3>${ts.length?ts.map(x=>bar(x.name,x.acc,x.n,x.c)).join("")+(ys.length?`<h4 class="wh">By type of question</h4>`+ys.map(([k,v])=>bar(k,v[0]/v[1],v[1],"var(--ink)")).join(""):"")+(weakest(1).length?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="weakGo">🎯 Fix my weak spots</button>${mistakeIds().length?`<button class="btn ghost" data-missheet type="button">🖨️ Print my mistakes (${mistakeIds().length})</button>`:""}</div>`:`<p class="muted" style="margin:10px 0 0;font-size:14px">Answer at least ${WEAK_MIN} questions in a topic to unlock Fix my weak spots.</p>`):`<p class="muted" style="margin:0">Answer some flashcards, quizzes or Arcade questions and your strongest and weakest topics will appear here.</p>`}</div>`; })()}
+    ${specBoxHTML()}
     </section>
 <section data-sec="themes" class="ts-themes">
     <div class="box"><h3>Themes <small>A new one every 4 levels, bonus themes hidden in the secret scrolls, and three for your year group</small></h3>${(()=>{ const vis=SKINS.filter(k=>!k.hidden||k.streak||k.streakDays||(k.tease&&k.tease())||(k.unlock?k.unlock():allScrolls())), isOk=k=>k.tease?(k.unlock()||store.theme===k.id):k.streakDays?dayStreakOk(k):k.streak?streakOk(k):k.hidden?true:(n>=k.lvl||store.theme===k.id||trialOk(k.id));
@@ -10301,6 +10433,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>showCert(b.dataset.cert));
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(+b.dataset.scroll,true));
   const ug=$("#useGoal"); if(ug) ug.onclick=()=>{ G.goal=+ug.dataset.g; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); renderTrophies(); toast("🎯",`Daily goal set to ${G.goal}`,"You can change it any time below."); };
+  wireSpec();
   const wg=$("#weakGo"); if(wg) wg.onclick=()=>{ goTab("cards"); setFilter("weak"); document.querySelector("#p-cards").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
   document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{ G.goal=+b.dataset.goal; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); renderTrophies(); });
 }
