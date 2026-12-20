@@ -2839,6 +2839,12 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .sp-v{text-align:right;font-variant-numeric:tabular-nums}.sp-go{padding:4px 10px;font-size:13px}
 .sp-key{font-size:12px;opacity:.8;margin-top:10px}.sp-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 10px;vertical-align:-1px}.sp-key i:first-child{margin-left:0}
 @media (max-width:600px){ .sp-row{grid-template-columns:1fr 50px auto} .sp-bar{grid-column:1/-1;grid-row:2} }
+.mt-box{border:1.5px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:14px;padding:12px 14px;margin:10px 0 14px}
+.mt-box h4{margin:0 0 4px}.mt-sel{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0}.mt-sel label{display:flex;flex-direction:column;font-size:13px;font-weight:700;gap:3px}
+.mt-sel select{font:inherit;font-weight:400;padding:6px 8px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--card,#fff);color:inherit}
+.mt-list{list-style:none;margin:8px 0 0;padding:0}.mt-list li{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:14px}
+.mt-list li.mt-today{font-weight:600;background:color-mix(in srgb,#F2C94C 22%,transparent);border-radius:8px;padding:5px 6px}.mt-d{opacity:.75}
+.mt-more summary{cursor:pointer;font-size:13px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -3082,7 +3088,9 @@ const EXAM_SEASON_FROM="2027-03-27";
 function season(){ if(isTeacher()) return null; const dm=daysUntil(MOCKS_AT), t=today();
   if(dm<=21 && dm>=-5) return "mocks";
   if(store.year!=="12" && t>=EXAM_SEASON_FROM && t<=EXAMS[EXAMS.length-1][1]) return "exams"; return null; }
-function mockLine(){ if(isTeacher()) return ""; const d=daysUntil(MOCKS_AT); if(d<0||d>70) return "";
+function mockLine(){ if(isTeacher()) return ""; const d=daysUntil(MOCKS_AT); if(d<-1||d>70) return "";
+  const x=mockDay(today()); if(x) return `<p class="plan-nudge">📅 <b>Mock plan for today:</b> ${mtLabel(x)}${x.kind==="study"&&x.timed?` <button class="linkbtn" id="mtGo" data-p="${x.p}" data-t="${esc(x.t)}">start the timed section</button>`:""} · <button class="linkbtn" id="mockGo">see the whole plan</button></p>`;
+  if(d<0) return "";
   return `<p class="plan-nudge">📝 <b>Mocks ${d===0?"start today":`in ${d} day${d===1?"":"s"}`}</b> (${MOCKS_TXT}). Practise with a timed section: <button class="linkbtn" id="mockGo">mock papers</button></p>`; }
 function setGoal(n,msg){ const t=today(); G.goal=n; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); if(typeof renderTrophies==="function") renderTrophies(); if(msg) toast("🎯",`Daily goal set to ${n}`,msg); }
 /* 🚀 Holiday head start: during the Christmas holidays, hit your pace number on 5 different days before term starts */
@@ -5990,7 +5998,7 @@ function planWeakTopic(){
   const w=weakest(1)[0]; if(w && w.key!=="Exam skills") return w.key;
   const ts=topicStats().filter(x=>x.key!=="Exam skills" && topicOpen(x.key)).sort((a,b)=>a.known-b.known); return (ts[0]||topicStats()[0]).key;
 }
-function ensurePlan(){ const t=today(), tw=typeof towTopic==="function"?towTopic():""; if(!G.plan || G.plan.d!==t) G.plan={d:t, weak:tw||planWeakTopic(), weakN:0, done:false}; else if(!topicOpen(G.plan.weak)) G.plan.weak=planWeakTopic(); else if(tw && G.plan.weak!==tw && !G.plan.weakN) G.plan.weak=tw; return G.plan; }
+function ensurePlan(){ const t=today(), tw=(typeof mockFocusTopic==="function"&&mockFocusTopic())||(typeof towTopic==="function"?towTopic():""); if(!G.plan || G.plan.d!==t) G.plan={d:t, weak:tw||planWeakTopic(), weakN:0, done:false}; else if(!topicOpen(G.plan.weak)) G.plan.weak=planWeakTopic(); else if(tw && G.plan.weak!==tw && !G.plan.weakN) G.plan.weak=tw; return G.plan; }
 function planTasks(){
   const pl=ensurePlan(), due=dueCount(true), dd=G.daily[today()];
   return [
@@ -6793,6 +6801,7 @@ function renderPlan(){
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
   wireFest(el);
   const tg2=el.querySelector("#towGo"); if(tg2) tg2.onclick=()=>{ const k=towTopic(); if(!k) return; store.sel=[k]; save(); renderChips(); goTab("cards"); setFilter("all"); go(); };
+  const mt2=el.querySelector("#mtGo"); if(mt2) mt2.onclick=()=>{ wr.mode="mock"; goTab("writing"); if(mkDraft()&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) { mk.phase="pick"; renderWriting(); return; } mkClear(); mkStart("section",+mt2.dataset.p,mt2.dataset.t); };
   const mg2=el.querySelector("#mockGo"); if(mg2) mg2.onclick=()=>{ wr.mode="mock"; mk.phase="pick"; goTab("writing"); renderWriting(); go(); };
   const pg=el.querySelector("#paceGoal"); if(pg) pg.onclick=()=>{ setGoal(+pg.dataset.g,"That's your pace. Hit it every day and you'll be ready in time."); renderPlan(); };
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
@@ -9992,6 +10001,32 @@ const mk={phase:"pick", kind:"mini", paper:0, topic:"", items:[], end:0, timer:n
    Only topics that are open for the student's year are used. Sections and full papers save as you go, so a reload doesn't lose them. */
 const MOCKS_AT="2027-02-08", MOCKS_TXT="the week of 8 February";
 const mockTopics=p=>PAPERS[p].t.filter(k=>topicOpen(k));
+/* 📅 Mock timetable: students say which day each paper is, and every day up to the mocks gets a focus topic.
+   Weakest topics come round most often, the 4 days before a paper focus on that paper, the day before is a light review, and there's a timed section every few days. */
+const MOCK_WEEK=[0,1,2,3,4].map(i=>dayAdd(MOCKS_AT,i));
+function mockPapers(){ const md=G.mockDays||{}; return Object.keys(PAPERS).map(Number).filter(p=>md[p] && MOCK_WEEK.includes(md[p]) && mockTopics(p).length && !(store.year==="12"&&p===3)).map(p=>({p, d:md[p]})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.p-b.p); }
+let MT_ST=null;
+function mtWeakOrder(ts){ const st=MT_ST||{}; if(!MT_ST) topicStats().forEach(x=>st[x.key]=x); const score=k=>{ const x=st[k]; return (x&&x.acc!=null?x.acc:0.45)*0.6+(x?x.known:0)*0.4; };
+  const o=[...ts].sort((a,b)=>score(a)-score(b)); return o.length>2?o.concat(o.slice(0,2)):o; }
+function mockDay(d){ const ps=mockPapers(); if(!ps.length) return null; const last=ps[ps.length-1].d; if(d>last) return null;
+  const today_=ps.filter(x=>x.d===d); const tmr0=ps.find(x=>x.d===dayAdd(d,1));
+  if(today_.length) return {d, kind:"exam", ps:today_.map(x=>x.p), p:tmr0&&tmr0.p, t:tmr0?mtWeakOrder(mockTopics(tmr0.p))[0]:""};
+  const tmr=ps.filter(x=>x.d===dayAdd(d,1)); if(tmr.length){ const t=mtWeakOrder(mockTopics(tmr[0].p))[0]; return {d, kind:"light", p:tmr[0].p, t}; }
+  const next=ps.find(x=>x.d>d), close=daysUntil(next.d)-daysUntil(d)<=4, ts=close?mockTopics(next.p):[...new Set(ps.filter(x=>x.d>d).flatMap(x=>mockTopics(x.p)))];
+  const ord=mtWeakOrder(ts), n=dayNum(d), t=ord[n%ord.length]; return {d, kind:"study", p:next.p, t, timed: close ? n%2===0 : n%3===0}; }
+function mockTT(){ const ps=mockPapers(); if(!ps.length) return []; const out=[]; MT_ST={}; topicStats().forEach(x=>MT_ST[x.key]=x);
+  try{ for(let d=today(); d<=ps[ps.length-1].d && out.length<70; d=dayAdd(d,1)){ const x=mockDay(d); if(x) out.push(x); } } finally { MT_ST=null; } return out; }
+function mtLabel(x){ if(x.kind==="exam") return `📝 <b>${x.ps.map(p=>PAPERS[p].name).join(" and ")} today.</b> Good luck!${x.t?` Later, a light review of <b>${esc(TMAP[x.t].name)}</b> for ${PAPERS[x.p].name}.`:""}`;
+  if(x.kind==="light") return `🌙 Light review: 10 flashcards on <b>${esc(TMAP[x.t].name)}</b>, then rest before ${PAPERS[x.p].name}`;
+  return `📚 <b>${esc(TMAP[x.t].name)}</b>${x.timed?" · ⏱ timed section":" · flashcards"}`; }
+const mockFocusTopic=()=>{ if(isTeacher()) return ""; const x=mockDay(today()); return x&&x.t&&topicOpen(x.t)?x.t:""; };
+function mockTTHTML(){ const ps=mockPapers(), md=G.mockDays||{}, papers=Object.keys(PAPERS).map(Number).filter(p=>mockTopics(p).length && !(store.year==="12"&&p===3));
+  const tt=mockTT(), row=x=>`<li class="${x.d===today()?"mt-today":""}"><span class="mt-d">${x.d===today()?"Today":fmtShort(x.d)}</span><span>${mtLabel(x)}</span></li>`;
+  return `<div class="mt-box" id="mtBox"><h4>📅 My mock timetable</h4><p class="muted">Pick the day of each paper and you'll get a plan for every day until then. Your daily plan follows it too.</p>
+  <div class="mt-sel">${papers.map(p=>`<label>${PAPERS[p].name}<select data-mtp="${p}"><option value="">Not sure yet</option>${MOCK_WEEK.map(d=>`<option value="${d}" ${md[p]===d?"selected":""}>${fmtShort(d)}</option>`).join("")}</select></label>`).join("")}</div>
+  ${tt.length?`<ol class="mt-list">${tt.slice(0,7).map(row).join("")}</ol>${tt.length>7?`<details class="mt-more"><summary>The rest of the plan (${tt.length-7} more days)</summary><ol class="mt-list">${tt.slice(7).map(row).join("")}</ol></details>`:""}`:ps.length?"":`<p class="muted" style="margin:0">Not sure of your dates yet? Ask your teacher, then come back.</p>`}</div>`; }
+function wireMockTT(){ document.querySelectorAll("[data-mtp]").forEach(sl=>sl.onchange=()=>{ G.mockDays=G.mockDays||{}; if(sl.value) G.mockDays[sl.dataset.mtp]=sl.value; else delete G.mockDays[sl.dataset.mtp];
+  if(G.plan && G.plan.d===today() && !G.plan.weakN){ const f=mockFocusTopic(); if(f) G.plan.weak=f; } save(); const b=$("#mtBox"); if(b){ b.outerHTML=mockTTHTML(); wireMockTT(); } track("Mock timetable",""); }); }
 function buildMock(p){
   const P=PAPERS[p], rng=Math.random, items=[];
   mockTopics(p).forEach(k=>{
@@ -10037,6 +10072,7 @@ function renderMock(area,seg){
     const papers=Object.entries(PAPERS).filter(([k])=>mockTopics(+k).length && !(store.year==="12" && k==="3"));
     area.innerHTML=`${seg}<div class="mk-pick"><h3>📝 Mock papers</h3>
       ${dm>=0&&dm<=70?`<p class="mk-count">Your mocks are in <b>${MOCKS_TXT}</b>: <b>${dm===0?"today":dm+" day"+(dm===1?"":"s")} to go</b>. A timed section a day is the best practice there is.</p>`:""}
+      ${dm>=-1&&dm<=70&&!isTeacher()?mockTTHTML():""}
       ${dr?`<div class="mk-resume"><span>⏸ You have an unfinished <b>${esc(PAPERS[dr.paper].name)} ${dr.kind==="full"?"full mock":esc(TMAP[dr.topic]?TMAP[dr.topic].name+" section":"mock")}</b>.</span><button class="btn" id="mkResume">Carry on</button><button class="linkbtn" id="mkBin">Throw it away</button></div>`:""}
       <p class="muted">Timed like the real exam (about a minute and a quarter per mark). Multiple choice marks itself; you mark the rest against model answers and mark schemes.</p>
       ${papers.map(([k,P])=>{ const ts=mockTopics(+k); return `<div class="mk-paper"><h4>${P.name}: ${esc(P.sub)}</h4>
@@ -10045,6 +10081,7 @@ function renderMock(area,seg){
         <div class="mk-secs"><span class="muted">One section (24 marks · 30 min):</span>${ts.map(t=>`<button class="petbtn mk-chip" data-mk="section|${k}|${esc(t)}" style="--c:${TMAP[t].c}">${esc(TMAP[t].name)}</button>`).join("")}</div></div>`; }).join("")}</div>`;
     wire();
     area.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ const [kind,p,t]=b.dataset.mk.split("|"); if(mkDraft()&&kind!=="mini"&&!confirm("Start a new mock? Your unfinished one will be thrown away.")) return; if(kind!=="mini") mkClear(); mkStart(kind,+p,t); });
+    wireMockTT();
     const rs=$("#mkResume"); if(rs) rs.onclick=()=>mkStart(dr.kind,dr.paper,dr.topic,dr);
     const bn=$("#mkBin"); if(bn) bn.onclick=()=>{ if(confirm("Throw away your unfinished mock?")){ mkClear(); renderWriting(); } };
     return;
