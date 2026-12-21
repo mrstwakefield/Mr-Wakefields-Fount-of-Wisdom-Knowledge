@@ -185,7 +185,7 @@ loadSpecClass();
 /* the wrong options students pick most often on multiple-choice questions: ready-made misconceptions for starters */
 let WRONG=null, wrongT="";
 async function loadWrong(){ const box=document.getElementById("wrongBox"); if(!box) return;
-  try{ const [txt,cards,wp]=await Promise.all([fetch("data.js?v=f8020bdd9a").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json()), fetch(ANALYTICS_URL+"?wrong=1").then(r=>r.json())]);
+  try{ const [txt,cards,wp]=await Promise.all([fetch("data.js?v=f8020bdd9a").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json()), fetch(ANALYTICS_URL+"?wrong=1").then(r=>r.text()).then(t=>{ try{ return JSON.parse(t); }catch(e){ throw "old"; } })]);
     if(!wp || typeof wp!=="object" || Array.isArray(wp)) throw "old";
     const DATA=JSON.parse(txt.match(/const DATA = (\[.*?\]);?\n/s)[1]), by={}; DATA.forEach(d=>by[d.id]=d);
     WRONG=[]; Object.entries(wp).forEach(([id,list])=>{ const d=by[id]; if(!d) return; const ans=(cards[id]||[0,0])[1]; (list||[]).forEach(([o,n])=>{ if(n>=3) WRONG.push({id:+id, d, o, n, ans, pc:ans?Math.round(n/ans*100):null}); }); });
