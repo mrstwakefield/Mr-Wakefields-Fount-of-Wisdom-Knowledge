@@ -4,7 +4,8 @@
       pasted into phones can use newer ones: put "emoji-ok" in a comment on that line.
    2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
    3. The teacher page loads without errors.
-   4. Every game is played for real: right and wrong answers, revision cards, boss knockout, end screens. */
+   4. Every game is played for real: right and wrong answers, revision cards, boss knockout, end screens.
+   5. Each study's facts (year, sample size, key figures) agree everywhere on the site. */
 const fs=require("fs"), path=require("path"), {chromium}=require("playwright");
 const ROOT=path.join(__dirname,".."), fails=[];
 const fail=(what,msg)=>{ fails.push(`${what}: ${msg}`); console.log(`  ✗ ${what}: ${msg}`); };
@@ -73,6 +74,34 @@ for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFile
   await play("play Connections", ()=>{ goTab("arcade"); arc.phase="mini"; startConnections(); if(mg.phase!=="connections") return; const gi=mg.tiles[0].gi; mg.tiles.forEach((t,i)=>{ if(t.gi===gi && mg.sel.size<4) mg.sel.add(i); }); connSubmit(); renderArcade(); connEnd(false); arc.phase="menu"; renderArcade(); });
   await play("play Maslow's Climb", ()=>{ goTab("arcade"); sqStart("maslow"); for(let k=0;k<8 && !mg.sq.done;k++){ SQ_RENDER.maslow.pick(k%4===3?(mg.sq.q.correct+1)%mg.sq.q.opts.length:mg.sq.q.correct); SQ_RENDER.maslow.next(); } mlEnd(); sqBack(); arc.phase="menu"; renderArcade(); });
   await play("gap-fill letter tiles", ()=>{ gapMode=true; goTab("cards"); newDeck(); const gi=document.querySelector("#gapIn"); if(!gi) return; gi.value="ab"; gi.dispatchEvent(new Event("input")); const h=document.querySelector("#gapHint"); if(h) h.click(); if(!document.querySelector(".gtiles .gt")) throw new Error("no letter tiles"); gapMode=false; });
+
+  /* 5. Study facts agree everywhere: the same study must have the same year, sample size and key figures
+     in every card, study file, timeline, essay plan and game (wrong answer options are skipped). */
+  console.log("Study facts agree everywhere");
+  { const probs=await G2.p.evaluate(()=>{ const T=[], add=s=>{ if(typeof s==="string"&&s) T.push(s); else if(Array.isArray(s)) s.forEach(add); };
+      DATA.forEach(d=>{ add(d.q); add(d.a); add(d.y); add(d.m); }); STUDIES.forEach(s=>add(s.who+": "+s.p+". "+s.d+" "+s.f));
+      ESSAY_BANK.forEach(e=>Object.keys(e).forEach(k=>{ if(/^a\d/.test(k)) add(e[k]); })); TIMELINES.forEach(t=>t.items.forEach(([n,y])=>add(n+" ("+y+")")));
+      HILO.forEach(h=>add(h[0]+": "+h[1]+"%")); SEQUENCES.forEach(s=>add(s.steps)); PARAGRAPHS.forEach(s=>add(s.steps)); BEST_EVAL.forEach(b=>add(b.best)); FLAWS.forEach(f=>add(f[1]));
+      const S=T.flatMap(t=>t.split(/(?<=[.;])\s+/)), out=[];
+      /* a) one year per author, unless they really published more than one study used on the site */
+      const MULTI={"Godden and Baddeley":[1975,1980],"Bowlby":[1944,1951,1969],"Bandura":[1961,1965],"Tulving":[1983,1994],"Ainsworth":[1967,1970],"Lewis":[1936,1954,1995],"Taylor":[2000,2011,2013],"Kuhn":[1962,2014],"Alison":[2002,2003],"Raine":[1994,1997,2000],"Baddeley":[1966,1997],"Baddeley and Hitch":[1974,1977],"Deffenbacher":[1983,2004],"Walster":[1966,1978],"Rusbult":[1980,1983],"McCutcheon":[2002,2006,2020],"Maltby":[2003,2005,2006],"Morgan":[2004,2017],"Sears":[1957,1986],"Milgram":[1963,2009],"Situation":[1970,1990]};
+      const yr={}, re=/\b([A-Z][A-Za-z'’-]+(?:,? (?:and|&) [A-Z][A-Za-z'’-]+)?)(?: et al\.?)?\s*\((\d{4})\)/g;
+      T.forEach(t=>{ let x; while((x=re.exec(t))){ const k=x[1].replace(/’/g,"'").replace("&","and"); (yr[k]=yr[k]||new Set()).add(+x[2]); } });
+      for(const [k,ys] of Object.entries(yr)) if(ys.size>1 && [...ys].some(y=>!(MULTI[k]||[]).includes(y))) out.push(`${k} is dated ${[...ys].join(" and ")}`);
+      /* b) key figures: [study, figure pattern, allowed values, sentences to skip] */
+      const F=[[/Milgram/,/(\d+(?:\.\d+)?)%[^.;%]{0,30}\b450/,[65],/Holland|Burger|Sheridan|Hofling|game show|Spanish|variation|phone|office|plate|refused|rebel/i],
+        [/Milgram/,/(\d+) (?:male )?(?:participants|men|volunteers)/,[40],/Burger|variation/i],
+        [/Asch/,/(\d+) (?:male )?(?:participants|students|men)/,[123,50],0],[/Asch/,/(\d+(?:\.\d+)?)%[^.;%]{0,20}critical trials/,[36.8,37,33,32],0],
+        [/Godden/,/(\d+) (?:deep-sea |scuba )?divers/,[18],0],[/Godden and Baddeley \(1975\)/,/(\d+)%/,[40],0],
+        [/Peterson/,/(\d+) (?:students|participants)/,[24],0],[/Hofling/,/(\d+) (?:of \d+ )?nurses/,[22,21],0],[/Rank and Jacobson/,/(\d+) (?:of \d+ )?nurses/,[18,16,2],0],
+        [/Bowlby \(1944\)|44 thieves|44 juvenile/,/(\d+) (?:juvenile )?(?:thieves|teenagers)/,[44],0],[/Bandura et al\.? \(1961\)/,/(\d+) children/,[72],0],
+        [/IJzendoorn/i,/(\d+) (?:countries|studies)/,[8,32],0],[/Burger/,/(\d+)%/,[70],0],[/Holland/,/(\d+)% of (?:internals|externals)/,[37,23],0],
+        [/Moscovici/,/(\d+(?:\.\d+)?)%/,[8.42,1.25,8,1],0],[/Jacobs/,/(\d+(?:\.\d+)?) (?:items|digits|letters)/,[9.3,7.3,9,7],0],[/Hodges and Tizard/,/(\d+) children/,[65],0],
+        [/Zeanah/,/(\d+)%/,[74,19,44],0],[/Gottesman/,/(\d+)%/,[48,17,46,9,1],0],[/Christiansen/,/(\d+)%/,[35,13,21,8],0],[/Leucht/,/(\d+)%/,[64,27],0],[/Brunner/,/(\d+) (?:men|males)/,[28],0],
+        [/Hazan and Shaver/,/(\d+)%/,[56,25,19],0],[/Loftus and Palmer/,/(\d+)%/,[32,14,12],0],[/Bahrick/,/(\d+)%/,[90,70,60,30],0],[/Nestadt/,/(\d+)%/,[68,31],0],[/Arnett/,/(\d+)%/,[96,95,68],0]];
+      for(const [st,num,ok,skip] of F) S.filter(s=>st.test(s)&&!(skip&&skip.test(s))).forEach(s=>{ const g=new RegExp(num.source,"g"); let x; while((x=g.exec(s))) if(!ok.includes(+x[1])) out.push(`${st.source}: ${x[0]} in "${s.slice(0,90)}"`); });
+      return [...new Set(out)]; });
+    probs.forEach(p=>fail("study facts",p)); }
   await G2.ctx.close();
 
   console.log("Teacher page");
