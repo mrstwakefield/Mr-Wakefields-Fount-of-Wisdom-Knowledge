@@ -2,6 +2,7 @@
    Run locally with:  node tests/smoke.js   (needs Playwright with Chromium installed)
    1. No emoji newer than Emoji 5.0 (older school computers show them as empty boxes). Share text that is
       pasted into phones can use newer ones: put "emoji-ok" in a comment on that line.
+   1a. Version fingerprints match the files (node tools/bump.js).
    1b. No duplicate questions, and no topics the 2025 spec removed.
    2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
    3. The teacher page loads without errors.
@@ -15,8 +16,16 @@ const fail=(what,msg)=>{ fails.push(`${what}: ${msg}`); console.log(`  ✗ ${wha
 /* 1. emoji newer than Emoji 5.0 */
 const NEW_EMOJI=[[0x267E,0x267E],[0x1F6D5,0x1F6D7],[0x1F6F9,0x1F6FC],[0x1F7E0,0x1F7EB],[0x1F90C,0x1F90F],[0x1F93F,0x1F93F],[0x1F94D,0x1F94F],[0x1F96C,0x1F97F],[0x1F998,0x1F9BF],[0x1F9C1,0x1F9CF],[0x1F9E7,0x1F9FF],[0x1FA70,0x1FAFF]];
 console.log("Emoji check");
-for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFileSync(path.join(ROOT,f),"utf8").split("\n");
+for(const f of ["index.html","app.css","app.js","data.js","teacher.html"]){ const lines=fs.readFileSync(path.join(ROOT,f),"utf8").split("\n");
   lines.forEach((ln,i)=>{ if(ln.includes("emoji-ok")) return; for(const ch of ln){ const c=ch.codePointAt(0); if(c<0x2600) continue; if(NEW_EMOJI.some(([a,b])=>c>=a&&c<=b)) fail(`${f}:${i+1}`,`emoji ${ch} (U+${c.toString(16).toUpperCase()}) is newer than Emoji 5.0`); } }); }
+
+/* 1a. Version fingerprints: app.css, app.js and data.js must be loaded with ?v= matching their contents
+   (run node tools/bump.js after any change), or students could be stuck with an old copy. */
+console.log("Version fingerprints");
+{ const crypto=require("crypto"), sha=f=>crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT,f),"utf8")).digest("hex").slice(0,10);
+  for(const f of ["app.css","app.js","data.js"]){ const want=f+"?v="+sha(f);
+    for(const page of ["index.html","sw.js"].concat(f==="data.js"?["teacher.html"]:[])){ const refs=fs.readFileSync(path.join(ROOT,page),"utf8").match(new RegExp(f.replace(".","\\.")+"\\?v=\\w+","g"))||[];
+      if(!refs.length||refs.some(r=>r!==want)) fail(page,`${f} is out of date: run node tools/bump.js`); } } }
 
 /* 1b. Content: no duplicate questions within a topic, and no topics the 2025 spec removed (in questions and answers;
    wrong options may mention them on purpose). */

@@ -1,16 +1,17 @@
 /* Offline support for Mr Wakefield's Fount of Knowledge and Wisdom.
-   Bump VERSION whenever index.html changes so students get the update. */
-const VERSION = "fount-alevel-v300";
+   Don't edit the version numbers by hand: after any change run   node tools/bump.js
+   It fingerprints app.css, app.js and data.js (?v=) and sets VERSION. */
+const VERSION = "fount-alevel-cfe16ee8dd";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
-/* The question bank is big and rarely changes, so it lives in its own file. Keep this ?v= in step with index.html. */
-const DATA_FILE = "./data.js?v=11";
+/* Fingerprinted files: the address changes whenever the contents do, so a saved copy never goes out of date. */
+const FILES = ["./app.css?v=23cf7f6b5f", "./app.js?v=d056656895", "./data.js?v=f8020bdd9a"];
+const fingerprinted = url => /\.(css|js)$/.test(url.pathname) && /^\?v=\w+$/.test(url.search);
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     await c.addAll(CORE);
-    // Reuse the question bank from the previous version's cache instead of downloading it again.
-    const old = await caches.match(DATA_FILE);
-    if (old) await c.put(DATA_FILE, old); else await c.add(DATA_FILE);
+    // Keep any file that hasn't changed from the previous version's cache: students only download what's new.
+    for (const f of FILES) { const old = await caches.match(f); if (old) await c.put(f, old); else await c.add(f); }
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
@@ -32,7 +33,15 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match(key).then(r => r || caches.match("./index.html")).then(r => r || caches.match("./"))));
     return;
   }
-  // Our own files and Google Fonts: serve the saved copy straight away and refresh it in the background.
+  // Fingerprinted app files: the saved copy is always right, so there's no need to check the network.
+  if (url.origin === location.origin && fingerprinted(url)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+      if (r && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      return r;
+    })));
+    return;
+  }
+  // Our other files and Google Fonts: serve the saved copy straight away and refresh it in the background.
   if (url.origin === location.origin || /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => {
       const net = fetch(req).then(r => {
