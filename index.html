@@ -901,6 +901,9 @@ abbr.ab{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-un
 .box .pet-info h3{display:flex;align-items:baseline;gap:8px;justify-content:flex-start}
 @media (max-width:560px){.petbtn svg{width:34px;height:26px}.hud{gap:6px!important}.hud .iconbtn{width:36px;min-width:36px;height:38px;padding:0}.hud .petbtn{width:auto;padding:0 2px}.hud .focusbtn{width:auto;min-width:36px;padding:0 6px}.hud .hud-stat{padding-left:8px;padding-right:8px}.hud #hudGoal{display:none}}
 .hud [hidden]{display:none!important}
+/* small phones: the week dots go (the 0/4 count stays) so the sound button fits without sideways scrolling */
+@media (max-width:430px){ .hud .wkst .wkdots{display:none} .hud .xpbox{min-width:40px!important} .hud .hud-stat{padding-left:5px!important;padding-right:5px!important} }
+@media (max-width:360px){ .hud #hudLvl,.hud .lvl svg{width:38px;height:38px} .hud .hud-stat{font-size:14px} #hudExam .ico{display:none} .hud{gap:3px!important;padding-left:6px!important;padding-right:6px!important} .hud .iconbtn{width:32px;min-width:32px} .hud .xpbox{min-width:30px!important} }
 .meter{display:none}
 .knownst .ico{color:var(--good)}
 @media (max-width:560px){ .hud .hud-stat{padding-left:6px!important;padding-right:6px!important} #hudKnown .ico{display:none} #hudKnownN::after{content:"✓";color:var(--good);margin-left:2px;font-size:.85em} #hudStreak .ico{font-size:15px} .hud #hudGoal{padding:5px!important} .hud .xpbox{min-width:56px;flex-shrink:1} .hud{gap:4px!important;padding-left:8px!important;padding-right:8px!important} .xprow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }

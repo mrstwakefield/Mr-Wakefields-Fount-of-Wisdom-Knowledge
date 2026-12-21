@@ -3,7 +3,8 @@
    1. No emoji newer than Emoji 5.0 (older school computers show them as empty boxes). Share text that is
       pasted into phones can use newer ones: put "emoji-ok" in a comment on that line.
    2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
-   3. The teacher page loads without errors. */
+   3. The teacher page loads without errors.
+   4. Every game is played for real: right and wrong answers, revision cards, boss knockout, end screens. */
 const fs=require("fs"), path=require("path"), {chromium}=require("playwright");
 const ROOT=path.join(__dirname,".."), fails=[];
 const fail=(what,msg)=>{ fails.push(`${what}: ${msg}`); console.log(`  ✗ ${what}: ${msg}`); };
@@ -48,6 +49,28 @@ for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFile
   for(const r of await P.p.evaluate(()=>DEN_ROOMS.map(r=>r[0]))) await step(P,`den room ${r}`,r=>{ denData().room=r; renderTrophies(); },r);
   await step(P,"den move mode",()=>{ denMoveSet(true); denMoveSet(false); });
   await P.ctx.close();
+
+  /* 4. Play every game for real: a right answer, a wrong answer, the revision card, then the end screen.
+     This catches games that open fine but break once you start answering (and the effects that play on an answer). */
+  console.log("Games played through");
+  const G2=await page({whereSeen:"x",xp:2e6,starterDone:1,st:{bosses:{}}},{sel:["Memory","Social Influence","Approaches","Biopsychology","RM","Attachment","Psychopathology"]});
+  const play=async(what,fn,arg)=>{ const n=G2.errs.length; try{ await G2.p.evaluate(fn,arg); }catch(e){ fail(what,e.message.split("\n")[0]); } if(G2.errs.length>n) fail(what,G2.errs.slice(n).join(" | ")); };
+  const answerLoop=async()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)), tidy=()=>{ const r=document.querySelector("#revGo"); if(r) r.click(); const nx=document.querySelector("#nextQ"); if(nx) nx.click(); };
+    for(let k=0;k<4 && arc.phase==="play";k++){ const q=arc.cur, n=q.opts.length; arcPick(k===1?(q.correct+1)%n:q.correct); await sleep(1700); tidy(); await sleep(150); tidy(); }
+    if(arc.phase==="play") arcFinish(); arc.phase="menu"; renderArcade(); };
+  const kinds=await G2.p.evaluate(()=>Object.keys(MODES).filter(k=>["round","blitz","surv"].includes(MODES[k].kind) && !MODES[k].hidden && k!=="mistakes"));
+  for(const m of kinds) await play("play "+m, async([m,body])=>{ goTab("arcade"); startArc(m); if(arc.phase!=="play") return; await (new Function("return ("+body+")"))()(); }, [m, answerLoop.toString()]);
+  await play("play boss to a knockout", async()=>{ goTab("arcade"); arc.bossTopic="Memory"; startArc("boss"); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    for(let k=0;k<40 && arc.phase==="play";k++){ const q=arc.cur; arcPick(k===2?(q.correct+1)%q.opts.length:q.correct); await sleep(k===2?900:700); const r=document.querySelector("#revGo"); if(r){ r.click(); await sleep(150); } }
+    if(!arc.won) throw new Error("boss was not beaten"); arc.phase="menu"; renderArcade(); });
+  await play("play Sort It", async()=>{ goTab("arcade"); arc.phase="mini"; startSort(); const sleep=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<3;k++){ sortPick(k===1?(mg.items[mg.ii][1]+1)%mg.sets[mg.si].b.length:mg.items[mg.ii][1]); await sleep(k===1?1600:750); } finishMini(); arc.phase="menu"; renderArcade(); });
+  await play("play Study Matcher", ()=>{ goTab("arcade"); startMatch(); const w=document.querySelector("[data-w]"); w.click(); const id=w.dataset.w; document.querySelector(`[data-f="${id}"]`).click(); finishMini(); arc.phase="menu"; renderArcade(); });
+  for(const k of ["startOrder","startTimeline","startParagraph"]) await play("play "+k, k=>{ goTab("arcade"); arc.phase="mini"; window[k](); const s=mg.seqs[mg.si]; mg.picked=[...s.steps]; renderArcade(); document.querySelector("#ordCheck").click(); document.querySelector("#ordNext").click(); finishMini(); arc.phase="menu"; renderArcade(); }, k);
+  await play("play Psychle", ()=>{ goTab("arcade"); arc.phase="mini"; startPsychle(); if(!mg.ps||mg.ps.done) return; for(const ch of "a".repeat(mg.ps.w.length)) psyKey(ch); psyKey("enter"); psyKey("b"); psyKey("back"); arc.phase="menu"; renderArcade(); });
+  await play("play Connections", ()=>{ goTab("arcade"); arc.phase="mini"; startConnections(); if(mg.phase!=="connections") return; const gi=mg.tiles[0].gi; mg.tiles.forEach((t,i)=>{ if(t.gi===gi && mg.sel.size<4) mg.sel.add(i); }); connSubmit(); renderArcade(); connEnd(false); arc.phase="menu"; renderArcade(); });
+  await play("play Maslow's Climb", ()=>{ goTab("arcade"); sqStart("maslow"); for(let k=0;k<8 && !mg.sq.done;k++){ SQ_RENDER.maslow.pick(k%4===3?(mg.sq.q.correct+1)%mg.sq.q.opts.length:mg.sq.q.correct); SQ_RENDER.maslow.next(); } mlEnd(); sqBack(); arc.phase="menu"; renderArcade(); });
+  await play("gap-fill letter tiles", ()=>{ gapMode=true; goTab("cards"); newDeck(); const gi=document.querySelector("#gapIn"); if(!gi) return; gi.value="ab"; gi.dispatchEvent(new Event("input")); const h=document.querySelector("#gapHint"); if(h) h.click(); if(!document.querySelector(".gtiles .gt")) throw new Error("no letter tiles"); gapMode=false; });
+  await G2.ctx.close();
 
   console.log("Teacher page");
   { const ctx=await browser.newContext(), p=await ctx.newPage(), errs=[]; p.on("pageerror",e=>{ if(!ignore(e.message)) errs.push(e.message); }); await p.goto("file://"+path.join(ROOT,"teacher.html")); await p.waitForTimeout(800); if(errs.length) fail("teacher.html",errs.join(" | ")); await ctx.close(); }
