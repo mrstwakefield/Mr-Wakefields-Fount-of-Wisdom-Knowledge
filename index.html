@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=7" as="script">
+<link rel="preload" href="data.js?v=8" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2976,6 +2976,23 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .mis-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #1E2233;padding-bottom:8px;margin-bottom:10px}
 .mis-kick{font-family:var(--display);font-weight:800;font-size:24px}.mis-site{font-size:12px;color:#5A6072}
 .mis-meta{text-align:right;font-size:13px}.mis-meta b{font-size:20px}.mis-meta small{display:block;color:#5A6072}
+.br-mode{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.mine-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px;display:grid;gap:10px}
+.mine-form h3{margin:0}.mine-form p{margin:0;font-size:14px}
+.mine-form label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.mine-form select,.mine-form textarea{font:inherit;font-weight:400;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.mine-list{display:grid;gap:8px}.mine-card{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c)}
+.mine-card small{color:var(--muted);display:block}.mine-card b{display:block;margin:2px 0}.mine-card p{margin:0;font-size:14px;color:var(--muted)}.mine-acts{display:flex;gap:10px;flex:none}
+.pill-btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.pill-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.gl-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.gl-jump{display:flex;flex-wrap:wrap;gap:6px}.gl-jump a{font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;border-left:4px solid var(--c);background:var(--soft);padding:4px 9px;border-radius:8px}
+.gl-topic{margin:0 0 18px;scroll-margin-top:90px}.gl-topic h3{margin:0 0 8px;padding-left:10px;border-left:6px solid var(--c)}.gl-topic h3 small{font-weight:400;color:var(--muted);font-size:13px}
+.gl-list{margin:0;display:grid;gap:6px}.gl-row{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:12px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.gl-row dt{font-weight:800}.gl-row dd{margin:0;line-height:1.45}
+@media (max-width:560px){.gl-row{grid-template-columns:1fr;gap:2px}}
+.gl-sheet h3{margin:14px 0 6px;border-left:5px solid var(--c);padding-left:8px;font-size:16px;break-after:avoid}
+.gl-plist{margin:0;columns:2;column-gap:22px}.gl-plist div{break-inside:avoid;margin:0 0 6px}.gl-plist dt{font-weight:800;display:inline}.gl-plist dt::after{content:": "}.gl-plist dd{display:inline;margin:0}
 .mis-how{background:#F4F6FA;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px}
 .mis h3{margin:14px 0 6px;font-size:15px;border-left:6px solid var(--c);padding-left:8px;break-after:avoid}.mis h3 small{font-weight:600;color:#5A6072;font-size:12px}
 .mis-t{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -3153,6 +3170,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 
   <!-- BROWSE -->
   <section class="panel" id="p-browse" role="tabpanel" aria-labelledby="tab-browse" hidden>
+    <div class="br-mode" role="group" aria-label="Browse mode"><button class="pill-btn on" data-bm="q" aria-pressed="true">Questions</button><button class="pill-btn" data-bm="g" aria-pressed="false">📖 Glossary A–Z</button><button class="pill-btn" data-bm="m" aria-pressed="false">✏️ My cards</button></div>
     <div class="bar-row">
       <input class="search" id="search" type="search" placeholder="Search questions and answers, e.g. Milgram" aria-label="Search questions and answers">
       <span class="muted" id="browseCount"></span>
@@ -3182,7 +3200,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=7"></script>
+<script src="data.js?v=8"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -3706,7 +3724,32 @@ function fmtAnswer(a,id){
   }
   return "<p style='margin:0'>"+esc(a)+"</p>";
 }
-function pool(){ const s=new Set(store.sel); return DATA.filter(d=>s.has(d.t)); }
+function pool(){ const s=new Set(store.sel); return DATA.filter(d=>s.has(d.t)).concat(mineSync().filter(d=>s.has(d.t))); }
+/* ✏️ My cards: flashcards a student writes themselves. Saved with the rest of their progress (and in save codes), never sent anywhere.
+   They join the normal flashcard deck and reviews, but not scored challenges like the Daily 10. */
+let _mineKey="";
+function mineSync(){ const L=Array.isArray(G.mine)?G.mine:[], k=JSON.stringify(L); if(k!==_mineKey){ Object.keys(BY_ID).forEach(id=>{ if(BY_ID[id]&&BY_ID[id].mine) delete BY_ID[id]; }); L.forEach(c=>{ BY_ID[c.id]={id:c.id, t:c.t, q:c.q, a:c.a, mine:1}; }); _mineKey=k; }
+  return L.map(c=>BY_ID[c.id]).filter(Boolean); }
+function renderMine(){
+  const L=mineSync(), ed=brEdit!=null?(G.mine||[]).find(c=>c.id===brEdit):null, opts=TOPICS.filter(t=>topicOpen(t.key)).map(t=>`<option value="${esc(t.key)}" ${(ed?ed.t:store.sel[0])===t.key?"selected":""}>${esc(t.name)}</option>`).join("");
+  $("#browseCount").textContent=L.length+" card"+(L.length===1?"":"s"); $("#moreWrap").innerHTML="";
+  $("#list").innerHTML=`<form class="mine-form" id="mineForm"><h3>${ed?"Edit your card":"✏️ Write your own flashcard"}</h3>
+    <p class="muted">Use your own words, examples from class or a study you keep forgetting. Your cards join your normal flashcards and reviews. They're saved in this browser only (back up from the Saves tab).</p>
+    <label>Topic <select id="mineT">${opts}</select></label>
+    <label>Question <textarea id="mineQ" rows="2" maxlength="300" required placeholder="e.g. What did Bahrick et al (1975) find?">${ed?esc(ed.q):""}</textarea></label>
+    <label>Answer <textarea id="mineA" rows="3" maxlength="600" required placeholder="The answer you want to remember">${ed?esc(ed.a):""}</textarea></label>
+    <div class="card-actions"><button class="btn" type="submit">${ed?"Save changes":"Add card"}</button>${ed?'<button class="btn ghost" type="button" id="mineCancel">Cancel</button>':""}</div></form>
+    ${L.length?`<div class="mine-list">${L.slice().reverse().map(d=>{ const t=TMAP[d.t]||{}; return `<div class="mine-card" style="--c:${t.c||"#888"}"><div><small>${esc(t.name||d.t)}${status(d.id)==="k"?" · ✅ Known":status(d.id)==="l"?" · Still learning":""}</small><b>${esc(d.q)}</b><p>${esc(d.a)}</p></div><div class="mine-acts"><button class="linkbtn" data-medit="${d.id}">Edit</button><button class="linkbtn" data-mdel="${d.id}">Delete</button></div></div>`; }).join("")}</div>`:`<div class="empty"><h3>No cards yet</h3><p>Your first one is a form away.</p></div>`}`;
+  $("#mineForm").onsubmit=e=>{ e.preventDefault(); const q=$("#mineQ").value.trim(), a=$("#mineA").value.trim(), t=$("#mineT").value; if(!q||!a||!TMAP[t]) return;
+    G.mine=Array.isArray(G.mine)?G.mine:[];
+    if(ed){ Object.assign(ed,{q,a,t}); brEdit=null; toast("✏️","Card updated",""); }
+    else { if(G.mine.length>=300){ toast("✏️","That's the limit","You can have up to 300 of your own cards."); return; } G.mineN=(G.mineN||0)+1; G.mine.push({id:"u"+G.mineN, t, q, a}); if(!store.sel.includes(t)){ store.sel.push(t); } toast("✏️","Card added","It'll turn up in your flashcards."); track("Own card added",t); }
+    save(); renderMine(); newDeck(); };
+  const cc=$("#mineCancel"); if(cc) cc.onclick=()=>{ brEdit=null; renderMine(); };
+  document.querySelectorAll("[data-medit]").forEach(b=>b.onclick=()=>{ brEdit=b.dataset.medit; renderMine(); $("#mineQ").focus(); });
+  document.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{ if(!confirm("Delete this card?")) return; const id=b.dataset.mdel; G.mine=(G.mine||[]).filter(c=>c.id!==id); delete store.p[id]; if(store.sr) delete store.sr[id]; save(); renderMine(); newDeck(); });
+}
+let brEdit=null;
 /* Year 12 / 13 mode: a topic joins the games and challenges once it has been taught (dates agreed with Mr Wakefield, 2026-27).
    "" = already taught, "y13" = not taught until Year 13. Flashcards, the Quick quiz and Writing always have every topic. */
 const Y12_OPEN={"Memory":"","Social Influence":"","RM":"","Attachment":"2026-12-16","Approaches":"2027-02-28","Biopsychology":"2027-05-15","Psychopathology":"2027-05-15",
@@ -3721,7 +3764,7 @@ const openDate=k=>{ const d=yearMap()[k]||""; if(d==="y13") return "Year 13"; re
 const TOPIC_WORDS={"Memory":/memory|multi-store|eyewitness|interference|cognitive interview|\bSTM\b|\bLTM\b/i,"Attachment":/attachment|strange situation|bowlby|harlow|lorenz|monotropy|caregiver|infant/i,"Biopsychology":/neuron|synap|brain|plasticity|lateralisation|split-brain|fight or flight|hormone|nervous system/i,"Relationships":/relationship|partner|parasocial|self-disclosure|equity|rusbult|duck/i,"Social Influence":/conform|obedien|milgram|asch|minority influence|social influence/i,"Approaches":/behaviourist|psychodynamic|humanistic|cognitive approach|social learning|bandura|freud|maslow|rogers/i,"Psychopathology":/phobia|depression|\bocd\b|abnormal/i,"Forensic Psychology":/offend|crime|criminal|profiling/i,"Schizophrenia":/schizo|dopamine|antipsychotic|hallucinat|delusion|expressed emotion|double bind/i,"Issues and Debates part I":/free will|determinis|nature.{0,8}nurture|holis|reductionis|idiographic|nomothetic|gender bias|culture bias|alpha bias|beta bias|androcentr|ethnocentr|imposed etic|socially sensitive/i};
 const textOpen=x=>{ if(!Object.keys(yearMap()).length) return true; const t=typeof x==="string"?x:JSON.stringify(x); return Object.entries(TOPIC_WORDS).every(([k,re])=>topicOpen(k)||!re.test(t)); };
 const pickOpen=(arr,rng)=>{ const ok=arr.filter(textOpen); return pickR(ok.length?ok:arr,rng); };
-const MC_MAX=220, mcOK = d => (d.m||d.a).length<=MC_MAX;   // m: a shorter answer used for multiple choice when the full answer is long
+const MC_MAX=220, mcOK = d => !d.mine && (d.m||d.a).length<=MC_MAX;   // m: a shorter answer used for multiple choice when the full answer is long
 
 /* ---------- meter + chips ---------- */
 $("#totalQ").textContent = DATA.length;
@@ -3917,7 +3960,7 @@ function renderCard(){
     <div class="stage">
       <div class="card ${flipped?"flipped":""} ${gold?"golden":""}" id="card" style="--c:${t.c}" tabindex="0" role="button" aria-label="Flashcard. Press to ${flipped?"see the question":"reveal the answer"}">
         <div class="face front" aria-hidden="${flipped}">
-          <div class="tag">${cardReIds.has(d.id)?'<span class="retag">🔁 Has it stuck?</span> ':""}${gold?'<span class="goldtag">✨ Golden card · 5× XP</span>':(g?"✏️ Gap fill · ":"")+esc(t.name)} <span class="muted">Card ${pos+1} of ${deck.length}</span></div>
+          <div class="tag">${cardReIds.has(d.id)?'<span class="retag">🔁 Has it stuck?</span> ':""}${gold?'<span class="goldtag">✨ Golden card · 5× XP</span>':(g?"✏️ Gap fill · ":"")+(d.mine?"✏️ My card · ":"")+esc(t.name)} <span class="muted">Card ${pos+1} of ${deck.length}</span></div>
           ${g?`<div class="gapdef">“${gapTilesHTML(g.term)}: ${esc(g.def).replace(/_____/g,()=>gapTilesHTML(g.term))}”</div>
           <input class="gapin" id="gapIn" type="text" placeholder="Type the missing key term" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the missing key term" value="${esc(gapTyped)}">
           <div class="hint">Type the missing key term, then press Enter to check. It's marked for you. ${cardRes?"":`<button class="linkbtn gap-hint" id="gapHint" type="button">💡 Hint</button>`} ${stLabel}</div>`
@@ -4086,8 +4129,36 @@ function quizDone(){ const score=quiz.marks.filter(Boolean).length, n=quiz.items
 /* ---------- browse ---------- */
 let bLimit=60;
 $("#search").addEventListener("input",()=>{bLimit=60;renderBrowse();});
+document.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{ brMode=b.dataset.bm; renderBrowse(); });
 function hl(text,q){ const e=esc(text); if(!q) return e; const re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"); return e.replace(re,"<mark>$1</mark>"); }
+/* 📖 Glossary A–Z: every key term in the open topics, grouped by topic, alphabetical, printable */
+let brMode="q";
+const GLOSS_SKIP=/^(strengths?|weakness(es)?|limitations?|problems?|advantages?|disadvantages?|evaluation|criticisms?|issues?|examples?|types?|features?|ao\d)\b/i;
+function glossary(){ const seen={}, out=[];
+  gaps().forEach(g=>{ if(!topicOpen(g.t) || GLOSS_SKIP.test(g.term) || /^(name for this topic|table used for)$/i.test(g.term) || g.term.split(/\s+/).length>6) return; const d=BY_ID[g.id]; if(!d) return;
+    const term=g.term.replace(/\?+$/,"").replace(/^(.{3,}?)\s+(responsible for|useful for|used for|for|mean|means)$/i,"$1").trim(), k=g.t+"|"+term.toLowerCase().replace(/-/g," ").replace(/s$/,""), def=d.a.replace(/\s+/g," ").trim();
+    if(!seen[k]){ seen[k]={t:g.t, term, def, id:g.id}; out.push(seen[k]); } else if(def.length<seen[k].def.length) seen[k].def=def; });
+  return out.sort((a,b)=>a.term.localeCompare(b.term,"en",{sensitivity:"base"})); }
+function renderGlossary(){
+  const q=$("#search").value.trim().toLowerCase(), all=glossary(), items=all.filter(x=>!q||x.term.toLowerCase().includes(q)||x.def.toLowerCase().includes(q));
+  $("#browseCount").textContent=items.length+" key term"+(items.length===1?"":"s"); $("#moreWrap").innerHTML="";
+  const tops=TOPICS.filter(t=>items.some(x=>x.t===t.key));
+  $("#list").innerHTML=items.length?`<div class="gl-tools"><div class="gl-jump">${tops.map(t=>`<a href="#gl-${t.key.replace(/\W/g,"")}" style="--c:${t.c}">${esc(t.name)}</a>`).join("")}</div><button class="btn ghost" id="glPrint">🖨️ Print glossary</button></div>
+    ${tops.map(t=>`<section class="gl-topic" id="gl-${t.key.replace(/\W/g,"")}" style="--c:${t.c}"><h3>${esc(t.name)} <small>${items.filter(x=>x.t===t.key).length} terms</small></h3><dl class="gl-list">${items.filter(x=>x.t===t.key).map(x=>`<div class="gl-row"><dt>${hl(x.term,q)}</dt><dd>${hl(x.def,q)}</dd></div>`).join("")}</dl></section>`).join("")}`
+    :`<div class="empty"><h3>No matching terms</h3><p>Try a different word, or pick more topics above.</p></div>`;
+  const pb=$("#glPrint"); if(pb) pb.onclick=()=>glossPrint(items, tops);
+}
+function glossPrint(items, tops){ const o=document.createElement("div"); o.className="cert-ov mis-ov";
+  o.innerHTML=`<div class="cert-tools noprint"><button class="btn" id="glP">🖨️ Print / save as PDF</button><button class="btn ghost" id="glC">Close</button></div>
+    <div class="mis gl-sheet"><div class="mis-h"><div><div class="mis-kick">📖 Glossary A–Z</div><div class="mis-site">Mr Wakefield's Fount of Knowledge and Wisdom · A-level Psychology</div></div><div class="mis-meta"><b>${items.length} key terms</b></div></div>
+    ${tops.map(t=>`<h3 style="--c:${t.c}">${esc(t.name)}</h3><dl class="gl-plist">${items.filter(x=>x.t===t.key).map(x=>`<div><dt>${esc(x.term)}</dt><dd>${esc(x.def)}</dd></div>`).join("")}</dl>`).join("")}</div>`;
+  document.body.appendChild(o); track("Glossary printed",String(items.length)); o.querySelector("#glP").onclick=()=>window.print(); o.querySelector("#glC").onclick=()=>o.remove(); }
 function renderBrowse(){
+  document.querySelectorAll("[data-bm]").forEach(b=>{ const on=b.dataset.bm===brMode; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
+  $("#search").placeholder=brMode==="g"?"Search key terms, e.g. conformity":"Search questions and answers, e.g. Milgram";
+  $("#search").closest(".bar-row").hidden=brMode==="m";
+  if(brMode==="g") return renderGlossary();
+  if(brMode==="m") return renderMine();
   const q=$("#search").value.trim(); const ql=q.toLowerCase();
   const items=pool().filter(d=>!ql || d.q.toLowerCase().includes(ql) || d.a.toLowerCase().includes(ql));
   $("#browseCount").textContent = items.length+" question"+(items.length===1?"":"s");
