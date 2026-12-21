@@ -73,8 +73,8 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
     <p class="msg" id="msg" aria-live="polite"></p>
   </div>
 
-  <div class="box noprint" id="cohort"><h2>Every student, every topic <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2><p class="note">Loading accuracy by topic from your stats sheet…</p></div>
-  <div class="box noprint" id="specClass"><h2>🗺️ Class spec map <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2><p class="note">Loading…</p></div>
+  <div class="box noprint" id="cohort"><h2>Every student, every topic <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading accuracy by topic from your stats sheet…</p></div>
+  <div class="box noprint" id="specClass"><h2>🗺️ Class spec map <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading…</p></div>
   <div class="box noprint"><h2>📌 Topic of the week</h2><p class="note">Open your stats Google Sheet, go to the <b>Settings</b> tab and type a topic next to <b>y12</b> and/or <b>y13</b> (for example <i>Memory</i> or <i>Research methods</i>). Within a few hours it shows on every student's plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.</p></div>
 
   <div id="out"></div>
@@ -154,7 +154,7 @@ const ANALYTICS_URL="https://script.google.com/macros/s/AKfycbzLt7BqToSWwdeo30YC
 async function loadCohort(){ const box=document.getElementById("cohort"); if(!box) return;
   try{ const j=await (await fetch(ANALYTICS_URL+"?topics=1")).json(); const rows=TOPICS.map(([n,c])=>({n,c,r:(j[n]||[0,0])[0],a:(j[n]||[0,0])[1]})).filter(x=>x.a>=20).sort((x,y)=>x.r/x.a-y.r/y.a);
     if(!rows.length){ box.querySelector(".note").textContent="Not enough answers yet. (If this never changes, update the Apps Script to the latest version: see ANALYTICS-SETUP.md.)"; return; }
-    box.innerHTML=`<h2>Every student, every topic <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2><p class="note">Right answers across all students and both year groups, weakest first. Topics with fewer than 20 answers are left out.</p>`+rows.map(x=>{ const pc=Math.round(x.r/x.a*100); return `<div class="cbar"><span class="cl">${esc(x.n)}</span><span class="cb"><i style="width:${pc}%;background:${x.c}"></i></span><span class="cv">${pc}% <small>(${x.a.toLocaleString()})</small></span></div>`; }).join("");
+    box.innerHTML=`<h2>Every student, every topic <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Right answers across all students and both year groups, weakest first. Topics with fewer than 20 answers are left out.</p>`+rows.map(x=>{ const pc=Math.round(x.r/x.a*100); return `<div class="cbar"><span class="cl">${esc(x.n)}</span><span class="cb"><i style="width:${pc}%;background:${x.c}"></i></span><span class="cv">${pc}% <small>(${x.a.toLocaleString()})</small></span></div>`; }).join("");
   }catch(e){ box.querySelector(".note").textContent="Couldn't load the stats sheet just now (are you offline?)."; } }
 loadCohort();
 /* class spec map: every AQA spec point, how much the whole class has practised it and how often they get it right */
@@ -173,7 +173,7 @@ function renderSpecClass(){ const box=document.getElementById("specClass"), keys
   const all=keys.flatMap(k=>SPEC_CLASS[k].map(p=>({...p,k}))), started=keys.filter(k=>SPEC_CLASS[k].some(p=>p.a));
   const least=all.filter(p=>started.includes(p.k)).sort((x,y)=>x.hit/x.n-y.hit/y.n||x.a/x.n-y.a/y.n).slice(0,6);
   const row=p=>{ const cov=Math.round(p.hit/p.n*100), pc=p.a?Math.min(100,Math.round(p.r/p.a*100)):null; return `<div class="cbar sp"><span class="cl">${esc(p.label)}</span><span class="cb" title="${cov}% of these questions answered at least once"><i style="width:${cov}%;background:${col(specT)}"></i></span><span class="cv">${cov}% tried · ${pc==null?"–":pc+"% right"}</span></div>`; };
-  box.innerHTML=`<h2>🗺️ Class spec map <small style="font-weight:600;color:#667">(anonymous usage stats)</small></h2>
+  box.innerHTML=`<h2>🗺️ Class spec map <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2>
   <p class="note">For every spec point: the share of its questions that anyone in the class has tried, and how often they get them right. Use the gaps for lesson starters and the topic of the week.</p>
   ${least.length?`<h3 style="margin:10px 0 4px">Least practised across the class</h3><ol class="sp-least">${least.map(p=>`<li><b>${esc(nm(p.k))}:</b> ${esc(p.label)} <span class="note">(${Math.round(p.hit/p.n*100)}% tried)</span></li>`).join("")}</ol>`:""}
   <div class="sp-tabs">${keys.map(k=>`<button class="btn ${k===specT?"":"ghost"}" data-spt="${esc(k)}">${esc(nm(k))}</button>`).join("")}</div>

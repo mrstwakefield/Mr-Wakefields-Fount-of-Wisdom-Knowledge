@@ -1,5 +1,6 @@
 # Checks every update to the site: no emoji too new for older school computers, and every tab,
-# theme, arcade game and den item loads without a JavaScript error. See tests/smoke.js.
+# theme, arcade game and den item loads without a JavaScript error, study facts agree and the
+# accessibility checker passes. See tests/smoke.js.
 name: Site checks
 on:
   push:
@@ -16,7 +17,7 @@ jobs:
           node-version: 20
       - name: Install Playwright
         run: |
-          npm install --no-save --no-package-lock playwright@1.48.2
+          npm install --no-save --no-package-lock playwright@1.48.2 axe-core@4.10.2
           npx playwright install --with-deps chromium
       - name: Run the site checks
         run: node tests/smoke.js

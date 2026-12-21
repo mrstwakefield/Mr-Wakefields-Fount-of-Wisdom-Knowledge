@@ -5,7 +5,8 @@
    2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
    3. The teacher page loads without errors.
    4. Every game is played for real: right and wrong answers, revision cards, boss knockout, end screens.
-   5. Each study's facts (year, sample size, key figures) agree everywhere on the site. */
+   5. Each study's facts (year, sample size, key figures) agree everywhere on the site.
+   6. The standard accessibility checker (axe) finds no problems on any tab, in light or dark theme. */
 const fs=require("fs"), path=require("path"), {chromium}=require("playwright");
 const ROOT=path.join(__dirname,".."), fails=[];
 const fail=(what,msg)=>{ fails.push(`${what}: ${msg}`); console.log(`  ✗ ${what}: ${msg}`); };
@@ -102,6 +103,21 @@ for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFile
       for(const [st,num,ok,skip] of F) S.filter(s=>st.test(s)&&!(skip&&skip.test(s))).forEach(s=>{ const g=new RegExp(num.source,"g"); let x; while((x=g.exec(s))) if(!ok.includes(+x[1])) out.push(`${st.source}: ${x[0]} in "${s.slice(0,90)}"`); });
       return [...new Set(out)]; });
     probs.forEach(p=>fail("study facts",p)); }
+
+  /* 6. Accessibility: the standard axe checker (WCAG 2.1 AA: colour contrast, labels, keyboard and ARIA)
+     on every tab, in light and dark themes. */
+  console.log("Accessibility (axe)");
+  { let AXE=null; try{ AXE=fs.readFileSync(require.resolve("axe-core/axe.min.js"),"utf8"); }catch(e){ console.log("  (skipped: run npm install axe-core to include this check)"); }
+    if(AXE){ await G2.p.addScriptTag({content:AXE});
+      const views=[["flashcards",()=>goTab("cards")],["quiz",()=>goTab("quiz")],["arcade",()=>{ goTab("arcade"); arc.phase="menu"; renderArcade(); }],["arcade game",()=>{ goTab("arcade"); startArc("blitz"); renderArcade(); }],
+        ["Label the Diagram",()=>{ goTab("arcade"); startLabel(); }],["browse",()=>{ goTab("browse"); brMode="q"; renderBrowse(); }],["glossary",()=>{ goTab("browse"); brMode="g"; renderBrowse(); }],["my cards",()=>{ goTab("browse"); brMode="m"; renderBrowse(); }],
+        ["writing",()=>goTab("writing")],["progress",()=>goTab("progress")],["squeaks",()=>goTab("squeaks")],["planner",()=>goTab("planner")],["weak spots",()=>goTab("weak")],["badges",()=>goTab("badges")]];
+      for(const theme of ["light","dark"]) for(const [name,fn] of views){
+        const v=await G2.p.evaluate(async([theme,fn])=>{ document.documentElement.dataset.theme=theme; (0,eval)("("+fn+")")(); await new Promise(r=>setTimeout(r,400)); document.querySelectorAll(".toast,.floater,.overlay").forEach(e=>e.remove());
+          const r=await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]},resultTypes:["violations"]});
+          return r.violations.map(x=>`${x.id}: ${x.nodes.slice(0,3).map(n=>n.target.join(" ")).join(", ")}`); },[theme,fn.toString()]);
+        v.forEach(x=>fail(`accessibility, ${name} (${theme})`,x)); }
+      await G2.p.evaluate(()=>{ document.documentElement.dataset.theme=""; arc.phase="menu"; }); } }
   await G2.ctx.close();
 
   console.log("Teacher page");
