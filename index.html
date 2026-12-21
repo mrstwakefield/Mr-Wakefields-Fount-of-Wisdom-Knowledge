@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=10" as="script">
+<link rel="preload" href="data.js?v=11" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3221,7 +3221,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=10"></script>
+<script src="data.js?v=11"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -8030,7 +8030,7 @@ SORT_SETS.push(
   {t:"Approaches", title:"Which defence mechanism?", b:["Repression","Denial","Displacement"], items:[["Forcing a distressing memory out of awareness",0],["Being unable to recall a traumatic event",0],["Refusing to accept reality",1],["Still going to a job you've lost",1],["Refusing to accept a relationship has ended",1],["Taking out feelings on a substitute target",2],["Slamming a door after a row with your boss",2],["Snapping at a sibling after a bad day",2]]},
   {t:"Psychopathology", title:"Behavioural, emotional or cognitive characteristic of phobias?", b:["Behavioural","Emotional","Cognitive"], items:[["Avoidance",0],["Panic, e.g. crying or running away",0],["Endurance",0],["Anxiety",1],["Fear",1],["A response out of proportion to the danger",1],["Selective attention to the phobic stimulus",2],["Irrational beliefs",2],["Cognitive distortions",2]]},
   {t:"Schizophrenia", title:"Typical or atypical antipsychotic?", b:["Typical","Atypical"], items:[["Chlorpromazine",0],["Older, first-generation drugs",0],["Mainly block dopamine D2 receptors",0],["Higher risk of tardive dyskinesia",0],["Clozapine",1],["Risperidone",1],["Also act on serotonin",1],["Newer, second-generation drugs",1]]},
-  {t:"Forensic Psychology", title:"Typology or data-driven profiling?", b:["Typology (top-down)","Data-driven (bottom-up)"], items:[["Organised and disorganised types",0],["The US (FBI) approach",0],["Fits offenders into existing types",0],["Based on interviews with 36 murderers",0],["Investigative psychology",1],["Geographical profiling",1],["Uses statistics from many crimes",1],["Canter's circle theory",1]]},
+  {t:"Forensic Psychology", title:"Typology or data-driven profiling?", b:["Typology","Data-driven"], items:[["Organised and disorganised types",0],["The US (FBI) approach",0],["Fits offenders into existing types",0],["Based on interviews with 36 murderers",0],["Investigative psychology",1],["Geographical profiling",1],["Uses statistics from many crimes",1],["Canter's circle theory",1]]},
   {t:"Issues and Debates part I", title:"Free will or determinism?", b:["Free will","Determinism"], items:[["The humanistic approach",0],["We are self-determining",0],["Rogers and Maslow",0],["Fits our legal idea of moral responsibility",0],["Behaviour is caused by internal or external forces",1],["The behaviourist approach",1],["The psychodynamic approach",1],["Libet's brain activity study",1]]},
   {t:"RM", title:"Positive, negative or no correlation?", b:["Positive","Negative","None"], items:[["As one goes up, so does the other",0],["A coefficient of +0.8",0],["Revision hours and exam scores",0],["As one goes up, the other goes down",1],["A coefficient of -0.7",1],["Hours awake and alertness",1],["A coefficient close to 0",2],["Dots scattered at random",2],["Shoe size and IQ in adults",2]]}
 );
@@ -8475,7 +8475,7 @@ const PET_TRICK={
   goose:["🐣 Follow the leader","🐣 Imprinting! My goslings follow wherever I go.","sgMarch","🐣🐣🐣"],
   dog:["🔔 Drool on cue","🔔 Ding! The bell (CS) makes me drool (CR).","tWob","🔔💧"],
   cat:["📦 Puzzle box escape","📦 Out! The move that worked got stamped in: the law of effect.","tJump","📦"],
-  peacock:["✨ Tail display","✨ Peahens, are you watching? Intersexual selection!","sgPuff","✨"],
+  peacock:["✨ Tail display","✨ Peahens, are you watching? Look at this tail!","sgPuff","✨"],
   bobo:["🔨 Bounce back","🔨 Bonk! I always bounce back. Did you copy the model?","sgRock","🔨"],
   hans:["🐴 Hoof counting","🐴 Tap, tap, tap… 3! Was someone giving me a clue?","sgTap","❓"],
   dolphin:["⭕ Hoop fetch surfboard","🐬 Hoop fetch surfboard! Word order changes the meaning.","tJump","⭕"],
@@ -9371,7 +9371,7 @@ const DEN_SIG={
     svg:`<path d="M30 6h20l12 50H18z" fill="#8D6E63" stroke="#5D4037" stroke-width="2" stroke-linejoin="round"/><path d="M33 12h14l8 34H25z" fill="#FFF8E1"/><g class="sig-tick"><path d="M40 46V14" stroke="#37474F" stroke-width="2.5" stroke-linecap="round"/><rect x="36" y="20" width="8" height="5" rx="1" fill="#FFB300"/></g><circle cx="40" cy="46" r="3" fill="#37474F"/>`},
   cat:{name:"Puzzle box", tip:"📦 Thorndike's puzzle box. Cats escaped faster each time because the action that opened the door was 'stamped in': the law of effect.",
     svg:`<rect x="12" y="16" width="56" height="40" fill="#D7A86E" stroke="#8D5A2B" stroke-width="2"/><path d="M12 26h56M12 36h56M12 46h56" stroke="#8D5A2B" stroke-width="1.5"/><path d="M26 16v40M40 16v40M54 16v40" stroke="#A1887F" stroke-width="2"/><path d="M68 20q8 0 8 10" stroke="#5D4037" stroke-width="1.5" fill="none"/><circle cx="76" cy="31" r="2.5" fill="#E53935"/><rect x="58" y="44" width="8" height="10" fill="#6D4C41"/>`},
-  peacock:{name:"Show-off stage", tip:"✨ A stage for showing off. Peahens choose the males with the most impressive tails: intersexual selection.",
+  peacock:{name:"Show-off stage", tip:"✨ A stage for showing off. Peacocks fan out their tails to impress the peahens.",
     svg:`<path d="M10 54h60v4H10z" fill="#4E342E"/><ellipse cx="40" cy="52" rx="30" ry="6" fill="#7B1FA2" stroke="#4A148C" stroke-width="2"/><path d="M14 50V14q26-12 52 0v36" fill="none" stroke="#C9A227" stroke-width="3"/><path d="M15 14q8 18 4 36M65 14q-8 18-4 36" stroke="#C62828" stroke-width="6" fill="none"/><path d="M40 20l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z" fill="#FFD54F"/>`},
   bobo:{name:"Toy mallet", tip:"🔨 Bandura's toy mallet. Children who watched a model hit Bobo with it were more likely to copy them.",
     svg:`<g transform="rotate(-20 40 40)"><rect x="37" y="22" width="6" height="34" rx="3" fill="#FFB74D" stroke="#E65100" stroke-width="1.5"/><rect x="22" y="10" width="36" height="16" rx="4" fill="#E53935" stroke="#B71C1C" stroke-width="2"/><rect x="24" y="12" width="32" height="4" rx="2" fill="#fff" opacity=".35"/></g>`},
@@ -9533,7 +9533,7 @@ function denWinTap(el, tgt){ const tod=denTOD(), q=s=>tgt.closest(s);
     :q(".den-sun")?(tod==="evening"||tod==="sunset"?"🌇 As it gets dark, the pineal gland releases more melatonin. Wind-down time.":"☀️ Daylight helps you feel alert. A good time for a tricky topic.")
     :q(".den-sea")?"🌊 Sea view! A short break between revision sessions helps you come back focused."
     :q(".den-blinds")?"🔬 Blinds down: lab experiments control extraneous variables, like light."
-    :q(".den-snow")?"❄️ Shorter, darker winter days can bring seasonal affective disorder (SAD), an infradian rhythm."
+    :q(".den-snow")?"❄️ Shorter, darker winter days can bring seasonal affective disorder (SAD), a type of depression."
     :q(".den-rain")?"🌧️ Rainy day. Perfect weather for a Daily 10 indoors."
     :q(".den-wv")?(denFestName()?`✨ ${denFestName()} outside the window!`:new Date().getMonth()===9?"🎃 Spooky season is here.":"✨ Something special outside!"):"";
   if(!t){ const L=denWinLines(); t=L[denWinI++%L.length]; }

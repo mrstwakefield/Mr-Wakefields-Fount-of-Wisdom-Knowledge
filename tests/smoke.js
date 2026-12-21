@@ -2,6 +2,7 @@
    Run locally with:  node tests/smoke.js   (needs Playwright with Chromium installed)
    1. No emoji newer than Emoji 5.0 (older school computers show them as empty boxes). Share text that is
       pasted into phones can use newer ones: put "emoji-ok" in a comment on that line.
+   1b. No duplicate questions, and no topics the 2025 spec removed.
    2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
    3. The teacher page loads without errors.
    4. Every game is played for real: right and wrong answers, revision cards, boss knockout, end screens.
@@ -16,6 +17,15 @@ const NEW_EMOJI=[[0x267E,0x267E],[0x1F6D5,0x1F6D7],[0x1F6F9,0x1F6FC],[0x1F7E0,0x
 console.log("Emoji check");
 for(const f of ["index.html","data.js","teacher.html"]){ const lines=fs.readFileSync(path.join(ROOT,f),"utf8").split("\n");
   lines.forEach((ln,i)=>{ if(ln.includes("emoji-ok")) return; for(const ch of ln){ const c=ch.codePointAt(0); if(c<0x2600) continue; if(NEW_EMOJI.some(([a,b])=>c>=a&&c<=b)) fail(`${f}:${i+1}`,`emoji ${ch} (U+${c.toString(16).toUpperCase()}) is newer than Emoji 5.0`); } }); }
+
+/* 1b. Content: no duplicate questions within a topic, and no topics the 2025 spec removed (in questions and answers;
+   wrong options may mention them on purpose). */
+console.log("Content check");
+{ const DATA=JSON.parse(fs.readFileSync(path.join(ROOT,"data.js"),"utf8").match(/const DATA = (\[.*?\]);?\n/s)[1]);
+  const norm=q=>String(q).replace(/\s*\((SI|memory|attachment)\)\??\s*$/i,"").toLowerCase().replace(/[^a-z0-9()]+/g," ").trim(), seen={};
+  DATA.forEach(d=>{ const k=d.t+"|"+norm(d.q); if(seen[k]) fail(`data.js card ${d.id}`,`same question as card ${seen[k]}: "${String(d.q).slice(0,60)}"`); else seen[k]=d.id; });
+  const OFF=/Zimbardo|Stanford prison|Lombroso|\bWundt|introspection|recidivism|circadian|ultradian|infradian|intersexual|intrasexual|interactional synchrony|Schaffer'?s stages|top-down|bottom-up/i;
+  DATA.forEach(d=>[d.q,d.a,d.y,d.m].forEach(x=>{ if(x&&OFF.test(x)) fail(`data.js card ${d.id}`,`off-spec topic "${String(x).match(OFF)[0]}"`); })); }
 
 (async()=>{
   const browser=await chromium.launch(), url="file://"+path.join(ROOT,"index.html");
