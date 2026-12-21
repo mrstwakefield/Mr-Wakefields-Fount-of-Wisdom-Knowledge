@@ -11,7 +11,8 @@
  * (it also sets the Summary charts to redraw every 10 minutes).
  *
  * The revision site only ever sends totals: games started, right/wrong per
- * mode and per card, the date, the year group, and two one-off flags
+ * mode and per card (plus the text of any wrong option picked on a card's
+ * multiple-choice question), the date, the year group, and two one-off flags
  * ("first time this device has sent anything", "first time today").
  * No names, no device IDs.
  */
@@ -23,8 +24,9 @@ const TABS = {
   "Cards": ["Card #", "Topic", "Question", "Right", "Wrong", "Answers", "% right", "AO"],
   "Events": ["Event", "Detail", "Count", "Last seen"],
   "Hours": ["Hour", "Activity"],
+  "Wrong picks": ["Card #", "Wrong answer picked", "Times picked", "Last seen"],
 };
-const TEXT_COLS = ["Topic", "Question", "Last played", "AO", "Event", "Detail", "Last seen", "Hour"];
+const TEXT_COLS = ["Topic", "Question", "Last played", "AO", "Event", "Detail", "Last seen", "Hour", "Wrong answer picked"];
 const MIN_ANSWERS = 10;   // a card needs this many answers before it counts as hardest/easiest
 
 /** Makes the tabs (and updates their headings). Runs itself whenever data arrives. */
@@ -71,6 +73,14 @@ function topics_() {
   sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(r => { const t = String(r[1]); if (!t) return; out[t] = out[t] || [0, 0]; out[t][0] += Number(r[3]) || 0; out[t][1] += Number(r[5]) || 0; });
   return out;
 }
+/** The three most-picked wrong options for each card, each picked at least `min` times. */
+function wrongPicks_(min) {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Wrong picks"), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(r => { const id = Number(r[0]), n = Number(r[2]) || 0; if (id && n >= min && r[1]) (out[id] = out[id] || []).push([String(r[1]), n]); });
+  Object.keys(out).forEach(id => { out[id] = out[id].sort((a, b) => b[1] - a[1]).slice(0, 3); });
+  return out;
+}
 /** Visiting the URL checks it's working. ?week=1 gives this week's and last week's question totals per year group (anonymous totals only) for the class challenge on the site. */
 function doGet(e) {
   if (e && e.parameter && e.parameter.week) {
@@ -88,6 +98,9 @@ function doGet(e) {
     const sh = SpreadsheetApp.getActive().getSheetByName("Cards"), out = {};
     if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(r => { const id = Number(r[0]); if (id) out[id] = [Number(r[3]) || 0, Number(r[5]) || 0]; });
     return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (e && e.parameter && e.parameter.wrong) {   // the wrong options students pick most, per card: {card id: [[option, times], ...]} (anonymous totals)
+    return ContentService.createTextOutput(JSON.stringify(wrongPicks_(2))).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && e.parameter.topics) {
     return ContentService.createTextOutput(JSON.stringify(topics_())).setMimeType(ContentService.MimeType.JSON);
@@ -130,6 +143,9 @@ function doPost(e) {
     upsert_("Cards", 1, cards.map(c => ({ key: [Math.floor(Number(c[0]) || 0)], add: [num(c[1]), num(c[2])], topic: clean_(c[3], 40), q: clean_(c[4], 120), ao: clean_(c[5], 20) }))
       .filter(c => c.key[0] > 0),
       (row, a, c) => { row[1] = c.topic || row[1]; row[2] = c.q || row[2]; row[3] += a[0]; row[4] += a[1]; row[5] = row[3] + row[4]; row[6] = pct_(row[3], row[5]); row[7] = c.ao || row[7]; });
+
+    upsert_("Wrong picks", 2, (Array.isArray(p.wp) ? p.wp : []).slice(0, 100).map(x => ({ key: [Math.floor(Number(x && x[0]) || 0), clean_(x && x[1], 90)], add: [num(x && x[2])] }))
+      .filter(x => x.key[0] > 0 && x.key[1]), (row, a) => { row[2] += a[0]; row[3] = date; });
 
   } catch (err) {
     // bad data is ignored
@@ -182,6 +198,10 @@ function buildSummary_() {
   const enough = cards.filter(r => Number(r[5]) >= MIN_ANSWERS);
   const cardRow = r => ["#" + r[0], Number(r[6]) || 0, Number(r[5]) || 0, r[1], r[2]];
   const hardest = enough.slice().sort((a, b) => a[6] - b[6] || b[5] - a[5]).slice(0, 10).map(cardRow);
+  const cardOf = {}; cards.forEach(c => cardOf[Number(c[0])] = c);
+  const wrongRows = rows("Wrong picks").filter(w => cardOf[Number(w[0])] && Number(w[2]) >= 3)
+    .map(w => { const c = cardOf[Number(w[0])]; return ["#" + w[0], Number(w[2]) || 0, pct_(Number(w[2]) || 0, Number(c[5]) || 0), c[1], c[2], w[1]]; })
+    .sort((a, b) => b[1] - a[1]).slice(0, 15);
   const easiest = enough.slice().sort((a, b) => b[6] - a[6] || b[5] - a[5]).slice(0, 10).map(cardRow);
 
   // ---- draw it ----
@@ -241,9 +261,10 @@ function buildSummary_() {
   section("🎨 Themes in use (student-days)", ["Theme", "Student-days", "% of total"], themesInUse, [{ type: C.BAR, title: "Themes in use", width: 2, colors: ["#7C5CFF"] }], "Nothing yet: this fills in as students open the site");
   section("🐾 Pets in use (student-days)", ["Pet", "Student-days", "% of total"], petsInUse, [{ type: C.BAR, title: "Pets in use", width: 2, colors: ["#E9954B"] }], "Nothing yet: this fills in as students open the site");
   section("😬 Hardest cards (at least " + MIN_ANSWERS + " answers)", ["Card", "% right", "Answers", "Topic", "Question"], hardest, [{ type: C.BAR, title: "Hardest cards: % right", width: 2, colors: ["#C0392B"], max: true }], "Not enough answers yet");
+  section("🤔 Most-picked wrong answers (picked at least 3 times)", ["Card", "Times picked", "% of answers", "Topic", "Question", "Wrong answer picked"], wrongRows, [{ type: C.BAR, title: "Most-picked wrong answers", width: 2, colors: ["#E9954B"] }], "Not enough wrong answers yet");
   section("😎 Easiest cards (at least " + MIN_ANSWERS + " answers)", ["Card", "% right", "Answers", "Topic", "Question"], easiest, [{ type: C.BAR, title: "Easiest cards: % right", width: 2, colors: ["#1C7F57"], max: true }], "Not enough answers yet");
 
-  sh.setColumnWidth(1, 240); sh.setColumnWidth(2, 120); sh.setColumnWidth(3, 120); sh.setColumnWidth(4, 160); sh.setColumnWidth(5, 420);
+  sh.setColumnWidth(1, 240); sh.setColumnWidth(2, 120); sh.setColumnWidth(3, 120); sh.setColumnWidth(4, 160); sh.setColumnWidth(5, 420); sh.setColumnWidth(6, 320);
 }
 
 /** Add to existing rows (matched on the first `keyCols` columns) or append new ones, in one write. */

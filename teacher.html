@@ -37,6 +37,7 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.wr td{white-space:normal;vertical-align:top;min-width:70px}.wr td:first-child{min-width:260px}
 th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none}
 th[aria-sort]::after{content:" ↕";color:var(--muted);font-size:11px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -75,6 +76,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
 
   <div class="box noprint" id="cohort"><h2>Every student, every topic <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading accuracy by topic from your stats sheet…</p></div>
   <div class="box noprint" id="specClass"><h2>🗺️ Class spec map <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading…</p></div>
+  <div class="box noprint" id="wrongBox"><h2>🤔 Most-picked wrong answers <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading…</p></div>
   <div class="box noprint"><h2>📌 Topic of the week</h2><p class="note">Open your stats Google Sheet, go to the <b>Settings</b> tab and type a topic next to <b>y12</b> and/or <b>y13</b> (for example <i>Memory</i> or <i>Research methods</i>). Within a few hours it shows on every student's plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.</p></div>
 
   <div id="out"></div>
@@ -161,7 +163,7 @@ loadCohort();
 const KEY_NAME={"Social Influence":"Social influence","Psychopathology":"Clinical psychology & mental health","RM":"Research methods","Issues and Debates part I":"Issues & debates","Forensic Psychology":"Forensic"};
 let SPEC_CLASS=null, specT="";
 async function loadSpecClass(){ const box=document.getElementById("specClass"); if(!box) return;
-  try{ const [txt,cards]=await Promise.all([fetch("data.js?v=9").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json())]);
+  try{ const [txt,cards]=await Promise.all([fetch("data.js?v=10").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json())]);
     if(!cards || typeof cards!=="object" || Array.isArray(cards) || !Object.keys(cards).length) throw "old";
     const DATA=JSON.parse(txt.match(/const DATA = (\[.*?\]);?\n/s)[1]), SPEC=new Function("return "+txt.match(/const SPEC_MAP = (\{[\s\S]*?\n\});/)[1])();
     SPEC_CLASS={}; Object.keys(SPEC).forEach(t=>{ const pts=SPEC[t].map(p=>({label:p[0],re:p[1],ids:[]})); DATA.filter(d=>d.t===t).forEach(d=>{ const p=pts.find(x=>x.re.test(d.q))||pts.find(x=>x.re.test(d.a)); if(p) p.ids.push(d.id); });
@@ -180,7 +182,29 @@ function renderSpecClass(){ const box=document.getElementById("specClass"), keys
   ${SPEC_CLASS[specT].map(row).join("")}`;
   box.querySelectorAll("[data-spt]").forEach(b=>b.onclick=()=>{ specT=b.dataset.spt; renderSpecClass(); }); }
 loadSpecClass();
-async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=9")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
+/* the wrong options students pick most often on multiple-choice questions: ready-made misconceptions for starters */
+let WRONG=null, wrongT="";
+async function loadWrong(){ const box=document.getElementById("wrongBox"); if(!box) return;
+  try{ const [txt,cards,wp]=await Promise.all([fetch("data.js?v=10").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json()), fetch(ANALYTICS_URL+"?wrong=1").then(r=>r.json())]);
+    if(!wp || typeof wp!=="object" || Array.isArray(wp)) throw "old";
+    const DATA=JSON.parse(txt.match(/const DATA = (\[.*?\]);?\n/s)[1]), by={}; DATA.forEach(d=>by[d.id]=d);
+    WRONG=[]; Object.entries(wp).forEach(([id,list])=>{ const d=by[id]; if(!d) return; const ans=(cards[id]||[0,0])[1]; (list||[]).forEach(([o,n])=>{ if(n>=3) WRONG.push({id:+id, d, o, n, ans, pc:ans?Math.round(n/ans*100):null}); }); });
+    WRONG.sort((a,b)=>b.n-a.n||(b.pc||0)-(a.pc||0)); renderWrong();
+  }catch(e){ box.querySelector(".note").textContent=e==="old"?"Nothing yet. Update the Apps Script to the latest version (Deploy → Manage deployments → New version): see ANALYTICS-SETUP.md.":"Couldn't load the stats sheet just now (are you offline?)."; } }
+function renderWrong(){ const box=document.getElementById("wrongBox"), nm=k=>KEY_NAME[k]||k;
+  const tops=[...new Set(WRONG.map(w=>w.d.t))], L=WRONG.filter(w=>!wrongT||w.d.t===wrongT).slice(0,15);
+  const qt=d=>String(d.q).split("\n").pop();
+  const txt="Common wrong answers"+(wrongT?" ("+nm(wrongT)+")":"")+":\n\n"+L.map((w,i)=>`${i+1}. ${qt(w.d)}\n   Students often say: ${w.o}\n   Right answer: ${w.d.m||w.d.a}`).join("\n\n");
+  box.innerHTML=`<h2>🤔 Most-picked wrong answers <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2>
+  <p class="note">The wrong options students choose most on multiple-choice questions, across all students. Each was picked at least 3 times. These make good “why is this wrong?” starters.</p>
+  ${WRONG.length?`<div class="sp-tabs"><button class="btn ${wrongT?"ghost":""}" data-wt="">All topics</button>${tops.map(t=>`<button class="btn ${t===wrongT?"":"ghost"}" data-wt="${esc(t)}">${esc(nm(t))}</button>`).join("")}</div>
+  <div class="scroll"><table class="wr"><thead><tr><th>Question</th><th>Wrong answer picked</th><th>Times</th><th>% of answers</th></tr></thead><tbody>${L.map(w=>`<tr><td>${esc(qt(w.d))}<br><span class="note">${esc(nm(w.d.t))} · Right answer: ${esc(w.d.m||w.d.a)}</span></td><td>${esc(w.o)}</td><td class="n">${w.n}</td><td class="n">${w.pc==null?"–":w.pc+"%"}</td></tr>`).join("")}</tbody></table></div>
+  <textarea id="wrongTxt" readonly style="width:100%;min-height:90px;margin-top:10px" aria-label="Common wrong answers as text">${esc(txt)}</textarea><button class="btn" id="wrongCopy" style="margin-top:8px">Copy as a starter</button> <span class="note" id="wrongMsg"></span>`
+  :'<p class="note">No wrong answer has been picked 3 times yet. This fills in as students play.</p>'}`;
+  box.querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{ wrongT=b.dataset.wt; renderWrong(); });
+  const c=document.getElementById("wrongCopy"); if(c) c.onclick=async()=>{ const t=document.getElementById("wrongTxt"); try{ await navigator.clipboard.writeText(t.value); document.getElementById("wrongMsg").textContent="Copied ✓"; }catch(e){ t.select(); document.getElementById("wrongMsg").textContent="Selected: press Ctrl+C to copy."; } }; }
+loadWrong();
+async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=10")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
 function flagList(){ const agg={}; rows.forEach(r=>(r.flags||[]).forEach(([id,why])=>{ const a=agg[id]=agg[id]||{id,n:0,why:{},who:[]}; a.n++; a.why[why]=(a.why[why]||0)+1; a.who.push(r.name); }));
   return Object.values(agg).sort((x,y)=>y.n-x.n||x.id-y.id); }
 function flagsBox(){ const L=flagList(); if(!L.length) return `<div class="box"><h2>Reported cards</h2><p class="note">No students have reported a card yet. When they tap ⚑ on a card, it shows up here.</p></div>`;

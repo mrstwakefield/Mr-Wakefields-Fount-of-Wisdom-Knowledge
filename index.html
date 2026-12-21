@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=9" as="script">
+<link rel="preload" href="data.js?v=10" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3221,7 +3221,7 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=9"></script>
+<script src="data.js?v=10"></script>
 <script>
 const TOPICS = [
   {key:"Social Influence", name:"Social influence", c:"#E0533D"},
@@ -4046,7 +4046,7 @@ function cardRevAfter(ok){ const id=deck[pos], d=BY_ID[id]; if(!d) return false;
   const g=gapMode&&gapById(id);
   revOpen({d, q:d.q, ans:g?("The missing term was “"+g.term+"”. "+d.a):d.a}, ()=>{ pos++; flipped=false; renderCard(); });
   return true; }
-function pickCardMC(i){ if(!cardMC || cardMC.picked!=null) return; cardMC.picked=i; const ok=i===cardMC.correct; rate(ok?"k":"l", false); renderCard(); if(cardRevAfter(ok)) return; const nb=$("#nextCardBtn"); if(nb) nb.focus({preventScroll:true}); }
+function pickCardMC(i){ if(!cardMC || cardMC.picked!=null) return; cardMC.picked=i; const ok=i===cardMC.correct; if(!ok) anWrong(deck[pos], cardMC.opts[i]); rate(ok?"k":"l", false); renderCard(); if(cardRevAfter(ok)) return; const nb=$("#nextCardBtn"); if(nb) nb.focus({preventScroll:true}); }
 function flip(){
   const c=$("#card"); if(!c) return;
   if(curUsesMC()) return;
@@ -5582,6 +5582,7 @@ function arcPick(i){
   if(!re && m.kind==="weekly"){ const w=G.weekly[weekStart()]; if(w){ w.log=arc.qs.map((x,j)=>arc.log[j]?arc.log[j].ok:false); w.score=w.log.filter(Boolean).length; w.time=Date.now()-arc.t0; } }
   if(!re && m.kind==="daily"){ const dd=G.daily[today()]; if(dd){ dd.log=arc.qs.map((x,j)=>arc.log[j]?arc.log[j].ok:false); dd.score=dd.log.filter(Boolean).length; dd.time=Date.now()-arc.t0; } }
   if(q.id && BY_ID[q.id]) recAcc(q.id,ok);
+  if(!ok && i>=0 && !re && q.id && BY_ID[q.id] && q.opts[q.correct]===(BY_ID[q.id].m||BY_ID[q.id].a)) anWrong(q.id, q.opts[i]);
   arc.xp += answer({ok, el:btns[i]||btns[q.correct], mode:m.kind==="round"?"quiz":"arcade", boost:q.clues?[3,2,1.5,1][arc.clue-1]:m.boost});
   if(caseMode()) caseStamps(btns, q.correct, i);
   if(arc.mode==="truths") caseStamps(btns, q.correct, i, "🤥 LIE", "TRUE");
@@ -7364,7 +7365,7 @@ function smartNext(){
 const ANALYTICS_URL="https://script.google.com/macros/s/AKfycbzLt7BqToSWwdeo30YCt9ucdlBHI_rsgTfvc6t7MaGfcOPaKDNNK-0ZCTUlapycPYP0Vw/exec";   // the Google Apps Script web app URL (ends in /exec)
 const AN_KEY="fount-al-an-q";
 const anOn=()=>!!ANALYTICS_URL && !DEMO && !isTeacher() && !store.anOff && location.protocol!=="file:";
-let AN=(()=>{ try{ const x=JSON.parse(localStorage.getItem(AN_KEY)||"null"); if(x && x.cards){ x.ev=x.ev||{}; x.hrs=x.hrs||{}; x.sec=x.sec||0; return x; } }catch(e){} return {plays:{}, modes:{}, cards:{}, n:0, ev:{}, hrs:{}, sec:0}; })();
+let AN=(()=>{ try{ const x=JSON.parse(localStorage.getItem(AN_KEY)||"null"); if(x && x.cards){ x.ev=x.ev||{}; x.hrs=x.hrs||{}; x.sec=x.sec||0; x.wp=x.wp||{}; return x; } }catch(e){} return {plays:{}, modes:{}, cards:{}, n:0, ev:{}, hrs:{}, sec:0, wp:{}}; })();
 function anSave(){ try{ localStorage.setItem(AN_KEY, JSON.stringify(AN)); }catch(e){} }
 delete G.an; delete G.anId;   // the old one-row-per-device version
 /* the assessment objective a card mainly tests, for the stats sheet */
@@ -7378,14 +7379,17 @@ function track(name, detail){ if(!anOn()) return; const k=String(name).slice(0,4
 function anGame(mode){ const k=(MODES[mode]&&MODES[mode].name)||mode; anMode=k; G.gplays=G.gplays||{}; G.gplays[mode]=(G.gplays[mode]||0)+1; if(!G.gday||G.gday[0]!==today()) G.gday=[today(),[]]; if(!G.gday[1].includes(mode)) G.gday[1].push(mode); if(!anOn()) return; AN.plays[k]=(AN.plays[k]||0)+1; anHour(); anSave(); }
 function anAnswer(mode, ok){ if(!anOn()) return; const k=mode==="quiz"?"Quiz":mode==="cards"?"Flashcards":mode==="arcade"?anMode:(mode||"Other");
   const m=AN.modes[k]=AN.modes[k]||[0,0]; m[ok?0:1]++; AN.n++; anHour(); if(AN.n>=25) anFlush(false); else anSave(); }
+/* which wrong option was picked on a card's multiple-choice question: the option text only, nothing about the student */
+function anWrong(id, txt){ if(!anOn() || !BY_ID[id] || BY_ID[id].mine || !txt) return; const k=id+"|"+String(txt).slice(0,90); AN.wp[k]=(AN.wp[k]||0)+1; anSave(); }
 function anCard(d, ok){ if(!anOn() || !d) return; const c=AN.cards[d.id]=AN.cards[d.id]||[0,0]; c[ok?0:1]++; anSave(); }
 function anFlush(beacon){
-  if(!anOn() || (!AN.n && !AN.sec && !Object.keys(AN.plays).length && !Object.keys(AN.cards).length && !Object.keys(AN.ev).length)) return;
+  if(!anOn() || (!AN.n && !AN.sec && !Object.keys(AN.plays).length && !Object.keys(AN.cards).length && !Object.keys(AN.ev).length && !Object.keys(AN.wp||{}).length)) return;
   const u={}; try{ if(!localStorage.getItem("fount-al-an-ever")){ u.n=1; localStorage.setItem("fount-al-an-ever","1"); } if(localStorage.getItem("fount-al-an-day")!==today()){ u.d=1; localStorage.setItem("fount-al-an-day",today()); } }catch(e){}
   const body=JSON.stringify({v:1, d:today(), y:store.year==="12"||store.year==="13"?"y"+store.year:"", u, plays:AN.plays, modes:AN.modes, sec:Math.round(AN.sec), hrs:AN.hrs,
     ev:Object.entries(AN.ev).slice(0,60).map(([k,n])=>{ const i=k.indexOf("|"); return [k.slice(0,i), k.slice(i+1), n]; }),
-    cards:Object.entries(AN.cards).slice(0,300).map(([id,[r,w]])=>{ const d=BY_ID[id]; return [+id, r, w, d?((TMAP[d.t]||{}).name||d.t):"", d?String(d.q).slice(0,90):"", d?anAO(d):""]; })});
-  AN={plays:{}, modes:{}, cards:{}, n:0, ev:{}, hrs:{}, sec:0}; anSave();
+    cards:Object.entries(AN.cards).slice(0,300).map(([id,[r,w]])=>{ const d=BY_ID[id]; return [+id, r, w, d?((TMAP[d.t]||{}).name||d.t):"", d?String(d.q).slice(0,90):"", d?anAO(d):""]; }),
+    wp:Object.entries(AN.wp||{}).slice(0,100).map(([k,n])=>{ const i=k.indexOf("|"); return [+k.slice(0,i), k.slice(i+1), n]; })});
+  AN={plays:{}, modes:{}, cards:{}, n:0, ev:{}, hrs:{}, sec:0, wp:{}}; anSave();
   try{ if(beacon && navigator.sendBeacon) navigator.sendBeacon(ANALYTICS_URL, new Blob([body],{type:"text/plain"}));
        else fetch(ANALYTICS_URL,{method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body, keepalive:true}).catch(()=>{}); }catch(e){}
 }
@@ -11128,7 +11132,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
     </section>
 <section data-sec="saves" class="ts-backup">
     ${ANALYTICS_URL&&isTeacher()?`<div class="box"><h3>📊 Usage stats check</h3><p class="muted" style="margin:0 0 10px;font-size:15px">Teacher and demo mode never send stats. Use this to check the Google Sheet is connected: it sends one row marked as a test (device <b>testrow1</b>).</p><button class="btn" id="anTest">📊 Send a test row</button> <span class="savemsg" id="anTestMsg" aria-live="polite"></span></div>`:""}
-    ${ANALYTICS_URL&&!DEMO&&!isTeacher()?`<div class="box"><h3>📊 Anonymous usage stats</h3><p class="muted" style="margin:0 0 10px;font-size:15px">To help Mr W improve the site, it shares how much it's used: totals like questions answered, games played, time spent, which features get used and which cards people find hard. No names, no device codes, and never your answers.</p><label class="chk"><input type="checkbox" id="anToggle" ${store.anOff?"":"checked"}> Share anonymous usage stats</label></div>`:""}
+    ${ANALYTICS_URL&&!DEMO&&!isTeacher()?`<div class="box"><h3>📊 Anonymous usage stats</h3><p class="muted" style="margin:0 0 10px;font-size:15px">To help Mr W improve the site, it shares how much it's used: totals like questions answered, games played, time spent, which features get used, which cards people find hard and which wrong options get picked most. No names, no device codes, and nothing you type.</p><label class="chk"><input type="checkbox" id="anToggle" ${store.anOff?"":"checked"}> Share anonymous usage stats</label></div>`:""}
     <div class="box" id="backupBox"><h3>Back up or move your progress <small>Last backed up: ${G.lastBackup?G.lastBackup.split("-").reverse().join("/"):"never"}</small></h3>
       <p class="muted" style="margin:0 0 12px">Your progress is saved in this browser only, so clearing your browser data wipes it. Copy your save code and keep it safe, e.g. email it to yourself. To carry on on another device (school PC, phone, laptop), paste the code there. The code holds your progress only: no name, no login, no personal data.</p>
       <div class="btnrow"><button class="btn" id="copySave">📋 Copy my save code</button><button class="btn ghost" id="dlSave">💾 Download backup file</button></div>
