@@ -227,8 +227,8 @@ const SKINS=[
   {id:"fount", name:"The Fount", lvl:120, sw:["#05201D","#F2C14E"], desc:"The very top: you've drunk from the Fount of Knowledge and Wisdom. Level 120: the showiest theme of all ⛲👑"},
   {id:"petcat", name:"Thorndike's Cat", lvl:120, sw:["#FBE7D3","#E9954B"], desc:"Unlocks with Thorndike's cat: escape the puzzle box 🐈"},
   {id:"petpeacock", name:"Darwin's Peacock", lvl:100, sw:["#0B2A3A","#2E8B57"], desc:"Unlocks with Darwin's peacock: the most impressive tail wins 🐦"},
-  {id:"petdolphin", name:"Herman's Dolphin", lvl:999, hidden:true, unlock:()=>petOpen("dolphin"), sw:["#D6F0FB","#2F7FC1"], desc:"Bonus: 500 right answers in a row. Splash! 🐬"},
-  {id:"petsquid", name:"The Giant Squid", lvl:999, hidden:true, unlock:()=>petOpen("squid"), sw:["#0A1430","#FF5C8A"], desc:"Bonus: 1,000 right answers in a row. The rarest pet of all 🦑"},
+  {id:"petdolphin", name:"Herman's Dolphin", lvl:999, hidden:true, unlock:()=>petOpen("dolphin"), sw:["#D6F0FB","#2F7FC1"], desc:"Bonus: 500 right answers in total. Splash! 🐬"},
+  {id:"petsquid", name:"The Giant Squid", lvl:999, hidden:true, unlock:()=>petOpen("squid"), sw:["#0A1430","#FF5C8A"], desc:"Bonus: 1,000 right answers in total 🦑"},
   {id:"pethans", name:"Clever Hans", lvl:999, hidden:true, unlock:()=>petOpen("hans"), sw:["#EFE2C4","#A0673A"], desc:"Bonus: 100 right answers in a row, no mistakes 🐴"},
   {id:"petbobo", name:"Bobo Doll", lvl:999, hidden:true, unlock:()=>petOpen("bobo"), sw:["#FDE2E2","#E53935"], desc:"Bonus: bounce back from a wrong answer with 50 right in a row 🎈"},
   {id:"sd7", name:"Habit Forming", lvl:999, hidden:true, streakDays:7, sw:["#EEF8E6","#4C9A2A"], desc:"7-day streak: the habit is taking root 🌱"},
@@ -3197,6 +3197,9 @@ const PETS={
 };
 const BOBO_N=50; /* bonus pet: after a wrong answer, get the next BOBO_N right in a row */
 const petOpen=k=>!!PETS[k] && (PETS[k].bonus ? !!G[k] : lvlFor(G.xp)>=PETS[k].lvl) || (!!PETS[k] && (isTeacher()||DEMO));
+/* Herman's dolphin and the giant squid: 500 and 1,000 right answers in total (not in a row). Also checked on load, so anyone already past the mark gets them. */
+function seaPetCheck(quiet){ [[500,"dolphin","🐬","Herman's dolphin"],[1000,"squid","🦑","The giant squid"]].forEach(([n,k,emo,nm])=>{ if((G.st.right||0)>=n && !G[k]){ G[k]=1; G[k+"Lvl"]=lvlFor(G.xp); save(); if(!quiet) setTimeout(()=>{ confetti(300); sfx("badge"); toast(emo,`Bonus pet unlocked: ${nm}!`,`${n.toLocaleString()} right answers in total. Its theme is yours too. Pick it in the 🐀 Squeaks tab.`); },3200); } }); }
+setTimeout(()=>{ try{ seaPetCheck(); }catch(e){} },1500);
 const HANS_N=100; /* bonus pet: 100 right in a row, no mistakes */
 const streakOk=k=>(G.hsBest||0)>=k.streak || isTeacher() || DEMO || store.theme===k.id;
 const dayStreakOk=k=>(G.best||0)>=k.streakDays || isTeacher() || DEMO || store.theme===k.id;
@@ -3205,7 +3208,7 @@ function hansTrack(ok){
   if(!ok){ G.hs=0; return; }
   G.hs=(G.hs||0)+1; if(G.hs>(G.hsBest||0)) G.hsBest=G.hs;
   STREAK_THEMES.forEach(([n,name,emo])=>{ G.strk=G.strk||{}; if(G.hs===n && !G.strk[n]){ G.strk[n]=1; save(); setTimeout(()=>{ confetti(400); sfx("badge"); toast(emo,`${n.toLocaleString()} in a row! ${name} theme unlocked`,"Find it in the Themes tab. That's an incredible run."); },1300); } });
-  [[500,"dolphin","🐬","Herman's dolphin"],[1000,"squid","🦑","The giant squid"]].forEach(([n,k,emo,nm])=>{ if(G.hs>=n && !G[k]){ G[k]=1; G[k+"Lvl"]=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(300); sfx("badge"); toast(emo,`Bonus pet unlocked: ${nm}!`,`${n.toLocaleString()} right in a row. Its theme is yours too. Pick it in the 🐀 Squeaks tab.`); },3200); } });
+  seaPetCheck();
   if(G.hs>=HANS_N && !G.hans){ G.hans=1; G.hansLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(240); sfx("badge"); toast("🐴","Bonus pet unlocked: Clever Hans!",`${HANS_N} right in a row with no mistakes. Clever indeed. The Clever Hans theme is yours too.`); },900); }
 }
 const BASA_N=50; /* bonus pet: 50 Approaches questions right in a row (other topics don't break the run) */
@@ -3851,8 +3854,8 @@ function petBoxHTML(){
         ${Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k); return `<button class="petbtn" data-pet="${k}" aria-pressed="${cur===k}" ${ok?"":"disabled"}>${p.emo} ${esc(p.label)}${ok?"":` 🔒 ${p.bonus?"bonus":p.lvl}`}</button>`; }).join("")}</div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">A new pet from a famous study unlocks every 20 levels. Swap back any time.</p>
       ${petOpen("bobo")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🎈 <b>Bonus pet challenge: Bounce back.</b> Like a Bobo doll, after you get a question wrong, get the next ${BOBO_N} right in a row. Best so far: ${Math.min(G.bbBest||0,BOBO_N)}/${BOBO_N}</p>`}
-      ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 in a row.</b> Get 500 answers right in a row for Herman's dolphin. Best so far: ${Math.min(G.hsBest||0,500)}/500</p>`}
-      ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 in a row.</b> The rarest pet of all: the giant squid. Best so far: ${Math.min(G.hsBest||0,1000)}/1,000</p>`}
+      ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 right answers.</b> Get 500 answers right in total for Herman's dolphin. So far: ${Math.min(G.st.right||0,500)}/500</p>`}
+      ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 right answers.</b> Get 1,000 answers right in total for the giant squid. So far: ${Math.min(G.st.right||0,1000).toLocaleString()}/1,000</p>`}
       ${petOpen("basa")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐟 <b>Bonus pet challenge: Approaches.</b> Get ${BASA_N} Approaches questions right in a row for Billy Basa the catfish. Best so far: ${Math.min(G.baBest||0,BASA_N)}/${BASA_N}</p>`}
       ${petOpen("piggy")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐷 <b>Bonus pet challenge: Relationships.</b> Get ${PIGGY_N} Relationships questions right in a row for Rusbult's pig. Best so far: ${Math.min(G.pbBest||0,PIGGY_N)}/${PIGGY_N}</p>`}
       ${petOpen("sheep")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐑 <b>Bonus pet challenge: Social Influence.</b> Get ${SHEEP_N} Social Influence questions right in a row for Asch's sheep. Best so far: ${Math.min(G.shBest||0,SHEEP_N)}/${SHEEP_N}</p>`}
@@ -3881,8 +3884,8 @@ const PET_SAYS={
   dog:["Woof! Ding! That's my conditioned stimulus.","Extinction? Not on my watch. Keep revising!","Pavlov would be proud of us both.","Woof woof! Classical conditioning!"],
   cat:["Meow! Right answer, fish please. That's the law of effect.","I escaped the puzzle box faster every single time.","Trial and error. Mostly error. Then success!","Reward me and I'll do it again. Stamped in!"],
   peacock:["Look at all these eyespots!","Darwin was fascinated by peacocks.","Strutting into revision.","Fully fanned and ready to revise."],
-  dolphin:["Click click! That's dolphin for 'well done'.","Herman's dolphins knew word order matters. So do you.","Five hundred in a row. Fin-tastic.","Another one right! Time for a celebration leap."],
-  squid:["A thousand in a row! My giant axon is buzzing.","Hodgkin and Huxley studied my axons. Action potentials, go!","All or nothing, just like a neuron firing.","Eight arms, two tentacles, one brilliant revision partner."],
+  dolphin:["Click click! That's dolphin for 'well done'.","Herman's dolphins knew word order matters. So do you.","Five hundred right answers. Fin-tastic.","Another one right! Time for a celebration leap."],
+  squid:["A thousand right answers! My giant axon is buzzing.","Hodgkin and Huxley studied my axons. Action potentials, go!","All or nothing, just like a neuron firing.","Eight arms, two tentacles, one brilliant revision partner."],
   piggy:["Oink! Every question you answer is an investment.","Satisfaction, alternatives, investment: that's what keeps me committed to this mud.","The more you put in, the harder it is to walk away. Rusbult said so.","Comparison with alternatives? No other pig compares to you.","Fifty Relationships questions in a row? That's a serious investment!"],
   basa:["I'm gonna make you sick! One dodgy fish supper and you'll never order me again.","One-trial learning: it only takes one bad basa.","Feel ill after eating me once and you'll avoid me for years. Taste aversion!","Garcia's rats learned to avoid a taste after one go. Biological preparedness!","Fifty Approaches questions in a row? You've got a taste for this."],
   sheep:["Baa! Everyone else said line B, so…","Normative or informational? I just want to fit in with the flock.","One dissenter and conformity drops to about 5%. Be the black sheep!","Follow the flock? Only if they're revising.","Fifty in a row! You didn't just go along with the crowd."],
