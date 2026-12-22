@@ -179,7 +179,7 @@ loadCohort();
 const KEY_NAME={"Social Influence":"Social influence","Psychopathology":"Clinical psychology & mental health","RM":"Research methods","Issues and Debates part I":"Issues & debates","Forensic Psychology":"Forensic"};
 let SPEC_CLASS=null, specT="";
 async function loadSpecClass(){ const box=document.getElementById("specClass"); if(!box) return;
-  try{ const [txt,cards]=await Promise.all([fetch("data.js?v=6ebb083dd4").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json())]);
+  try{ const [txt,cards]=await Promise.all([fetch("data.js?v=c1b203ac15").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json())]);
     if(!cards || typeof cards!=="object" || Array.isArray(cards) || !Object.keys(cards).length) throw "old";
     const DATA=JSON.parse(txt.match(/const DATA = (\[.*?\]);?\n/s)[1]), SPEC=new Function("return "+txt.match(/const SPEC_MAP = (\{[\s\S]*?\n\});/)[1])();
     SPEC_CLASS={}; Object.keys(SPEC).forEach(t=>{ const pts=SPEC[t].map(p=>({label:p[0],re:p[1],ids:[]})); DATA.filter(d=>d.t===t).forEach(d=>{ const p=pts.find(x=>x.re.test(d.q))||pts.find(x=>x.re.test(d.a)); if(p) p.ids.push(d.id); });
@@ -201,7 +201,7 @@ loadSpecClass();
 /* the wrong options students pick most often on multiple-choice questions: ready-made misconceptions for starters */
 let WRONG=null, wrongT="";
 async function loadWrong(){ const box=document.getElementById("wrongBox"); if(!box) return;
-  try{ const [txt,cards,wp]=await Promise.all([fetch("data.js?v=6ebb083dd4").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json()), fetch(ANALYTICS_URL+"?wrong=1").then(r=>r.text()).then(t=>{ try{ return JSON.parse(t); }catch(e){ throw "old"; } })]);
+  try{ const [txt,cards,wp]=await Promise.all([fetch("data.js?v=c1b203ac15").then(r=>r.text()), fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json()), fetch(ANALYTICS_URL+"?wrong=1").then(r=>r.text()).then(t=>{ try{ return JSON.parse(t); }catch(e){ throw "old"; } })]);
     if(!wp || typeof wp!=="object" || Array.isArray(wp)) throw "old";
     const DATA=JSON.parse(txt.match(/const DATA = (\[.*?\]);?\n/s)[1]), by={}; DATA.forEach(d=>by[d.id]=d);
     WRONG=[]; Object.entries(wp).forEach(([id,list])=>{ const d=by[id]; if(!d) return; const ans=(cards[id]||[0,0])[1]; (list||[]).forEach(([o,n])=>{ if(n>=3) WRONG.push({id:+id, d, o, n, ans, pc:ans?Math.round(n/ans*100):null}); }); });
@@ -257,7 +257,7 @@ function renderTrends(){ const box=document.getElementById("trendBox"), j=TRENDS
 function wireTr(){ document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{ trendY=b.dataset.try; renderTrends(); }); }
 loadTrends();
 
-async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=6ebb083dd4")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
+async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=c1b203ac15")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
 function flagList(){ const agg={}; rows.forEach(r=>(r.flags||[]).forEach(([id,why])=>{ const a=agg[id]=agg[id]||{id,n:0,why:{},who:[]}; a.n++; a.why[why]=(a.why[why]||0)+1; a.who.push(r.name); }));
   return Object.values(agg).sort((x,y)=>y.n-x.n||x.id-y.id); }
 function flagsBox(){ const L=flagList(); if(!L.length) return `<div class="box"><h2>Reported cards</h2><p class="note">No students have reported a card yet. When they tap ⚑ on a card, it shows up here.</p></div>`;
