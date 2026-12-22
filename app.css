@@ -3209,3 +3209,37 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 @keyframes wmGlow{30%{opacity:1;box-shadow:0 0 30px currentColor}}
 #tfx-interact .ivenn.go{animation:ivGo .9s ease-out}
 @keyframes ivGo{30%{opacity:.75;transform:scale(1.08)}}
+/* 🎞️ topic theme ambient animations */
+#tfx-popper .ppshim{inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) 0 0/250% 100%;animation:ppShim 7s ease-in-out infinite}
+@keyframes ppShim{from{background-position:120% 0}to{background-position:-120% 0}}
+#tfx-popper .ppsw{animation:ppSwim 14s ease-in-out infinite}
+@keyframes ppSwim{50%{transform:translateX(-60px)}}
+#tfx-rockpool .rpslug{animation-duration:45s}
+#tfx-asch .ascard i{transform-origin:50% 100%;animation:asLen 6s ease-in-out infinite}
+#tfx-asch .ascard i:nth-child(2){animation-delay:-2s}#tfx-asch .ascard i:nth-child(3){animation-delay:-4s}
+#tfx-asch .ascard.l i{animation:none}
+#tfx-asch .ascard i.m{animation:asMatch 3s ease-in-out infinite}
+@keyframes asLen{50%{transform:scaleY(.7)}}
+@keyframes asMatch{0%,60%,100%{background:#111}75%{background:#1B6E3C;box-shadow:0 0 12px #1B6E3C}}
+#tfx-msm .msmbox rect{fill:rgba(110,231,183,.0);animation:msmLit 6s linear infinite}
+#tfx-msm .msmbox rect:nth-child(2){animation-delay:2s}#tfx-msm .msmbox rect:nth-child(3){animation-delay:4s}
+@keyframes msmLit{0%,30%{fill:rgba(110,231,183,.35)}40%,100%{fill:rgba(110,231,183,0)}}
+#tfx-msm .msmdot{animation:msmGo 6s ease-in-out infinite}
+@keyframes msmGo{0%,10%{transform:translateX(0)}35%,45%{transform:translateX(240px)}70%,90%{transform:translateX(480px);opacity:1}100%{transform:translateX(480px);opacity:0}}
+#tfx-wm .wmc{animation:wmFloat 7s ease-in-out infinite}
+#tfx-wm .wmc:nth-child(2){animation-delay:-1.7s}#tfx-wm .wmc:nth-child(3){animation-delay:-3.4s}#tfx-wm .wmc:nth-child(4){animation-delay:-5.1s}
+@keyframes wmFloat{50%{translate:0 -16px}}
+#tfx-wm .wmc.go{animation:wmGlow .9s ease-out}
+#tfx-nature .nnvine{left:0;top:0;width:60px;height:100%;opacity:.35}
+#tfx-nature .nnvine path{stroke-dasharray:1;stroke-dashoffset:1;animation:nnGrow 12s ease-in-out infinite alternate}
+@keyframes nnGrow{to{stroke-dashoffset:0}}
+#tfx-thought .tdn{animation:tdFloat 9s ease-in-out infinite}
+#tfx-thought .tdn:nth-child(3){animation-delay:-3s}#tfx-thought .tdn:nth-child(4){animation-delay:-6s}#tfx-thought .tdn:nth-child(5){animation-delay:-4.5s}
+@keyframes tdFloat{50%{translate:0 -12px}}
+#tfx-thought .tdpen{bottom:20px;left:0;font-size:34px;opacity:.5;animation:tdWrite 18s linear infinite}
+@keyframes tdWrite{0%{transform:translateX(-50px)}100%{transform:translateX(105vw)}}
+#tfx-rusbult .rbsp{width:8px;height:8px;background:#F2D27A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:rbTw 4s ease-in-out infinite}
+@keyframes rbTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.8;transform:scale(1.6) rotate(45deg)}}
+#tfx-canter .cmap circle{animation:cmSearch 10s linear infinite}
+@keyframes cmSearch{to{stroke-dashoffset:-180}}
+#tfx-earlybird .ebrays{left:50%;bottom:-420px;width:840px;height:840px;margin-left:-420px;border-radius:50%;background:repeating-conic-gradient(rgba(255,200,110,.28) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:nthSpin 90s linear infinite}
