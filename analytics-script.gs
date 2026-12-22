@@ -101,12 +101,12 @@ function wrongPicks_(min) {
 function doGet(e) {
   if (e && e.parameter && e.parameter.week) {
     const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName("Daily"), tz = Session.getScriptTimeZone();
-    const rows = sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues() : [];
+    const rows = sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues() : [];
     const monday = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return Utilities.formatDate(x, tz, "yyyy-MM-dd"); };
     const thisW = monday(new Date()), lastD = new Date(); lastD.setDate(lastD.getDate() - 7); const lastW = monday(lastD);
-    const out = { y12: { this: 0, last: 0 }, y13: { this: 0, last: 0 } };
-    rows.forEach(r => { const y = String(r[1]); if (!out[y]) return; const d = r[0] instanceof Date ? r[0] : new Date(String(r[0]) + "T12:00:00"); const w = monday(d), n = Number(r[2]) || 0;
-      if (w === thisW) out[y].this += n; else if (w === lastW) out[y].last += n; });
+    const out = { y12: { this: 0, last: 0, rThis: 0, rLast: 0 }, y13: { this: 0, last: 0, rThis: 0, rLast: 0 } };   // questions answered, and right answers (for Year 12 vs Year 13)
+    rows.forEach(r => { const y = String(r[1]); if (!out[y]) return; const d = r[0] instanceof Date ? r[0] : new Date(String(r[0]) + "T12:00:00"); const w = monday(d), n = Number(r[2]) || 0, rt = Number(r[3]) || 0;
+      if (w === thisW) { out[y].this += n; out[y].rThis += rt; } else if (w === lastW) { out[y].last += n; out[y].rLast += rt; } });
     out.tow = tow_();
     return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
   }

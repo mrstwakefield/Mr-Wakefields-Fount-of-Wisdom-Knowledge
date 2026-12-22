@@ -1630,6 +1630,76 @@ function swEnd(){ const W=mg.sw; W.done=true; if(W.k>=W.qs.length && W.right===W
 const NG_START={showdown:startShowdown, crossword:startCrossword, trial:startTrial, news:startNews, jigsaw:startJigsaw, sotw:startSotw};
 const NG_RENDER={showdown:renderShowdown, crossword:renderCrossword, trial:renderTrial, news:renderNews, jigsaw:renderJigsaw, sotw:renderSotw};
 
+/* ===== 🕵️ The Case Files: a week-long mystery. Each Daily 10 you finish this week unlocks a clue. Eyewitness clues teach why memory can't always be trusted. ===== */
+const MYSTERIES=[
+ {id:"cheese", title:"The Great Cheese Heist", crime:"On Monday at break, the prize cheddar for the staff cheese-and-biscuits afternoon vanished from the staffroom fridge.",
+  sus:[["Mr Bramble","the caretaker","Tall, wears a blue work coat and has keys to almost every room."],["Ms Quill","an English teacher","Says she was on playground duty all through break."],["Dr Beaker","the science technician","Wears a lab coat and was in the prep room next to the staffroom."]],
+  clues:[["witness","A Year 7 pupil told a teacher: \"I saw the tall man in the blue coat come out of the staffroom.\"","The teacher's first question was \"Did you see the tall man?\" That's a leading question. Loftus and Palmer showed the wording of a question can change what a witness remembers, so this detail may have been planted."],
+   ["witness","Two lunch supervisors chatted about what happened before they were interviewed. Now both say the thief wore \"a white coat\".","This is post-event discussion. When witnesses talk to each other, their memories can blend together, so two matching statements aren't as strong as they look."],
+   ["evidence","The duty rota shows Ms Quill swapped her playground duty with a colleague at 10:25, just before break.","Hard evidence like a written rota doesn't change over time the way memories do."],
+   ["evidence","The staffroom fridge has a keypad. Only teaching staff know the code. Support staff, like the caretaker and the technician, don't.","Only one suspect could open the fridge."]],
+  culprit:1, reveal:"Ms Quill took the cheddar for her Year 8 lesson on persuasive writing (\"Convince me to share this cheese\"). The eyewitness clues pointed at the two people in coats, but the rota and the fridge code point to her."},
+ {id:"bell", title:"Who Rang the Fire Bell?", crime:"On Tuesday at 11:02, the fire alarm went off and the whole school spent period 3 on the field. Someone pressed the alarm by the science corridor.",
+  sus:[["Jordan","Year 10","His lesson is on the science corridor."],["Priya","a Year 12 prefect","Was carrying registers along the science corridor."],["Sam","Year 8","Was late back to lessons from the medical room."]],
+  clues:[["witness","A Year 7 pupil who was very frightened by the bell can only remember \"someone with a red bag\".","Very high anxiety can make memory less accurate (Deffenbacher found this in a meta-analysis). A vague detail from a frightened witness should be treated with care."],
+   ["witness","A cleaner was interviewed with a cognitive interview: she was asked to report everything, even tiny details. She remembered \"a clipboard and a green lanyard\".","The cognitive interview (Fisher and Geiselman) helps witnesses recall more accurate detail, for example by reinstating the context and reporting everything."],
+   ["evidence","The medical room's sign-out sheet shows Sam left at 11:06.","Sam was still in the medical room when the alarm went off."],
+   ["evidence","Jordan's class was on the field for PE from 10:50. Only Year 12 prefects wear green lanyards.","The cleaner's detailed recall matches one suspect."]],
+  culprit:1, reveal:"Priya leaned on the alarm by accident with her clipboard of registers, then panicked and didn't say anything. She owned up later. The cognitive interview gave the detail that cracked the case."},
+ {id:"trophy", title:"The Vanishing Trophy", crime:"On Wednesday afternoon, the gold debating trophy disappeared from the display case in reception.",
+  sus:[["Mr Hale","the receptionist","Has the key to the display case."],["Lily","Year 11, debate captain","Was seen in reception at lunchtime."],["Mrs Okafor","head of drama","Is busy getting props ready for the school play."]],
+  clues:[["witness","A parent who was waiting in reception says \"a man\" took the trophy, but admits she wasn't really watching.","When memory has gaps, we fill them in using schemas: what we expect to happen. Bartlett called this reconstructive memory. She may have filled in \"a man\" from her expectations."],
+   ["witness","Lily's friend first said Lily \"walked past the case\". A week later, after hearing rumours, she said Lily \"stopped and opened it\".","Memories are rebuilt each time we recall them, and new information can change them. The later, more dramatic version is less trustworthy."],
+   ["evidence","The props list for the school play includes \"1 × gold cup, borrowed (ask reception)\".","Written records don't change over time the way memories do."],
+   ["evidence","Mr Hale's key log shows he opened the case at 1:15pm and wrote \"lent to Drama\".","The log shows who the trophy went to."]],
+  culprit:2, reveal:"Mrs Okafor borrowed the trophy as a prop for the school play, and Mr Hale forgot to put up a sign. Rumours and schemas pointed at the wrong people. The written records solved it."},
+ {id:"prints", title:"The Muddy Footprints Mystery", crime:"On Thursday lunchtime, a trail of muddy footprints appeared across the brand-new library carpet.",
+  sus:[["Coach Reed","the PE teacher","Was supposed to be running football practice."],["Alfie","Year 9, football team","Says he went straight to the canteen."],["Ms Ward","the library assistant","Walks her dog round the field every lunchtime."]],
+  clues:[["witness","Two Year 8 pupils talked about it at lunch before telling a teacher. Now they both say they saw \"football boots\".","Post-event discussion again: witnesses who talk may end up agreeing on a detail that only one of them, or neither, really saw."],
+   ["witness","When asked \"Did you see the PE teacher's whistle?\", one witness said yes. When asked again with an open question, she wasn't sure.","Leading questions can create memories. Open questions (\"What did you see?\") give more reliable answers."],
+   ["evidence","Football practice was cancelled because of rain. The footprints are a small size 4, and there are paw prints right next to them.","Physical evidence doesn't change over time."],
+   ["evidence","The library door log shows the only person who came in from the field entrance at lunch had a staff pass from the library team.","Only one suspect fits all the evidence."]],
+  culprit:2, reveal:"Ms Ward came in from her rainy dog walk and forgot to wipe her (and Biscuit the dog's) feet. The witnesses' football boots came from talking to each other and a leading question."}];
+const mysWeek=()=>wkStart(today());
+function mysCase(){ const w=mysWeek(), n=Math.round((new Date(w+"T12:00")-new Date("2026-01-05T12:00"))/(7*864e5)); return MYSTERIES[((n%MYSTERIES.length)+MYSTERIES.length)%MYSTERIES.length]; }
+function mysState(){ const w=mysWeek(); if(!G.mys||G.mys.wk!==w) G.mys={wk:w, guess:null, paid:false}; return G.mys; }
+function mysUnlocked(){ const w=mysWeek(); return Math.min(4,Object.keys(G.daily||{}).filter(k=>k>=w&&k<=today()&&G.daily[k]&&G.daily[k].done&&!G.daily[k]._b).length); }
+const mysCanGuess=()=>mysUnlocked()>=3 || ([0,5,6].includes(new Date(today()+"T12:00").getDay()) && mysUnlocked()>=1);
+function startMystery(){ mysState(); mg.my={sel:null}; ngStart("mystery","mystery"); renderArcade(); }
+function renderMystery(area){ const C=mysCase(), S=mysState(), n=mysUnlocked(), solved=S.guess!=null;
+  area.innerHTML=`${ngTop("🕵️ The Case Files",`<span>Clues</span><span class="big">${n}/4</span>`)}
+   <div class="mys-file"><div class="sw-tab">THIS WEEK'S CASE</div><h3>${esc(C.title)}</h3><p>${esc(C.crime)}</p>
+    <h4>Suspects</h4><div class="mys-sus">${C.sus.map((s,i)=>`<div class="mys-s ${solved&&i===C.culprit?"got":""}"><b>${esc(s[0])}</b><small>${esc(s[1])}</small><p>${esc(s[2])}</p></div>`).join("")}</div></div>
+   <h4 style="margin:14px 0 6px">Clues</h4><ol class="mys-clues">${C.clues.map((c,i)=>i<n?`<li class="mys-c ${c[0]}"><span class="mys-k">${c[0]==="witness"?"👁️ Witness statement":"🔍 Hard evidence"}</span><p>${esc(c[1])}</p><p class="mys-note">🧠 ${esc(c[2])}</p></li>`:`<li class="mys-c locked"><span class="mys-k">🔒 Clue ${i+1}</span><p class="muted">${i===n?(G.daily[today()]&&G.daily[today()].done?"Play tomorrow's Daily 10 to unlock it.":"Finish today's Daily 10 to unlock it."):"Finish another Daily 10 later this week to unlock it."}</p></li>`).join("")}</ol>
+   ${solved?`<div class="sd-msg ${S.guess===C.culprit?"win":"lose"}">${S.guess===C.culprit?"🎉 Case solved! You named the right suspect.":`Not this time: you accused ${esc(C.sus[S.guess][0])}.`}</div><p>${esc(C.reveal)}</p><p class="muted">A new case opens on Monday.</p>`
+   :mysCanGuess()?`<div class="quiz-q"><div class="tag">Make your accusation</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">Who did it? Trust the evidence, not the shaky memories. You only get one guess.</div><div class="opts">${C.sus.map((s,i)=>`<button class="opt" data-myg="${i}"><span class="k">${i+1}</span><span>${esc(s[0])}, ${esc(s[1])}</span></button>`).join("")}</div></div>`
+   :`<p class="muted">You can make your accusation once you've unlocked 3 clues, or from Friday with at least 1. ${n?"":"Play the Daily 10 to unlock your first clue."}</p>`}
+   ${!solved&&!(G.daily[today()]&&G.daily[today()].done)?`<div class="card-actions"><button class="btn" id="myDaily">📰 Play today's Daily 10</button></div>`:""}${ngQuit()}`;
+  area.querySelectorAll("[data-myg]").forEach(b=>b.onclick=()=>{ const g=+b.dataset.myg; S.guess=g; const ok=g===C.culprit; answer({ok, el:b, mode:"quiz"});
+    if(ok&&!S.paid){ S.paid=true; G.st.mysSolved=(G.st.mysSolved||0)+1; ngCoins(50,"for solving this week's case"); confetti(180); } try{ track("Case Files guess",ok?"right":"wrong"); }catch(e){} checkBadges(); save(); renderArcade(); });
+  const d=$("#myDaily"); if(d) d.onclick=()=>launchMode("daily");
+  $("#ngQuit").onclick=()=>{ arc.phase="menu"; renderArcade(); }; }
+NG_START.mystery=startMystery; NG_RENDER.mystery=renderMystery;
+function mysLine(){ try{ const n=mysUnlocked(), S=mysState(); if(S.guess!=null) return ""; const C=mysCase(); if(!n) return `<p class="plan-nudge">🕵️ A new mystery: <b>${esc(C.title)}</b>. Finish a Daily 10 to unlock the first clue (Arcade → The Case Files).</p>`; if(mysCanGuess()) return `<p class="plan-nudge">🕵️ You have ${n} clue${n===1?"":"s"} for <b>${esc(C.title)}</b>. Ready to make your accusation?</p>`; return `<p class="plan-nudge">🕵️ <b>${esc(C.title)}</b>: ${n}/4 clues unlocked. Each Daily 10 this week unlocks another.</p>`; }catch(e){ return ""; } }
+
+/* ===== Projector: 💪 Tug of War and 🔨 Answer Auction ===== */
+const TUG_WIN=5;
+function tugBoard(){ const d=(pj.scores[0]||0)-(pj.scores[1]||0), off=Math.max(-TUG_WIN,Math.min(TUG_WIN,d)), pct=50-off/TUG_WIN*38;
+  return `<div class="tug ${pj.award.size===1?"pull":""}"><div class="tug-team l">${esc(pj.teams[0])}<b>${pj.scores[0]||0}</b></div>
+   <div class="tug-field"><div class="tug-line"></div><div class="tug-rope" style="--k:${pct}%"><span class="tug-knot"></span></div>
+    <div class="tug-ref" style="left:${pct}%">${petSVG(4,Math.abs(off)>=TUG_WIN-1?"ecstatic":"happy",70)}<small>🏁 Referee</small></div>
+    <div class="tug-zone l">${esc(pj.teams[0])} wins here</div><div class="tug-zone r">${esc(pj.teams[1])} wins here</div></div>
+   <div class="tug-team r">${esc(pj.teams[1])}<b>${pj.scores[1]||0}</b></div></div>`; }
+function aucBoard(){ const betting=!pj.revealed; return `<div class="pj-board">${pj.teams.slice(0,pj.n).map((t,i)=>`<button class="pj-team ${pj.award.has(i)?"on":""}" ${betting?`data-bet="${i}"`:`data-a="${i}"`} ${(pj.scores[i]||0)<=0&&betting?"disabled":""}><em class="pj-tag bet">🔨 Bid £${pj.bet[i]}</em><b>£${pj.scores[i]||0}</b><span>${esc(t)}</span></button>`).join("")}</div>`; }
+function aucStmt(i){ const mc=pj.mc[i]; if(!mc) return null; if(!pj.stmt) pj.stmt={}; if(!pj.stmt[i]){ const truth=Math.random()<.5, k=truth?mc.correct:pickR(mc.opts.map((o,j)=>j).filter(j=>j!==mc.correct),Math.random); pj.stmt[i]={truth, text:mc.opts[k]}; } return pj.stmt[i]; }
+
+/* ===== 👥 Year 12 vs Year 13: right answers this week, from the stats sheet ===== */
+function pjVersusHTML(){ const cw=classWeek, a=cw&&cw.y12, b=cw&&cw.y13; if(!a||!b) return `<div class="pj-text">No class totals yet</div><p class="pj-hint">They come from your stats sheet. Redeploy the Apps Script (New version), then try again.</p>`;
+  const ra=a.rThis!=null?a.rThis:null, rb=b.rThis!=null?b.rThis:null, right=ra!=null&&rb!=null, x=right?ra:a.this||0, y=right?rb:b.this||0, tot=Math.max(1,x+y), lead=x===y?"":x>y?"Year 12":"Year 13";
+  return `<div class="vs-wrap"><div class="vs-side y12"><small>Year 12</small><b class="pj-num">${x.toLocaleString()}</b></div><div class="vs-mid">VS</div><div class="vs-side y13"><small>Year 13</small><b class="pj-num">${y.toLocaleString()}</b></div></div>
+   <div class="vs-bar" role="img" aria-label="Year 12 ${x}, Year 13 ${y}"><i style="width:${x/tot*100}%"></i></div>
+   <p class="pj-hint">${right?"Right answers":"Questions answered"} this week, Monday to now. ${lead?`<b>${lead}</b> ${x===y?"":"are in the lead!"}`:"It's neck and neck!"}${right?"":" (Redeploy the Apps Script to count right answers instead.)"}</p>`; }
+
 /* ---- floaters, toasts, modal ---- */
 function floater(text, el, cls=""){
   if(reduced()) return;
@@ -2513,6 +2583,7 @@ const MODES = {
   trial:{icon:"⚖️", name:"Study on Trial", c:"#7C2D12", kind:"mini", desc:"Judge Squeaks is in court. Sort the evidence: strengths for the defence, weaknesses for the prosecution, and throw out anything that's just description."},
   news:{icon:"🗞️", name:"Psych in the News", c:"#334155", kind:"mini", desc:"Three made-up headlines every day. Name the concept, then pick the explanation (AO2)."},
   jigsaw:{icon:"🖼️", name:"Diagram Jigsaw", c:"#1D4ED8", kind:"mini", desc:"A diagram is hidden under 12 tiles. Every right answer flips one. Uncover it, then label it."},
+  mystery:{icon:"🕵️", name:"The Case Files", c:"#3F3F46", kind:"mini", desc:"A new mystery every Monday. Each Daily 10 you finish unlocks a clue. Watch out: some witnesses' memories can't be trusted. Solve it for 50 Squeaks Bucks."},
   sotw:{icon:"📁", name:"Study of the Week", c:"#6D28D9", kind:"mini", desc:"One study's case file every Monday, then a quick quiz. Ace it for 25 Squeaks Bucks."},
   skeleton:{icon:"🏗️", name:"Essay Skeleton", c:"#7C3AED", kind:"mini", src:"skeleton", desc:"Put the paragraphs of a 16-mark essay in the best order, and bin the one that doesn't belong."},
   cmdw:{icon:"📣", name:"Command Words", c:"#0F766E", kind:"round", n:10, src:"cmdw", desc:"Outline, evaluate, distinguish, justify… Learn exactly what each AQA command word asks you to do."},
@@ -2550,7 +2621,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","news","psychle","sotw","crossword","casefile","deep","weekly","exam"]],["⚡","Quick play",["showdown","squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["trial","jigsaw","escape","stats","flaw","label","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","mystery","news","psychle","sotw","crossword","casefile","deep","weekly","exam"]],["⚡","Quick play",["showdown","squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["trial","jigsaw","escape","stats","flaw","label","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4609,7 +4680,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${box100()>0?`<button class="ptask boxbtn" id="box100Btn">🎁 Open your bonus box (every 100 right)${box100()>1?` ×${box100()}`:""}</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([countLine(),bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),(paceOn()?hsLine():paceLine()),mockLine()]:season()==="mocks"?[mockLine(),(paceOn()?hsLine():paceLine())]:[(paceOn()?hsLine():paceLine()),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),bingoLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${box100()>0?`<button class="ptask boxbtn" id="box100Btn">🎁 Open your bonus box (every 100 right)${box100()>1?` ×${box100()}`:""}</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([countLine(),mysLine(),bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),(paceOn()?hsLine():paceLine()),mockLine()]:season()==="mocks"?[mockLine(),(paceOn()?hsLine():paceLine())]:[(paceOn()?hsLine():paceLine()),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),bingoLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -4812,7 +4883,7 @@ function showCert(id){
 
 /* ---- 📽️ projector mode (teacher-led, no XP): eight team games for the board ---- */
 const RACE_LEN=15, RACE_SQ={3:2,6:-2,9:2,12:-2};   // ⏫ climb 2, 🐍 slide back 2
-const PJ_MODES=[["points","🏆 Points quiz"],["race","🏁 Topic Race"],["battle","⚔️ Team Battle"],["speed","⚡ Speed Round"],["lives","❤️ Last Team Standing"],["box","🎁 Mystery Box"],["wager","🎲 Wager"],["gold","⭐ Golden Points"]];
+const PJ_MODES=[["points","🏆 Points quiz"],["race","🏁 Topic Race"],["battle","⚔️ Team Battle"],["speed","⚡ Speed Round"],["lives","❤️ Last Team Standing"],["box","🎁 Mystery Box"],["wager","🎲 Wager"],["gold","⭐ Golden Points"],["tug","💪 Tug of War"],["auction","🔨 Answer Auction"]];
 const PJ_DESC={points:"Give a point to every team that gets it right. Most points wins.",
   race:`Each right answer moves a team one square. Land on ⏫ to climb 2, or on 🐍 to slide back 2 (each snake only bites a team once, then it naps 😴). First to square ${RACE_LEN} wins (or the furthest along when the questions run out).`,
   battle:"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins.",
@@ -4820,24 +4891,28 @@ const PJ_DESC={points:"Give a point to every team that gets it right. Most point
   lives:"Every team starts with 3 ❤️. After each answer, tap the teams that got it right. Everyone else loses a life. Last team standing wins!",
   box:"Every right answer opens a 🎁 mystery box: +1, +2, +3, or steal a point from the team in the lead!",
   wager:"Before each question, every team bets 1, 2 or 3 points (tap a team's card to change their bet). Right: win the bet. Wrong: lose it.",
+  tug:`Two teams, one rope. Every right answer pulls the rope one step your way (if both teams get it, nobody moves). Drag the knot ${TUG_WIN} steps over to win, with Professor Squeaks refereeing.`,
+  auction:"Every team starts with £100 of pretend money. Squeaks makes a claim about the answer: true or false? Teams bid £10 to £50 (tap their card to change it) and win or lose their bid. Richest team wins.",
   gold:"Like the points quiz, but about one question in four is a ⭐ golden question worth 3 points. You'll see it coming!"};
-const PJ_TAPMODES=["points","speed","lives","box","wager","gold"];   // reveal, then tap the teams that got it right
+const PJ_TAPMODES=["points","speed","lives","box","wager","gold","tug","auction"];   // reveal, then tap the teams that got it right
 const pj={teams:["Team A","Team B","Team C","Team D","Team E","Team F"], n:2, q:10, secs:30, mode:"points", qs:[], i:0, scores:[], pos:[], prev:[], bet:[], gold:new Set(), box:{}, spd:1, ans:"mc", mc:[], phase:"setup", revealed:false, steal:false, end:0, timer:null, award:new Set()};
 /* 🎟️ Exit ticket: 3 questions on today's topic, then hands up 👍 / 👌 / 👎. Saved on this device so the next lesson's projector shows what to recap.
    👥 Class total: this week's anonymous class total from the stats sheet, one big number. */
 const pjTY=ys=>ys.includes(pj.ty)?pj.ty:ys[0];
 function pjLastExit(){ const l=store.exitLog||[]; return l[l.length-1]; }
 function pjQuickHTML(){ const x=pjLastExit(), v=x&&x.votes;
-  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button><button class="btn ghost" id="pjPace">📅 Start now: it's easier</button></div>
+  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button><button class="btn ghost" id="pjVs">⚔️ Year 12 vs Year 13</button><button class="btn ghost" id="pjPace">📅 Start now: it's easier</button></div>
   ${x?`<p class="pj-last">Last exit ticket (${esc(fmtShort(x.d))}, ${esc(x.topics)}): 👍 ${v[0]} · 👌 ${v[1]} · 👎 ${v[2]}${x.flag.length?` · <b>Recap:</b> ${x.flag.map(i=>esc(x.qs[i])).join("; ")}`:""}</p>`:""}`; }
 function wirePjQuick(o){ const ex=o.querySelector("#pjExit"); if(ex) ex.onclick=()=>{ const qs=shuffle(pool().filter(d=>d.t!=="Exam skills"&&d.a.length<=180)).slice(0,3); if(!qs.length){ toast("🎟️","Pick today's topic first","Choose it in the topics bar on the main page."); return; }
     pj.et={qs, i:0, rev:false, step:"q", votes:[0,0,0], flag:[]}; pj.phase="et"; renderProj(); };
+  const vs=o.querySelector("#pjVs"); if(vs) vs.onclick=()=>{ pj.phase="versus"; if(typeof classFetch==="function") classFetch(); renderProj(); setTimeout(()=>{ if(pj.phase==="versus") renderProj(); },2500); };
   const pp=o.querySelector("#pjPace"); if(pp) pp.onclick=()=>{ pj.phase="pace"; renderProj(); };
   const tt=o.querySelector("#pjTotal"); if(tt) tt.onclick=()=>{ pj.phase="total"; if(typeof classFetch==="function") classFetch(); renderProj(); setTimeout(()=>{ if(pj.phase==="total") renderProj(); },2500); }; }
 function etNext(){ const et=pj.et; if(!et.rev){ et.rev=true; } else { et.i++; et.rev=false; if(et.i>=et.qs.length) et.step="vote"; } renderProj(); }
 function etSave(){ const et=pj.et; store.exitLog=(store.exitLog||[]).concat([{d:today(), topics:[...new Set(et.qs.map(d=>TMAP[d.t].name))].join(", "), votes:et.votes, qs:et.qs.map(d=>d.q), flag:et.flag}]).slice(-10); save(); }
 function renderPjExtra(o,top){ const back=`<button class="btn ghost" id="pjBack">← Back to the menu</button>`;
-  if(pj.phase==="pace"){ o.innerHTML=`${top}${pjPaceHTML()}<div style="text-align:center">${back}</div>`; o.querySelectorAll("[data-py]").forEach(b=>b.onclick=()=>{ pj.py=b.dataset.py; renderProj(); }); }
+  if(pj.phase==="versus"){ o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#B45309"><div class="pj-meta"><span>⚔️ Year 12 vs Year 13</span><span>Week of ${esc(fmtShort(wkStart(today())))}</span></div>${pjVersusHTML()}<p class="pj-hint">Two anonymous totals, one for each year group. Nobody's own score is shown.</p>${back}</div>`; }
+  else if(pj.phase==="pace"){ o.innerHTML=`${top}${pjPaceHTML()}<div style="text-align:center">${back}</div>`; o.querySelectorAll("[data-py]").forEach(b=>b.onclick=()=>{ pj.py=b.dataset.py; renderProj(); }); }
   else if(pj.phase==="total"){ const cw=classWeek, ys=["y12","y13"].filter(y=>cw&&cw[y]&&cw[y].this!=null);
     o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#7C3AED"><div class="pj-meta"><span>👥 Class total</span></div>${ys.length>1?`<div class="pj-row" style="justify-content:center">${ys.map(y=>`<button class="pj-pill ${y===pjTY(ys)?"on":""}" data-ty="${y}">Year ${y.slice(1)}</button>`).join("")}</div>`:""}${ys.length?[pjTY(ys)].map(y=>`<div class="pj-text">This week, Year ${y.slice(1)} answered <span class="pj-num">${(cw[y].this||0).toLocaleString()}</span> questions together</div>${cw[y].last?`<p class="pj-hint">Last week: ${cw[y].last.toLocaleString()}${cw[y].this>cw[y].last?" 🚀 Already beaten!":""}</p>`:""}`).join(""):`<div class="pj-text">No class totals yet</div><p class="pj-hint">They come from your stats sheet. Redeploy the Apps Script (New version), then try again.</p>`}
       <p class="pj-hint">One anonymous number for the whole year group. Nobody's own score is shown.</p>${back}</div>`;
@@ -4860,13 +4935,14 @@ function renderPjExtra(o,top){ const back=`<button class="btn ghost" id="pjBack"
   const dn=o.querySelector("#etDone"); if(dn) dn.onclick=()=>{ etSave(); toast("🎟️","Exit ticket saved","You'll see it at the top of projector mode next lesson."); pj.phase="setup"; renderProj(); }; }
 function openProjector(){ pj.phase="setup"; let o=$("#proj"); if(!o){ o=document.createElement("div"); o.id="proj"; o.className="proj"; document.body.appendChild(o); document.addEventListener("keydown",projKeys,true); } renderProj(); }
 function closeProjector(){ clearInterval(pj.timer); const o=$("#proj"); if(o) o.remove(); document.removeEventListener("keydown",projKeys,true); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
-const projPool=()=>pool().filter(d=>d.t!=="Exam skills" && (pj.ans==="mc"?mcOK(d):d.a.length<=180));
+const projPool=()=>pool().filter(d=>d.t!=="Exam skills" && (pj.ans==="mc"||pj.mode==="auction"?mcOK(d):d.a.length<=180));
 function projStart(){
-  pj.qs=shuffle(projPool()).slice(0,pj.q); pj.i=0; pj.scores=Array(pj.n).fill(pj.mode==="lives"?3:0); pj.pos=Array(pj.n).fill(0); pj.prev=Array(pj.n).fill(0); pj.bit=Array.from({length:pj.n},()=>[]); pj.prevBit=Array(pj.n).fill(0);
-  pj.mc=pj.ans==="mc"?pj.qs.map((d,k)=>mcFor(d,rngFrom("proj-"+d.id+"-"+k))):[];
+  if(pj.mode==="tug") pj.n=2; pj.stmt={};
+  pj.qs=shuffle(projPool()).slice(0,pj.q); pj.i=0; pj.scores=Array(pj.n).fill(pj.mode==="lives"?3:pj.mode==="auction"?100:0); pj.pos=Array(pj.n).fill(0); pj.prev=Array(pj.n).fill(0); pj.bit=Array.from({length:pj.n},()=>[]); pj.prevBit=Array(pj.n).fill(0);
+  pj.mc=pj.ans==="mc"||pj.mode==="auction"?pj.qs.map((d,k)=>mcFor(d,rngFrom("proj-"+d.id+"-"+k))):[];
   pj.gold=new Set(shuffle([...pj.qs.keys()].slice(1)).slice(0,Math.max(1,Math.round(pj.qs.length/4)))); pj.phase="q"; projFresh(); projTimer(); renderProj();
 }
-function projFresh(){ pj.revealed=false; pj.steal=false; pj.award=new Set(); pj.box={}; pj.bet=Array(pj.n).fill(1); }
+function projFresh(){ pj.revealed=false; pj.steal=false; pj.award=new Set(); pj.box={}; pj.bet=pj.mode==="auction"?Array.from({length:pj.n},(_,i)=>Math.min(20,pj.scores[i]||0)):Array(pj.n).fill(1); }
 const pjSecs=()=>pj.secs||(pj.mode==="speed"?30:0);
 const pjTurn=()=>pj.i%pj.n;
 function projTimer(){ clearInterval(pj.timer); const S=pjSecs(); if(!S) return; pj.end=Date.now()+S*1000; pj.timer=setInterval(()=>{ const l=Math.max(0,pj.end-Date.now()), el=$("#pjTime"), bar=$("#pjBar"); if(el) el.textContent=Math.ceil(l/1000); if(bar) bar.style.width=(l/(S*1000)*100)+"%"; if(l<=0){ clearInterval(pj.timer); sfx("no"); } },200); }
@@ -4876,11 +4952,12 @@ function projNext(){
   const m=pj.mode, aw=pj.award;
   if(m==="points"||m==="gold"){ const v=m==="gold"&&pj.gold.has(pj.i)?3:1; aw.forEach(i=>pj.scores[i]+=v); }
   else if(m==="speed") aw.forEach(i=>pj.scores[i]+=pj.spd);
-  else if(m==="wager") for(let i=0;i<pj.n;i++) pj.scores[i]=aw.has(i)?pj.scores[i]+pj.bet[i]:Math.max(0,pj.scores[i]-pj.bet[i]);
+  else if(m==="wager"||m==="auction") for(let i=0;i<pj.n;i++) pj.scores[i]=aw.has(i)?pj.scores[i]+pj.bet[i]:Math.max(0,pj.scores[i]-pj.bet[i]);
+  else if(m==="tug"){ if(aw.size===1) aw.forEach(i=>pj.scores[i]++); }
   else if(m==="lives") for(let i=0;i<pj.n;i++) if(pj.scores[i]>0 && !aw.has(i)) pj.scores[i]--;
   if(aw.size && m!=="race" && m!=="battle" && m!=="box") sfx("ok");
   pj.i++; projFresh();
-  if(pj.i>=pj.qs.length || (m==="race" && pj.pos.some(x=>x>=RACE_LEN)) || (m==="lives" && pj.scores.filter(x=>x>0).length<=1)){ pj.phase="end"; clearInterval(pj.timer); confetti(260); sfx("lvl"); } else projTimer();
+  if(pj.i>=pj.qs.length || (m==="race" && pj.pos.some(x=>x>=RACE_LEN)) || (m==="lives" && pj.scores.filter(x=>x>0).length<=1) || (m==="tug" && Math.abs((pj.scores[0]||0)-(pj.scores[1]||0))>=TUG_WIN) || (m==="auction" && pj.scores.filter(x=>x>0).length<=1)){ pj.phase="end"; clearInterval(pj.timer); confetti(260); sfx("lvl"); } else projTimer();
   renderProj(); }
 /* Team Battle: the team whose turn it is answers. Right = 2 points; wrong = another team can steal it for 1 */
 function projBattle(right){ if(pj.revealed || pj.steal) return; const t=pjTurn();
@@ -4905,7 +4982,9 @@ function projAward(i){ if(i>=pj.n) return;
     else { const v=roll==="steal"?2:roll; undo=[[i,v]]; txt=`+${v}`; }
     undo.forEach(([k,v])=>pj.scores[k]+=v); pj.box[i]={undo,txt}; pj.award.add(i); sfx("badge"); confetti(50); renderProj(); return; }
   pj.award.has(i)?pj.award.delete(i):pj.award.add(i); renderProj(); }
-function projBet(i){ if(pj.mode!=="wager"||pj.revealed||i>=pj.n) return; pj.bet[i]=pj.bet[i]%3+1; sfx("tick"); renderProj(); }
+function projBet(i){ if(!["wager","auction"].includes(pj.mode)||pj.revealed||i>=pj.n) return;
+  if(pj.mode==="auction"){ const max=Math.min(50,pj.scores[i]||0), steps=[10,20,30,40,50].filter(v=>v<=max); if(!steps.length){ pj.bet[i]=Math.max(0,pj.scores[i]||0); } else { const k=steps.indexOf(pj.bet[i]); pj.bet[i]=steps[(k+1)%steps.length]; } }
+  else pj.bet[i]=pj.bet[i]%3+1; sfx("tick"); renderProj(); }
 function projKeys(e){
   if(!$("#proj")) return;
   if(e.target.matches && e.target.matches("input")) return;
@@ -4918,6 +4997,8 @@ function projKeys(e){
   else if(/^[1-6]$/.test(e.key)){ projAward(+e.key-1); }
 }
 function projBoard(){
+  if(pj.mode==="tug") return tugBoard();
+  if(pj.mode==="auction") return aucBoard();
   if(pj.mode==="race"){ const sq=n=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?"🐍":n===RACE_LEN?"🏁":"", sqi=(n,i)=>RACE_SQ[n]<0&&pj.bit[i].includes(n)?"😴":sq(n);
     return `<div class="pj-race">${pj.teams.slice(0,pj.n).map((t,i)=>`<div class="pj-lane"><button class="pj-team sm ${pj.award.has(i)?"on":""}" data-a="${i}" ${pj.revealed?"":"disabled"}><span>${i+1}. ${esc(t)}</span></button>
       <div class="pj-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="pj-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${pj.pos[i]===n?`<i class="pj-tok" style="--h:${i*57}">${i+1}</i>`:sqi(n,i)}</span>`).join("")}</div></div>`).join("")}</div>`; }
@@ -4933,27 +5014,29 @@ function renderProj(){
     o.innerHTML=`${top}<div class="pj-setup">${pjQuickHTML()}<h2>Team quiz for the board</h2><p class="muted">Uses the topics selected on the main page (${store.sel.map(k=>TMAP[k].name).join(", ")||"none"}): ${n} questions available. Students' XP isn't affected.</p>
       <h3>Game</h3><div class="pj-row">${PJ_MODES.map(([k,l])=>`<button class="pj-pill ${pj.mode===k?"on":""}" data-m="${k}">${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:15px">${desc}</p>
       <h3>Answers</h3><div class="pj-row">${[["mc","🔤 A, B, C or D (easy to judge)"],["open","💬 Open answer"]].map(([k,l])=>`<button class="pj-pill ${pj.ans===k?"on":""}" data-ans="${k}">${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:15px">${pj.ans==="mc"?"Each question shows four options. Teams write down or hold up a letter, so marking is simply right or wrong.":"Teams answer in their own words and you judge whether it's right."}</p>
-      <h3>Teams</h3><div class="pj-row">${[2,3,4,5,6].map(k=>`<button class="pj-pill ${pj.n===k?"on":""}" data-n="${k}">${k}</button>`).join("")}</div>
+      <h3>Teams</h3><div class="pj-row">${(pj.mode==="tug"?[2]:[2,3,4,5,6]).map(k=>`<button class="pj-pill ${pj.n===k?"on":""}" data-n="${k}">${k}</button>`).join("")}</div>
       <div class="pj-names">${pj.teams.slice(0,pj.n).map((t,i)=>`<input class="search" data-t="${i}" value="${esc(t)}" aria-label="Team ${i+1} name">`).join("")}</div>
       <h3>Questions</h3><div class="pj-row">${[10,15,20,30].map(k=>`<button class="pj-pill ${pj.q===k?"on":""}" data-q="${k}">${k}</button>`).join("")}</div>
       <h3>Timer</h3><div class="pj-row">${[[0,"Off"],[15,"15s"],[30,"30s"],[45,"45s"],[60,"60s"]].map(([k,l])=>`<button class="pj-pill ${pj.secs===k?"on":""}" data-s="${k}">${l}</button>`).join("")}</div>
       <button class="btn big" id="pjGo" ${n?"":"disabled"}>Start the game</button>
       <p class="muted" style="margin-top:14px;font-size:15px">Keys: ${pj.mode==="battle"?"<b>Y</b> right · <b>N</b> wrong, then <b>1–"+pj.n+"</b> for the team that steals it · <b>Space</b> next":(pj.mode==="wager"?"tap a team's card to change their bet · ":"")+"<b>Space</b> reveals the answer, then moves on · <b>1–"+pj.n+"</b> "+(pj.mode==="race"?"move a team on":"pick a team that got it right")} · <b>Esc</b> leaves.</p></div>`;
-    o.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ pj.mode=b.dataset.m; if(pj.mode==="race" && pj.q<20) pj.q=20; renderProj(); });
+    o.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ pj.mode=b.dataset.m; if(pj.mode==="race" && pj.q<20) pj.q=20; if(pj.mode==="tug"){ pj.n=2; if(pj.q<20) pj.q=20; } renderProj(); });
     o.querySelectorAll("[data-ans]").forEach(b=>b.onclick=()=>{ pj.ans=b.dataset.ans; renderProj(); });
     o.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ pj.n=+b.dataset.n; renderProj(); });
     o.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ pj.q=+b.dataset.q; renderProj(); });
     o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ pj.secs=+b.dataset.s; renderProj(); });
     o.querySelectorAll("[data-t]").forEach(i=>i.oninput=()=>{ pj.teams[+i.dataset.t]=i.value||("Team "+"ABCDEF"[+i.dataset.t]); });
     $("#pjGo").onclick=projStart; wirePjQuick(o);
-  } else if(pj.phase==="et"||pj.phase==="total"||pj.phase==="pace"){ renderPjExtra(o,top);
+  } else if(pj.phase==="et"||pj.phase==="total"||pj.phase==="pace"||pj.phase==="versus"){ renderPjExtra(o,top);
   } else if(pj.phase==="q"){
     const d=pj.qs[pj.i], t=TMAP[d.t], turn=pjTurn(), last=pj.i+1>=pj.qs.length, won=[...pj.award][0];
     const m=pj.mode, gold=m==="gold"&&pj.gold.has(pj.i), mc=pj.mc[pj.i];
     const banner=m==="gold"?(gold?"⭐ <b>Golden question!</b> Worth 3 points.":""):m==="speed"?(pj.revealed?(pj.award.size?`⚡ <b>${esc(pj.teams[[...pj.award][0]])}</b> +${pj.spd}!`:`⚡ Revealed in the ${["","last","middle","first"][pj.spd]} third: worth ${pj.spd} point${pj.spd===1?"":"s"}.`):"⚡ First team to get it right wins the points. The quicker, the more!")
+      :m==="tug"?(pj.revealed?(pj.award.size===1?`💪 <b>${esc(pj.teams[[...pj.award][0]])}</b> pull the rope!`:pj.award.size===2?"🤝 Both teams got it: the rope doesn't move.":"Tap the team that got it right."):"💪 Get it right to pull the rope your way!")
+      :m==="auction"?(pj.revealed?"":"🔨 Place your bids! Tap a team's card to change their bid. Is Squeaks' claim true or false?")
       :m==="wager"&&!pj.revealed?"🎲 Place your bets! Tap a team's card to change their bet (1–3).":m==="lives"&&!pj.revealed?"❤️ Get it wrong and lose a life!":m!=="battle"?"":pj.revealed?(won===turn?`🎉 <b>${esc(pj.teams[turn])}</b> win 2 points!`:won!=null?`🕵️ <b>${esc(pj.teams[won])}</b> stole it! +1`:`Nobody got that one.`)
       :pj.steal?`🔓 <b>Steal!</b> Hands up, other teams: tap the team that answers it right.`:`⚔️ <b>${esc(pj.teams[turn])}</b>, it's your turn!`;
-    const hint=(mc?`The answer is <b>${"ABCD"[mc.correct]}</b>. `:"")+({race:"Who got it? Tap the teams (or press 1–"+pj.n+") to move them on, then Next.",speed:"Which team got there first? Tap them (or press 1–"+pj.n+"), then Next.",box:"Who got it? Tap each team (or press 1–"+pj.n+") to open their mystery box, then Next.",lives:"Who got it? Tap the teams (or press 1–"+pj.n+"). Everyone else loses a life when you press Next.",wager:"Who got it? Tap the teams (or press 1–"+pj.n+"). Right teams win their bet, the rest lose it."}[m]||"Who got it? Tap the teams (or press 1–"+pj.n+"), then Next.");
+    const hint=(mc&&m!=="auction"?`The answer is <b>${"ABCD"[mc.correct]}</b>. `:"")+({race:"Who got it? Tap the teams (or press 1–"+pj.n+") to move them on, then Next.",speed:"Which team got there first? Tap them (or press 1–"+pj.n+"), then Next.",box:"Who got it? Tap each team (or press 1–"+pj.n+") to open their mystery box, then Next.",lives:"Who got it? Tap the teams (or press 1–"+pj.n+"). Everyone else loses a life when you press Next.",wager:"Who got it? Tap the teams (or press 1–"+pj.n+"). Right teams win their bet, the rest lose it.",auction:"Which teams called it right? Tap them (or press 1–"+pj.n+"). They win their bid, everyone else loses theirs.",tug:"Which team got it? Tap them (or press 1 or 2). If both did, tap both and nobody moves."}[m]||"Who got it? Tap the teams (or press 1–"+pj.n+"), then Next.");
     const acts=pj.revealed?`${m==="battle"?"":`<p class="pj-hint">${hint}</p>`}<button class="btn big" id="pjNext">${last?"Final scores":"Next question"} (Space)</button>`
       :pj.mode==="battle"?(pj.steal?`<button class="btn big ghost" id="pjNobody">Nobody: show the answer (Space)</button>`:`<div class="pj-row" style="justify-content:center"><button class="btn big pj-right" id="pjRight">✓ Right (+2) · Y</button><button class="btn big pj-wrong" id="pjWrong">✗ Wrong: steal! · N</button></div>`)
       :`<button class="btn big" id="pjReveal">Reveal answer (Space)</button>`;
@@ -4961,7 +5044,7 @@ function renderProj(){
     o.innerHTML=`${top}<div class="pj-q ${gold?"gold":""} ${mc?"has-mc":""}" style="--c:${t.c}"><div class="pj-meta"><span>${esc(t.name)}</span><span>Question ${pj.i+1} of ${pj.qs.length}</span>${S?`<span class="pj-time" id="pjTime">${pj.revealed?"":Math.ceil(Math.max(0,pj.end-Date.now())/1000)}</span>`:""}</div>
       ${S?`<div class="pj-bar"><i id="pjBar" style="width:${pj.revealed?0:Math.max(0,pj.end-Date.now())/(S*1000)*100}%"></i></div>`:""}
       <div class="pj-text">${esc(d.q)}</div>${banner?`<div class="pj-battle ${pj.steal&&!pj.revealed?"steal":""} ${gold?"gold":""}">${banner}</div>`:""}
-      ${mc?`<ol class="pj-opts">${mc.opts.map((x,k)=>`<li class="${pj.revealed?(k===mc.correct?"right":"dim"):""}"><b>${"ABCD"[k]}</b><span>${esc(x)}</span></li>`).join("")}</ol>`:""}
+      ${m==="auction"&&mc?(()=>{ const st=aucStmt(pj.i); return `<div class="auc-claim ${pj.revealed?(st.truth?"t":"f"):""}"><small>🐀 Professor Squeaks claims the answer is:</small><b>${esc(st.text)}</b>${pj.revealed?`<span class="auc-v">${st.truth?"✅ TRUE":"❌ FALSE"}</span>${st.truth?"":`<span class="auc-a">The answer is: ${esc(mc.opts[mc.correct])}</span>`}`:`<span class="auc-q">True or false?</span>`}</div>`; })():mc?`<ol class="pj-opts">${mc.opts.map((x,k)=>`<li class="${pj.revealed?(k===mc.correct?"right":"dim"):""}"><b>${"ABCD"[k]}</b><span>${esc(x)}</span></li>`).join("")}</ol>`:""}
       ${pj.revealed?(mc?(d.m&&d.m!==d.a?`<p class="pj-why">${esc(d.a)}</p>`:""):`<div class="pj-ans">${esc(d.a)}</div>`):""}
       ${PJ_TAPMODES.includes(m)&&pj.revealed?`<div class="pj-award">${pj.teams.slice(0,pj.n).map((tm,i)=>`<button class="pj-pill ${pj.award.has(i)?"on":""}" data-a="${i}" ${pjAlive(i)?"":"disabled"}>${i+1}. ${esc(tm)}${pj.box[i]?" 🎁 "+esc(pj.box[i].txt):""}</button>`).join("")}</div>`:""}
       ${acts}</div>${projBoard()}`;
@@ -4974,7 +5057,7 @@ function renderProj(){
     o.querySelectorAll("[data-bet]").forEach(b=>b.onclick=()=>projBet(+b.dataset.bet));
   } else {
     const order=pj.teams.slice(0,pj.n).map((t,i)=>({t,s:pj.scores[i]||0})).sort((a,b)=>b.s-a.s), draw=order.length>1&&order[0].s===order[1].s;
-    o.innerHTML=`${top}<div class="pj-end"><h2>${draw?"🤝 It's a draw!":"🏆 "+esc(order[0].t)+" wins!"}</h2><div class="podium">${order.map((x,i)=>`<div class="pod p${Math.min(i,3)}"><span>${["🥇","🥈","🥉"][i]||"🎖️"}</span><b>${esc(x.t)}</b><strong>${pj.mode==="race"?(x.s>=RACE_LEN?"🏁 Finished":"Square "+x.s):pj.mode==="lives"?(x.s?"❤️".repeat(x.s):"💀 Out"):x.s+" pt"+(x.s===1?"":"s")}</strong></div>`).join("")}</div>
+    o.innerHTML=`${top}<div class="pj-end"><h2>${draw?"🤝 It's a draw!":"🏆 "+esc(order[0].t)+" wins!"}</h2><div class="podium">${order.map((x,i)=>`<div class="pod p${Math.min(i,3)}"><span>${["🥇","🥈","🥉"][i]||"🎖️"}</span><b>${esc(x.t)}</b><strong>${pj.mode==="auction"?"£"+x.s:pj.mode==="tug"?x.s+" pull"+(x.s===1?"":"s"):pj.mode==="race"?(x.s>=RACE_LEN?"🏁 Finished":"Square "+x.s):pj.mode==="lives"?(x.s?"❤️".repeat(x.s):"💀 Out"):x.s+" pt"+(x.s===1?"":"s")}</strong></div>`).join("")}</div>
       <div class="pj-row" style="justify-content:center"><button class="btn big" id="pjRe">Play again</button><button class="btn big ghost" id="pjAgain">Change settings</button></div></div>`;
     $("#pjRe").onclick=projStart;
     $("#pjAgain").onclick=()=>{ pj.phase="setup"; renderProj(); };
