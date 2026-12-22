@@ -63,19 +63,46 @@ if(!store.srMig){ // first run: spread existing known cards over the next week s
   store.srMig=1;
   Object.entries(store.p).forEach(([id,v])=>{ store.sr[id] = v==="k" ? {b:0, due:addDays(1+(+id%7))} : {b:-1, due:todayStr()}; });
 }
-/* Spacing: right answers come back after 1, 3, 7, 21 then 60 days. A wrong answer comes back later in the
-   same session and again tomorrow; a card you'd learnt well (3+ weeks) only drops back to the start of the ladder, not below it.
-   Longer gaps are nudged a day or two to whichever nearby day has the fewest reviews, so they don't all land at once. */
+/* Spacing (v2). Every card has its own gap (iv, in days) and ease (ef). A right answer multiplies the gap by the ease:
+   new cards go 1, 3, then roughly 8, 20, 50 days, but a card you keep missing gets a lower ease and comes back more often,
+   and one you always know grows faster. Getting it right when it was overdue counts for a bit extra, because you remembered
+   it for longer. A wrong answer brings it back tomorrow; once you get it right again it returns to a third of its old gap,
+   not right back to the start. Gaps never jump past the mocks or Paper 1 (Year 13): the card comes back a few days before.
+   Longer gaps are nudged a day or two to whichever nearby day has the fewest reviews, so they don't all land at once.
+   b is still the old ladder step (0 = 1 day … 4 = 60+ days) for the badges. */
 let srJust=null;
+const SR_MAX=180;
 function srDue(days){ if(days<7) return addDays(days); const f=Math.max(1,Math.round(days*0.15)), cnt={};
   for(const k in store.sr){ const d=store.sr[k].due; cnt[d]=(cnt[d]||0)+1; }
   let best=addDays(days), bn=Infinity; for(let x=days-f;x<=days+f;x++){ const d=addDays(x), n=(cnt[d]||0)+Math.abs(x-days)*0.3+Math.random()*0.5; if(n<bn){ bn=n; best=d; } } return best; }
-function srReview(id, ok){ const e=store.sr[id]; srJust=id;
-  if(ok){ const b=Math.min(SR_DAYS.length-1, (e&&e.b>=0?e.b:-1)+1); store.sr[id]={b, due:srDue(SR_DAYS[b])}; }
-  else store.sr[id]={b:e&&e.b>=3?0:-1, due:addDays(1)}; }
+const srDays=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const srStep=iv=>iv>=60?4:iv>=21?3:iv>=7?2:iv>=3?1:0;
+function srEase0(id){ const d=BY_ID[id]; if(!d) return 2.5; const words=String(d.a||"").split(/\s+/).length; return words>14?2.2:words>7?2.35:2.5; }
+function srIv(e){ return !e?0 : e.iv!=null?e.iv : e.b>=0?SR_DAYS[Math.min(e.b,SR_DAYS.length-1)]:0; }
+/* the last safe day before the next big exam, or null */
+function srExamCap(){ try{ if(store.year==="12") return null; const t=todayStr(), dates=[typeof MOCKS_AT!=="undefined"?MOCKS_AT:null].concat(EXAMS.map(x=>x[1])).filter(Boolean).sort();
+    for(const d of dates){ const left=srDays(t,d); if(left>4) return left-3; } }catch(e){} return null; }
+function srPlan(id, ok){ const e=store.sr[id]||null, t=todayStr(); let ef=(e&&e.ef)||srEase0(id), iv=srIv(e);
+  if(ok){
+    const late=e&&e.due&&e.due<t&&e.b>=0 ? Math.min(iv,srDays(e.due,t)) : 0;
+    ef=Math.min(3,ef+0.05);
+    let n = !e||e.b<0&&!e.lap ? (iv>=1?3:1) : iv<1 ? 1 : iv<3 ? 3 : Math.round((iv+late*0.5)*ef);
+    if(e&&e.lap) n=Math.max(e.lap, iv<1?1:n);
+    n=Math.min(SR_MAX,Math.max(1,n));
+    const cap=srExamCap(), show=cap&&n>cap?cap:n;
+    return {b:srStep(n), iv:n, ef:Math.round(ef*100)/100, due:show, show};
+  }
+  ef=Math.max(1.3,ef-0.2);
+  const lap=iv>=7?Math.max(3,Math.round(iv/3)):0;
+  return {b:iv>=21?0:-1, iv:0, ef:Math.round(ef*100)/100, lap, due:1, show:1};
+}
+function srReview(id, ok){ srJust=id; const p=srPlan(id,ok), o={b:p.b, iv:p.iv, ef:p.ef, due:srDue(p.due)}; if(p.lap) o.lap=p.lap; store.sr[id]=o; }
 function srMark(id, s){ const just=srJust===id; srJust=null; if(!s){ delete store.sr[id]; return; } if(just) return;
-  if(s==="l") store.sr[id]={b:-1, due:addDays(1)}; else if(!store.sr[id] || store.sr[id].b<0) store.sr[id]={b:0, due:addDays(1)}; }
-function srGap(id, ok){ if(!ok) return "back tomorrow"; const e=store.sr[id], d=SR_DAYS[Math.min(SR_DAYS.length-1,(e&&e.b>=0&&store.p[id]?e.b:-1)+1)]; return d===1?"back tomorrow":`back in ${d} days`; }
+  const e=store.sr[id], ef=(e&&e.ef)||srEase0(id);
+  if(s==="l") store.sr[id]={b:-1, iv:0, ef, due:addDays(1)}; else if(!e || e.b<0) store.sr[id]={b:0, iv:1, ef, due:addDays(1)}; }
+function srGap(id, ok){ if(!ok || !store.p[id]) return "back tomorrow"; const d=srPlan(id,true).show; return d===1?"back tomorrow":`back in ${d} days`; }
+/* how many reviews land on each of the next n days (today includes anything overdue) */
+function srForecast(n){ const t=todayStr(), out=Array(n).fill(0); for(const id in store.sr){ if(!store.p[id]||!BY_ID[id]) continue; const k=Math.max(0,srDays(t,store.sr[id].due)); if(k<n) out[k]++; } return out; }
 const isDue = id => { const e=store.sr[id]; return !!e && !!store.p[id] && e.due<=todayStr(); };
 function dueCount(all){ const sel=new Set(store.sel); let n=0; for(const d of DATA) if((all||sel.has(d.t)) && isDue(d.id)) n++; return n; }
 function nextReview(id){ const e=store.sr[id]; if(!e||!store.p[id]) return ""; if(e.due<=todayStr()) return "Due today"; const days=Math.round((new Date(e.due+"T12:00")-new Date(todayStr()+"T12:00"))/864e5); return days===1?"Back tomorrow":`Back in ${days} days`; }
@@ -2911,7 +2938,7 @@ function renderWriting(){
       <div class="essaybar"><button class="btn ghost" id="wrTimer">${wr.timerEnd?"⏱ <span id='wrClock'></span> · Stop":"⏱ Start "+mins+"-minute timer"}</button>${canSpeak?`<button class="btn ghost" id="wrTts">🔈 Read aloud</button>`:""}<span class="muted" id="wrWords">${words} words</span></div>
       <label for="wrText" class="muted" style="display:block;margin:4px 0 6px;font-size:15px">Your answer (or a plan). It's saved on this device as you type.</label>
       <textarea id="wrText" class="essaytext" placeholder="Start with accurate AO1, then develop your evaluation points…">${esc(draft)}</textarea>
-      ${wr.revealed?essayMarking(e):`<div class="card-actions"><button class="btn" id="wrReveal">I'm done: show the plan and mark it</button><button class="btn ghost" id="wrSkip">Different question</button></div>`}
+      ${wr.revealed?essayMarking(e):`<div id="wrCheck" aria-live="polite"></div><div class="card-actions"><button class="btn" id="wrReveal">I'm done: show the plan and mark it</button><button class="btn ghost" id="wrChk">🔍 Check my writing</button><button class="btn ghost" id="wrSkip">Different question</button></div>`}
     </div>`;
   }
   area.innerHTML=`${seg}<div class="bar-row wrfilters"><label class="muted">Topic <select id="wrTopic"><option value="">All topics</option>${topics.map(k=>`<option value="${esc(k)}" ${wr.topic===k?"selected":""}>${esc(TMAP[k].name)}</option>`).join("")}</select></label>
@@ -2930,6 +2957,7 @@ function renderWriting(){
   const ts=$("#wrTts"); if(ts) ts.onclick=()=>speak((e.sc?"Scenario. "+e.sc+" ":"")+e.q);
   const rv=$("#wrReveal"); if(rv) rv.onclick=()=>{ wr.revealed=true; renderWriting(); $("#wrMark").scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
   const sk=$("#wrSkip"); if(sk) sk.onclick=()=>{ pickEssay(); renderWriting(); };
+  const ck=$("#wrChk"); if(ck) ck.onclick=()=>{ $("#wrCheck").innerHTML=essayCheck(e,ta.value).replace(/ \(marked 🔎 below\)/,""); track("Essay check used"); };
   if(wr.revealed) wireMarking(e);
 }
 function tickTimer(){ const c=$("#wrClock"); if(!wr.timerEnd||!c) return; const left=Math.max(0,wr.timerEnd-Date.now()); c.textContent=fmtTime(left); if(left<=0){ stopTimer(); toast("⏱","Time's up","Finish your sentence, then mark it."); sfx("tick"); renderWriting(); } }
@@ -2942,10 +2970,54 @@ function echkSuggest(box,scope){ const all=[...scope.querySelectorAll('input[typ
   const li=f>=.8?0:f>=.55?1:f>=.3?2:f>0?3:-1, out=box.querySelector(".echk-s"); if(!out) return;
   out.innerHTML=li<0?"Tick honestly, then look at the suggested level.":`Your ticks suggest <b>${L[li][0]} (${L[li][1]})</b>. Check it against the level descriptions before you pick your mark.`; }
 function wireChecklists(area){ area.querySelectorAll(".echk").forEach(box=>{ const scope=box.closest("#wrMark")||box; scope.addEventListener("change",()=>echkSuggest(box,scope)); }); }
+/* 🔍 Essay check: instant feedback on a written answer, using simple rules (word count, paragraphs, evaluation phrases,
+   research, specialist terms, conclusion, scenario links, and which plan points seem to be there). It's a guide to help
+   students improve, not a mark: it can't tell whether what they wrote is accurate or well argued. */
+const EC_STOP=new Set("about after again against also among another because been before being between both could does doing during each either every from further have having here into itself just more most much must never other ours over same should since some such than that their them themselves then there these they this those through under until very were what when where which while whom will with within would your shows found showed suggests suggest research study studies participants people often because however".split(" "));
+const EC_AO3=/\b(however|a (strength|limitation|weakness|problem|criticism)|one (strength|limitation|weakness|problem|criticism)|on the other hand|this (suggests|means|shows|supports|challenges|implies|questions|reduces|increases|is (a|an) (strength|limitation|problem))|therefore|supports?|supported by|challenges?d?|contradicts?|counterpoint|in contrast|whereas|validity|valid|reliab(le|ility)|generalis|ecological|ethical|ethics|reductionis|determinis|holistic|free will|nature|nurture|androcentric|gynocentric|ethnocentric|culture bias|cultural bias|gender bias|lacks?|limited|flawed|real[- ]world application|practical application|economic implication|falsifiab|scientific|objectiv|subjective|demand characteristics|social desirability|individual differences|alternative explanation|correlation(al)?|causal|cause and effect|sample)\b/i;
+const EC_CONC=/\b(overall|in conclusion|to conclude|to sum up|in summary|on balance|taken together|all in all)\b/i;
+const ecWords=t=>String(t||"").toLowerCase().replace(/[’']/g,"").match(/[a-z0-9]+/g)||[];
+const ecStem=w=>w.length>6?w.slice(0,6):w;
+function ecKeys(point){ const raw=String(point).replace(/\([^)]*\)/g,m=>" "+m+" "), names=(raw.match(/\b[A-Z][a-z]{2,}\b/g)||[]).filter(n=>!/^(The|This|These|They|When|One|All|Each|Some|Most|In|On|If|It|An|A|As|At|For|But|And|With|Asch|Level|Group|Task)$/.test(n)||n==="Asch").map(x=>x.toLowerCase());
+  const yrs=raw.match(/\b(19|20)\d\d\b/g)||[], nums=raw.match(/\b\d+(\.\d+)?%?/g)||[];
+  const words=ecWords(raw).filter(w=>w.length>=5&&!EC_STOP.has(w)&&!/^\d/.test(w)).map(ecStem);
+  return {names:[...new Set(names)], yrs, nums:nums.filter(n=>!/^(19|20)\d\d$/.test(n)), words:[...new Set(words)]}; }
+function ecFound(point,text,bag){ const k=ecKeys(point), low=text.toLowerCase();
+  const nameHit=k.names.some(n=>low.includes(n)), numHit=k.nums.some(n=>low.includes(n.toLowerCase()));
+  const wHit=k.words.filter(w=>bag.has(w)).length, need=Math.max(2,Math.ceil(k.words.length*0.4));
+  return (nameHit&&(wHit>=1||numHit||k.yrs.some(y=>low.includes(y)))) || wHit>=need || (numHit&&wHit>=1); }
+function essayCheck(e,text){ text=String(text||""); const words=wordCount(text), bag=new Set(ecWords(text).map(ecStem));
+  const out=[], ok=(c,good,bad)=>out.push(c?["✅",good]:["⚠️",bad]), big=e.m>=16;
+  if(words<15) return `<div class="echeck"><b>🔍 Essay check</b><p class="muted">Write at least a few sentences and the essay check will give you feedback on them.</p></div>`;
+  const target=big?[350,550]:[170,280];
+  ok(words>=target[0], `Length: ${words} words. About right for ${e.m} marks in ${big?20:10} minutes.`, `Length: ${words} words. Aim for about ${target[0]}–${target[1]} words for ${e.m} marks, so there's room to develop each point.`);
+  const paras=text.split(/\n\s*\n|\n(?=\s*\S)/).map(p=>p.trim()).filter(p=>wordCount(p)>=12);
+  ok(paras.length>=(big?4:3), `Structure: ${paras.length} paragraphs.`, `Structure: ${paras.length||1} paragraph${paras.length===1?"":"s"}. Use ${big?"4 or 5":"3"} clear paragraphs: knowledge first, then one paragraph per evaluation point.`);
+  const sents=text.split(/(?<=[.!?])\s+|\n+/).filter(x=>wordCount(x)>=4), ev=sents.filter(x=>EC_AO3.test(x)).length, share=sents.length?ev/sents.length:0;
+  const wantEv=e.sc?(big?0.35:0.3):(big?0.45:0.4);
+  ok(share>=wantEv, `Evaluation: about ${Math.round(share*100)}% of your sentences evaluate, which is a good balance.`, `Evaluation: only about ${Math.round(share*100)}% of your sentences evaluate. ${e.sc?"AO3 is":"AO3 is most of the marks, so it's"} worth more: try "This is a strength because…", "However…", "This suggests…".`);
+  const devel=sents.filter(x=>/\b(this (means|suggests|shows|implies)|therefore|because|so this|which means|as a result)\b/i.test(x)).length;
+  ok(devel>=(big?3:2), `Developing points: you explain why your points matter (${devel} "this means / therefore" links).`, `Developing points: explain each point fully. After the evidence, add "This means…" or "Therefore…" and link back to the question.`);
+  const cites=(text.match(/\b[A-Z][a-z]+(?: (?:and|&) [A-Z][a-z]+| et al\.?)?,? \(?(?:19|20)\d\d\)?/g)||[]).length, names=(text.match(/(?<![.!?]\s|^|\n)\b[A-Z][a-z]{2,}\b/g)||[]).filter(n=>/^[A-Z][a-z]+$/.test(n)&&!/^(The|This|These|They|There|However|Therefore|Overall|One|Another|Also|Firstly|Secondly|Finally|In|On|It|If|As|For|But|And|When|What|Which|A|An|Some|Most|Many|Research|Psychologists|Participants|Level|Further|Furthermore|Moreover|Although|While|Whereas|Because|So|Thus|Hence|Additionally|Similarly|Lastly|To|Of|By|With|From|At|After|Before|During|Then|Both|All|No|Not|Such|Even|Each|We|I|He|She|His|Her|Their|Our|Its)$/.test(n)).length;
+  ok(cites>=1||names>=2, `Research: you name studies or researchers to back up your points.`, `Research: name studies to support or challenge points, e.g. "Asch (1951) found…". Evidence turns a claim into evaluation.`);
+  const terms=glossary().filter(g=>g.t===e.t||g.t==="Approaches").map(g=>g.term.toLowerCase()).filter(t=>t.length>=5&&new RegExp("(^|[^a-z])"+t.replace(/[^a-z0-9 ]/g,".")+"(?![a-z])","i").test(text));
+  const nt=new Set(terms).size;
+  ok(nt>=(big?4:2), `Specialist terms: you used ${nt} key terms${nt?` (${[...new Set(terms)].slice(0,5).map(esc).join(", ")}${nt>5?"…":""})`:""}.`, `Specialist terms: only ${nt} key term${nt===1?"":"s"} spotted. Use the proper psychology words: they're in the 📖 Glossary.`);
+  if(e.sc){ const scw=[...new Set(ecWords(e.sc).filter(w=>w.length>=4&&!EC_STOP.has(w)))], names=(e.sc.match(/\b[A-Z][a-z]{2,}\b/g)||[]).filter(n=>!/^(The|This|They|She|He|Her|His|When|After|Before|During|In|On|At|A|An|One|Some)$/.test(n));
+    const nameUse=names.filter(n=>text.includes(n)).length, wUse=scw.filter(w=>bag.has(ecStem(w))).length;
+    ok(nameUse>=1&&wUse>=4, `Scenario: you link to details from the scenario.`, `Scenario: use the scenario's details${names.length?` (e.g. ${esc(names[0])})`:""} and quote or refer to what happens in it. Linking throughout is what gets AO2 marks.`); }
+  if(big) ok(EC_CONC.test(paras.slice(-1)[0]||""), `Conclusion: you finish with an overall judgement.`, `Conclusion: end with a short, balanced judgement ("Overall…"). Don't just repeat points.`);
+  const a1=(e.a1||[]).filter(p=>ecFound(p,text,bag)).length, a3=(e.a3||[]).filter(p=>ecFound(p,text,bag)).length;
+  const good=out.filter(x=>x[0]==="✅").length;
+  return `<div class="echeck"><b>🔍 Essay check</b> <span class="muted">(${good} of ${out.length} look good)</span>
+    <ul>${out.map(([i,t])=>`<li><span aria-hidden="true">${i}</span> ${t}</li>`).join("")}</ul>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">From the plan, about ${a1} of ${(e.a1||[]).length} knowledge points and ${a3} of ${(e.a3||[]).length} evaluation points seem to be in your answer (marked 🔎 below). This is a computer guide, not a mark: it can't check that what you wrote is accurate or well argued.</p></div>`; }
 function essayMarking(e){
-  const L=ESSAY_LEVELS[e.m], chk=(arr,k)=>arr.map((x,i)=>`<label class="chk2"><input type="checkbox" data-pt="${k}${i}"> ${esc(x)}</label>`).join("");
+  const txt=drafts()[e.id]||"", bag=new Set(ecWords(txt).map(ecStem));
+  const L=ESSAY_LEVELS[e.m], chk=(arr,k)=>arr.map((x,i)=>`<label class="chk2"><input type="checkbox" data-pt="${k}${i}"> ${esc(x)}${wordCount(txt)>=15&&ecFound(x,txt,bag)?` <span class="ec-spot" title="This seems to be in your answer">🔎</span>`:""}</label>`).join("");
   if(wr.result) return `<div class="marked" id="wrMark"><p class="score">${wr.result.mark}/${e.m}</p><p><b>${esc(wr.result.level)}</b> (self-marked) · +${wr.result.xp} XP</p><div class="card-actions"><button class="btn" id="wrNext">Next question</button></div></div>`;
   return `<div class="marking" id="wrMark">
+    ${essayCheck(e,txt)}
     <h4>Tick what you covered</h4>
     <div class="plan"><b>AO1: knowledge (${aoSplit(e)[0]} marks)</b>${chk(e.a1,"a")}</div>
     ${e.sc&&e.a2?`<div class="plan"><b>AO2: applying it to the scenario (${aoSplit(e)[1]} marks)</b>${chk(e.a2,"b")}<label class="chk2"><input type="checkbox" data-pt="bx"> I linked to the scenario throughout, not just once</label></div>`:""}
@@ -5380,6 +5452,12 @@ function ttRefresh(){ const tt=G.tt; if(!tt || !tt.sessions || !tt.made || dayNu
 function ttToday(){ ttRefresh(); const tt=G.tt; if(!tt||!tt.sessions) return []; return tt.sessions.filter(x=>x.d===today()); }
 function ttStart(x){ if(x.t==="mix"){ goTab("arcade"); startArc("daily"); return; } store.sel=[x.t]; save(); renderChips();
   if(x.a==="cards"){ goTab("cards"); setFilter("all"); } else if(x.a==="quiz"){ goTab("quiz"); } else if(x.a==="arcade"){ goTab("arcade"); startArc("blitz"); } else goTab("writing"); }
+/* 🔁 the next 7 days of card reviews, from the spacing above */
+function srForecastHTML(){ const f=srForecast(7), mx=Math.max(1,...f), tot=f.reduce((a,b)=>a+b,0), cap=srExamCap();
+  const day=i=>i===0?"Today":i===1?"Tmrw":new Date(addDays(i)+"T12:00").toLocaleDateString("en-GB",{weekday:"short"});
+  return `<div class="box"><h3 style="margin:0 0 4px">🔁 Reviews coming up</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">${tot?`${tot} card${tot===1?"":"s"} due back in the next 7 days.`:"No reviews due this week. Learn some cards and they'll start coming back."} Cards you find hard come back sooner, and ones you always know get spaced further apart.${cap?` No card is left waiting until after your ${typeof MOCKS_AT!=="undefined"&&srDays(todayStr(),MOCKS_AT)>4?"mocks":"exams"}.`:""}</p>
+    <div class="sr-fc" role="img" aria-label="${f.map((n,i)=>day(i)+": "+n).join(", ")}">${f.map((n,i)=>`<div><b>${n}</b><i style="height:${Math.round(n/mx*60)}px"></i><span>${day(i)}</span></div>`).join("")}</div></div>`; }
 function ttHTML(){ const tt=G.tt, open=TOPICS.filter(t=>t.key!=="Exam skills"&&topicOpen(t.key));
   const cfg=tt||{date:ttDefaultDate(), days:[0,1,2,3,4,6], mins:25, perDay:1, topics:open.map(t=>t.key)};
   const form=`<div class="tt-form">
@@ -7850,7 +7928,7 @@ ${sqSafe(()=>pcHolNow()||Object.keys(G.pcs||{}).length?`<section data-sec="squea
 <section data-sec="squeaks" class="ts-den">${denHTML()}</section>
 ${sqSafe(()=>`<section data-sec="squeaks" class="ts-diary">${diaryHTML()}</section>`)}
 <section data-sec="planner" class="ts-rem">${sqSafe(remHTML)}</section>
-<section data-sec="planner" class="ts-tt">${ttHTML()}</section>
+<section data-sec="planner" class="ts-tt">${ttHTML()}</section><section data-sec="planner">${srForecastHTML()}</section>
 <section data-sec="planner" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-wk"><div class="box rep-box"><b>👪 My week, for home</b><span>A short summary of your last 7 days (days revised, topics, what's going well) to send to a parent or carer.</span><button class="btn ghost" data-week type="button">See my week</button></div></section>
 ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box"><b>📜 End-of-term report</b><span>Your ${esc(repTerm().name.toLowerCase())}: grades, best topic and comments from ${esc(petName())}.</span><button class="btn" data-report type="button">Open my report</button>${sqSafe(()=>wrOK(repTerm()))?`<button class="btn wr-btn" data-wrapped type="button">🎁 Fount Wrapped</button>`:""}</div></section>`:""}

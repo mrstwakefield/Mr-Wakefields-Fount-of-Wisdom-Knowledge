@@ -3067,3 +3067,14 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .lb-tip{border-left:4px solid #0E7490;background:color-mix(in srgb,#0E7490 8%,var(--card));padding:10px 12px;border-radius:8px;margin:0 0 12px}
 .lb-done{text-align:center;margin:0 0 10px;font:700 18px var(--display)}
 .mode[data-sqgo] .best{color:color-mix(in srgb,var(--c) 48%,var(--ink))}
+
+/* 🔁 reviews forecast */
+.sr-fc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.sr-fc div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:96px;font-size:13px}
+.sr-fc i{display:block;width:70%;max-width:34px;min-height:3px;border-radius:6px 6px 2px 2px;background:var(--good)}
+.sr-fc b{font-size:13px;margin-bottom:2px}.sr-fc span{color:var(--muted);margin-top:4px;font-size:12px}
+
+/* 🔍 essay check */
+.echeck{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.echeck ul{list-style:none;margin:6px 0 0;padding:0}.echeck li{margin:5px 0;padding-left:1.6em;text-indent:-1.6em;font-size:15px}
+.ec-spot{font-size:13px}
