@@ -1023,7 +1023,7 @@ function cardType(d){
   if(/\(\d{4}\)|stud(y|ies)|research|found|find|procedure|sample|aim|conclu|investigat|experiment/i.test(d.q)) return "Studies";
   return "Concepts";
 }
-function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; G.accD=G.accD||{}; if(!G.accD[td]){ G.accD[td]={}; Object.keys(G.accD).forEach(k=>{ if(dayNum(td)-dayNum(k)>150) delete G.accD[k]; }); } { const a=G.accD[td][d.t]=G.accD[td][d.t]||[0,0]; if(ok) a[0]++; a[1]++; } anCard(d, ok); if(d.t==="Approaches") basaTrack(ok); if(d.t==="Social Influence") sheepTrack(ok); if(d.t==="Relationships") piggyTrack(ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
+function recAcc(id, ok){ const d=BY_ID[id]; if(!d) return; G.tday=G.tday||{}; const td=today(); if(!G.tday[td]){ G.tday[td]={}; Object.keys(G.tday).forEach(k=>{ if(dayNum(td)-dayNum(k)>60) delete G.tday[k]; }); } G.tday[td][d.t]=(G.tday[td][d.t]||0)+1; G.accD=G.accD||{}; if(!G.accD[td]){ G.accD[td]={}; Object.keys(G.accD).forEach(k=>{ if(dayNum(td)-dayNum(k)>150) delete G.accD[k]; }); } { const a=G.accD[td][d.t]=G.accD[td][d.t]||[0,0]; if(ok) a[0]++; a[1]++; } anCard(d, ok); if(d.t==="Approaches") basaTrack(ok); if(d.t==="Social Influence") sheepTrack(ok); if(d.t==="RM") unicornTrack(ok); if(d.t==="Biopsychology") slugTrack(ok); if(d.t==="Relationships") piggyTrack(ok); const s0=mastery(d.t).s; G.rec=G.rec||{}; G.rec[d.t]=((G.rec[d.t]||"")+(ok?"1":"0")).slice(-MASTERY_WIN); recAcc2(id,ok,d); const s1=mastery(d.t).s;
   if(s1>s0){ const t=TMAP[d.t]; setTimeout(()=>{ toast("⭐",`${t.name}: ${s1} star${s1>1?"s":""}!`, s1===3?"Topic mastered. Keep it topped up.":"See what's needed for the next star in Progress."); sfx("badge"); checkBadges(); if(typeof renderChips==="function") renderChips(); },500); } }
 const MASTERY_WIN=30;
 function mastery(key){
@@ -3192,6 +3192,10 @@ const PETS={
     fact:"One bad fish supper can put you off that food for years: one-trial learning. Garcia found rats learned to avoid a taste after a single pairing with sickness, which suggests we are biologically prepared to learn some associations very quickly."},
   piggy:{lvl:0,bonus:true,emo:"🐷",noun:"pig",label:"Rusbult's pig",def:"Rusbult's Pig",treat:"🍎",treatName:"Apples",stages:["Piglet","Young pig","Lab pig","Research pig","Wise pig","Professor pig"],
     fact:"Rusbult's investment model says commitment to a relationship depends on three things: how satisfied you are, how good the alternatives look, and how much you've invested (time, effort, shared friends and possessions you'd lose if it ended). The more you put in, the harder it is to walk away."},
+  unicorn:{lvl:0,bonus:true,emo:"🦄",noun:"unicorn",label:"Popper's unicorn",def:"Popper's Unicorn",treat:"🥕",treatName:"Carrots",stages:["Foal","Young unicorn","Lab unicorn","Research unicorn","Wise unicorn","Professor unicorn"],
+    fact:"Karl Popper argued that a theory is only scientific if it is falsifiable: some evidence must be able to show it is wrong. No number of supporting results can prove a theory true, but one counter-example can show it is false. Popper said Freud's theories were unscientific because they could explain any result."},
+  slug:{lvl:0,bonus:true,emo:"🐌",noun:"sea slug",label:"Kandel's sea slug",def:"Kandel's Sea Slug",treat:"🌿",treatName:"Seaweed",stages:["Baby sea slug","Young sea slug","Lab sea slug","Research sea slug","Wise sea slug","Professor sea slug"],
+    fact:"Eric Kandel studied the sea slug Aplysia, which has only about 20,000 neurons, many of them very large. Touch its siphon again and again and its gill-withdrawal reflex gets weaker (habituation). Kandel showed this learning happens because the synapses between neurons change. He shared the 2000 Nobel Prize."},
   sheep:{lvl:0,bonus:true,emo:"🐑",noun:"sheep",label:"Asch's sheep",def:"Asch's Sheep",treat:"🌾",treatName:"Hay",stages:["Lamb","Young sheep","Lab sheep","Research sheep","Wise sheep","Professor sheep"],
     fact:"In Asch's line study, participants went along with a unanimous wrong majority on about a third of the critical trials. When just one confederate gave the right answer, conformity fell to around 5%: social support helps us resist."}
 };
@@ -3223,6 +3227,14 @@ function piggyTrack(ok){
   G.pb=(G.pb||0)+1; if(G.pb>(G.pbBest||0)) G.pbBest=G.pb;
   if(G.pb>=PIGGY_N && !G.piggy){ G.piggy=1; G.piggyLvl=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast("🐷","Bonus pet unlocked: Rusbult's Pig!",`${PIGGY_N} Relationships questions right in a row. That's a real investment! Pick your pig in the 🐀 Squeaks tab.`); },1200); }
 }
+const UNICORN_N=50, SLUG_N=50; /* bonus pets: 50 Research methods / 50 Biopsychology questions right in a row (other topics don't break the run) */
+function runTrack(ok,k,cnt,n,emo,nm,topic){
+  if(!ok){ G[cnt]=0; return; }
+  G[cnt]=(G[cnt]||0)+1; if(G[cnt]>(G[cnt+"Best"]||0)) G[cnt+"Best"]=G[cnt];
+  if(G[cnt]>=n && !G[k]){ G[k]=1; G[k+"Lvl"]=lvlFor(G.xp); save(); setTimeout(()=>{ confetti(200); sfx("badge"); toast(emo,`Bonus pet unlocked: ${nm}!`,`${n} ${topic} questions right in a row. Pick your new pet in the 🐀 Squeaks tab.`); },1300); }
+}
+const unicornTrack=ok=>runTrack(ok,"unicorn","unc",UNICORN_N,"🦄","Popper's Unicorn","Research methods");
+const slugTrack=ok=>runTrack(ok,"slug","slg",SLUG_N,"🐌","Kandel's Sea Slug","Biopsychology");
 const SHEEP_N=50; /* bonus pet: 50 Social Influence questions right in a row (other topics don't break the run) */
 function sheepTrack(ok){
   if(!ok){ G.sh=0; return; }
@@ -3514,7 +3526,7 @@ function petSVG(stage, mood, px){ const a=accOn(), sp=a?(ACC_SPOT[a[0]]||"badge"
 /* where each pet's face, head top and chest are (in the drawing's own coordinates, before it's scaled for its growth stage) */
 const PET_ANCHOR={rat:{f:[60,49],h:[60,26],c:[60,84]}, pigeon:{f:[50,46,1],h:[56,30],c:[66,84]}, monkey:{f:[60,49],h:[60,28],c:[60,84]}, goose:{f:[50,38,1],h:[52,26],c:[62,72]},
   dog:{f:[60,49],h:[60,27],c:[60,84]}, bobo:{f:[80,43],h:[80,26],c:[80,68]}, dolphin:{f:[58,64,1],h:[56,50],c:[80,76]}, squid:{f:[80,66],h:[80,14],c:[80,86]},
-  hans:{f:[45,37,1],h:[45,26],c:[60,66]}, basa:{f:[42,66,1],h:[48,50],c:[82,80]}, piggy:{f:[54,64],h:[54,44],c:[72,92]}, sheep:{f:[46,62],h:[46,42],c:[62,86]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
+  hans:{f:[45,37,1],h:[45,26],c:[60,66]}, basa:{f:[42,66,1],h:[48,50],c:[82,80]}, piggy:{f:[54,64],h:[54,44],c:[72,92]}, sheep:{f:[46,62],h:[46,42],c:[62,86]}, unicorn:{f:[50,46,1],h:[50,32],c:[64,76]}, slug:{f:[47,80],h:[47,64],c:[80,94]}, cat:{f:[60,51],h:[60,28],c:[60,84]}, peacock:{f:[51,44,1],h:[55,31],c:[64,74]}};
 /* where each accessory goes (like the GCSE site): [spot, dx, dy, size, rotation] in the pet's own drawing coordinates */
 function crownAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A || typeof crownToday!=="function" || !crownToday()) return svg; const a=accOn(); if(a && ["head","santahat","antlers","ears","pumpkin"].includes(ACC_SPOT[a[0]])) return svg;
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, cx=X(A.h[0]), cy=Y(A.h[1]+2), w=24*sc, h=10*sc, L=v=>v.toFixed(1);
@@ -3533,7 +3545,7 @@ const ACC_POS={goggles:["eyes",0,0,32,0], shades:["eyes",0,1,30,0], crown:["head
 /* where each pet's tummy is, for the Christmas jumper: [x, y, half-width, half-height] in the pet's own drawing coordinates */
 const pSmile=(m,x,y,w)=>petMoodFlags(m).happy?`<path d="M${x-w} ${y} q${w} ${w*.9} ${w*2} 0" stroke="#2A2230" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M${x-w*.7} ${y+2} h${w*1.4}" stroke="#2A2230" stroke-width="2.2" stroke-linecap="round"/>`;
 const pBlush=(x1,x2,y)=>`<ellipse cx="${x1}" cy="${y}" rx="4.5" ry="2.8" fill="#F28B8B" opacity=".7"/><ellipse cx="${x2}" cy="${y}" rx="4.5" ry="2.8" fill="#F28B8B" opacity=".7"/>`;
-const PET_BODY={rat:[60,87,25,19], dog:[60,87,24,19], cat:[60,88,24,19], monkey:[60,87,22,19], dolphin:[86,80,24,11], squid:[80,58,20,16], basa:[80,80,28,12], piggy:[86,78,36,20], bobo:[80,84,26,18], goose:[70,80,22,17], pigeon:[78,80,26,16], peacock:[64,80,18,18], hans:[97,76,32,16], sheep:[90,77,27,15]};
+const PET_BODY={rat:[60,87,25,19], dog:[60,87,24,19], cat:[60,88,24,19], monkey:[60,87,22,19], dolphin:[86,80,24,11], squid:[80,58,20,16], basa:[80,80,28,12], piggy:[86,78,36,20], bobo:[80,84,26,18], goose:[70,80,22,17], pigeon:[78,80,26,16], peacock:[64,80,18,18], hans:[97,76,32,16], unicorn:[92,72,26,13], slug:[92,92,28,9], sheep:[90,77,27,15]};
 const ACC_SPOT=Object.fromEntries(Object.entries(ACC_POS).map(([k,v])=>[k, v[0]==="eyes"?"face":v[0]==="head"&&k!=="phones"?"head":k==="phones"?"ears":v[0]]));
 const accAdd=(svg, stage, pt)=>{ svg=crownAdd(svg,stage,pt); const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg; const P=ACC_POS[a[0]]||["chest",0,0,16,0];
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, em=a[1], side=!!A.f[2];
@@ -3733,6 +3745,35 @@ const PET_ART={
       ${petEye(70,66,mood,"#FFE08A")}${petEye(90,66,mood,"#FFE08A")}
       ${petMouth(80,78,mood)}
       ${petGlasses(stage,[[70,66],[90,66]])}${petCap(stage,80,14)}${petTag(stage,80,86)}`,[110,26]); },
+  unicorn:(stage,mood,px)=>{ const W="#FBFAFF", S="#CFC8E0", H="#9C8FB8", G1="#F2C14E";
+    const mane=[[58,34,"#F48FB1"],[64,42,"#CE93D8"],[69,51,"#90CAF9"],[72,60,"#A5D6A7"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}"/>`).join("");
+    return petWrap("unicorn",stage,mood,px,`
+      <g fill="${W}" stroke="${S}" stroke-width="1.4"><rect x="66" y="84" width="8" height="22" rx="3"/><rect x="78" y="86" width="8" height="20" rx="3"/><rect x="100" y="86" width="8" height="20" rx="3"/><rect x="112" y="84" width="8" height="22" rx="3"/></g>
+      <g fill="${H}"><rect x="66" y="102" width="8" height="5" rx="2"/><rect x="78" y="102" width="8" height="5" rx="2"/><rect x="100" y="102" width="8" height="5" rx="2"/><rect x="112" y="102" width="8" height="5" rx="2"/></g>
+      <g class="pet-tail" fill="none" stroke-linecap="round" stroke-width="5"><path d="M122 66 q16 2 12 24" stroke="#F48FB1"/><path d="M124 64 q20 6 16 28" stroke="#CE93D8"/><path d="M121 70 q10 6 6 22" stroke="#90CAF9"/></g>
+      <ellipse cx="92" cy="72" rx="32" ry="18" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+      <path d="M62 70 L48 44 L64 36 L80 64z" fill="${W}"/>
+      ${mane}
+      ${`${stage===3?`<path d="M80 66 h18 v12 h-18z" fill="#fff" stroke="#9AA3B2" stroke-width="1.4"/><path d="M83 70 h12 M83 74 h8" stroke="#9AA3B2" stroke-width="1.4"/>`:""}`}
+      <path d="M56 36 l3 -11 l6 9z" fill="${W}" stroke="${S}" stroke-width="1.2"/>
+      <ellipse cx="50" cy="46" rx="14" ry="12" fill="${W}" stroke="${S}" stroke-width="1.2"/>
+      <ellipse cx="39" cy="53" rx="9" ry="7" fill="#F8E1EC"/><circle cx="35" cy="52" r="1.3" fill="${H}"/>
+      <path d="M46 35 L42 11 L53 33z" fill="${G1}" stroke="#C9962A" stroke-width="1"/><path d="M43.5 28 l7 -3 M43 21 l5 -2" stroke="#C9962A" stroke-width="1.2"/>
+      ${petEye(51,44,mood)}<ellipse cx="55" cy="51" rx="3.5" ry="2.2" fill="#F28B8B" opacity=".6"/>
+      ${petMoodFlags(mood).happy?`<path d="M36 57 q4 4 8 0" stroke="#2A2230" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M37 58 h7" stroke="#2A2230" stroke-width="2" stroke-linecap="round"/>`}
+      ${petGlasses(stage,[[51,44]],1)}${petCap(stage,52,34)}${petTag(stage,64,80)}`,[104,36]); },
+  slug:(stage,mood,px)=>{ const P="#9C7BC9", D="#6E4FA0", L="#D9C9F0";
+    return petWrap("slug",stage,mood,px,`
+      <path class="pet-tail" d="M128 96 q14 2 18 10 q-12 2 -20 -2z" fill="${P}"/>
+      <path d="M34 104 q-4 -22 22 -30 q30 -10 60 2 q16 8 14 26 z" fill="${P}"/>
+      <path d="M62 80 q10 -20 26 -10 q12 -16 28 4 q4 10 -6 12 q-24 -6 -48 0z" fill="${D}"/>
+      <g fill="${L}" opacity=".8"><circle cx="72" cy="94" r="3"/><circle cx="90" cy="98" r="2.5"/><circle cx="104" cy="92" r="3"/><circle cx="116" cy="100" r="2"/><circle cx="84" cy="88" r="2"/></g>
+      <path d="M40 72 q-8 -14 -2 -20 q6 2 6 18z M54 70 q2 -16 10 -18 q2 8 -4 20z" fill="${D}"/>
+      <circle cx="47" cy="82" r="17" fill="${P}"/>
+      <path d="M32 94 q-8 2 -10 8 M60 96 q6 4 6 9" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${stage===3?`<path d="M92 84 h18 v12 h-18z" fill="#fff" stroke="#9AA3B2" stroke-width="1.4"/><path d="M95 88 h12 M95 92 h8" stroke="#9AA3B2" stroke-width="1.4"/>`:""}
+      ${petEye(41,79,mood)}${petEye(53,79,mood)}${pBlush(36,58,87)}${pSmile(mood,47,88,4)}
+      ${petGlasses(stage,[[41,79],[53,79]])}${petCap(stage,47,64)}${petTag(stage,82,100)}`,[104,50]); },
   sheep:(stage,mood,px)=>{ const W="#FBFAF6", S="#D9D4CA", F="#F3E3D3", E="#E8B9AA", L="#5A4E48";
     const wool=(c)=>c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("");
     return petWrap("sheep",stage,mood,px,`
@@ -3857,6 +3898,8 @@ function petBoxHTML(){
       ${petOpen("dolphin")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐬 <b>Bonus pet challenge: 500 right answers.</b> Get 500 answers right in total for Herman's dolphin. So far: ${Math.min(G.st.right||0,500)}/500</p>`}
       ${petOpen("squid")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦑 <b>Bonus pet challenge: 1,000 right answers.</b> Get 1,000 answers right in total for the giant squid. So far: ${Math.min(G.st.right||0,1000).toLocaleString()}/1,000</p>`}
       ${petOpen("basa")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐟 <b>Bonus pet challenge: Approaches.</b> Get ${BASA_N} Approaches questions right in a row for Billy Basa the catfish. Best so far: ${Math.min(G.baBest||0,BASA_N)}/${BASA_N}</p>`}
+      ${petOpen("unicorn")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🦄 <b>Bonus pet challenge: Research methods.</b> Get ${UNICORN_N} Research methods questions right in a row for Popper's unicorn. Best so far: ${Math.min(G.uncBest||0,UNICORN_N)}/${UNICORN_N}</p>`}
+      ${petOpen("slug")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐌 <b>Bonus pet challenge: Biopsychology.</b> Get ${SLUG_N} Biopsychology questions right in a row for Kandel's sea slug. Best so far: ${Math.min(G.slgBest||0,SLUG_N)}/${SLUG_N}</p>`}
       ${petOpen("piggy")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐷 <b>Bonus pet challenge: Relationships.</b> Get ${PIGGY_N} Relationships questions right in a row for Rusbult's pig. Best so far: ${Math.min(G.pbBest||0,PIGGY_N)}/${PIGGY_N}</p>`}
       ${petOpen("sheep")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐑 <b>Bonus pet challenge: Social Influence.</b> Get ${SHEEP_N} Social Influence questions right in a row for Asch's sheep. Best so far: ${Math.min(G.shBest||0,SHEEP_N)}/${SHEEP_N}</p>`}
       ${petOpen("hans")?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">🐴 <b>Bonus pet challenge: 100 in a row.</b> Get ${HANS_N} answers right in a row without a single mistake. Best so far: ${Math.min(G.hsBest||0,HANS_N)}/${HANS_N}</p>`}
@@ -3888,6 +3931,8 @@ const PET_SAYS={
   squid:["A thousand right answers! My giant axon is buzzing.","Hodgkin and Huxley studied my axons. Action potentials, go!","All or nothing, just like a neuron firing.","Eight arms, two tentacles, one brilliant revision partner."],
   piggy:["Oink! Every question you answer is an investment.","Satisfaction, alternatives, investment: that's what keeps me committed to this mud.","The more you put in, the harder it is to walk away. Rusbult said so.","Comparison with alternatives? No other pig compares to you.","Fifty Relationships questions in a row? That's a serious investment!"],
   basa:["I'm gonna make you sick! One dodgy fish supper and you'll never order me again.","One-trial learning: it only takes one bad basa.","Feel ill after eating me once and you'll avoid me for years. Taste aversion!","Garcia's rats learned to avoid a taste after one go. Biological preparedness!","Fifty Approaches questions in a row? You've got a taste for this."],
+  unicorn:["\"Unicorns don't exist\" can be falsified: just find one. Hello!","Popper says a good theory sticks its neck out: it could be shown to be wrong.","You can never prove a theory true. You can only fail to falsify it.","Popper called Freud's theories unscientific: they could explain any result.","Fifty Research methods right in a row? Even I find that hard to believe."],
+  slug:["I've only got about 20,000 neurons, but some of them are huge!","Touch my siphon again and again and I stop pulling my gill in. That's habituation.","Learning changes synapses. Kandel showed it with me!","Neurotransmitter released, gill withdrawn: synaptic transmission in action.","Fifty Biopsychology right in a row? My synapses are getting stronger."],
   sheep:["Baa! Everyone else said line B, so…","Normative or informational? I just want to fit in with the flock.","One dissenter and conformity drops to about 5%. Be the black sheep!","Follow the flock? Only if they're revising.","Fifty in a row! You didn't just go along with the crowd."],
   hans:["Neigh! Two plus two? Tap, tap, tap, tap.","I'm not reading your face. Honest.","Investigator effects? Never heard of them.","A hundred in a row. Clever, eh?"],
   bobo:["Boing! I always bounce back. So can you.","Watch a model, copy the model. Social learning!","See someone rewarded? Copy them! Vicarious reinforcement.","Knocked down? Bounce back up. That's the rule."]
@@ -5224,6 +5269,8 @@ const PET_TRICK={
   piggy:["💰 Invest","🐷 Oink! The more you invest, the more committed you get.","tJump","💰"],
   basa:["🤢 Taste aversion","🤢 Not that again! One bad experience was enough.","sgShake","🐛"],
   monkey:["🤗 Cloth mum cuddle","🤗 Contact comfort beats food!","sgPuff","💕"],
+  unicorn:["🦄 Test it","🦄 If it can't be proved wrong, it isn't science!","tJump","🌈"],
+  slug:["🐌 Gill in","🐌 Touch… gill in! Do it again and I'll get used to it.","sgShake","⚡"],
   sheep:["🐑 Follow the flock","🐑 Baa! I'll go with whatever the majority says.","sgMarch","🐑🐑"]};
 const sigTrick=()=>PET_TRICK[petType()];
 const sigLearned=(pt=petType())=>petCount(pt)>=SIG_TRICK_AT;
@@ -5797,7 +5844,7 @@ SQ_RENDER.sleep.quit=()=>sqFinish(S_sleepXP(),"quit");
 function S_sleepXP(){ return (mg.sq.n||0)*2; }
 /* 🧀 Squeaks' Snack Attack: drag (or tap) the right answer into the pet's mouth as its own food (cheese, worms, hay…); its face puffs up with every one. Wrong ones get spat out */
 const SN_MAX=10, SN_LIVES=3;
-const SN_FUR={rat:"#C9CCD6", pigeon:"#8E99AE", monkey:"#F2C9A8", goose:"#FFF3C4", dog:"#D9A066", bobo:"#F5E2C6", dolphin:"#4F86B8", squid:"#F6A9B6", hans:"#A0673A", basa:"#7D8A96", piggy:"#F6A9B6", sheep:"#FBFAF6", cat:"#E9954B", peacock:"#B08A5E"};
+const SN_FUR={rat:"#C9CCD6", pigeon:"#8E99AE", monkey:"#F2C9A8", goose:"#FFF3C4", dog:"#D9A066", bobo:"#F5E2C6", dolphin:"#4F86B8", squid:"#F6A9B6", hans:"#A0673A", basa:"#7D8A96", piggy:"#F6A9B6", sheep:"#FBFAF6", unicorn:"#FBFAFF", slug:"#9C7BC9", cat:"#E9954B", peacock:"#B08A5E"};
 const SN_YUM=["Mmmf!","*munch munch*","Mmm, tasty.","More please!","*chomp*","Mmf mmf!","Delicious.","*crunch*"], SN_FULL=["Mmmmph…","*very muffled munching*","Mmf… mmmf… (full-ish)"];
 const SN_SPIT=["Pfft!","Ptooey!","Bleurgh!","Nope, that one's off!","*spits it across the room*"];
 /* the stuffed-face pouches, drawn on top of the pet in its own coordinates (like the accessories) */
@@ -6120,6 +6167,10 @@ const DEN_SIG={
     svg:`<circle cx="26" cy="28" r="18" fill="none" stroke="#FF7043" stroke-width="5"/><circle cx="26" cy="28" r="18" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="6 8"/><g transform="rotate(-12 60 32)"><ellipse cx="60" cy="32" rx="9" ry="26" fill="#FFEB3B" stroke="#F9A825" stroke-width="2"/><path d="M60 8v48" stroke="#1E88E5" stroke-width="3"/></g>`},
   squid:{name:"Oscilloscope", tip:"⚡ Hodgkin and Huxley put an electrode inside the squid's giant axon and recorded an action potential: the spike a neuron fires.",
     svg:`<rect x="8" y="8" width="64" height="44" rx="5" fill="#546E7A" stroke="#37474F" stroke-width="2"/><rect x="14" y="13" width="40" height="32" rx="2" fill="#0B2A1A"/><path d="M14 36h12l3-2 4-18 3 26 3-8h15" fill="none" stroke="#69F0AE" stroke-width="2" stroke-linejoin="round" class="sig-trace"/><circle cx="63" cy="20" r="4" fill="#B0BEC5"/><circle cx="63" cy="33" r="4" fill="#B0BEC5"/><path d="M28 52l-4 6M52 52l4 6" stroke="#37474F" stroke-width="3"/>`},
+  unicorn:{name:"Falsification board", tip:"🔍 Popper: a theory is only scientific if evidence could show it is wrong. One counter-example can falsify a theory, but no number of supporting results can prove it true.",
+    svg:`<rect x="6" y="4" width="68" height="42" rx="3" fill="#FFFFFF" stroke="#8D6E63" stroke-width="3"/><text x="40" y="20" text-anchor="middle" font-size="8" font-weight="700" font-family="sans-serif" fill="#37474F">Could it be</text><text x="40" y="31" text-anchor="middle" font-size="8" font-weight="700" font-family="sans-serif" fill="#37474F">proved wrong?</text><path d="M30 38 l5 4 l12 -9" stroke="#2E7D32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 46 l-6 12 M56 46 l6 12" stroke="#8D6E63" stroke-width="3"/>`},
+  slug:{name:"Rock pool", tip:"🔬 Kandel: when the sea slug learns, the synapses between its neurons change strength. Learning really does change the nervous system.",
+    svg:`<ellipse cx="40" cy="48" rx="38" ry="11" fill="#90A4AE"/><ellipse cx="40" cy="45" rx="30" ry="7" fill="#4FC3F7" opacity=".85"/><path d="M18 44 q-4 -14 2 -26 M22 44 q6 -12 0 -22 M60 44 q-6 -14 2 -24" stroke="#43A047" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="48" cy="44" r="2" fill="#fff" opacity=".8"/><circle cx="32" cy="46" r="1.5" fill="#fff" opacity=".8"/>`},
   piggy:{name:"Investment jar", tip:"💰 Rusbult: we stay committed when we're satisfied, the alternatives look worse, and we've invested a lot that we'd lose if we left.",
     svg:`<rect x="22" y="4" width="36" height="8" rx="3" fill="#8D6E63"/><path d="M24 12h32q6 4 6 12v26q0 6-6 6H24q-6 0-6-6V24q0-8 6-12z" fill="#E1F5FE" stroke="#81D4FA" stroke-width="2" opacity=".95"/><g fill="#F2C14E" stroke="#C9962A" stroke-width="1"><ellipse cx="32" cy="50" rx="8" ry="3"/><ellipse cx="48" cy="50" rx="8" ry="3"/><ellipse cx="40" cy="46" rx="8" ry="3"/><ellipse cx="34" cy="42" rx="8" ry="3"/><ellipse cx="46" cy="42" rx="8" ry="3"/></g><rect x="24" y="22" width="32" height="12" rx="2" fill="#FFF8E1"/><text x="40" y="31" text-anchor="middle" font-size="7" font-weight="700" font-family="sans-serif" fill="#AD1457">INVEST</text>`},
   basa:{name:"Sweet water bottle", tip:"💧 Garcia gave rats sweet-tasting water, then made them feel ill. After a single pairing they avoided that taste: one-trial learning.",
@@ -7941,7 +7992,7 @@ if(DEMO){ const t=today();
   SECRET_SCROLLS.forEach(x=>{ G.scrolls[x.id]=t; G.chal[x.id]=t; });
   G.st.bossesHard=G.st.bossesHard||{}; G.rec=G.rec||{};
   TOPICS.forEach(tp=>{ G.st.bosses[tp.key]=t; G.st.bossesHard[tp.key]=t; G.rec[tp.key]="1".repeat(30); G.acc.t[tp.key]=[90,100]; });
-  G.st.right=15000; G.st.cards=16000; G.petName="Professor Squeaks"; G.petS={stage:5, mood:"ecstatic", by:{rat:5,pigeon:5,monkey:5,goose:5,dog:5,peacock:5,bobo:5,hans:5,basa:5,sheep:5,cat:5,dolphin:5,squid:5,piggy:5}}; G.pg={pigeon:2000,monkey:2000,goose:2000,dog:2000,peacock:2000,bobo:2000,hans:2000,cat:2000,dolphin:2000,squid:2000,basa:2000,sheep:2000,piggy:2000,sketchy:2000,robo:2000};
+  G.st.right=15000; G.st.cards=16000; G.petName="Professor Squeaks"; G.petS={stage:5, mood:"ecstatic", by:{rat:5,pigeon:5,monkey:5,goose:5,dog:5,peacock:5,bobo:5,hans:5,basa:5,sheep:5,cat:5,dolphin:5,squid:5,piggy:5,unicorn:5,slug:5}}; G.pg={pigeon:2000,monkey:2000,goose:2000,dog:2000,peacock:2000,bobo:2000,hans:2000,cat:2000,dolphin:2000,squid:2000,basa:2000,sheep:2000,piggy:2000,sketchy:2000,robo:2000};
   BADGES.forEach(b=>{ G.badges[b[0]]=t; });
   store.seenNew=WHATS_NEW_ID; G.lastBackup=t; save();
   const bar=document.createElement("div"); bar.className="demobar"; bar.innerHTML=`🎓 <b>Demo mode</b>: everything is unlocked. Nothing here affects anyone's real progress. <a href="${location.pathname}">Leave demo</a>`; document.body.appendChild(bar);
