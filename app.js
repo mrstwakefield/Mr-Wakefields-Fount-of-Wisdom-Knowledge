@@ -1412,6 +1412,224 @@ function tcHTML(){ const open=STUDIES.filter(st=>topicOpen(st.t)), got=open.filt
   <p class="muted" style="margin:0 0 10px">Get ${TC_N} questions right about a study to collect its card. Study of the week and Study Showdown can win you cards too.</p>
   <div class="tcards">${open.map(st=>tcHave(st)?tcCard(st):`<div class="tcard locked" style="--c:${(TMAP[st.t]||{}).c||"#888"}"><div class="tc-top">${esc((TMAP[st.t]||{}).name||st.t)}</div><b class="tc-who">?</b><p class="tc-p">${(G.tc||{})[st.who]?`${G.tc[st.who]}/${TC_N} right so far`:"Not found yet"}</p></div>`).join("")}</div></div>`; }
 
+/* ===== Batch B games: 🃏 Study Showdown, 🔠 Weekly Crossword, ⚖️ Study on Trial, 🗞️ Psych in the News, 🖼️ Diagram Jigsaw, 📁 Study of the Week ===== */
+const ngTop=(title,right)=>`<div class="arc-top"><span class="big">${title}</span><span class="spacer"></span>${right||""}</div>`;
+const ngQuit=()=>`<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="ngQuit">End game</button></p>`;
+function ngEnd(area,title,score,sub,xp,again,extra){ area.innerHTML=`<div class="empty"><h3>${title}</h3><p class="score">${score}</p><p class="muted">${sub}</p>${extra||""}<p style="margin-top:10px">+${xp} XP earned</p>${again?`<button class="btn" id="mgAgain">Play again</button> `:""}<button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
+  const a=$("#mgAgain"); if(a) a.onclick=again; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; }
+function ngOpts(opts,sel,correct,key){ return `<div class="opts">${opts.map((o,i)=>`<button class="opt ${sel!=null?(i===correct?"right":i===sel?"wrong":""):""}" data-${key}="${i}" ${sel!=null?"disabled":""}><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join("")}</div>`; }
+function ngCoins(n,why){ G.coins=(G.coins||0)+n; save(); toast("💰",`+${n} Squeaks Bucks`,why); }
+const ngStart=(key,phase)=>{ try{ anGame(key); }catch(e){} mg.phase=phase; arc.phase="mini"; arc.mode=key; };
+const ngPool=()=>{ const sel=new Set(store.sel); let p=DATA.filter(d=>topicOpen(d.t)&&sel.has(d.t)&&d.t!=="Exam skills"); if(p.length<10) p=DATA.filter(d=>topicOpen(d.t)&&d.t!=="Exam skills"); return p; };
+const studyOpen=()=>STUDIES.filter(s=>topicOpen(s.t));
+const studyName=s=>s.who.replace(/\s*\(.*$/,"");
+const studyYear=s=>{ const m=s.who.match(/\((\d{4})\)/); return m?+m[1]:null; };
+
+/* ---------- 🃏 Study Showdown: your study cards against Professor Squeaks. Every stat is a real fact. ---------- */
+let SD_POWER=null;
+function sdPower(s){ if(!SD_POWER) SD_POWER=new Map(); if(SD_POWER.has(s.who)) return SD_POWER.get(s.who);
+  const sur=studyName(s).split(/ (?:and|et al)/)[0].trim(), re=new RegExp("\\b"+sur.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"); const n=DATA.filter(d=>re.test(d.q+" "+d.a+" "+(d.y||""))).length; SD_POWER.set(s.who,n); return n; }
+const sdSample=s=>{ const m=String(s.p||"").replace(/,/g,"").match(/\b(\d{1,7})\b/); return m?+m[1]:null; };
+const SD_STATS=[["year","📅 Oldest study","the older study wins",s=>-studyYear(s),s=>studyYear(s)],["n","👥 Biggest sample","the bigger sample wins",s=>sdSample(s),s=>sdSample(s).toLocaleString()],["power","⭐ Exam power","the study in more of the site's cards wins",s=>sdPower(s),s=>sdPower(s)+" cards"]];
+function startShowdown(){ const ok=shuffle(studyOpen().filter(s=>studyYear(s)&&sdSample(s)));
+  if(ok.length<10){ toast("🃏","Not enough studies yet","Open more topics to play Study Showdown."); return; }
+  mg.sd={you:ok.slice(0,5), sq:ok.slice(5,10), r:0, won:0, lost:0, xp:0, q:null, pick:null, stat:null, res:null}; sdQ(); ngStart("showdown","showdown"); renderArcade(); }
+function sdQ(){ const S=mg.sd, me=S.you[S.r], others=shuffle(STUDIES.filter(x=>x.who!==me.who&&x.f)).slice(0,2), opts=shuffle([me.f,...others.map(x=>x.f)]); S.q={opts, correct:opts.indexOf(me.f)}; S.pick=null; S.stat=null; S.res=null; }
+function sdCard(s,hide,hl){ return `<div class="sd-card ${hide?"back":""}">${hide?`<div class="sd-back">🐀<b>Squeaks' card</b></div>`:`<div class="sd-who">${esc(studyName(s))}</div><div class="sd-t">${esc((TMAP[s.t]||{}).name||s.t)}</div>
+  <ul class="sd-stats">${SD_STATS.map(([k,l,,,v])=>`<li class="${hl===k?"hl":""}"><span>${l}</span><b>${esc(String(v(s)))}</b></li>`).join("")}</ul><p class="sd-f">${esc(s.p)}</p>`}</div>`; }
+function sdPlay(k){ const S=mg.sd, a=S.you[S.r], b=S.sq[S.r], st=SD_STATS.find(x=>x[0]===k), va=st[3](a), vb=st[3](b);
+  S.stat=k; S.res=va>vb?"win":va<vb?"lose":"draw"; if(S.res==="win"){ S.won++; sfx("ok"); confetti(50); } else if(S.res==="lose"){ S.lost++; sfx("no"); } renderArcade(); }
+function sdSqueaksPick(){ const S=mg.sd, b=S.sq[S.r], a=S.you[S.r]; const best=SD_STATS.map(st=>[st[0],st[3](b)-st[3](a)]).sort((x,y)=>y[1]-x[1])[0][0]; sdPlay(best); }
+function renderShowdown(area){ const S=mg.sd;
+  if(S.done) return ngEnd(area,"🃏 Study Showdown over",`${S.won} – ${S.lost}`,S.won>S.lost?"You beat Professor Squeaks!":S.won<S.lost?"Professor Squeaks wins this time.":"A draw!",S.xp,startShowdown);
+  const a=S.you[S.r], b=S.sq[S.r], quiz=S.pick==null, mine=S.pick!=null&&S.pick===S.q.correct;
+  area.innerHTML=`${ngTop("🃏 Study Showdown",`<span>Round</span><span class="big">${S.r+1}/5</span><span>You</span><span class="big">${S.won}</span><span>Squeaks</span><span class="big">${S.lost}</span>`)}
+   <div class="sd-table">${sdCard(a,false,S.stat)}<div class="sd-vs">VS</div>${sdCard(b,!S.stat,S.stat)}</div>
+   ${quiz?`<div class="quiz-q"><div class="tag">Win the right to choose the stat</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">What did ${esc(studyName(a))} find?</div>${ngOpts(S.q.opts,null,S.q.correct,"sdq")}</div>`
+   :!S.stat?`<div class="sd-msg">${mine?`✅ Right! You choose the stat. Which one beats Squeaks' hidden card?`:`❌ Not quite: ${esc(a.f)} Professor Squeaks chooses the stat this time.`}</div>
+     ${mine?`<div class="sd-picks">${SD_STATS.map(([k,l,h])=>`<button class="btn ghost" data-sds="${k}">${l}<small>${h}</small></button>`).join("")}</div>`:`<div class="card-actions"><button class="btn" id="sdSq">Let Squeaks choose</button></div>`}`
+   :`<div class="sd-msg ${S.res}">${S.res==="win"?"🎉 You win the round!":S.res==="lose"?"🐀 Squeaks wins the round!":"🤝 It's a tie!"} <span class="muted">(${esc(SD_STATS.find(x=>x[0]===S.stat)[2])})</span></div><p class="muted" style="font-size:14px">💡 ${esc(studyName(b))}: ${esc(b.f)}</p><div class="card-actions"><button class="btn" id="sdNext">${S.r+1>=5?"See results":"Next round"}</button></div>`}
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Every stat is a fact: the year, the sample size, and how many of this site's cards mention the study.</p>${ngQuit()}`;
+  area.querySelectorAll("[data-sdq]").forEach(b2=>b2.onclick=()=>{ S.pick=+b2.dataset.sdq; S.xp+=answer({ok:S.pick===S.q.correct, el:b2, mode:"quiz"})||0; renderArcade(); });
+  area.querySelectorAll("[data-sds]").forEach(b2=>b2.onclick=()=>sdPlay(b2.dataset.sds));
+  const sq=$("#sdSq"); if(sq) sq.onclick=sdSqueaksPick;
+  const nx=$("#sdNext"); if(nx) nx.onclick=()=>{ S.r++; if(S.r>=5) return sdEnd(); sdQ(); renderArcade(); };
+  $("#ngQuit").onclick=sdEnd; }
+function sdEnd(){ const S=mg.sd; const b=S.won*10+(S.won>S.lost?20:0); if(b){ addXP(b,false); S.xp+=b; } S.done=true; G.st.sdWins=(G.st.sdWins||0)+(S.won>S.lost?1:0); if(S.won>S.lost) confetti(120); try{ track("Game finished","Study Showdown"); }catch(e){} checkBadges(); save(); renderArcade(); }
+
+/* ---------- 🔠 Weekly Crossword: AQA key terms, a new grid every Monday ---------- */
+function cwBuild(seed){ const rng=seedRnd("cw"+seed);
+  const cands=seedShuffle(AQA_VOCAB.filter(v=>topicOpen(v[1])).map(v=>({term:v[0], ans:v[0].toUpperCase().replace(/[^A-Z]/g,""), t:v[1], def:v[2]})).filter(v=>v.ans.length>=4&&v.ans.length<=13),"cwc"+seed);
+  const N=17, grid=Array.from({length:N},()=>Array(N).fill(null)), placed=[];
+  const can=(w,r,c,dir)=>{ const dr=dir==="d"?1:0, dc=dir==="a"?1:0, L=w.length; if(r<0||c<0||r+dr*(L-1)>=N||c+dc*(L-1)>=N) return false;
+    const br=r-dr, bc=c-dc, ar=r+dr*L, ac=c+dc*L; if(br>=0&&bc>=0&&grid[br][bc]) return false; if(ar<N&&ac<N&&grid[ar][ac]) return false; let cross=0;
+    for(let i=0;i<L;i++){ const rr=r+dr*i, cc=c+dc*i, g=grid[rr][cc]; if(g){ if(g!==w[i]) return false; cross++; continue; }
+      const n1=dir==="a"?[rr-1,cc]:[rr,cc-1], n2=dir==="a"?[rr+1,cc]:[rr,cc+1]; for(const [x,y] of [n1,n2]) if(x>=0&&y>=0&&x<N&&y<N&&grid[x][y]) return false; }
+    return placed.length?cross>0&&cross<L:true; };
+  const put=(v,r,c,dir)=>{ for(let i=0;i<v.ans.length;i++) grid[r+(dir==="d"?i:0)][c+(dir==="a"?i:0)]=v.ans[i]; placed.push({...v,r,c,dir}); };
+  for(const v of cands){ if(placed.length>=9) break; if(placed.some(p=>p.ans===v.ans)) continue;
+    if(!placed.length){ put(v,8,Math.max(0,Math.floor((N-v.ans.length)/2)),"a"); continue; }
+    const opts=[]; placed.forEach(p=>{ for(let i=0;i<p.ans.length;i++) for(let j=0;j<v.ans.length;j++) if(p.ans[i]===v.ans[j]){ const dir=p.dir==="a"?"d":"a", pr=p.r+(p.dir==="d"?i:0), pc=p.c+(p.dir==="a"?i:0); const r=dir==="d"?pr-j:pr, c=dir==="a"?pc-j:pc; if(can(v.ans,r,c,dir)) opts.push([r,c,dir]); } });
+    if(opts.length){ const o=opts[Math.floor(rng()*opts.length)]; put(v,...o); } }
+  let r0=N,r1=0,c0=N,c1=0; placed.forEach(p=>{ r0=Math.min(r0,p.r); c0=Math.min(c0,p.c); r1=Math.max(r1,p.r+(p.dir==="d"?p.ans.length-1:0)); c1=Math.max(c1,p.c+(p.dir==="a"?p.ans.length-1:0)); });
+  placed.forEach(p=>{ p.r-=r0; p.c-=c0; }); const starts=[...new Set(placed.map(p=>p.r*100+p.c))].sort((a,b)=>a-b); placed.forEach(p=>{ p.n=starts.indexOf(p.r*100+p.c)+1; });
+  placed.sort((a,b)=>a.dir===b.dir?a.n-b.n:a.dir==="a"?-1:1);
+  placed.forEach(p=>{ const words=p.term.split(/\s+/).map(w=>w.replace(/[^A-Za-z]/g,"")).filter(Boolean); let clue=p.def; words.filter(w=>w.length>3).forEach(w=>{ clue=clue.replace(new RegExp("\\b"+w+"\\w*","gi"),"___"); });
+    clue=clue.split(/(?<=\.)\s/)[0]; if(clue.length>170) clue=clue.slice(0,167).replace(/\s\S*$/,"")+"…"; p.clue=clue; p.len="("+p.term.split(/[\s-]+/).map(w=>w.replace(/[^A-Za-z]/g,"").length).filter(Boolean).join(", ")+")"; });
+  return {words:placed, h:r1-r0+1, w:c1-c0+1}; }
+function startCrossword(){ const wk=wkStart(today()); G.cw=G.cw&&G.cw.wk===wk?G.cw:{wk, solved:[], paid:false};
+  mg.cw={...cwBuild(wk+(store.year||"")), sel:0, msg:"", xp:0}; if(mg.cw.words.length<4){ toast("🔠","Not enough key terms","Open more topics to play the crossword."); return; } ngStart("crossword","crossword"); renderArcade(); }
+function renderCrossword(area){ const C=mg.cw, S=new Set(G.cw.solved), cells={}, nums={};
+  C.words.forEach((p,i)=>{ for(let k=0;k<p.ans.length;k++){ const r=p.r+(p.dir==="d"?k:0), c=p.c+(p.dir==="a"?k:0), key=r+"-"+c; cells[key]=cells[key]||{ch:p.ans[k], ws:[]}; cells[key].ws.push(i); } nums[p.r+"-"+p.c]=p.n; });
+  const all=C.words.every(p=>S.has(p.ans)), cur=C.words[C.sel], curCells=new Set(); if(cur) for(let k=0;k<cur.ans.length;k++) curCells.add((cur.r+(cur.dir==="d"?k:0))+"-"+(cur.c+(cur.dir==="a"?k:0)));
+  let g=""; for(let r=0;r<C.h;r++) for(let c=0;c<C.w;c++){ const k=r+"-"+c, x=cells[k]; g+=x?`<div class="cw-c ${curCells.has(k)?"cur":""} ${x.ws.some(i=>S.has(C.words[i].ans))?"ok":""}">${nums[k]?`<i>${nums[k]}</i>`:""}${x.ws.some(i=>S.has(C.words[i].ans))?x.ch:""}</div>`:`<div class="cw-x"></div>`; }
+  const list=d=>C.words.map((p,i)=>[p,i]).filter(([p])=>p.dir===d).map(([p,i])=>`<li><button class="cw-clue ${C.sel===i?"on":""} ${S.has(p.ans)?"done":""}" data-cw="${i}"><b>${p.n}</b> ${esc(p.clue)} <span class="muted">${p.len}</span>${S.has(p.ans)?` ✅ <span class="cw-ans">${esc(p.term)}</span>`:""}</button></li>`).join("");
+  area.innerHTML=`${ngTop("🔠 Weekly Crossword",`<span>Solved</span><span class="big">${C.words.filter(p=>S.has(p.ans)).length}/${C.words.length}</span>`)}
+   <p class="muted" style="margin:0 0 8px">AQA key terms from the specification. A new grid every Monday. Finish it for 40 Squeaks Bucks.</p>
+   <div class="cw-wrap"><div class="cw-grid" style="grid-template-columns:repeat(${C.w},minmax(0,1fr));max-width:${Math.min(560,C.w*36)}px" aria-hidden="true">${g}</div>
+   <div class="cw-side">${all?`<div class="sd-msg win">🎉 Crossword complete! ${G.cw.paid?"See you next Monday for a new grid.":""}</div>`:cur&&!S.has(cur.ans)?`<form class="cw-form" id="cwForm"><label for="cwIn"><b>${cur.n} ${cur.dir==="a"?"across":"down"}</b> ${esc(cur.clue)} <span class="muted">${cur.len}</span></label><div class="cw-row"><input id="cwIn" class="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="btn" type="submit">Check</button><button class="btn ghost" type="button" id="cwHint">Letter hint</button></div>${C.msg?`<p class="cw-msg" role="status">${C.msg}</p>`:""}</form>`:`<p class="muted">Pick a clue to answer.</p>`}
+   <h4>Across</h4><ol class="cw-list">${list("a")}</ol><h4>Down</h4><ol class="cw-list">${list("d")}</ol></div></div>${ngQuit()}`;
+  area.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{ C.sel=+b.dataset.cw; C.msg=""; renderArcade(); const i=$("#cwIn"); if(i) i.focus(); });
+  const f=$("#cwForm"); if(f) f.onsubmit=e=>{ e.preventDefault(); const v=$("#cwIn").value.toUpperCase().replace(/[^A-Z]/g,""); if(!v) return;
+    const ok=v===cur.ans; C.xp+=answer({ok, el:f.querySelector("button"), mode:"quiz"})||0;
+    if(ok){ G.cw.solved.push(cur.ans); C.msg=""; const nx=C.words.findIndex(p=>!G.cw.solved.includes(p.ans)); if(nx>=0) C.sel=nx; if(C.words.every(p=>G.cw.solved.includes(p.ans))&&!G.cw.paid){ G.cw.paid=true; ngCoins(40,"for finishing this week's crossword"); confetti(160); G.st.cwDone=(G.st.cwDone||0)+1; checkBadges(); } }
+    else C.msg=`Not quite. It has ${cur.ans.length} letters${v.length!==cur.ans.length?` (you typed ${v.length})`:""}.`;
+    save(); renderArcade(); const i=$("#cwIn"); if(i) i.focus(); };
+  const h=$("#cwHint"); if(h) h.onclick=()=>{ C.hint=C.hint||{}; const n=Math.min(cur.ans.length,(C.hint[cur.ans]||0)+1); C.hint[cur.ans]=n; C.msg=`Starts with <b>${esc(cur.ans.slice(0,n))}</b>…`; renderArcade(); const i=$("#cwIn"); if(i) i.focus(); };
+  $("#ngQuit").onclick=()=>{ arc.phase="menu"; renderArcade(); }; }
+
+/* ---------- ⚖️ Study on Trial: Professor Squeaks is the judge. Sort the evidence: defence (strengths), prosecution (weaknesses), or not evaluation at all ---------- */
+const TRIAL_M={"Lab experiment":[["There is high control over extraneous variables, so cause and effect can be established.","Standardised procedures make the study easy to replicate."],"The artificial setting means it may lack mundane realism."],
+  "Field experiment":[["The natural setting gives higher mundane realism than a lab.","Participants often don't know they are being studied, so their behaviour is more natural."],"There is less control over extraneous variables than in a lab."],
+  "Questionnaire":[["A lot of data can be collected quickly from many people.","The same questions are used for everyone, so it is easy to replicate."],"Answers may be affected by social desirability bias."],
+  "Case study":[["It gives rich, detailed data about one person or group.","It allows the study of unusual cases that couldn't be created on purpose."],"Findings from one case are hard to generalise to other people."],
+  "Longitudinal study":[["It shows how behaviour changes over time in the same people.","The same participants are followed, so participant variables stay the same over time."],"Participants may drop out over time, which can bias the sample."],
+  "Controlled observation":[["Behaviour is recorded as it happens, rather than just being reported.","The controlled set-up makes it easier to replicate."],"Participants may change their behaviour if they know they are being watched."],
+  "Meta-analysis":[["Combining many studies gives a very large sample, so findings are more generalisable.","It can reveal an overall pattern across different countries or samples."],"The studies combined may have used different methods, which could hide important differences."],
+  "Natural experiment":[["It allows research where the IV couldn't ethically be changed by the researcher.","The IV occurs naturally, so the findings may be more true to life."],"Participants can't be randomly allocated, so other differences between the groups may explain the results."],
+  "Quasi-experiment":[["It compares groups that already differ in a way that can't be manipulated.","It is often done in controlled conditions, so it can be replicated."],"Participants can't be randomly allocated, so other differences between the groups may explain the results."]};
+const TRIAL_BINS=[["def","🛡️ Defence","a strength"],["pro","⚔️ Prosecution","a weakness"],["no","🚫 Not evidence","description, not evaluation"]];
+function startTrial(){ const ok=shuffle(studyOpen().filter(s=>s.m&&TRIAL_M[s.m]&&s.c&&s.d&&s.f)); if(ok.length<3){ toast("⚖️","Not enough studies yet","Open more topics to play Study on Trial."); return; }
+  mg.tr={cases:ok.slice(0,3), i:0, right:0, total:0, xp:0}; trSetup(); ngStart("trial","trial"); renderArcade(); }
+function trSetup(){ const T=mg.tr, s=T.cases[T.i], M=TRIAL_M[s.m]; T.cards=shuffle([{x:M[0][0],k:"def"},{x:M[0][1],k:"def"},{x:s.c,k:"pro"},{x:M[1],k:"pro"},{x:s.d,k:"no"},{x:s.f,k:"no"}]); T.put={}; T.checked=false; T.sel=null; }
+function renderTrial(area){ const T=mg.tr;
+  if(T.done) return ngEnd(area,"⚖️ Court is adjourned",`${T.right}/${T.total}`,"pieces of evidence sorted correctly",T.xp,startTrial);
+  const s=T.cases[T.i], left=T.cards.map((c,i)=>i).filter(i=>T.put[i]==null), allIn=!left.length, ck=T.checked;
+  const bin=k=>T.cards.map((c,i)=>[c,i]).filter(([c,i])=>T.put[i]===k).map(([c,i])=>`<button class="tr-ev ${ck?(c.k===k?"ok":"no"):""}" data-trback="${i}" ${ck?"disabled":""}>${esc(c.x)}${ck&&c.k!==k?`<small>➜ ${TRIAL_BINS.find(b=>b[0]===c.k)[1]}</small>`:""}</button>`).join("");
+  const nRight=T.cards.filter((c,i)=>T.put[i]===c.k).length;
+  area.innerHTML=`${ngTop("⚖️ Study on Trial",`<span>Case</span><span class="big">${T.i+1}/${T.cases.length}</span>`)}
+   <div class="tr-court"><div class="tr-judge">${petSVG(petStage(),ck?(nRight===6?"ecstatic":"happy"):"happy",110)}<span>Judge ${esc(petName())}</span></div>
+    <div class="tr-case"><div class="tag">${esc((TMAP[s.t]||{}).name||s.t)} · ${esc(s.m)}</div><h3>The case of ${esc(s.who)}</h3><p class="muted" style="margin:0">${ck?(nRight===6?"⚖️ <b>Order! Order!</b> A perfect case. Strengths for the defence, weaknesses for the prosecution, and description thrown out.":`⚖️ ${nRight}/6 sorted correctly. Remember: describing the procedure or findings isn't evaluation (AO3).`):T.sel!=null?"Now choose a side for that evidence.":"Tap a piece of evidence, then choose who gets it."}</p></div></div>
+   ${!ck&&left.length?`<div class="tr-pile">${left.map(i=>`<button class="tr-ev ${T.sel===i?"on":""}" data-trsel="${i}" aria-pressed="${T.sel===i}">${esc(T.cards[i].x)}</button>`).join("")}</div>`:""}
+   <div class="tr-bins">${TRIAL_BINS.map(([k,l,h])=>`<div class="tr-bin"><button class="tr-binb" data-trbin="${k}" ${T.sel==null||ck?"disabled":""}>${l}<small>${h}</small></button>${bin(k)}</div>`).join("")}</div>
+   ${allIn&&!ck?`<div class="card-actions"><button class="btn" id="trCheck">Rest my case</button></div>`:""}
+   ${ck?`<div class="card-actions"><button class="btn" id="trNext">${T.i+1>=T.cases.length?"See the verdict":"Next case"}</button></div>`:""}${ngQuit()}`;
+  area.querySelectorAll("[data-trsel]").forEach(b=>b.onclick=()=>{ T.sel=+b.dataset.trsel; renderArcade(); });
+  area.querySelectorAll("[data-trbin]").forEach(b=>b.onclick=()=>{ if(T.sel==null) return; T.put[T.sel]=b.dataset.trbin; T.sel=null; sfx("tick"); renderArcade(); });
+  area.querySelectorAll("[data-trback]").forEach(b=>b.onclick=()=>{ delete T.put[+b.dataset.trback]; renderArcade(); });
+  const c=$("#trCheck"); if(c) c.onclick=()=>{ T.checked=true; const n=T.cards.filter((x,i)=>T.put[i]===x.k).length; T.right+=n; T.total+=6; T.xp+=answer({ok:n===6, el:c, mode:"quiz"})||0; const b=n*3; addXP(b,false); T.xp+=b; if(n===6) confetti(90); renderArcade(); };
+  const nx=$("#trNext"); if(nx) nx.onclick=()=>{ T.i++; if(T.i>=T.cases.length) return trEnd(); trSetup(); renderArcade(); };
+  $("#ngQuit").onclick=trEnd; }
+function trEnd(){ const T=mg.tr; T.done=true; try{ track("Game finished","Study on Trial"); }catch(e){} checkBadges(); save(); renderArcade(); }
+
+/* ---------- 🗞️ Psych in the News: made-up headlines. Which concept is it, and why? (AO2) ---------- */
+const NEWS=[
+ {t:"Social Influence",h:"New student copies classmates' quiz answer, despite being sure it was wrong",s:"\"I didn't want to look stupid,\" she said afterwards.",a:"Normative social influence",w:["Informational social influence","Minority influence","Agentic state"],y:"She went along with the group to be accepted, not because she thought they were right.",yw:["She was unsure of the answer, so she looked to the group for the right one.","A consistent minority changed her private views."]},
+ {t:"Social Influence",h:"Lost tourists follow the crowd off the train at an unfamiliar station",s:"None of them knew the way, so they assumed the locals did.",a:"Informational social influence",w:["Normative social influence","Obedience","Minority influence"],y:"In an unclear situation they looked to others who seemed to know better.",yw:["They wanted the locals to like them.","Someone in authority ordered them off the train."]},
+ {t:"Social Influence",h:"Car park attendant in hi-vis gets drivers to move just by pointing",s:"Drivers said the jacket \"made it feel official\".",a:"Obedience to a uniform",w:["Informational social influence","Minority influence","Normative social influence"],y:"The uniform signalled legitimate authority, so drivers obeyed.",yw:["Drivers were unsure what to do, so they copied other drivers.","Drivers wanted to fit in with the other drivers."]},
+ {t:"Social Influence",h:"Lone campaigner's years of protest finally change the town's recycling rules",s:"\"She never changed her message once,\" said a councillor.",a:"Minority influence",w:["Normative social influence","Obedience","Agentic state"],y:"Her consistency and commitment over time made the majority think again.",yw:["The council obeyed her because she had legitimate authority.","People went along with her just to fit in."]},
+ {t:"Social Influence",h:"Pupil refuses to join a prank once one friend also says no",s:"\"It was easier with someone else on my side.\"",a:"Social support",w:["Informational social influence","Agentic state","Obedience"],y:"A dissenting ally broke the group's unanimity, making it easier to resist.",yw:["The friend gave orders like an authority figure.","The pupil was unsure, so copied the group."]},
+ {t:"Memory",h:"Teacher keeps calling this year's class by last year's names",s:"\"Every September it happens,\" she laughed.",a:"Proactive interference",w:["Retroactive interference","Retrieval failure","Leading questions"],y:"Older learning (last year's names) disrupts recall of the newer learning.",yw:["Newer learning disrupts recall of older learning.","The cues from when the names were learnt are missing."]},
+ {t:"Memory",h:"Grandad's new phone number pushes the old one right out of his head",s:"He can no longer remember the number he had for 30 years.",a:"Retroactive interference",w:["Proactive interference","Retrieval failure","Misleading information"],y:"Newer learning disrupts the recall of older learning.",yw:["Older learning disrupts the recall of newer learning.","Someone asked him a leading question."]},
+ {t:"Memory",h:"Pupil remembers 'forgotten' answers as soon as she's back in the classroom",s:"In the exam hall her mind went blank.",a:"Retrieval failure (context)",w:["Proactive interference","Retroactive interference","Weapon focus"],y:"The cues from the room where she learnt it were missing in the exam hall.",yw:["Older information got in the way of the newer information.","Anxiety narrowed her attention to one detail."]},
+ {t:"Memory",h:"Witnesses' speed estimates rise when police ask how fast the car 'smashed' into the bus",s:"Officers had used the word 'hit' the day before.",a:"Leading questions",w:["Weapon focus","Proactive interference","Retrieval failure"],y:"The wording of the question changed how the witnesses remembered the speed.",yw:["Witnesses talked to each other and their memories merged.","High anxiety made them focus on one detail."]},
+ {t:"Memory",h:"Shop worker can describe the knife perfectly, but not the robber's face",s:"Police say her description of the face was very vague.",a:"Weapon focus (anxiety)",w:["Leading questions","Retroactive interference","Cognitive interview"],y:"Her attention was drawn to the weapon, so less was encoded about the face.",yw:["A leading question changed her memory.","New information interfered with the memory."]},
+ {t:"Memory",h:"Police get far more detail by asking a witness to 'report everything, even tiny details'",s:"They also asked her to describe it from another person's point of view.",a:"Cognitive interview",w:["Leading questions","Post-event discussion","Systematic desensitisation"],y:"Reporting everything and changing perspective are cognitive interview techniques.",yw:["The wording of the questions planted a false memory.","Witnesses shared their memories with each other."]},
+ {t:"Attachment",h:"Ducklings at farm park follow the keeper everywhere after hatching",s:"She was the first thing they saw.",a:"Imprinting",w:["Contact comfort","Internal working model","Insecure-avoidant attachment"],y:"Birds follow the first moving object they see in a critical period, as Lorenz found.",yw:["They prefer softness to food, as Harlow found.","Their early experiences have created a template for future relationships."]},
+ {t:"Attachment",h:"Baby monkey at zoo clings to a soft toy rather than the feeding bottle",s:"Keepers say it only leaves the toy to feed.",a:"Contact comfort",w:["Imprinting","Monotropy","Internal working model"],y:"Comfort matters more than food in forming an attachment, as Harlow found.",yw:["It follows the first moving object it sees.","It has a template from its early relationships."]},
+ {t:"Attachment",h:"Adult says every partner lets them down, 'just like my parents did'",s:"Friends say they expect relationships to fail.",a:"Internal working model",w:["Imprinting","Contact comfort","Monotropy"],y:"Early attachment experiences create a template for later relationships.",yw:["There is a critical period just after birth.","Comfort is more important than food."]},
+ {t:"Psychopathology",h:"Woman stuck in a lift now takes the stairs every single time",s:"\"Even thinking about lifts makes my heart race.\"",a:"Two-process model",w:["Negative triad","Systematic desensitisation","Flooding"],y:"The fear was learnt by classical conditioning, and avoiding lifts is negatively reinforced.",yw:["She has negative thoughts about herself, the world and the future.","She is being treated with gradual exposure."]},
+ {t:"Psychopathology",h:"Spider fear beaten one step at a time, with breathing exercises at every step",s:"He started with a cartoon spider and finished by holding a real one.",a:"Systematic desensitisation",w:["Flooding","Two-process model","Negative triad"],y:"Gradual exposure through an anxiety hierarchy, paired with relaxation.",yw:["Immediate exposure to the most feared thing until the fear fades.","The fear was learnt by association."]},
+ {t:"Psychopathology",h:"Man who failed driving test: 'I'm useless, everything goes wrong, it'll never get better'",s:"He hasn't booked another test.",a:"Beck's negative triad",w:["Two-process model","Systematic desensitisation","Flooding"],y:"He has negative views of himself, the world and the future.",yw:["The fear was classically conditioned.","He is being exposed to his fear gradually."]},
+ {t:"Approaches",h:"Younger brother starts tidying his room after seeing his sister get pocket money for it",s:"Nobody asked him to.",a:"Vicarious reinforcement",w:["Classical conditioning","Positive punishment","Imprinting"],y:"He saw a model being rewarded, so he imitated the behaviour.",yw:["He associated tidying with a reflex response.","He was directly rewarded himself every time."]},
+ {t:"Approaches",h:"Dog drools at the sound of the treat tin being opened",s:"The owner hasn't even got the treats out yet.",a:"Classical conditioning",w:["Operant conditioning","Vicarious reinforcement","Social learning"],y:"The sound has been associated with food, so it now triggers salivation.",yw:["The behaviour is followed by a reward, so it happens more.","It watched another dog get treats."]},
+ {t:"Biopsychology",h:"Walker meets a bear: her heart races before she even has time to think",s:"\"I was running before I knew it.\"",a:"Fight or flight response",w:["Brain plasticity","Localisation of function","Synaptic transmission"],y:"The hypothalamus triggers the sympathetic nervous system and adrenaline is released.",yw:["Her brain rewired itself after damage.","Different areas of the brain do different jobs."]},
+ {t:"Biopsychology",h:"Stroke patient re-learns to talk as other brain areas take over",s:"Doctors say his progress is remarkable.",a:"Functional recovery",w:["Localisation of function","Fight or flight response","Synaptic transmission"],y:"Undamaged areas of the brain take over the functions of the damaged areas.",yw:["Each brain area has one fixed job.","Adrenaline prepares the body for action."]},
+ {t:"RM",h:"Shoppers say they recycle 'all the time', but the bins tell a different story",s:"The survey was done face to face.",a:"Social desirability bias",w:["Order effects","Opportunity sampling","Investigator effects"],y:"People gave answers that made them look good rather than the truth.",yw:["Doing one task affected performance on the next.","The researcher's behaviour influenced the results."]},
+ {t:"RM",h:"Café survey only asks people who happen to walk past at 9am",s:"Most of them were on their way to work.",a:"Opportunity sampling",w:["Random sampling","Stratified sampling","Volunteer sampling"],y:"It uses whoever is available at the time, so the sample may not be representative.",yw:["Everyone in the population had an equal chance of being picked.","People chose to take part by answering an advert."]},
+ {t:"Relationships",h:"Fan says she knows a TV presenter 'like a best friend'",s:"The presenter has never met her.",a:"Parasocial relationship",w:["Self-disclosure","Filter theory","Duck's phase model"],y:"It's a one-sided relationship: the fan invests emotion but the celebrity doesn't know her.",yw:["Partners reveal more about themselves over time.","Partners narrow down who is suitable through stages."]},
+ {t:"Relationships",h:"Couple stay together: 'we've put too much into this house to quit'",s:"Friends say they don't seem very happy.",a:"Rusbult's investment model",w:["Filter theory","Parasocial relationship","Duck's phase model"],y:"A large investment increases commitment, even when satisfaction is low.",yw:["The relationship is one-sided.","Partners are filtered out by social demography."]},
+ {t:"Forensic Psychology",h:"Burglar: 'I only borrowed things, and they were insured anyway'",s:"The family lost things they can't replace.",a:"Minimalisation",w:["Hostile attribution bias","Differential association","Restorative justice"],y:"He downplays how serious the crime was, to reduce his guilt.",yw:["He thinks other people are being aggressive towards him.","He learnt the attitudes from people around him."]},
+ {t:"Forensic Psychology",h:"Teenager thinks a stranger's glance means 'he's looking for a fight'",s:"The stranger was just checking the time.",a:"Hostile attribution bias",w:["Minimalisation","Differential association","Restorative justice"],y:"He sees unclear behaviour as aggressive.",yw:["He downplays how serious his behaviour is.","He learnt it from the people around him."]},
+ {t:"Forensic Psychology",h:"Shoplifter meets the shop owner to hear how the theft affected her",s:"Both said the meeting helped.",a:"Restorative justice",w:["Custodial sentencing","Minimalisation","Hostile attribution bias"],y:"The offender meets the victim to understand the harm done and make amends.",yw:["He is punished by being sent to prison.","He downplays how serious the crime was."]}];
+function startNews(){ const open=NEWS.filter(n=>topicOpen(n.t)); if(open.length<3){ toast("🗞️","Not enough stories yet","Open more topics to read the news."); return; }
+  const items=seedShuffle(open,"news"+today()+(store.year||"")).slice(0,3).map(n=>({...n, o1:shuffle([n.a,...n.w]), o2:shuffle([n.y,...n.yw])}));
+  mg.nw={items, i:0, step:1, p1:null, p2:null, right:0, xp:0}; ngStart("news","news"); renderArcade(); }
+function renderNews(area){ const N=mg.nw;
+  if(N.done) return ngEnd(area,"🗞️ That's today's news",`${N.right}/${N.items.length*2}`,"answers right · new stories tomorrow",N.xp,null);
+  const n=N.items[N.i], t=TMAP[n.t]||{name:n.t,c:"#334155"};
+  area.innerHTML=`${ngTop("🗞️ Psych in the News",`<span>Story</span><span class="big">${N.i+1}/${N.items.length}</span>`)}
+   <article class="news"><div class="news-mast">THE DAILY SQUEAK <span>${esc(new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</span></div><h3>${esc(n.h)}</h3><p>${esc(n.s)}</p><p class="news-note">Made-up story · ${esc(t.name)}</p></article>
+   <div class="quiz-q" style="--c:${t.c}"><div class="tag">${N.step===1?"Step 1: the concept":"Step 2: explain it (AO2)"}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${N.step===1?"Which concept explains this story?":`Why is it ${esc(n.a.toLowerCase())}?`}</div>
+   ${N.step===1?ngOpts(N.items[N.i].o1,N.p1,N.items[N.i].o1.indexOf(n.a),"nw1"):ngOpts(n.o2,N.p2,n.o2.indexOf(n.y),"nw2")}</div>
+   ${(N.step===1&&N.p1!=null)||(N.step===2&&N.p2!=null)?`<div class="card-actions"><button class="btn" id="nwNext">${N.step===1?"Now explain why →":N.i+1>=N.items.length?"See results":"Next story"}</button></div>`:""}${ngQuit()}`;
+  area.querySelectorAll("[data-nw1]").forEach(b=>b.onclick=()=>{ N.p1=+b.dataset.nw1; const ok=n.o1[N.p1]===n.a; if(ok) N.right++; N.xp+=answer({ok, el:b, mode:"quiz"})||0; renderArcade(); });
+  area.querySelectorAll("[data-nw2]").forEach(b=>b.onclick=()=>{ N.p2=+b.dataset.nw2; const ok=n.o2[N.p2]===n.y; if(ok) N.right++; N.xp+=answer({ok, el:b, mode:"quiz"})||0; renderArcade(); });
+  const nx=$("#nwNext"); if(nx) nx.onclick=()=>{ if(N.step===1){ N.step=2; } else { N.i++; N.step=1; N.p1=null; N.p2=null; if(N.i>=N.items.length) return nwEnd(); } renderArcade(); };
+  $("#ngQuit").onclick=nwEnd; }
+function nwEnd(){ const N=mg.nw; N.done=true; if(G.newsDay!==today() && N.right>=N.items.length*2-1){ G.newsDay=today(); ngCoins(10,"for reading today's news"); } try{ track("Game finished","Psych in the News"); }catch(e){} checkBadges(); save(); renderArcade(); }
+
+/* ---------- 🖼️ Diagram Jigsaw: each right answer flips a tile to uncover a diagram. Then label it. ---------- */
+const JG_COLS=4, JG_ROWS=3;
+function startJigsaw(){ const sel=new Set(store.sel), all=DIAGRAMS.filter(d=>topicOpen(d.t)); if(!all.length){ toast("🖼️","No diagrams yet","Open more topics to play."); return; }
+  const on=all.filter(d=>sel.has(d.t)), d=pickR(on.length?on:all,Math.random);
+  let qs=DATA.filter(x=>x.t===d.t&&topicOpen(x.t)); if(qs.length<20) qs=ngPool();
+  mg.jg={d, qs:shuffle(qs).slice(0,20), qi:0, q:null, sel:null, flipped:[], order:shuffle([...Array(JG_COLS*JG_ROWS).keys()]), asked:0, right:0, xp:0, step:"q", lab:null}; jgNextQ(); ngStart("jigsaw","jigsaw"); renderArcade(); }
+function jgNextQ(){ const J=mg.jg; const d=J.qs[J.qi++ % J.qs.length]; J.q=qFromCard(d,Math.random); J.sel=null; }
+function jgLabels(){ const J=mg.jg, d=J.d, picks=shuffle(d.slots.map((s,i)=>i)).slice(0,3), names=d.slots.map(s=>s[2]).concat(d.decoys||[]);
+  J.lab={items:picks.map(i=>{ const opts=shuffle([d.slots[i][2],...shuffle(names.filter(n=>n!==d.slots[i][2])).slice(0,3)]); return {i, opts, correct:opts.indexOf(d.slots[i][2]), sel:null}; }), k:0}; J.step="label"; }
+function renderJigsaw(area){ const J=mg.jg, d=J.d, t=TMAP[d.t]||{name:d.t,c:"#0E7490"};
+  if(J.done) return ngEnd(area,"🖼️ Jigsaw complete",`${J.right}`,`right answers · ${J.lab?J.lab.items.filter(x=>x.sel===x.correct).length:0}/3 labels right`,J.xp,startJigsaw);
+  const tiles=Array.from({length:JG_COLS*JG_ROWS},(_,i)=>`<div class="jg-t ${J.flipped.includes(i)?"off":""}" style="left:${(i%JG_COLS)*100/JG_COLS}%;top:${Math.floor(i/JG_COLS)*100/JG_ROWS}%;width:${100/JG_COLS}%;height:${100/JG_ROWS}%"><span>${J.flipped.includes(i)?"":"?"}</span></div>`).join("");
+  const L=J.lab, cur=L&&L.items[L.k], marks=J.step==="label"?d.slots.map((s,i)=>`<g class="${cur&&cur.i===i?"jg-hl":""}"><circle cx="${s[0]}" cy="${s[1]}" r="15" fill="${cur&&cur.i===i?"#F2C14E":"#1E2233"}" stroke="#fff" stroke-width="3"/><text x="${s[0]}" y="${s[1]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="${cur&&cur.i===i?"#1E2233":"#fff"}">${i+1}</text></g>`).join(""):"";
+  area.innerHTML=`${ngTop("🖼️ Diagram Jigsaw",`<span>Tiles</span><span class="big">${J.flipped.length}/${JG_COLS*JG_ROWS}</span>`)}
+   <div class="lb-title"><span class="lb-tag" style="--c:${t.c}">${esc(t.name)}</span><h3>${J.step==="label"?esc(d.title):"Mystery diagram"}</h3></div>
+   <div class="jg-fig"><svg viewBox="0 0 600 360" role="img" aria-label="${J.step==="label"?esc(d.title)+" diagram":"A hidden diagram"}" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif">${LB_DEFS}${d.svg}${marks}</svg>${J.step==="label"?"":tiles}</div>
+   ${J.step==="q"?`<p class="muted" style="margin:6px 0">Every right answer flips a tile. Uncover the diagram, then label it.</p><div class="quiz-q" style="--c:${J.q.c}"><div class="tag">${esc(J.q.tname)}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(J.q.q)}</div>${ngOpts(J.q.opts,J.sel,J.q.correct,"jga")}${J.sel!=null?`<p class="muted" style="font-size:14px">💡 ${esc(J.q.explain)}</p><div class="card-actions"><button class="btn" id="jgNext">${J.flipped.length>=JG_COLS*JG_ROWS||J.asked>=24?"Label the diagram →":"Next question"}</button></div>`:""}</div>`
+   :`<div class="quiz-q" style="--c:${t.c}"><div class="tag">Label it: ${L.k+1} of ${L.items.length}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">What is part ${cur.i+1}?</div>${ngOpts(cur.opts,cur.sel,cur.correct,"jgl")}${cur.sel!=null?`<div class="card-actions"><button class="btn" id="jgLNext">${L.k+1>=L.items.length?"Finish":"Next part"}</button></div>`:""}</div>`}${ngQuit()}`;
+  area.querySelectorAll("[data-jga]").forEach(b=>b.onclick=()=>{ J.sel=+b.dataset.jga; J.asked++; const ok=J.sel===J.q.correct; J.xp+=answer({ok, el:b, mode:"quiz"})||0; if(ok){ J.right++; const n=J.order.find(i=>!J.flipped.includes(i)); if(n!=null) J.flipped.push(n); } renderArcade(); });
+  const nx=$("#jgNext"); if(nx) nx.onclick=()=>{ if(J.flipped.length>=JG_COLS*JG_ROWS||J.asked>=24){ jgLabels(); sfx("lvl"); confetti(70); } else jgNextQ(); renderArcade(); };
+  area.querySelectorAll("[data-jgl]").forEach(b=>b.onclick=()=>{ cur.sel=+b.dataset.jgl; J.xp+=answer({ok:cur.sel===cur.correct, el:b, mode:"quiz"})||0; renderArcade(); });
+  const ln=$("#jgLNext"); if(ln) ln.onclick=()=>{ L.k++; if(L.k>=L.items.length) return jgEnd(); renderArcade(); };
+  $("#ngQuit").onclick=jgEnd; }
+function jgEnd(){ const J=mg.jg; J.done=true; try{ track("Game finished","Diagram Jigsaw"); }catch(e){} checkBadges(); save(); renderArcade(); }
+
+/* ---------- 📁 Study of the Week: one study's case file every Monday, then a mini quiz ---------- */
+function sotwStudy(){ const open=studyOpen(); return open.length?seedShuffle(open,"sotw"+wkStart(today())+(store.year||""))[0]:null; }
+function startSotw(){ const s=sotwStudy(); if(!s){ toast("📁","No studies yet","Open more topics first."); return; }
+  const others=STUDIES.filter(x=>x.who!==s.who), qs=[];
+  if(s.m){ const ms=shuffle([...new Set(STUDIES.map(x=>x.m).filter(m=>m&&m!==s.m))]).slice(0,3), o=shuffle([s.m,...ms]); qs.push({q:`What research method did ${studyName(s)} use?`, opts:o, correct:o.indexOf(s.m)}); }
+  { const o=shuffle([s.p,...shuffle(others.filter(x=>x.p)).slice(0,3).map(x=>x.p)]); qs.push({q:`Who took part in ${studyName(s)}'s study?`, opts:o, correct:o.indexOf(s.p)}); }
+  { const same=others.filter(x=>x.t===s.t&&x.f), o=shuffle([s.f,...shuffle(same.length>=3?same:others.filter(x=>x.f)).slice(0,3).map(x=>x.f)]); qs.push({q:`What did ${studyName(s)} find?`, opts:o, correct:o.indexOf(s.f)}); }
+  if(s.c){ const o=shuffle([s.c,s.d,s.f].filter((v,i,a)=>v&&a.indexOf(v)===i)); qs.push({q:"Which of these is an evaluation point (AO3) about this study?", opts:o, correct:o.indexOf(s.c)}); }
+  mg.sw={s, qs, k:-1, sel:null, right:0, xp:0}; ngStart("sotw","sotw"); renderArcade(); }
+function renderSotw(area){ const W=mg.sw, s=W.s, t=TMAP[s.t]||{name:s.t,c:"#334155"};
+  if(W.done) return ngEnd(area,"📁 Case closed",`${W.right}/${W.qs.length}`,"answers right · a new study every Monday",W.xp,null);
+  if(W.k<0){ area.innerHTML=`${ngTop("📁 Study of the Week",`<span class="muted">week of ${esc(fmtShort(wkStart(today())))}</span>`)}
+    <div class="sw-file" style="--c:${t.c}"><div class="sw-tab">CASE FILE · ${esc(t.name)}</div><h3>${esc(s.who)}</h3>
+     <dl>${s.m?`<dt>Method</dt><dd>${esc(s.m)}</dd>`:""}<dt>Participants</dt><dd>${esc(s.p)}</dd><dt>Procedure</dt><dd>${esc(s.d)}</dd><dt>Findings</dt><dd>${esc(s.f)}</dd>${s.c?`<dt>Evaluation</dt><dd>${esc(s.c)}</dd>`:""}</dl></div>
+    <p class="muted">Read the file, then answer ${W.qs.length} questions about it.${G.sotwWk===wkStart(today())?"":" Get them all right for 25 Squeaks Bucks."}</p><div class="card-actions"><button class="btn" id="swGo">I've read it: quiz me</button></div>${ngQuit()}`;
+    $("#swGo").onclick=()=>{ W.k=0; renderArcade(); }; $("#ngQuit").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+  const q=W.qs[W.k];
+  area.innerHTML=`${ngTop("📁 Study of the Week",`<span>Question</span><span class="big">${W.k+1}/${W.qs.length}</span>`)}<div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(s.who)}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${esc(q.q)}</div>${ngOpts(q.opts,W.sel,q.correct,"swa")}${W.sel!=null?`<div class="card-actions"><button class="btn" id="swNext">${W.k+1>=W.qs.length?"See results":"Next question"}</button></div>`:""}</div>${ngQuit()}`;
+  area.querySelectorAll("[data-swa]").forEach(b=>b.onclick=()=>{ W.sel=+b.dataset.swa; const ok=W.sel===q.correct; if(ok) W.right++; W.xp+=answer({ok, el:b, mode:"quiz"})||0; renderArcade(); });
+  const nx=$("#swNext"); if(nx) nx.onclick=()=>{ W.k++; W.sel=null; if(W.k>=W.qs.length) return swEnd(); renderArcade(); };
+  $("#ngQuit").onclick=swEnd; }
+function swEnd(){ const W=mg.sw; W.done=true; if(W.k>=W.qs.length && W.right===W.qs.length && G.sotwWk!==wkStart(today())){ G.sotwWk=wkStart(today()); ngCoins(25,"for acing the Study of the Week"); confetti(120); } try{ track("Game finished","Study of the Week"); }catch(e){} checkBadges(); save(); renderArcade(); }
+
+const NG_START={showdown:startShowdown, crossword:startCrossword, trial:startTrial, news:startNews, jigsaw:startJigsaw, sotw:startSotw};
+const NG_RENDER={showdown:renderShowdown, crossword:renderCrossword, trial:renderTrial, news:renderNews, jigsaw:renderJigsaw, sotw:renderSotw};
+
 /* ---- floaters, toasts, modal ---- */
 function floater(text, el, cls=""){
   if(reduced()) return;
@@ -2290,6 +2508,12 @@ const MODES = {
   paragraph:{icon:"🔨", name:"Build the Paragraph", c:"#0F766E", kind:"mini", src:"paragraph", desc:"Put the sentences of a top AO3 paragraph in order: Point, Evidence, Explanation, Link."},
   casefile:{icon:"🗂️", name:"Case File", c:"#8A5A2B", kind:"mini", src:"casefile", desc:"Three real-life cases a day, the same for the whole class. Spot the psychology in each one, then compare with your friends."},
   tennis:{icon:"🎾", name:"Evaluation Tennis", c:"#3C8D2F", kind:"mini", src:"tennis", desc:"The examiner serves a topic. Return it with a real evaluation point. Description or off-topic points lose the rally."},
+  showdown:{icon:"🃏", name:"Study Showdown", c:"#B45309", kind:"mini", desc:"Your study cards against Professor Squeaks. Answer a question to choose the stat: oldest study, biggest sample or exam power."},
+  crossword:{icon:"🔠", name:"Weekly Crossword", c:"#0F766E", kind:"mini", desc:"A crossword of AQA key terms. A new grid every Monday, and 40 Squeaks Bucks for finishing it."},
+  trial:{icon:"⚖️", name:"Study on Trial", c:"#7C2D12", kind:"mini", desc:"Judge Squeaks is in court. Sort the evidence: strengths for the defence, weaknesses for the prosecution, and throw out anything that's just description."},
+  news:{icon:"🗞️", name:"Psych in the News", c:"#334155", kind:"mini", desc:"Three made-up headlines every day. Name the concept, then pick the explanation (AO2)."},
+  jigsaw:{icon:"🖼️", name:"Diagram Jigsaw", c:"#1D4ED8", kind:"mini", desc:"A diagram is hidden under 12 tiles. Every right answer flips one. Uncover it, then label it."},
+  sotw:{icon:"📁", name:"Study of the Week", c:"#6D28D9", kind:"mini", desc:"One study's case file every Monday, then a quick quiz. Ace it for 25 Squeaks Bucks."},
   skeleton:{icon:"🏗️", name:"Essay Skeleton", c:"#7C3AED", kind:"mini", src:"skeleton", desc:"Put the paragraphs of a 16-mark essay in the best order, and bin the one that doesn't belong."},
   cmdw:{icon:"📣", name:"Command Words", c:"#0F766E", kind:"round", n:10, src:"cmdw", desc:"Outline, evaluate, distinguish, justify… Learn exactly what each AQA command word asks you to do."},
   examiner:{icon:"🎯", name:"Be the Examiner", c:"#B45309", kind:"round", n:8, src:"examiner", desc:"Read a student's answer and decide how many marks it gets, then see why."},
@@ -2326,7 +2550,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","psychle","casefile","deep","weekly","exam"]],["⚡","Quick play",["squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["escape","stats","flaw","label","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","news","psychle","sotw","crossword","casefile","deep","weekly","exam"]],["⚡","Quick play",["showdown","squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["trial","jigsaw","escape","stats","flaw","label","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -2379,7 +2603,7 @@ function bestLabel(k){
     : (G.daily[today()]&&G.daily[today()].done ? `Done today: ${G.daily[today()].score}/10 ✓` : "Ready to play");
 }
 /* what a tap on an Arcade menu tile does (also used by the automatic play-tester) */
-function launchMode(md){ if(md==="buddy") return openBuddy(); if(md==="valmatch") return startVal(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="label") startLabel(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); }
+function launchMode(md){ if(typeof NG_START!=="undefined"&&NG_START[md]) return NG_START[md](); if(md==="buddy") return openBuddy(); if(md==="valmatch") return startVal(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="label") startLabel(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); }
 function renderArcade(){
   const area=$("#arcArea");
   if(arc.phase==="menu"){
@@ -4196,6 +4420,7 @@ function petBoxHTML(){
   const nOpen=Object.keys(PETS).filter(petOpen).length, keep=G.petType;
   const tiles=Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k), on=cur===k; let art=`<span class="pt-e" aria-hidden="true">${p.emo}</span>`;
     if(ok){ try{ G.petType=k; art=`<span class="pt-art" aria-hidden="true">${petSVG(petStage(),"happy",86)}</span>`; }catch(e){} G.petType=keep; }
+    else { try{ art=`<span class="pt-art pt-lock" aria-hidden="true">${k==="rat"?petSVG(0,"happy",86):PET_ART[k](0,"happy",86)}<b>?</b></span>`; }catch(e){} }
     return `<button class="pet-tile" data-pet="${k}" aria-pressed="${on}" ${ok?"":"disabled"}>${art}<span class="pt-n">${esc(p.label)}</span><span class="pt-l">${ok?(on?"✓ With you":"Tap to switch"):`🔒 ${p.bonus?"bonus challenge":"level "+p.lvl}`}</span></button>`; }).join("");
   const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x));
   const sec=(k,title,sub,body)=>`<details class="pet-sec" data-psec="${k}" ${o[k]?"open":""}><summary>${title} ${sub?`<small class="muted">${sub}</small>`:""}</summary><div class="pet-sec-b">${body}</div></details>`;
@@ -7696,6 +7921,7 @@ function startSort(){ const sel=new Set(store.sel), all=SORT_SETS.filter(x=>topi
   mg.phase="sort"; arc.phase="mini"; arc.mode="sort"; renderArcade(); }
 function startOrder(){ mg.tl=false; mg.par=false; const sel=new Set(store.sel), all=SEQUENCES.filter(x=>topicOpen(x.t)); let s=all.filter(x=>sel.has(x.t)); if(s.length<5) s=all; mg.seqs=freshOrder("order",s,x=>x.title).slice(0,5); freshSaw("order",mg.seqs.map(x=>x.title)); mg.si=0; mg.picked=[]; mg.checked=false; mg.right2=0; mg.xp=0; mg.places=0; mg.placesTotal=0; mg.phase="order"; arc.phase="mini"; arc.mode="order"; mg.shuffled=shuffle(mg.seqs[0].steps); renderArcade(); }
 function renderMini(area){
+  if(typeof NG_RENDER!=="undefined"&&NG_RENDER[mg.phase]){ NG_RENDER[mg.phase](area); return; }
   if(mg.phase==="deep"){ renderDeep(area); return; }
   if(mg.phase==="escape"){ renderEscape(area); return; }
   if(mg.phase==="sleigh"){ renderSleigh(area); return; }
