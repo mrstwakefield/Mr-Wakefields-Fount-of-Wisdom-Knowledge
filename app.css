@@ -3331,3 +3331,27 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .goal p{margin:4px 0 8px;color:var(--muted)}
 .goal-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.goal-bar i{display:block;height:100%;background:var(--accent,#5B3DB0);border-radius:99px}
 .goal-n{display:block;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--muted)}
+
+/* Squeaks box, GCSE-style: stat tiles, big buttons, wearing and next-pet panels, folding sections */
+.pet-box2{display:block}
+.pet-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pet-artcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.pet-tap{font-size:12.5px}
+.pet-box2 .pet-msg{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15.5px;margin:0 0 10px}
+.pet-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pst{border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pst small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--muted)}
+.pst b{font-size:17px;display:flex;align-items:center;justify-content:center;gap:4px;min-height:24px}.pst b .sbi{width:20px;height:20px}
+.pst span{font-size:11.5px;color:var(--muted);line-height:1.25}
+.pet-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pet-acts .btn{width:100%;justify-content:center}
+.pet-panels{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media (max-width:560px){.pet-panels{grid-template-columns:1fr}.pet-stats{gap:5px}.pst span{display:none}}
+.ppanel{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
+.wear-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wear-chip{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+.ng{margin:6px 0 8px;font-size:13.5px}
+.pet-sec{border-top:2px solid var(--line);margin-top:14px;padding-top:10px}
+.pet-sec>summary{cursor:pointer;font-weight:800;font-size:15.5px;list-style-position:inside}
+.pet-sec>summary small{font-weight:700;margin-left:4px}
+.pet-sec-b{padding-top:4px}
+.pt-art{line-height:0;display:block}.pt-art .pet-svg{width:86px;height:auto}
+.pst-off{filter:grayscale(1);opacity:.45}

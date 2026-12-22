@@ -4181,39 +4181,50 @@ const PET_PRON={he:["him","♂️ Boy"], she:["her","♀️ Girl"], they:["them"
 const petPron=()=>{ const p=(G.petPron||{})[petType()]; return PET_PRON[p]?p:"he"; };
 function petLine(m){ const o=PET_PRON[petPron()][0]; return m==="new" ? `Meet <b>${esc(petName())}</b>, your new ${PT().noun}! Answer questions to help ${o} grow.` : `<b>${esc(petName())}</b> ${esc(PET_MSG[m].replace(/\{o\}/g,o))}`; }
 const petCheese=()=>Math.min(3,Math.floor(((G.hist||{})[today()]||0)/10));
+function petGoals(){ return [["bobo","🎈","Bounce back",`After a wrong answer, get the next ${BOBO_N} right in a row.`,G.bbBest||0,BOBO_N],
+  ["dolphin","🐬","500 right answers","Get 500 answers right in total.",G.st.right||0,500],["squid","🦑","1,000 right answers","Get 1,000 answers right in total.",G.st.right||0,1000],
+  ["basa","🐟","Approaches",`${BASA_N} Approaches questions right in a row.`,G.baBest||0,BASA_N],["unicorn","🦄","Research methods",`${UNICORN_N} Research methods questions right in a row.`,G.uncBest||0,UNICORN_N],
+  ["slug","🐌","Biopsychology",`${SLUG_N} Biopsychology questions right in a row.`,G.slgBest||0,SLUG_N],["piggy","🐷","Relationships",`${PIGGY_N} Relationships questions right in a row.`,G.pbBest||0,PIGGY_N],
+  ["sheep","🐑","Social Influence",`${SHEEP_N} Social Influence questions right in a row.`,G.shBest||0,SHEEP_N],["hans","🐴","100 in a row",`${HANS_N} answers right in a row without a mistake.`,G.hsBest||0,HANS_N]]; }
 function petBoxHTML(){
   const cur=petType(), st=petStage(), mood=petMood(), n=petCount(cur), at=petAt(cur), next=st<5, cheese=petCheese();
   const P=PT(), needN=next?Math.max(0,at[st+1]-n):0, needL=next?(cur==="rat"?0:Math.max(1,petFrom(cur)))+(st+1)*LVLS_PER_STAGE:0;
-  const pct=next?Math.max(0,Math.min(100,(n-at[st])/(at[st+1]-at[st])*100)):100;
-  return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,mood,220)}</button>
-    <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${petType()==="rat"?"":`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
-      <p class="muted" style="margin:2px 0 8px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or reach level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
+  const pct=next?Math.max(0,Math.min(100,(n-at[st])/(at[st+1]-at[st])*100)):100, pr=PET_PRON[petPron()][0], o=window._petOpen||{};
+  const acc=accOn(), hat=WARDROBE.find(w=>w[0]===G.wHat&&wardOwn(w[0])), fit=WARDROBE.find(w=>w[0]===G.wFit&&wardOwn(w[0]));
+  const wearing=[acc?[acc[1],acc[2]]:null, hat?[hat[1],hat[2]]:null, fit&&!NO_FIT.includes(cur)?[fit[1],fit[2]]:null].filter(Boolean);
+  const goals=petGoals(), todo=goals.filter(g=>!petOpen(g[0])&&g[4]<g[5]).sort((x,y)=>y[4]/y[5]-x[4]/x[5]), ng=todo[0];
+  const nOpen=Object.keys(PETS).filter(petOpen).length, keep=G.petType;
+  const tiles=Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k), on=cur===k; let art=`<span class="pt-e" aria-hidden="true">${p.emo}</span>`;
+    if(ok){ try{ G.petType=k; art=`<span class="pt-art" aria-hidden="true">${petSVG(petStage(),"happy",86)}</span>`; }catch(e){} G.petType=keep; }
+    return `<button class="pet-tile" data-pet="${k}" aria-pressed="${on}" ${ok?"":"disabled"}>${art}<span class="pt-n">${esc(p.label)}</span><span class="pt-l">${ok?(on?"✓ With you":"Tap to switch"):`🔒 ${p.bonus?"bonus challenge":"level "+p.lvl}`}</span></button>`; }).join("");
+  const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x));
+  const sec=(k,title,sub,body)=>`<details class="pet-sec" data-psec="${k}" ${o[k]?"open":""}><summary>${title} ${sub?`<small class="muted">${sub}</small>`:""}</summary><div class="pet-sec-b">${body}</div></details>`;
+  return `<div class="box pet-box pet-box2">
+   <div class="pet-head">
+    <div class="pet-artcol"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,mood,220)}</button><span class="muted pet-tap">👆 Tap to make ${pr} dance</span></div>
+    <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${cur==="rat"?"":`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
+      <p class="muted" style="margin:2px 0 6px;font-size:14px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
-      <p style="margin:4px 0 8px"><a class="linkbtn" href="#denBox" onclick="event.preventDefault();document.querySelector('.den-box').scrollIntoView({behavior:'smooth',block:'start'})">🏠 ${esc(poss(petName()))} den is just below · ${sbi()} ${G.coins||0}</a></p>
-      <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treatName} today: ${P.treat.repeat(cheese)}${`<span style='opacity:.25'>${P.treat}</span>`.repeat(3-cheese)} <span style="font-size:13px">(one for every 10 answers)</span></p>
-      <details class="pet-more" ${window._petMore?"open":""} ontoggle="window._petMore=this.open"><summary>🎨 Dress up, swap pets and bonus challenges</summary>
-      ${(()=>{ const tab=window._petTab||"look", T=[["look","👒 Dress up"],["pets","🐾 Pets"],["goals","🏆 Challenges"]];
-        const bar=`<div class="ptabs" role="tablist" aria-label="Pet options">${T.map(([k,l])=>`<button role="tab" class="ptab" data-ptab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>`;
-        let body="";
-        if(tab==="look"){ const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x));
-          body=`<div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
-          <h4 class="ph">Accessory</h4><div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${own.map(a=>`<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" title="${esc(a[2])}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>
-          ${lock.length?`<details class="acc-more"><summary>🔒 ${lock.length} more accessor${lock.length===1?"y":"ies"} to unlock</summary><ul>${lock.map(a=>`<li>${a[1]} <b>${esc(a[2])}</b>: ${esc(a[3])}</li>`).join("")}</ul></details>`:""}
-          ${wardHTML()}`; }
-        else if(tab==="pets"){
-          body=`<div class="pet-grid" role="group" aria-label="Choose your pet">${Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k); return `<button class="pet-tile" data-pet="${k}" aria-pressed="${cur===k}" ${ok?"":"disabled"}><span class="pt-e" aria-hidden="true">${p.emo}</span><span class="pt-n">${esc(p.label)}</span>${ok?"":`<span class="pt-l">🔒 ${p.bonus?"challenge":"level "+p.lvl}</span>`}</button>`; }).join("")}</div>
-          ${P.fact?`<p class="muted" style="margin:10px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}
-          <p class="muted" style="margin:6px 0 0;font-size:13px">A new pet from a famous study unlocks every 20 levels. Swap back any time.</p>`; }
-        else { const C=[["bobo","🎈","Bounce back",`After a wrong answer, get the next ${BOBO_N} right in a row.`,G.bbBest||0,BOBO_N],
-            ["dolphin","🐬","500 right answers","Get 500 answers right in total.",G.st.right||0,500],["squid","🦑","1,000 right answers","Get 1,000 answers right in total.",G.st.right||0,1000],
-            ["basa","🐟","Approaches",`${BASA_N} Approaches questions right in a row.`,G.baBest||0,BASA_N],["unicorn","🦄","Research methods",`${UNICORN_N} Research methods questions right in a row.`,G.uncBest||0,UNICORN_N],
-            ["slug","🐌","Biopsychology",`${SLUG_N} Biopsychology questions right in a row.`,G.slgBest||0,SLUG_N],["piggy","🐷","Relationships",`${PIGGY_N} Relationships questions right in a row.`,G.pbBest||0,PIGGY_N],
-            ["sheep","🐑","Social Influence",`${SHEEP_N} Social Influence questions right in a row.`,G.shBest||0,SHEEP_N],["hans","🐴","100 in a row",`${HANS_N} answers right in a row without a mistake.`,G.hsBest||0,HANS_N]];
-          body=`<div class="goal-grid">${C.map(([k,e,t,d,n,m])=>{ const done=petOpen(k), v=Math.min(n,m); return `<div class="goal${done?" done":""}"><div class="goal-top"><span class="goal-e" aria-hidden="true">${e}</span><b>${esc(t)}</b>${done?`<span class="goal-ok">✅ Unlocked</span>`:""}</div><p>${esc(d)} Wins: ${esc(PETS[k].label)}.</p>${done?"":`<div class="goal-bar" role="progressbar" aria-label="${esc(t)}" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${v}"><i style="width:${(v/m*100).toFixed(1)}%"></i></div><span class="goal-n">${v.toLocaleString()} / ${m.toLocaleString()}${k==="dolphin"||k==="squid"?"":" best"}</span>`}</div>`; }).join("")}</div>`; }
-        return bar+`<div class="ptab-body">${body}</div>`; })()}
-      </details>
-    </div></div>`;
+      <div class="pet-stats">
+        <div class="pst"><small>${esc(P.treatName)} today</small><b aria-label="${cheese} of 3">${P.treat.repeat(cheese)}${`<span class="pst-off">${P.treat}</span>`.repeat(3-cheese)}</b><span>1 per 10 answers</span></div>
+        <div class="pst"><small>Growing up</small><b>${next?`${Math.round(pct)}%`:"🎓 Grown"}</b><span>${next?`to ${esc(stageName(st+1).toLowerCase())}`:"a fully grown legend"}</span></div>
+        <div class="pst"><small>Squeaks Bucks</small><b>${sbi()} ${G.coins||0}</b><span>for the den and wardrobe</span></div>
+      </div>
+      <div class="pet-acts"><button class="btn" id="petDenGo">🏠 Visit the den</button><button class="btn ghost" id="petWardGo">👕 Wardrobe</button></div>
+    </div>
+   </div>
+   <div class="pet-panels">
+    <div class="ppanel"><b>👕 Wearing</b><div class="wear-row">${wearing.length?wearing.map(w=>`<span class="wear-chip" title="${esc(w[1])}"><span aria-hidden="true">${w[0]}</span> ${esc(w[1])}</span>`).join(""):`<span class="muted" style="font-size:13px">Nothing yet. Pick something from the wardrobe.</span>`}</div></div>
+    <div class="ppanel"><b>🏆 Next bonus pet</b>${ng?`<div class="ng"><span aria-hidden="true">${ng[1]}</span> <b>${esc(PETS[ng[0]].label)}</b>: ${esc(ng[3])}</div><div class="goal-bar" role="progressbar" aria-label="${esc(ng[2])}" aria-valuemin="0" aria-valuemax="${ng[5]}" aria-valuenow="${Math.min(ng[4],ng[5])}"><i style="width:${(Math.min(ng[4],ng[5])/ng[5]*100).toFixed(1)}%"></i></div><span class="goal-n">${Math.min(ng[4],ng[5]).toLocaleString()} / ${ng[5].toLocaleString()}</span>`:`<p class="muted" style="margin:6px 0 0;font-size:13px">🎉 Every bonus pet unlocked!</p>`}</div>
+   </div>
+   ${sec("pets","🐾 Your pets",`${nOpen} of ${Object.keys(PETS).length} unlocked`,`<div class="pet-grid" role="group" aria-label="Choose your pet">${tiles}</div>${P.fact?`<p class="muted" style="margin:10px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}<p class="muted" style="margin:6px 0 0;font-size:13px">A new pet from a famous study unlocks every 20 levels. Swap back any time.</p>`)}
+   ${sec("ward","👕 Wardrobe",`${own.length} accessor${own.length===1?"y":"ies"} · ${Object.keys(G.ward||{}).length} clothes`,`<div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
+      <h4 class="ph">Accessory</h4><div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${own.map(a=>`<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" title="${esc(a[2])}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>
+      ${lock.length?`<details class="acc-more"><summary>🔒 ${lock.length} more accessor${lock.length===1?"y":"ies"} to unlock</summary><ul>${lock.map(a=>`<li>${a[1]} <b>${esc(a[2])}</b>: ${esc(a[3])}</li>`).join("")}</ul></details>`:""}
+      ${wardHTML()}`)}
+   ${sec("goals","🏆 Bonus pet challenges",`${goals.filter(g=>petOpen(g[0])).length} of ${goals.length} done`,`<div class="goal-grid">${goals.map(([k,e,t,d,n2,m])=>{ const done=petOpen(k), v=Math.min(n2,m); return `<div class="goal${done?" done":""}"><div class="goal-top"><span class="goal-e" aria-hidden="true">${e}</span><b>${esc(t)}</b>${done?`<span class="goal-ok">✅ Unlocked</span>`:""}</div><p>${esc(d)} Wins: ${esc(PETS[k].label)}.</p>${done?"":`<div class="goal-bar" role="progressbar" aria-label="${esc(t)}" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${v}"><i style="width:${(v/m*100).toFixed(1)}%"></i></div><span class="goal-n">${v.toLocaleString()} / ${m.toLocaleString()}${k==="dolphin"||k==="squid"?"":" best"}</span>`}</div>`; }).join("")}</div>`)}
+  </div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iXSwgWyJkaWNrIiwgImNvY2siLCAiYXJzZSIsICJhc3MiLCAidGl0IiwgInRpdHMiLCAidGl0dHkiLCAiY3VtIiwgInNleCIsICJzZXh5IiwgImFuYWwiLCAiYW51cyIsICJwb28iLCAicG9vcCIsICJwZWUiLCAicGlzcyIsICJwcmljayIsICJjcmFwIiwgInNsYWciLCAic2thbmsiLCAiaG9lIiwgImhvIiwgInNwYXoiLCAicGFraSIsICJnYXkiLCAibGVzYm8iLCAiYnV0dCIsICJidW0iLCAiYmFsbHMiLCAibnV0IiwgIm51dHMiLCAiZmFydCIsICJ0dXJkIiwgImRhbW4iLCAiaGVsbCIsICJ3aWxseSIsICJ3ZWUiLCAiYmoiLCAiZGsiLCAic3RmdSIsICJ3dGYiLCAiZnUiLCAiZm1sIiwgImxtZmFvIiwgImhvcmUiLCAidGhvdCIsICJzaW1wIiwgImR1bWIiLCAiaWRpb3QiLCAic3R1cGlkIiwgInVnbHkiLCAiZmF0IiwgImxvc2VyIiwgIm1vcm9uIiwgInN1Y2tzIiwgInNtZWxseSIsICJzdGlua3kiLCAia2lsbCIsICJkaWUiLCAiZGVhZCIsICJtdXJkZXIiLCAiZ3VuIiwgImJvbWIiLCAiZHJ1Z3MiLCAid2VlZCIsICJjcmFjayJdXQ==")); }catch(e){ return [[],[]]; } })();
 function cleanName(raw){
@@ -4268,7 +4279,9 @@ function petDance(){ const a=$("#petArt"); if(!a) return;
 function wirePet(){
   const pa=$("#petArt"); if(pa) pa.onclick=petDance;
   wireDen(); wireTT();
-  document.querySelectorAll("[data-ptab]").forEach(b=>b.onclick=()=>{ window._petTab=b.dataset.ptab; renderTrophies(); const t=document.querySelector(`[data-ptab="${b.dataset.ptab}"]`); if(t) t.focus(); });
+  document.querySelectorAll("[data-psec]").forEach(d=>d.ontoggle=()=>{ window._petOpen=window._petOpen||{}; window._petOpen[d.dataset.psec]=d.open; });
+  { const dg=$("#petDenGo"); if(dg) dg.onclick=()=>{ const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
+    const wg=$("#petWardGo"); if(wg) wg.onclick=()=>{ const d=document.querySelector('[data-psec="ward"]'); if(!d) return; d.open=true; d.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); const f=d.querySelector("summary"); if(f) f.focus({preventScroll:true}); }; }
   document.querySelectorAll("[data-pron]").forEach(b=>b.onclick=()=>{ G.petPron=G.petPron||{}; G.petPron[petType()]=b.dataset.pron; save(); renderTrophies(); petHud(); });
   try{ wardWire(); }catch(e){}
   document.querySelectorAll("[data-acc]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petAcc=c.dataset.acc; save(); track("Pet accessory",c.dataset.acc||"none"); renderTrophies(); petHud(); });
