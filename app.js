@@ -1570,7 +1570,7 @@ function renderNews(area){ const N=mg.nw;
   const n=N.items[N.i], t=TMAP[n.t]||{name:n.t,c:"#334155"};
   area.innerHTML=`${ngTop("🗞️ Psych in the News",`<span>Story</span><span class="big">${N.i+1}/${N.items.length}</span>`)}
    <article class="news"><div class="news-mast">THE DAILY SQUEAK <span>${esc(new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</span></div><h3>${esc(n.h)}</h3><p>${esc(n.s)}</p><p class="news-note">Made-up story · ${esc(t.name)}</p></article>
-   <div class="quiz-q" style="--c:${t.c}"><div class="tag">${N.step===1?"Step 1: the concept":"Step 2: explain it (AO2)"}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${N.step===1?"Which concept explains this story?":`Why is it ${esc(n.a.toLowerCase())}?`}</div>
+   <div class="quiz-q" style="--c:${t.c}"><div class="tag">${N.step===1?"Step 1: the concept":"Step 2: explain why"}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${N.step===1?"Which concept explains this story?":`Why is it ${esc(n.a.toLowerCase())}?`}</div>
    ${N.step===1?ngOpts(N.items[N.i].o1,N.p1,N.items[N.i].o1.indexOf(n.a),"nw1"):ngOpts(n.o2,N.p2,n.o2.indexOf(n.y),"nw2")}</div>
    ${(N.step===1&&N.p1!=null)||(N.step===2&&N.p2!=null)?`<div class="card-actions"><button class="btn" id="nwNext">${N.step===1?"Now explain why →":N.i+1>=N.items.length?"See results":"Next story"}</button></div>`:""}${ngQuit()}`;
   area.querySelectorAll("[data-nw1]").forEach(b=>b.onclick=()=>{ N.p1=+b.dataset.nw1; const ok=n.o1[N.p1]===n.a; if(ok) N.right++; N.xp+=answer({ok, el:b, mode:"quiz"})||0; renderArcade(); });
@@ -1699,6 +1699,132 @@ function pjVersusHTML(){ const cw=classWeek, a=cw&&cw.y12, b=cw&&cw.y13; if(!a||
   return `<div class="vs-wrap"><div class="vs-side y12"><small>Year 12</small><b class="pj-num">${x.toLocaleString()}</b></div><div class="vs-mid">VS</div><div class="vs-side y13"><small>Year 13</small><b class="pj-num">${y.toLocaleString()}</b></div></div>
    <div class="vs-bar" role="img" aria-label="Year 12 ${x}, Year 13 ${y}"><i style="width:${x/tot*100}%"></i></div>
    <p class="pj-hint">${right?"Right answers":"Questions answered"} this week, Monday to now. ${lead?`<b>${lead}</b> ${x===y?"":"are in the lead!"}`:"It's neck and neck!"}${right?"":" (Redeploy the Apps Script to count right answers instead.)"}</p>`; }
+
+/* ===== 💌 Dear Squeaks: a weekly agony-aunt letter page. Made-up letters; students answer with theory. ===== */
+const AGONY=[
+ {t:"Social Influence", from:"Feeling the Pressure, Year 11", l:"All my friends have started wearing the same expensive trainers. I don't even like them, but I keep thinking about buying a pair so I don't stand out. What's going on?",
+  a:"Normative social influence", w:["Informational social influence","Obedience","Minority influence"],
+  y:"They want to fit in and be accepted by the group, even though privately they don't agree", yw:["They believe the group knows more about trainers than they do","A legitimate authority figure has ordered them to buy the trainers","The group has slowly converted them to a new point of view"],
+  r:"Wanting to be liked by the group is normative social influence, and it usually leads to compliance: going along in public but not in private. Asch found conformity dropped sharply when just one other person disagreed, so find a friend who doesn't care about the trainers either!"},
+ {t:"Social Influence", from:"Under Orders, Year 12", l:"My manager at my weekend job told me to tell customers a product was \"nearly sold out\" when it wasn't. I did it, but I felt like it wasn't really my choice. Why did I go along with it?",
+  a:"Agentic state", w:["Autonomous state","Informational social influence","Internalisation"],
+  y:"They saw themselves as acting for the manager, so they felt less responsible for what they did", yw:["They felt fully responsible and acted on their own free will","They genuinely believed the product was nearly sold out","They had privately changed their attitudes to match the manager's"],
+  r:"Milgram's agency theory says we shift into an agentic state when we see ourselves as carrying out someone else's wishes. Your manager was a legitimate authority figure at work. Remembering that you're still responsible for your actions helps you move back into an autonomous state."},
+ {t:"Memory", from:"Mixed Up, Year 12", l:"I revise French vocab and then Spanish vocab straight after. In the test, I keep writing French words in my Spanish answers! Help!",
+  a:"Interference", w:["Retrieval failure","Weapon focus","Misleading information"],
+  y:"Similar information learned close together competes in long-term memory, so one set disrupts the other", yw:["There's no cue from when the information was learned","Anxiety in the test narrows attention","Leading questions in the test change the memory"],
+  r:"This is interference, which is strongest when the two sets of information are similar. Your French is disrupting your Spanish: proactive interference. Try leaving a gap between the two, or revising something very different in between."},
+ {t:"Memory", from:"Blank in the Hall, Year 13", l:"I know my notes perfectly in my bedroom, but in the exam hall my mind goes blank. Then I remember everything on the bus home. Why?",
+  a:"Retrieval failure due to absence of cues", w:["Interference","Displacement from STM","Post-event discussion"],
+  y:"The cues from the bedroom where they learned it aren't there in the exam hall, so the memory is harder to access", yw:["New information is pushing the old memories out of STM","Talking to friends after the exam has changed the memory","Similar memories are competing with each other"],
+  r:"This is context-dependent forgetting: the memory is there, but the cues aren't. Godden and Baddeley found divers recalled more when they learned and recalled in the same place. In the exam, picture your bedroom and your notes (like the context reinstatement in a cognitive interview)."},
+ {t:"Attachment", from:"Puzzled Babysitter, Year 12", l:"I babysit a toddler. When her mum leaves she gets upset, but when her mum comes back she runs straight to her and calms down quickly, then goes back to playing. Is that normal?",
+  a:"Secure attachment", w:["Insecure-avoidant attachment","Insecure-resistant attachment","Privation"],
+  y:"She shows moderate separation anxiety and is easily comforted on reunion, then uses her mum as a safe base to explore", yw:["She shows no distress when her mum leaves and ignores her on return","She is very distressed and resists comfort when her mum returns","She has never formed an attachment to any caregiver"],
+  r:"That sounds like secure attachment, the most common type in Ainsworth's Strange Situation. Moderate distress when the caregiver leaves and quick comfort on reunion are signs of a healthy bond."},
+ {t:"Psychopathology", from:"Spider Watcher, Year 12", l:"I'm scared of spiders, so I check every room before I go in and I won't go in the garden shed. But it never seems to get any better. Why not?",
+  a:"The two-process model of phobias", w:["Beck's negative triad","Ellis's ABC model","The diathesis-stress model"],
+  y:"Avoiding spiders reduces their anxiety, which negatively reinforces the avoidance, so the fear is maintained", yw:["Avoiding spiders slowly extinguishes the fear by itself","They have a negative view of the self, the world and the future","Their genes alone mean the fear can never change"],
+  r:"Mowrer's two-process model says phobias are learned by classical conditioning and maintained by operant conditioning: every time you avoid spiders, the relief rewards the avoidance. Systematic desensitisation works by gradually facing the fear while staying relaxed."},
+ {t:"Psychopathology", from:"Always Expecting the Worst, Year 13", l:"Whenever I get a test back, I think \"I'm useless, everyone else is better than me, and I'll never get the grades.\" Is there a way to think about this differently?",
+  a:"Beck's negative triad", w:["The two-process model","Normative social influence","Retrieval failure"],
+  y:"Negative views of the self, the world and the future can be challenged, which is what CBT does", yw:["The thoughts were learned by classical conditioning and need flooding","The thoughts come from wanting to fit in with a group","The thoughts are caused by a lack of memory cues"],
+  r:"Beck's negative triad describes negative views of the self, the world and the future. CBT helps people spot these automatic thoughts and test them against the evidence. Real-life tip: talk to someone you trust if thoughts like this get you down."},
+ {t:"Approaches", from:"Sticker Chart Fan, Year 12", l:"My little brother gets a sticker every time he tidies his room, and now he does it every day without being asked. Why does this work so well?",
+  a:"Operant conditioning", w:["Classical conditioning","Social learning theory","The cognitive approach"],
+  y:"Tidying is followed by a reward (positive reinforcement), which makes the behaviour more likely to be repeated", yw:["Tidying has been paired with a neutral stimulus until it causes a reflex","He watched a role model tidy and copied them","He changed his internal mental processes about tidiness"],
+  r:"This is positive reinforcement, from Skinner's operant conditioning: behaviour that's followed by a reward is more likely to happen again. If the stickers stop completely, the behaviour may gradually fade away (extinction)."},
+ {t:"Approaches", from:"Copycat Concern, Year 12", l:"My little cousin copies everything her favourite online gamer does, from the catchphrases to the victory dance. Why does she copy this one person so much?",
+  a:"Social learning theory", w:["Operant conditioning","Classical conditioning","The biological approach"],
+  y:"She sees the gamer being rewarded (vicarious reinforcement) and looks up to them as a role model", yw:["She has a gene for copying behaviour","She is directly rewarded every time she does the dance","The dance has been paired with an unconditioned stimulus"],
+  r:"Bandura's social learning theory says we learn by watching role models, especially when we see them being rewarded. That's vicarious reinforcement. The mediational processes (attention, retention, reproduction, motivation) explain why she copies some things and not others."},
+ {t:"Biopsychology", from:"Test Day Nerves, Year 12", l:"Before my driving test, my heart pounds, my hands sweat and my mouth goes dry. Why does my body do this when I'm not in any danger?",
+  a:"The fight or flight response", w:["The parasympathetic nervous system","The HPA axis only","Synaptic transmission"],
+  y:"The sympathetic branch and the SAM pathway release adrenaline, which prepares the body for action", yw:["The parasympathetic branch slows the heart to calm the body","The somatic nervous system controls their heart rate on purpose","Neurotransmitters are being broken down in the synapse"],
+  r:"Your brain sees the test as a threat, so the sympathetic nervous system and adrenaline from the adrenal medulla kick in: a faster heart, sweating and less saliva. Afterwards, the parasympathetic nervous system brings you back to rest and digest."},
+ {t:"RM", from:"Kitchen Researcher, Year 12", l:"I asked five of my friends if they liked my brownies and they all said yes. I'm going to say \"everyone loves my brownies\" on my baking blog. Is my research any good?",
+  a:"A biased sample", w:["A random sample","A double-blind design","A pilot study"],
+  y:"Friends aren't representative, and they may give socially desirable answers, so the results can't be generalised", yw:["Five people is the perfect sample size for any study","Friends are always the most honest participants","Asking friends removes all investigator effects"],
+  r:"Five friends are an opportunity sample that isn't representative, and they might be kind rather than honest (social desirability bias). An anonymous questionnaire given to a random sample of customers would be fairer."},
+ {t:"Relationships", from:"Doing All the Work, Year 13", l:"In my relationship, I always plan the dates, remember the birthdays and pay for things. My partner hardly does anything. I'm starting to feel fed up. Why?",
+  a:"Equity theory", w:["Filter theory","Duck's phase model","The matching hypothesis"],
+  y:"They feel under-benefited because what they put in and get out isn't fair compared with their partner", yw:["They're too similar to their partner in social and demographic terms","They're in the grave-dressing phase of a breakdown","They're not physically attractive enough for each other"],
+  r:"Equity theory says what matters is fairness, not equal rewards. Feeling under-benefited causes dissatisfaction, so people often try to restore balance, for example by talking about how the effort is shared."},
+ {t:"Issues and Debates part I", from:"Family Argument, Year 13", l:"My mum says I'm a worrier because it \"runs in the family\". My dad says it's because of all the pressure at school. Who's right?",
+  a:"The nature-nurture debate", w:["Free will versus determinism","Idiographic versus nomothetic","Holism versus reductionism"],
+  y:"Most psychologists take an interactionist view: inherited traits and the environment work together", yw:["Only genes matter, so the environment is irrelevant","Only the environment matters, so genes are irrelevant","Worrying can only be studied with case studies"],
+  r:"Your mum is arguing for nature and your dad for nurture. The interactionist approach (like the diathesis-stress model) says both play a part: a tendency you inherit can be triggered by stress in your environment."}];
+function agonyPick(){ const open=AGONY.filter(x=>topicOpen(x.t)); return seedShuffle(open,"agony"+wkStart(today())+(store.year||"")).slice(0,2); }
+function startAgony(){ const ls=agonyPick(); if(ls.length<1){ toast("💌","No letters yet","Open more topics to read Squeaks' post."); return; }
+  mg.ag={items:ls.map(n=>({...n,o1:shuffle([n.a,...n.w]),o2:shuffle([n.y,...n.yw])})), i:0, step:1, p1:null, p2:null, right:0, xp:0}; ngStart("agony","agony"); renderArcade(); }
+function renderAgony(area){ const N=mg.ag;
+  if(N.done) return ngEnd(area,"💌 That's this week's post",`${N.right}/${N.items.length*2}`,"answers right · new letters every Monday",N.xp,null);
+  const n=N.items[N.i], t=TMAP[n.t]||{name:n.t,c:"#334155"}, fin=N.step===2&&N.p2!=null;
+  area.innerHTML=`${ngTop("💌 Dear Squeaks",`<span>Letter</span><span class="big">${N.i+1}/${N.items.length}</span>`)}
+   <div class="ag-letter"><div class="ag-stamp" aria-hidden="true">${petSVG(2,"happy",64)}</div><p class="ag-dear">Dear Squeaks,</p><p>${esc(n.l)}</p><p class="ag-from">From ${esc(n.from)}</p><p class="ag-note">Made-up letter · ${esc(t.name)}</p></div>
+   <div class="quiz-q" style="--c:${t.c}"><div class="tag">${N.step===1?"Step 1: which theory?":"Step 2: apply it to the letter"}</div><div class="q" style="font-size:clamp(17px,2.1vw,21px);margin:6px 0 10px">${N.step===1?"Which theory or concept best explains this problem?":`How does ${esc(n.a.charAt(0).toLowerCase()+n.a.slice(1))} explain it?`}</div>
+   ${N.step===1?ngOpts(n.o1,N.p1,n.o1.indexOf(n.a),"ag1"):ngOpts(n.o2,N.p2,n.o2.indexOf(n.y),"ag2")}</div>
+   ${fin?`<div class="ag-reply"><b>Squeaks replies:</b> ${esc(n.r)}</div>`:""}
+   ${(N.step===1&&N.p1!=null)||fin?`<div class="card-actions"><button class="btn" id="agNext">${N.step===1?"Now apply it →":N.i+1>=N.items.length?"See results":"Next letter"}</button></div>`:""}${ngQuit()}`;
+  area.querySelectorAll("[data-ag1]").forEach(b=>b.onclick=()=>{ N.p1=+b.dataset.ag1; const ok=n.o1[N.p1]===n.a; if(ok) N.right++; N.xp+=answer({ok, el:b, mode:"quiz"})||0; renderArcade(); });
+  area.querySelectorAll("[data-ag2]").forEach(b=>b.onclick=()=>{ N.p2=+b.dataset.ag2; const ok=n.o2[N.p2]===n.y; if(ok) N.right++; N.xp+=answer({ok, el:b, mode:"quiz"})||0; renderArcade(); });
+  const nx=$("#agNext"); if(nx) nx.onclick=()=>{ if(N.step===1){ N.step=2; } else { N.i++; N.step=1; N.p1=null; N.p2=null; if(N.i>=N.items.length) return agEnd(); } renderArcade(); };
+  $("#ngQuit").onclick=agEnd; }
+function agEnd(){ const N=mg.ag; N.done=true; const w=wkStart(today()); if(G.agonyWk!==w && N.right>=N.items.length*2-1){ G.agonyWk=w; ngCoins(20,"for answering Squeaks' post"); } try{ track("Game finished","Dear Squeaks"); }catch(e){} checkBadges(); save(); renderArcade(); }
+NG_START.agony=startAgony; NG_RENDER.agony=renderAgony;
+
+/* ===== 🎂 Squeaks' birthday: the anniversary of your first day revising ===== */
+function bdayNextDate(){ const f=bdayFirst(); if(!f) return null; const t=today(); let y=Math.max(+f.slice(0,4)+1,+t.slice(0,4)); let d=y+f.slice(4); if(d<t) d=(y+1)+f.slice(4); return d; }
+function bdayBoxLine(){ const d=bdayNextDate(); if(!d) return ""; if(d===today()&&isBday()) return `<p class="pet-bday">🎂 It's ${esc(poss(petName()))} birthday today! There's cake in the den.</p>`;
+  return `<p class="pet-bday">🎂 Birthday: <b>${new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"})}</b>, the anniversary of your first day revising</p>`; }
+
+/* ===== 📸 Squeaks photo booth: frames unlock with badges ===== */
+const BOOTH_FRAMES=[["classic","Classic",0],["polaroid","Instant photo",0],["gold","Gold",5],["neon","Neon",10],["rainbow","Rainbow",20],["stars","Starry night",30],["party","Birthday",-1]];
+const boothOpen=f=>f[2]===-1?(isBday()||bdayNow()||DEMO):denBadgeN()>=f[2]||DEMO;
+function boothFrame(k,cap,pet){ const W=400,H=440, X=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); let bg="#fff", fg="#1E293B", deco="", inner="#F1F5F9";
+  if(k==="classic"){ deco=`<rect x="6" y="6" width="388" height="428" rx="18" fill="none" stroke="#1E293B" stroke-width="12"/>`; }
+  if(k==="polaroid"){ bg="#FFFDF5"; inner="#E2E8F0"; deco=`<rect x="1" y="1" width="398" height="438" fill="none" stroke="#E7E5E4" stroke-width="2"/>`; }
+  if(k==="gold"){ bg="#FFFBEB"; inner="#FEF3C7"; deco=`<defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset=".5" stop-color="#B45309"/><stop offset="1" stop-color="#FCD34D"/></linearGradient></defs><rect x="8" y="8" width="384" height="424" rx="10" fill="none" stroke="url(#bg1)" stroke-width="16"/>${[[16,16],[384,16],[16,424],[384,424]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#B45309" stroke="#FDE68A" stroke-width="3"/>`).join("")}`; fg="#78350F"; }
+  if(k==="neon"){ bg="#0F0A1F"; fg="#F5F3FF"; inner="#1E1B4B"; deco=`<rect x="12" y="12" width="376" height="416" rx="22" fill="none" stroke="#F472B6" stroke-width="5" opacity=".9"/><rect x="22" y="22" width="356" height="396" rx="16" fill="none" stroke="#22D3EE" stroke-width="4" opacity=".9"/>`; }
+  if(k==="rainbow"){ deco=["#EF4444","#F97316","#FACC15","#22C55E","#3B82F6","#8B5CF6"].map((c,i)=>`<rect x="${2+i*4}" y="${2+i*4}" width="${396-i*8}" height="${436-i*8}" rx="${20-i*2}" fill="none" stroke="${c}" stroke-width="4"/>`).join(""); }
+  if(k==="stars"){ bg="#0B1E4B"; fg="#FEF9C3"; inner="#1E3A8A"; const st=(x,y,r)=>`<polygon points="${Array.from({length:10},(_,i)=>{ const a=Math.PI/5*i-Math.PI/2, rr=i%2?r*.45:r; return (x+rr*Math.cos(a)).toFixed(1)+","+(y+rr*Math.sin(a)).toFixed(1); }).join(" ")}" fill="#FDE047"/>`; deco=[[28,30,12],[372,40,9],[350,330,11],[40,320,8],[200,22,7],[120,40,5],[290,28,6]].map(a=>st(...a)).join(""); }
+  if(k==="party"){ bg="#FDF2F8"; inner="#FCE7F3"; fg="#831843"; deco=Array.from({length:9},(_,i)=>`<polygon points="${i*44+4},8 ${i*44+44},8 ${i*44+24},40" fill="${["#F472B6","#FBBF24","#34D399","#60A5FA","#A78BFA"][i%5]}"/>`).join("")+`<path d="M0 8 H400" stroke="#9D174D" stroke-width="3"/>`; }
+  const top=k==="party"?62:50, p=pet.replace(/^<svg /,`<svg x="70" y="${top+8}" overflow="visible" `).replace(/width="[^"]*" height="[^"]*"/,'width="260" height="195"');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="${k==="polaroid"?4:24}" fill="${bg}"/><rect x="40" y="${top}" width="320" height="240" rx="12" fill="${inner}"/>${p}${deco}
+   <text x="200" y="${top+290}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" fill="${fg}">${X(cap)}</text>
+   <text x="200" y="${top+322}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" fill="${fg}" opacity=".8">${X(petName())} · ${X(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</text></svg>`; }
+function openBooth(){ const o=document.createElement("div"); o.className="overlay"; const S=window._booth||(window._booth={f:"classic",m:"happy",cap:"Revising hard!"});
+  const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
+  const draw=()=>{ const st=petStage(); const svg=boothFrame(S.f,S.cap,petSVG(typeof st==="number"?st:0,S.m,320));
+    o.innerHTML=`<div class="qrbox booth" role="dialog" aria-modal="true" aria-labelledby="bthH"><h3 id="bthH">📸 ${esc(poss(petName()))} photo booth</h3>
+     <div class="booth-pic">${svg}</div>
+     <div class="booth-ctl"><b>Pose</b><div class="pj-row">${[["happy","Smile"],["ecstatic","Party"],["sleepy","Sleepy"]].map(([m,l])=>`<button class="petbtn" data-bm="${m}" aria-pressed="${S.m===m}">${l}</button>`).join("")}</div>
+      <b>Frame</b><div class="pj-row">${BOOTH_FRAMES.filter(f=>f[2]!==-1||boothOpen(f)).map(f=>boothOpen(f)?`<button class="petbtn" data-bf="${f[0]}" aria-pressed="${S.f===f[0]}">${f[1]}</button>`:`<button class="petbtn" disabled>🔒 ${f[1]} (${f[2]} badges)</button>`).join("")}</div>
+      <label for="bthCap"><b>Caption</b></label><input id="bthCap" class="input" maxlength="36" value="${esc(S.cap)}"></div>
+     <div class="card-actions"><button class="btn" id="bthSave">💾 Save picture</button><button class="btn ghost" id="bthX">Close</button></div>
+     <p class="muted" style="font-size:13px;margin:6px 0 0">More frames unlock as you earn badges (you have ${denBadgeN()}). Saved pictures stay on your device.</p></div>`;
+    o.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{ S.m=b.dataset.bm; draw(); o.querySelector(`[data-bm="${S.m}"]`).focus(); });
+    o.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.f=b.dataset.bf; draw(); o.querySelector(`[data-bf="${S.f}"]`).focus(); });
+    const ci=o.querySelector("#bthCap"); ci.onchange=()=>{ S.cap=ci.value.slice(0,36); draw(); };
+    o.querySelector("#bthX").onclick=close;
+    o.querySelector("#bthSave").onclick=()=>{ S.cap=ci.value.slice(0,36); const src=boothFrame(S.f,S.cap,petSVG(typeof st==="number"?st:0,S.m,320)), img=new Image(), url=URL.createObjectURL(new Blob([src],{type:"image/svg+xml"}));
+      img.onload=()=>{ const c=document.createElement("canvas"); c.width=800; c.height=880; const x=c.getContext("2d"); x.drawImage(img,0,0,800,880); URL.revokeObjectURL(url);
+        c.toBlob(b=>{ if(!b) return; const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`${petName().replace(/[^a-z0-9]+/gi,"-").toLowerCase()||"squeaks"}-photo.png`; document.body.appendChild(a); a.click(); a.remove(); G.st.photos=(G.st.photos||0)+1; save(); toast("📸","Picture saved","Check your downloads."); try{ track("Photo booth","saved"); }catch(e){} },"image/png"); };
+      img.onerror=()=>toast("📸","Couldn't save the picture","Try again, or take a screenshot instead."); img.src=url; }; };
+  document.body.appendChild(o); draw(); document.addEventListener("keydown",k,true); o.onclick=e=>{ if(e.target===o) close(); }; const f=o.querySelector("#bthSave"); if(f) f.focus(); }
+
+/* ===== 🏛️ Class study museum (projector): studies the class gets mostly right join the museum ===== */
+let pjMuseumData=null;
+function museumFetch(){ if(pjMuseumData||!ANALYTICS_URL||DEMO||!navigator.onLine) return; fetch(ANALYTICS_URL+"?cards=1").then(r=>r.json()).then(d=>{ pjMuseumData=d; if(pj.phase==="museum") renderProj(); }).catch(()=>{ pjMuseumData={}; if(pj.phase==="museum") renderProj(); }); }
+function museumRows(){ const C=pjMuseumData||{}; return STUDIES.map(s=>{ const sur=studyName(s).split(/ (?:and|et al)/)[0].trim(), re=new RegExp("\\b"+sur.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"); let r=0,n=0; DATA.forEach(d=>{ if(C[d.id]&&re.test(d.q+" "+d.a+" "+(d.y||""))){ r+=C[d.id][0]; n+=C[d.id][1]; } }); return {s,r,n,p:n?r/n:0}; }); }
+const MUSEUM_MIN=10, MUSEUM_P=.75;
+function pjMuseumHTML(){ if(!pjMuseumData) return `<div class="pj-text">Opening the museum…</div><p class="pj-hint">Fetching the class's anonymous answer totals from your stats sheet.</p>`;
+  const rows=museumRows(), inM=rows.filter(x=>x.n>=MUSEUM_MIN&&x.p>=MUSEUM_P).sort((a,b)=>b.p-a.p), next=rows.filter(x=>!inM.includes(x)&&x.n>=MUSEUM_MIN).sort((a,b)=>b.p-a.p).slice(0,6);
+  if(!rows.some(x=>x.n)) return `<div class="pj-text">The museum is empty for now</div><p class="pj-hint">No class answer totals yet. They come from the stats sheet once students start answering.</p>`;
+  const ex=x=>{ const t=TMAP[x.s.t]||{name:x.s.t,c:"#64748B"}; return `<div class="mu-ex" style="--c:${t.c}"><div class="mu-frame"><b>${esc(studyName(x.s))}</b><span>${esc(studyYear(x.s)||"")}</span></div><div class="mu-plaque"><small>${esc(t.name)}</small><em>${Math.round(x.p*100)}% right</em></div></div>`; };
+  return `<p class="pj-hint" style="margin-top:0"><b>${inM.length}</b> of ${STUDIES.length} studies are in the museum. A study joins when the class gets ${Math.round(MUSEUM_P*100)}% of its questions right (at least ${MUSEUM_MIN} answers).</p>
+   <div class="mu-hall">${inM.length?inM.map(ex).join(""):`<p class="pj-hint">No exhibits yet. Keep revising!</p>`}</div>
+   ${next.length?`<h3 class="mu-h">🚧 Next exhibits being built</h3><div class="mu-next">${next.map(x=>`<span class="mu-n" style="--c:${(TMAP[x.s.t]||{}).c||"#64748B"}">${esc(studyName(x.s))} <b>${Math.round(x.p*100)}%</b></span>`).join("")}</div>`:""}`; }
 
 /* ---- floaters, toasts, modal ---- */
 function floater(text, el, cls=""){
@@ -2583,6 +2709,7 @@ const MODES = {
   trial:{icon:"⚖️", name:"Study on Trial", c:"#7C2D12", kind:"mini", desc:"Judge Squeaks is in court. Sort the evidence: strengths for the defence, weaknesses for the prosecution, and throw out anything that's just description."},
   news:{icon:"🗞️", name:"Psych in the News", c:"#334155", kind:"mini", desc:"Three made-up headlines every day. Name the concept, then pick the explanation (AO2)."},
   jigsaw:{icon:"🖼️", name:"Diagram Jigsaw", c:"#1D4ED8", kind:"mini", desc:"A diagram is hidden under 12 tiles. Every right answer flips one. Uncover it, then label it."},
+  agony:{icon:"💌", name:"Dear Squeaks", c:"#BE185D", kind:"mini", desc:"Squeaks' weekly problem page. Read two made-up letters, name the theory that explains each problem, then apply it. New post every Monday, and 20 Squeaks Bucks for a good week's answers."},
   mystery:{icon:"🕵️", name:"The Case Files", c:"#3F3F46", kind:"mini", desc:"A new mystery every Monday. Each Daily 10 you finish unlocks a clue. Watch out: some witnesses' memories can't be trusted. Solve it for 50 Squeaks Bucks."},
   sotw:{icon:"📁", name:"Study of the Week", c:"#6D28D9", kind:"mini", desc:"One study's case file every Monday, then a quick quiz. Ace it for 25 Squeaks Bucks."},
   skeleton:{icon:"🏗️", name:"Essay Skeleton", c:"#7C3AED", kind:"mini", src:"skeleton", desc:"Put the paragraphs of a 16-mark essay in the best order, and bin the one that doesn't belong."},
@@ -2621,7 +2748,7 @@ const arc={phase:"menu", mode:null, qs:[], i:0, score:0, right:0, lives:3, end:0
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
 const M = () => MODES[arc.mode];
 /* how the arcade menu is grouped on phones (desktop shows one grid in the MODES order) */
-const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","mystery","news","psychle","sotw","crossword","casefile","deep","weekly","exam"]],["⚡","Quick play",["showdown","squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["trial","jigsaw","escape","stats","flaw","label","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
+const ARC_GROUPS=[["🎉","Festival specials",["valmatch","xmasapp","sleigh","spooky","dragon","rangoli","splash"]],["📰","Daily and weekly",["daily","mystery","agony","news","psychle","sotw","crossword","casefile","deep","weekly","exam"]],["⚡","Quick play",["showdown","squeaks","tf","blitz","surv","gap","connections","hilo","match","sort","timeline","order"]],["🕵️","Study skills",["trial","jigsaw","escape","stats","flaw","label","detective","whoami","truths","mistakes"]],["✍️","Exam technique",["cmdw","tennis","skeleton","paragraph","examiner"]],["👹","Challenges",["buddy","boss","maslow","gauntlet"]],["👪","For teachers and parents",["parent","proj"]]];
 const GOTD_POOL=["blitz","surv","gap","stats","flaw","match","order","detective","whoami","sort","timeline","tf","hilo","truths","connections","paragraph","examiner"];
 const gotd=()=>{ const g=GOTD_POOL[((dayNum(today())%GOTD_POOL.length)+GOTD_POOL.length)%GOTD_POOL.length]; return isMHD()&&MHD_TIMED.includes(g)?"match":g; };
 /* weekly challenge: rotates through the content topics every Monday */
@@ -4501,13 +4628,13 @@ function petBoxHTML(){
     <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${cur==="rat"?"":`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
       <p class="muted" style="margin:2px 0 6px;font-size:14px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
-      <p class="pet-msg">${petLine(mood)}</p>
+      <p class="pet-msg">${petLine(mood)}</p>${bdayBoxLine()}
       <div class="pet-stats">
         <div class="pst"><small>${esc(P.treatName)} today</small><b aria-label="${cheese} of 3">${P.treat.repeat(cheese)}${`<span class="pst-off">${P.treat}</span>`.repeat(3-cheese)}</b><span>1 per 10 answers</span></div>
         <div class="pst"><small>Growing up</small><b>${next?`${Math.round(pct)}%`:"🎓 Grown"}</b><span>${next?`to ${esc(stageName(st+1).toLowerCase())}`:"a fully grown legend"}</span></div>
         <div class="pst"><small>Squeaks Bucks</small><b>${sbi()} ${G.coins||0}</b><span>for the den and wardrobe</span></div>
       </div>
-      <div class="pet-acts"><button class="btn" id="petDenGo">🏠 Visit the den</button><button class="btn ghost" id="petWardGo">👕 Wardrobe</button></div>
+      <div class="pet-acts"><button class="btn" id="petDenGo">🏠 Visit the den</button><button class="btn ghost" id="petWardGo">👕 Wardrobe</button><button class="btn ghost" id="petBooth">📸 Photo booth</button></div>
     </div>
    </div>
    <div class="pet-panels">
@@ -4577,6 +4704,7 @@ function wirePet(){
   wireDen(); wireTT();
   document.querySelectorAll("[data-psec]").forEach(d=>d.ontoggle=()=>{ window._petOpen=window._petOpen||{}; window._petOpen[d.dataset.psec]=d.open; });
   { const dg=$("#petDenGo"); if(dg) dg.onclick=()=>{ const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
+    const pb=$("#petBooth"); if(pb) pb.onclick=openBooth;
     const wg=$("#petWardGo"); if(wg) wg.onclick=()=>{ const d=document.querySelector('[data-psec="ward"]'); if(!d) return; d.open=true; d.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); const f=d.querySelector("summary"); if(f) f.focus({preventScroll:true}); }; }
   document.querySelectorAll("[data-pron]").forEach(b=>b.onclick=()=>{ G.petPron=G.petPron||{}; G.petPron[petType()]=b.dataset.pron; save(); renderTrophies(); petHud(); });
   try{ wardWire(); }catch(e){}
@@ -4901,17 +5029,19 @@ const pj={teams:["Team A","Team B","Team C","Team D","Team E","Team F"], n:2, q:
 const pjTY=ys=>ys.includes(pj.ty)?pj.ty:ys[0];
 function pjLastExit(){ const l=store.exitLog||[]; return l[l.length-1]; }
 function pjQuickHTML(){ const x=pjLastExit(), v=x&&x.votes;
-  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button><button class="btn ghost" id="pjVs">⚔️ Year 12 vs Year 13</button><button class="btn ghost" id="pjPace">📅 Start now: it's easier</button></div>
+  return `<div class="pj-quick"><button class="btn" id="pjExit">🎟️ Exit ticket <small>3 questions, then a thumbs vote</small></button><button class="btn ghost" id="pjTotal">👥 Class total this week</button><button class="btn ghost" id="pjVs">⚔️ Year 12 vs Year 13</button><button class="btn ghost" id="pjMuseum">🏛️ Class study museum</button><button class="btn ghost" id="pjPace">📅 Start now: it's easier</button></div>
   ${x?`<p class="pj-last">Last exit ticket (${esc(fmtShort(x.d))}, ${esc(x.topics)}): 👍 ${v[0]} · 👌 ${v[1]} · 👎 ${v[2]}${x.flag.length?` · <b>Recap:</b> ${x.flag.map(i=>esc(x.qs[i])).join("; ")}`:""}</p>`:""}`; }
 function wirePjQuick(o){ const ex=o.querySelector("#pjExit"); if(ex) ex.onclick=()=>{ const qs=shuffle(pool().filter(d=>d.t!=="Exam skills"&&d.a.length<=180)).slice(0,3); if(!qs.length){ toast("🎟️","Pick today's topic first","Choose it in the topics bar on the main page."); return; }
     pj.et={qs, i:0, rev:false, step:"q", votes:[0,0,0], flag:[]}; pj.phase="et"; renderProj(); };
+  const mu=o.querySelector("#pjMuseum"); if(mu) mu.onclick=()=>{ pj.phase="museum"; museumFetch(); renderProj(); };
   const vs=o.querySelector("#pjVs"); if(vs) vs.onclick=()=>{ pj.phase="versus"; if(typeof classFetch==="function") classFetch(); renderProj(); setTimeout(()=>{ if(pj.phase==="versus") renderProj(); },2500); };
   const pp=o.querySelector("#pjPace"); if(pp) pp.onclick=()=>{ pj.phase="pace"; renderProj(); };
   const tt=o.querySelector("#pjTotal"); if(tt) tt.onclick=()=>{ pj.phase="total"; if(typeof classFetch==="function") classFetch(); renderProj(); setTimeout(()=>{ if(pj.phase==="total") renderProj(); },2500); }; }
 function etNext(){ const et=pj.et; if(!et.rev){ et.rev=true; } else { et.i++; et.rev=false; if(et.i>=et.qs.length) et.step="vote"; } renderProj(); }
 function etSave(){ const et=pj.et; store.exitLog=(store.exitLog||[]).concat([{d:today(), topics:[...new Set(et.qs.map(d=>TMAP[d.t].name))].join(", "), votes:et.votes, qs:et.qs.map(d=>d.q), flag:et.flag}]).slice(-10); save(); }
 function renderPjExtra(o,top){ const back=`<button class="btn ghost" id="pjBack">← Back to the menu</button>`;
-  if(pj.phase==="versus"){ o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#B45309"><div class="pj-meta"><span>⚔️ Year 12 vs Year 13</span><span>Week of ${esc(fmtShort(wkStart(today())))}</span></div>${pjVersusHTML()}<p class="pj-hint">Two anonymous totals, one for each year group. Nobody's own score is shown.</p>${back}</div>`; }
+  if(pj.phase==="museum"){ o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#7C2D12"><div class="pj-meta"><span>🏛️ The Class Study Museum</span><span>Whole class, anonymous</span></div>${pjMuseumHTML()}${back}</div>`; }
+  else if(pj.phase==="versus"){ o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#B45309"><div class="pj-meta"><span>⚔️ Year 12 vs Year 13</span><span>Week of ${esc(fmtShort(wkStart(today())))}</span></div>${pjVersusHTML()}<p class="pj-hint">Two anonymous totals, one for each year group. Nobody's own score is shown.</p>${back}</div>`; }
   else if(pj.phase==="pace"){ o.innerHTML=`${top}${pjPaceHTML()}<div style="text-align:center">${back}</div>`; o.querySelectorAll("[data-py]").forEach(b=>b.onclick=()=>{ pj.py=b.dataset.py; renderProj(); }); }
   else if(pj.phase==="total"){ const cw=classWeek, ys=["y12","y13"].filter(y=>cw&&cw[y]&&cw[y].this!=null);
     o.innerHTML=`${top}<div class="pj-q pj-total" style="--c:#7C3AED"><div class="pj-meta"><span>👥 Class total</span></div>${ys.length>1?`<div class="pj-row" style="justify-content:center">${ys.map(y=>`<button class="pj-pill ${y===pjTY(ys)?"on":""}" data-ty="${y}">Year ${y.slice(1)}</button>`).join("")}</div>`:""}${ys.length?[pjTY(ys)].map(y=>`<div class="pj-text">This week, Year ${y.slice(1)} answered <span class="pj-num">${(cw[y].this||0).toLocaleString()}</span> questions together</div>${cw[y].last?`<p class="pj-hint">Last week: ${cw[y].last.toLocaleString()}${cw[y].this>cw[y].last?" 🚀 Already beaten!":""}</p>`:""}`).join(""):`<div class="pj-text">No class totals yet</div><p class="pj-hint">They come from your stats sheet. Redeploy the Apps Script (New version), then try again.</p>`}
@@ -5027,7 +5157,7 @@ function renderProj(){
     o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ pj.secs=+b.dataset.s; renderProj(); });
     o.querySelectorAll("[data-t]").forEach(i=>i.oninput=()=>{ pj.teams[+i.dataset.t]=i.value||("Team "+"ABCDEF"[+i.dataset.t]); });
     $("#pjGo").onclick=projStart; wirePjQuick(o);
-  } else if(pj.phase==="et"||pj.phase==="total"||pj.phase==="pace"||pj.phase==="versus"){ renderPjExtra(o,top);
+  } else if(pj.phase==="et"||pj.phase==="total"||pj.phase==="pace"||pj.phase==="versus"||pj.phase==="museum"){ renderPjExtra(o,top);
   } else if(pj.phase==="q"){
     const d=pj.qs[pj.i], t=TMAP[d.t], turn=pjTurn(), last=pj.i+1>=pj.qs.length, won=[...pj.award][0];
     const m=pj.mode, gold=m==="gold"&&pj.gold.has(pj.i), mc=pj.mc[pj.i];

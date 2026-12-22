@@ -3461,3 +3461,23 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .vs-wrap{width:100%;max-width:1000px}.vs-side{min-width:0;padding:24px 18px}
 .vs-side .pj-num{font:900 clamp(56px,9vw,120px)/1 var(--display),sans-serif;margin:4px 0}
 .vs-bar{width:100%}
+/* 💌 Dear Squeaks */
+.ag-letter{position:relative;margin:12px 0;padding:18px 20px 14px;border-radius:6px;background:repeating-linear-gradient(#FFFDF7 0 29px,#E0E7FF 29px 30px);color:#1F2937;border:1px solid #E5E7EB;box-shadow:0 6px 16px rgba(0,0,0,.08);font-size:16.5px;line-height:30px}
+.ag-letter p{margin:0}.ag-dear{font-weight:800}.ag-from{font-style:italic;text-align:right;margin-top:4px!important}
+.ag-note{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6B7280}
+.ag-stamp{float:right;margin:-6px -6px 4px 10px;width:74px;height:66px;display:grid;place-items:center;background:#fff;border:3px dashed #BE185D;border-radius:4px;transform:rotate(4deg)}
+.ag-stamp svg{width:64px;height:auto}
+.ag-reply{margin:10px 0;padding:12px 14px;border-radius:12px;background:#FDF2F8;color:#500724;border-left:5px solid #BE185D}
+/* 🎂 + 📸 */
+.pet-bday{margin:4px 0 8px;font-size:14px;color:var(--ink)}
+.booth{max-width:560px}.booth-pic{display:grid;place-items:center;margin:8px 0}.booth-pic svg{width:min(100%,360px);height:auto;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.booth-ctl{display:grid;gap:6px}.booth-ctl .pj-row{flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.booth-ctl .petbtn[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+/* 🏛️ class museum */
+.mu-hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;width:100%;margin:10px 0;padding:18px;border-radius:18px;background:linear-gradient(#F5F0E6,#E7DCC8);box-shadow:inset 0 -14px 0 #CBB89A}
+.mu-ex{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mu-frame{width:100%;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px;background:#FFFDF8;color:#1C1917;border:10px solid #A16207;border-radius:4px;box-shadow:inset 0 0 0 3px #FDE68A,0 8px 14px rgba(0,0,0,.25);border-top-color:color-mix(in srgb,var(--c) 70%,#000)}
+.mu-frame b{font:900 clamp(15px,1.5vw,20px)/1.2 var(--display),sans-serif}.mu-frame span{font-weight:700;color:#57534E}
+.mu-plaque{background:#1C1917;color:#FDE68A;border-radius:4px;padding:3px 10px;font-size:13px;text-align:center;display:flex;flex-direction:column}.mu-plaque em{font-style:normal;font-weight:800;color:#fff}
+.mu-h{margin:14px 0 6px}.mu-next{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mu-n{border:2px dashed var(--c);border-radius:99px;padding:4px 12px;font-weight:700;background:var(--card)}
