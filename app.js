@@ -286,6 +286,10 @@ const SKINS=[
   {id:"squeaksbday", name:"Squeaks' Birthday", lvl:999, hidden:true, tease:()=>!!bdayFirst(), unlock:()=>!!(G.thx||{}).squeaksbday||DEMO, lockMsg:()=>`🔒 Arrives on your revision anniversary: ${bdayNextTxt()}`, sw:["#FFF6FB","#8E44AD"], desc:"One year of revising together. Party time! 🎂"},
   {id:"inkblot", name:"Inkblot", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).inkblot||DEMO, sw:["#FBF9F4","#151515"], desc:"Secret: what do you see? Tap the title and find out 🖤"},
   {id:"retro", name:"Retro Mr W", lvl:999, hidden:true, unlock:()=>!!(G.thx||{}).retro||DEMO, sw:["#008080","#C0C0C0"], desc:"Secret: welcome to the information superhighway 📼"},
+  {id:"eighties", name:"Totally 80s", lvl:999, hidden:true, tease:()=>!!(G.thx||{}).retro, unlock:()=>!!(G.thx||{}).eighties||DEMO, lockMsg:()=>"🔒 Secret: type 1980s anywhere (not in a box)", sw:["#1A0B2E","#FF3EA5"], desc:"Secret: neon sunsets, a grid to the horizon and a synth on every right answer 📼"},
+  {id:"nineties", name:"Fresh 90s", lvl:999, hidden:true, tease:()=>!!(G.thx||{}).retro, unlock:()=>!!(G.thx||{}).nineties||DEMO, lockMsg:()=>"🔒 Secret: type 1990s anywhere (not in a box)", sw:["#FFF8E1","#00A6A6"], desc:"Secret: squiggles, triangles and zigzags, with a pager beep on every right answer 📟"},
+  {id:"noughties", name:"Noughties", lvl:999, hidden:true, tease:()=>!!(G.thx||{}).retro, unlock:()=>!!(G.thx||{}).noughties||DEMO, lockMsg:()=>"🔒 Secret: type 2000s anywhere (not in a box)", sw:["#BFE6FF","#5BC236"], desc:"Secret: glossy bubbles, shiny buttons and a flip-phone ringtone 📱"},
+  {id:"tens", name:"The 2010s", lvl:999, hidden:true, tease:()=>!!(G.thx||{}).retro, unlock:()=>!!(G.thx||{}).tens||DEMO, lockMsg:()=>"🔒 Secret: type 2010s anywhere (not in a box)", sw:["#FFE4EC","#6C5CE7"], desc:"Secret: pastel pink, flat design and a like for every right answer 👍"},
   {id:"missjones", name:"Miss Jones", lvl:999, hidden:true, tease:()=>true, lockMsg:()=>"🔒 Secret: make a tpyo... I mean typo 😉 Misspell any word when you type.", unlock:()=>!!(G.thx||{}).missjones||DEMO, sw:["#FFF8E7","#E04848"], desc:"Secret: unlocked by making a typo. Everyone makes them! ✏️"},
   {id:"lovelab", name:"Love Lab", lvl:999, hidden:true, unlock:()=>valNow()||DEMO, sw:["#FFF0F4","#C2185B"], desc:"Valentine's week: hearts pair up by the matching hypothesis 💘"},
   {id:"pancake", name:"Flip It!", lvl:999, hidden:true, unlock:()=>pancakeNow()||DEMO, sw:["#FFF7E0","#C77D0A"], desc:"Pancake Day: every right answer flips a pancake 🥞"},
@@ -404,6 +408,10 @@ function skinFxMake(id){ const f=SKIN_FX[id]; if(!f || document.getElementById("
 /* full-screen theme effects: built once when the theme is first used, shown only while it's on */
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const THEME_OV={
+  eighties:()=>`<div class="a e8sun"></div><div class="a e8grid"></div><div class="a e8txt">RADICAL</div>`,
+  nineties:()=>Array.from({length:16},(_,i)=>`<span class="a n9s" style="left:${(i*41)%94+2}%;top:${(i*29)%88+4}%;color:${["#00A6A6","#FF6B6B","#FFD23F","#7B2CBF"][i%4]};animation-delay:${-i*.9}s">${["▲","●","■","〰","✕"][i%5]}</span>`).join(""),
+  noughties:()=>`<div class="a n0hill"></div>`+Array.from({length:10},(_,i)=>`<i class="a n0b" style="left:${(i*37)%92+3}%;width:${30+(i*17)%50}px;animation-delay:${-i*1.6}s"></i>`).join(""),
+  tens:()=>Array.from({length:8},(_,i)=>`<span class="a t1h" style="left:${(i*47)%86+4}%;top:${(i*31)%84+6}%;animation-delay:${-i*1.4}s" data-t="${["#revision","#goals","#A*","#mood","#studygram","#blessed","#exams","#nofilter"][i]}"></span>`).join(""),
   popper:()=>`<div class="a ppshim"></div>`+[["🌈",8,14],["☁️",78,10],["🦄",84,62],["✨",20,70],["☁️",40,84],["🦄",62,30]].map(([e,l,t],i)=>`<span class="a pp" style="left:${l}%;top:${t}%;animation-delay:${-i*2.2}s">${e}</span>`).join("")+`<svg class="a ppsw" style="left:66%;top:34%" viewBox="0 0 60 50" width="64"><path d="M14 10c-6 0-8 8-2 10 6 2 8 8 4 16h32c6-4 8-12 2-14-8-4-20 4-26 0-4-3 0-12-10-12z" fill="#111"/><path d="M6 12l-6 2 6 1z" fill="#E53935"/></svg>`,
   rockpool:()=>`<div class="a rpwater"></div><div class="a rpbed">${Array.from({length:22},(_,i)=>`<i style="left:${i*4.7-2}%;width:${38+(i*37)%46}px;height:${24+(i*23)%26}px;background:${["#9AA59F","#C7BFAE","#7F8C87","#B5AE9E","#A9B8B1"][i%5]}"></i>`).join("")}</div>`+[[6,"🌿"],[30,"🌿"],[71,"🌿"],[92,"🌿"]].map(([l,e],i)=>`<span class="a rpweed" style="left:${l}%;animation-delay:${-i*1.5}s">${e}</span>`).join("")+`<span class="a rpslug">🐌</span>`+[12,44,63,88].map((l,i)=>`<span class="a rpbub" style="left:${l}%;animation-delay:${-i*2.3}s"></span>`).join(""),
   asch:()=>`<div class="a ascard l"><i style="height:120px"></i><b>X</b></div><div class="a ascard r"><i style="height:90px"></i><i style="height:150px"></i><i class="m" style="height:120px"></i><b>A&nbsp;&nbsp;B&nbsp;&nbsp;C</b></div>`,
@@ -1197,6 +1205,27 @@ function sfx(k){
   else if(k==="creak"){ tone(1350,.08,"triangle",0,.03); tone(1100,.1,"triangle",.1,.03); }
 }
 
+/* 📼 Retro Mr W: a dial-up modem, made with the sound engine (from the GCSE site) */
+function dialUp(){ if(!G.sound) return; try{
+  [[697,1209],[770,1336],[852,1477],[941,1336],[697,1336],[770,1209],[852,1209]].forEach(([a,b],i)=>{ tone(a,.09,"sine",i*.12,.05); tone(b,.09,"sine",i*.12,.05); });
+  const t0=1.0; tone(2100,.5,"sine",t0,.04); tone(1650,.25,"square",t0+.55,.02); tone(1850,.25,"square",t0+.8,.02); tone(980,.3,"sawtooth",t0+1.05,.02); tone(1180,.3,"sawtooth",t0+1.3,.02);
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const len=Math.floor(actx.sampleRate*.9), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=actx.createBufferSource(), g=actx.createGain(); g.gain.value=.035; src.buffer=buf; src.connect(g); g.connect(actx.destination); src.start(actx.currentTime+t0+1.6); }catch(e){} }
+/* the decade themes: a short sound for switching on, and a small one for each right answer */
+const DECADE_SFX={
+  retro:dialUp,
+  eighties:()=>[262,330,392,523,392,330,262,330,392,523,659,784].forEach((f,i)=>tone(f,.11,"square",i*.08,.03)),
+  nineties:()=>{ [0,.18,.36].forEach(t=>tone(2900,.09,"square",t,.025)); [659,784,988].forEach((f,i)=>tone(f,.14,"triangle",.6+i*.1,.05)); },
+  noughties:()=>[1319,1175,740,831,1109,988,587,659,988,880].forEach((f,i)=>tone(f,.12,"square",i*.13,.03)),
+  tens:()=>{ tone(1568,.18,"sine",0,.06); tone(2093,.3,"sine",.09,.05); }
+};
+const DECADE_HIT={
+  retro:()=>{ tone(1200,.05,"square",0,.015); tone(2400,.07,"square",.05,.015); },
+  eighties:()=>{ const n=[523,659,784,1047]; tone(n[combo%4],.1,"square",0,.025); },
+  nineties:()=>tone(2900,.06,"square",0,.02),
+  noughties:()=>{ tone(1319,.06,"square",0,.02); tone(1760,.06,"square",.07,.02); },
+  tens:()=>{ tone(1568,.1,"sine",0,.04); tone(2093,.15,"sine",.06,.035); }
+};
 /* Conditioned Response theme: a big red button that does nothing useful except confetti */
 document.getElementById("pressBtn").onclick=()=>{ confetti(70); tone(988,.12,"triangle"); tone(1319,.18,"triangle",.07);
   G.presses=(G.presses||0)+1; if(G.presses===10){ save(); toast("🔘","Pressing for a reward?","That's operant conditioning. Skinner would be proud."); } };
@@ -2674,7 +2703,8 @@ document.addEventListener("keydown",e=>{
   const tail=n=>keyBuf.slice(-n);
   if(tail(KONAMI.length).join(",")===KONAMI.join(",")){ keyBuf=[]; showScroll(6); return; }
   if(tail(5).join("")==="freud"){ keyBuf=[]; nthSecret("inkblot"); return; }
-  if(tail(5).join("")==="retro"){ keyBuf=[]; nthSecret("retro"); return; }
+  if(tail(5).join("")==="retro"||tail(6).join("")==="dialup"){ keyBuf=[]; nthSecret("retro"); return; }
+  for(const [w,id] of [["1980s","eighties"],["1990s","nineties"],["2000s","noughties"],["2010s","tens"]]) if(tail(5).join("")===w){ keyBuf=[]; nthSecret(id); return; }
   { const t=keyBuf.join(""); if(MJ_MISS.some(w=>t.endsWith(w))){ keyBuf=[]; nthSecret("missjones"); return; } }
   if(tail(5).join("")==="romeo" && G.scrolls[3]){ keyBuf=[]; romeoFound(); return; }
   for(const [w,id] of Object.entries(WORDS)){ if(tail(w.length).join("")===w){ keyBuf=[]; showScroll(id); return; } }
@@ -7247,8 +7277,8 @@ function nthCheck(){ G.thx=G.thx||{}; let any=false;
   Object.entries(NTH).forEach(([k,[ok,ic,a,b]])=>{ if(!G.thx[k] && ok()){ G.thx[k]=today(); any=true; setTimeout(()=>{ toast(ic,a,b+" Find it in the Themes tab."); sfx("badge"); confetti(120); },700); } });
   const y=today().slice(0,4); [["lovelab",valNow,"💘","Love Lab theme is here for Valentine's week"],["pancake",pancakeNow,"🥞","It's Pancake Day! Flip It! theme unlocked"],["piday",piNow,"🥧","Happy Pi Day! The π theme is here"]].forEach(([k,f,ic,a])=>{ const key="f_"+k+y; if(f() && !G.thx[key]){ G.thx[key]=1; any=true; setTimeout(()=>toast(ic,a,"Find it in the Themes tab. Only here for a few days!"),900); } });
   if(any) save(); }
-const NTH_SECRET={inkblot:["🖤","Secret theme: Inkblot","Freud would be proud. Find it in the Themes tab."],retro:["📼","Secret theme: Retro Mr W","Dial-up noises not included. Find it in the Themes tab."],missjones:["✏️","Secert thmee unlokced: Miss Jones!","You made a typo, so you've unlocked a theme full of them. Find it in the Themes tab."]};
-function nthSecret(k){ G.thx=G.thx||{}; if(G.thx[k]) return; G.thx[k]=today(); save(); track("Secret theme",k); confetti(200); sfx("lvl");
+const NTH_SECRET={inkblot:["🖤","Secret theme: Inkblot","Freud would be proud. Find it in the Themes tab."],retro:["📼","Secret theme: Retro Mr W","Connecting… kssshhhh… Find it in the Themes tab. (More decades are hiding: try typing 1980s.)"],eighties:["📼","Secret theme: Totally 80s","Radical! Find it in the Themes tab."],nineties:["📟","Secret theme: Fresh 90s","All that and a bag of revision. Find it in the Themes tab."],noughties:["📱","Secret theme: Noughties","Txt msg received: u unlocked a theme. Find it in the Themes tab."],tens:["👍","Secret theme: The 2010s","#RevisionGoals. Find it in the Themes tab."],missjones:["✏️","Secert thmee unlokced: Miss Jones!","You made a typo, so you've unlocked a theme full of them. Find it in the Themes tab."]};
+function nthSecret(k){ G.thx=G.thx||{}; if(G.thx[k]) return; G.thx[k]=today(); save(); track("Secret theme",k); confetti(200); if(DECADE_SFX[k]) DECADE_SFX[k](); else sfx("lvl");
   const m=NTH_SECRET[k]; setTimeout(()=>toast(m[0],m[1],m[2]),k==="missjones"?1200:0); if(inTrophies()) renderTrophies(); }
 document.addEventListener("click",e=>{ const h=e.target.closest('[data-sec="themes"] h3'); if(h) nthTap7(); const s=e.target.closest('#scrollBox h3'); if(s) nthTap5(); });
 const nthTap7=tapCounter(7,4000,()=>nthSecret("retro")), nthTap5=tapCounter(5,3000,()=>nthSecret("inkblot"));
@@ -7284,11 +7314,25 @@ document.querySelector(".top h1").addEventListener("click",()=>{ const sk=docume
   else if(sk==="squeaksbday"){ topSay("🎂 Happy birthday, Professor Squeaks!","bday-say"); confetti(120,["#8E44AD","#F472B6","#FBBF24","#34D399","#60A5FA"]); }
   else if(sk==="missjones") topSay(pickR(MJ_SAYS,Math.random),"mj-say");
   else if(TOPIC_FX[sk]){ topSay(pickR(TOPIC_FX[sk].say,Math.random)); confetti(60,TOPIC_FX[sk].c); try{ TOPIC_FX[sk].hit(); }catch(e){} }
-  else if(sk==="retro") topSay(pickR(["You've got mail! (It's revision)","Please wait… loading brain.exe","Best viewed in Netscape Navigator","*dial-up noises*"],Math.random),"retro-say"); });
+  else if(sk==="retro"){ topSay(pickR(["You've got mail! (It's revision)","Please wait… loading brain.exe","Best viewed in Netscape Navigator","Connecting… kssshhhh…"],Math.random),"retro-say"); dialUp(); }
+  else if(DECADE_SAY[sk]){ topSay(pickR(DECADE_SAY[sk],Math.random),"dec-say dec-"+sk); DECADE_SFX[sk](); } });
+const DECADE_SAY={
+  eighties:["Totally radical revision! 📼","Rewind the tape: one more go","Neon lights, big hair, A* grades","Like, totally tubular"],
+  nineties:["All that and a bag of revision 📟","As if! (you'd stop revising now)","Boo-yah! Another one right","Talk to the hand, distractions"],
+  noughties:["Txt msg: u r smashing it 📱","Ringtone downloaded: revision.mp3","Y2K survived. So will your exams","Poke! Get back to revising"],
+  tens:["#RevisionGoals 👍","Literally can't even (stop revising)","That answer? Iconic.","No filter needed: you're doing great"]
+};
 const PI_D="1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
 let piN=0;
 /* ✨ the topic secret themes: a burst on every right answer, a bigger show every 5 in a row, and something to say when you tap the title */
 function fxFly(html,cls,css,ms){ if(reduced()) return; const d=document.createElement("div"); d.className="fxfly "+cls; d.setAttribute("aria-hidden","true"); d.innerHTML=html; if(css) d.style.cssText=css; document.body.appendChild(d); setTimeout(()=>d.remove(),ms||1400); }
+const DECADE_COL={eighties:["#FF3EA5","#25F4EE","#FFD319","#8B5CF6"],nineties:["#00A6A6","#FF6B6B","#FFD23F","#7B2CBF"],noughties:["#5BC236","#2EA6FF","#C0C0C0","#FFFFFF"],tens:["#FF8FAB","#6C5CE7","#FFD6E0","#00B894"]};
+const DECADE_FX={
+  eighties:()=>fxFly("","ffx-laser",`top:${rnd(15,70)}%`,800),
+  nineties:()=>fxFly(pickR(["▲","●","■","〰"],Math.random),"ffx-shape",`left:${rnd(8,88)}%;top:${rnd(15,70)}%;color:${pickR(DECADE_COL.nineties,Math.random)}`,1100),
+  noughties:()=>{ for(let i=0;i<5;i++) fxFly("","ffx-gloss",`left:${rnd(5,92)}%;animation-delay:${i*.08}s`,1700); },
+  tens:()=>fxFly(pickR(["👍","❤️","😂","💯","🔥"],Math.random),"ffx-like",`left:${rnd(70,92)}%`,1600)
+};
 const TOPIC_FX={
   popper:{hit:()=>fxFly("","ffx-rainbow",`top:${rnd(20,60)}%`),c:["#F48FB1","#FFD54F","#81C784","#64B5F6","#B39DDB"],say:["One black swan is all it takes 🦄","Falsifiable? Popper approves.","All swans are white… until they aren't","Bold conjecture, strict test 🌈"]},
   rockpool:{hit:()=>{ for(let i=0;i<7;i++) fxFly("","ffx-bub",`left:${rnd(5,95)}%;width:${rnd(10,26)|0}px;height:auto;aspect-ratio:1;animation-delay:${i*.07}s`,1800); },c:["#1E7F6E","#7FD1C0","#C7BFAE","#FFFFFF"],say:["Synapse strengthened 🐌","Kandel won a Nobel Prize for this slug","Learning changes the synapse. Ask Aplysia.","Slow and steady wins the memory race"]},
@@ -7304,6 +7348,7 @@ const TOPIC_FX={
   earlybird:{hit:()=>fxFly("🐦","ffx-bird",`top:${rnd(10,45)}%`,1900),c:["#FF9A3C","#FFD36E","#B84A0E","#FFFFFF"],say:["Good morning! 🌅","The early bird catches the marks","Up before the sun? Legend.","Morning revision: brain fully charged"]}
 };
 function nthHit(sk,ok){ if(!ok) return;
+  if(DECADE_HIT[sk]){ DECADE_HIT[sk](); try{ DECADE_FX[sk](); }catch(e){} if(combo>0 && combo%5===0) confetti(100,DECADE_COL[sk]); return; }
   const T=TOPIC_FX[sk]; if(T){ try{ T.hit(); }catch(e){} if(combo>0 && combo%5===0){ confetti(combo%10===0?180:90,T.c); if(T.five) T.five(combo); } return; }
   if(sk==="noir" && combo>0 && combo%5===0){ const d=document.createElement("div"); d.className="noir-stamp"; d.textContent="CASE CLOSED"; document.body.appendChild(d); setTimeout(()=>d.remove(),1600); }
   else if(sk==="normal"){ const w=document.getElementById("ndots"); if(w && w.children.length<70){ let z=0; for(let i=0;i<6;i++) z+=Math.random(); z=(z-3)/1; const x=Math.max(2,Math.min(98,50+z*16)); const d=document.createElement("i"); d.style.left=x+"%"; d.style.bottom=(8+w.querySelectorAll("i").length%9*3)+"px"; w.appendChild(d); } }
@@ -8095,7 +8140,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
   wirePet(); lbWire();
   document.querySelectorAll("[data-yr]").forEach(b=>b.onclick=()=>{ const set=y=>{ store.year=y; save(); renderTrophies(); toast(y==="teacher"?"🎓":"📅", y==="teacher"?"Teacher mode":"Year "+y+" mode", y==="12"?"Games now use the topics you've been taught.":y==="13"?"Games use the topics you've been taught.":"Every topic is in the games."); };
     if(b.dataset.yr==="teacher" && !isTeacher()) askTeacherPass(()=>set("teacher")); else { set(b.dataset.yr); if(b.dataset.yr==="12"){ y12Topics(); save(); } renderHud(); } });
-  document.querySelectorAll(".skin[data-skin]").forEach(b=>b.onclick=()=>{ store.theme=b.dataset.skin; track("Theme picked",(SKINS.find(k=>k.id===store.theme)||{}).name||store.theme); if(!G.themesTried.includes(store.theme)) G.themesTried.push(store.theme); applySkin(store.theme); save(); checkBadges(); renderTrophies(); });
+  document.querySelectorAll(".skin[data-skin]").forEach(b=>b.onclick=()=>{ store.theme=b.dataset.skin; if(DECADE_SFX[store.theme]) DECADE_SFX[store.theme](); track("Theme picked",(SKINS.find(k=>k.id===store.theme)||{}).name||store.theme); if(!G.themesTried.includes(store.theme)) G.themesTried.push(store.theme); applySkin(store.theme); save(); checkBadges(); renderTrophies(); });
   wireBackup();
   ta.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ badgeFilter=b.dataset.bf; renderTrophies(); });
   document.querySelectorAll("#a11yBox [data-calm]").forEach(b=>b.onclick=()=>calmSet(b.dataset.calm==="1"));
