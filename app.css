@@ -3310,3 +3310,24 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .tcard.locked .tc-who{font-size:40px;text-align:center;color:var(--muted);margin-top:16px}
 .tcard.big{min-height:0;max-width:340px;margin:0 auto}
 .tcard.big .tc-who{font-size:22px}.tcard.big p{font-size:15px}
+
+/* Squeaks options: tabs, pet tiles and challenge cards */
+.ptabs{display:flex;gap:4px;margin:10px 0 0;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.ptab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:14.5px;padding:8px 12px;border-radius:10px 10px 0 0;cursor:pointer;margin-bottom:-2px;border-bottom:3px solid transparent}
+.ptab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent,var(--ink))}
+.ptab-body{padding-top:4px}
+.ph{margin:14px 0 0;font-size:14.5px}
+.petbtn .price{font-weight:800;color:var(--muted);margin-left:2px}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px}
+.pet-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:2px solid var(--line);border-radius:14px;background:var(--card,transparent);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.pet-tile:hover:not(:disabled){border-color:var(--ink);transform:translateY(-2px)}.pet-tile{transition:transform .15s,border-color .15s}
+.pet-tile[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.pet-tile:disabled{cursor:not-allowed;background:var(--soft)}.pet-tile:disabled .pt-e{filter:grayscale(1);opacity:.6}
+.pt-e{font-size:28px;line-height:1.2}.pt-n{font-weight:800;font-size:13px;line-height:1.2}.pt-l{font-size:12px;color:var(--muted);font-weight:700}
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:12px}
+.goal{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.goal.done{background:var(--soft)}
+.goal-top{display:flex;align-items:center;gap:6px;font-size:14.5px}.goal-e{font-size:20px}.goal-ok{margin-left:auto;font-size:12px;font-weight:800;color:var(--muted)}
+.goal p{margin:4px 0 8px;color:var(--muted)}
+.goal-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.goal-bar i{display:block;height:100%;background:var(--accent,#5B3DB0);border-radius:99px}
+.goal-n{display:block;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--muted)}

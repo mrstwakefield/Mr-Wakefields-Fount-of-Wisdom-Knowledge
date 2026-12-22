@@ -1,10 +1,10 @@
 /* Offline support for Mr Wakefield's Fount of Knowledge and Wisdom.
    Don't edit the version numbers by hand: after any change run   node tools/bump.js
    It fingerprints app.css, app.js and data.js (?v=) and sets VERSION. */
-const VERSION = "fount-alevel-aad1660084";
+const VERSION = "fount-alevel-005763b820";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 /* Fingerprinted files: the address changes whenever the contents do, so a saved copy never goes out of date. */
-const FILES = ["./app.css?v=66b4716fcd", "./app.js?v=c78454c736", "./data.js?v=c1b203ac15"];
+const FILES = ["./app.css?v=4c25b22419", "./app.js?v=791b4f2fcb", "./data.js?v=c1b203ac15"];
 const fingerprinted = url => /\.(css|js)$/.test(url.pathname) && /^\?v=\w+$/.test(url.search);
 
 self.addEventListener("install", e => {
