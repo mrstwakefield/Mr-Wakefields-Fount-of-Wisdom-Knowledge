@@ -25,6 +25,7 @@ const TABS = {
   "Events": ["Event", "Detail", "Count", "Last seen"],
   "Hours": ["Hour", "Activity"],
   "Wrong picks": ["Card #", "Wrong answer picked", "Times picked", "Last seen"],
+  "Topic weeks": ["Week starting", "Year", "Topic", "Right", "Answers", "% right"],
 };
 const TEXT_COLS = ["Topic", "Question", "Last played", "AO", "Event", "Detail", "Last seen", "Hour", "Wrong answer picked"];
 const MIN_ANSWERS = 10;   // a card needs this many answers before it counts as hardest/easiest
@@ -73,6 +74,21 @@ function topics_() {
   sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(r => { const t = String(r[1]); if (!t) return; out[t] = out[t] || [0, 0]; out[t][0] += Number(r[3]) || 0; out[t][1] += Number(r[5]) || 0; });
   return out;
 }
+/** The Monday of a "yyyy-MM-dd" date, as "yyyy-MM-dd". */
+function mondayOf_(d) { const x = d instanceof Date ? new Date(d) : new Date(String(d) + "T12:00:00"); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return Utilities.formatDate(x, Session.getScriptTimeZone(), "yyyy-MM-dd"); }
+/** Weekly totals for the teacher page: {weeks: {week: {y12: [answers, right, active, minutes], y13: [...]}}, topics: {"y13|Memory": {week: [right, answers]}}} */
+function trends_() {
+  const ss = SpreadsheetApp.getActive(), tz = Session.getScriptTimeZone(), cut = new Date(); cut.setDate(cut.getDate() - 7 * 12);
+  const str = v => v instanceof Date ? Utilities.formatDate(v, tz, "yyyy-MM-dd") : String(v), out = { weeks: {}, topics: {} };
+  const d = ss.getSheetByName("Daily");
+  if (d && d.getLastRow() > 1) d.getRange(2, 1, d.getLastRow() - 1, 9).getValues().forEach(r => { const ds = str(r[0]), y = String(r[1]); if (!/^y1[23]$/.test(y) || new Date(ds + "T12:00:00") < cut) return;
+    const w = mondayOf_(ds), o = (out.weeks[w] = out.weeks[w] || {}), a = (o[y] = o[y] || [0, 0, 0, 0]); a[0] += Number(r[2]) || 0; a[1] += Number(r[3]) || 0; a[2] += Number(r[6]) || 0; a[3] += Number(r[8]) || 0; });
+  const t = ss.getSheetByName("Topic weeks");
+  if (t && t.getLastRow() > 1) t.getRange(2, 1, t.getLastRow() - 1, 5).getValues().forEach(r => { const w = str(r[0]), y = String(r[1]); if (!/^y1[23]$/.test(y) || new Date(w + "T12:00:00") < cut) return;
+    const k = y + "|" + r[2], o = (out.topics[k] = out.topics[k] || {}), a = (o[w] = o[w] || [0, 0]); a[0] += Number(r[3]) || 0; a[1] += Number(r[4]) || 0; });
+  Object.values(out.weeks).forEach(o => Object.values(o).forEach(a => { a[3] = Math.round(a[3]); }));
+  return out;
+}
 /** The three most-picked wrong options for each card, each picked at least `min` times. */
 function wrongPicks_(min) {
   const sh = SpreadsheetApp.getActive().getSheetByName("Wrong picks"), out = {};
@@ -101,6 +117,9 @@ function doGet(e) {
   }
   if (e && e.parameter && e.parameter.wrong) {   // the wrong options students pick most, per card: {card id: [[option, times], ...]} (anonymous totals)
     return ContentService.createTextOutput(JSON.stringify(wrongPicks_(2))).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (e && e.parameter && e.parameter.trends) {   // the teacher page's trends: the last 12 weeks of the Daily tab and the Topic weeks tab
+    return ContentService.createTextOutput(JSON.stringify(trends_())).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && e.parameter.topics) {
     return ContentService.createTextOutput(JSON.stringify(topics_())).setMimeType(ContentService.MimeType.JSON);
@@ -143,6 +162,11 @@ function doPost(e) {
     upsert_("Cards", 1, cards.map(c => ({ key: [Math.floor(Number(c[0]) || 0)], add: [num(c[1]), num(c[2])], topic: clean_(c[3], 40), q: clean_(c[4], 120), ao: clean_(c[5], 20) }))
       .filter(c => c.key[0] > 0),
       (row, a, c) => { row[1] = c.topic || row[1]; row[2] = c.q || row[2]; row[3] += a[0]; row[4] += a[1]; row[5] = row[3] + row[4]; row[6] = pct_(row[3], row[5]); row[7] = c.ao || row[7]; });
+
+    const wk = mondayOf_(date), tw = {};   // answers per topic, per week and year group (for the teacher page's trends)
+    cards.forEach(c => { const t = clean_(c[3], 40); if (!t) return; tw[t] = tw[t] || [0, 0]; tw[t][0] += num(c[1]); tw[t][1] += num(c[1]) + num(c[2]); });
+    upsert_("Topic weeks", 3, Object.entries(tw).filter(([, v]) => v[1] > 0).map(([t, v]) => ({ key: [wk, year, t], add: v })),
+      (row, a) => { row[3] += a[0]; row[4] += a[1]; row[5] = pct_(row[3], row[4]); });
 
     upsert_("Wrong picks", 2, (Array.isArray(p.wp) ? p.wp : []).slice(0, 100).map(x => ({ key: [Math.floor(Number(x && x[0]) || 0), clean_(x && x[1], 90)], add: [num(x && x[2])] }))
       .filter(x => x.key[0] > 0 && x.key[1]), (row, a) => { row[2] += a[0]; row[3] = date; });

@@ -24,6 +24,7 @@ Students can switch it off in **Saves → 📊 Anonymous usage stats**.
 - **Events**: how often each feature is used (tabs, themes, pets, games finished, levels reached, focus sessions, mock papers, card reports, moving progress). It also has "Theme in use" and "Pet in use": each device adds 1 the first time it opens the site each day, so these count student-days, defaults included.
 - **Hours**: activity by hour of the day.
 - **Wrong picks**: how often each wrong option is picked on each card's multiple-choice question.
+- **Topic weeks**: answers and % right for each topic, per week and year group (totals only).
 
 The Summary also shows minutes on the site in the last 7 days, average minutes per student-day and the busiest hour.
 
@@ -54,4 +55,5 @@ The script now does two more things. To switch them on, paste the latest `analyt
 - **Topic of the week.** A new **Settings** tab appears in the sheet. Type a topic next to `y12` and/or `y13` (for example `Memory` or `Research methods`, as the site names them). Within a few hours, students in that year see it on their plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.
 - **Every student, every topic.** The teacher page (`teacher.html`) shows right-answer rates per topic across all students, weakest first. It uses the anonymous card totals already in the **Cards** tab: no names.
 - **Most-picked wrong answers** (added December 2026). The teacher page shows the wrong options students choose most often, with the right answer beside each, filterable by topic, plus a "Copy as a starter" button. The Summary tab lists the top 15 too. These come from the new **Wrong picks** tab: option text and totals only, no names. Until the script is redeployed (New version), the box says it is waiting.
+- **Trends** (added December 2026). The teacher page charts the last 12 weeks for each year group (questions answered, student-days active and % right) and shows a heatmap of % right by topic, week by week, so you can see which topics stay weak. It reads the **Daily** tab and the new **Topic weeks** tab (totals only, no names). Topic weeks only starts filling once the script is redeployed (New version). Until then, the box says it is waiting.
 - **Class spec map.** The teacher page also lists every AQA spec point with the share of its questions the class has tried and how often they get them right, plus the six least practised points. It reads the same anonymous **Cards** tab. Until the script is redeployed (New version), the box says it is waiting.

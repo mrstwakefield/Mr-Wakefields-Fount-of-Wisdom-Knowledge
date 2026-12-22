@@ -28,6 +28,21 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:12px;font:700 15px var(--body);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
 .note{font-size:14px;color:var(--muted)}
+/* 📈 trends: series 1 = Year 12 (blue), series 2 = Year 13 (orange); sequential blue for the heatmap */
+:root{--s12:#257de0;--s13:#f47230;--h1:#cce3fd;--h2:#9dc8f7;--h3:#6aabf1;--h4:#338ced;--h5:#2370cd;--h6:#0f4a96}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s12:#338ced;--s13:#e76624}}
+:root[data-theme="dark"]{--s12:#338ced;--s13:#e76624}
+.tr-seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.tr-seg button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}.tr-seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tr-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.tr-chart h3{font-size:15px;margin:0 0 2px}.tr-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.tr-chart .gl{stroke:var(--line);stroke-width:1}.tr-chart .ax{fill:var(--muted);font-size:11px}.tr-chart .lab{font-size:12px;font-weight:700;fill:var(--ink)}
+.tr-chart .hit{fill:transparent;cursor:default}.tr-chart .hit:hover + .dot,.tr-chart .dot:hover{r:6}
+.tr-key{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}.tr-key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.tr-heat{width:auto;border-collapse:separate;border-spacing:2px;font-size:13px;margin-top:6px}.tr-heat th{font-weight:600;color:var(--muted);text-align:left;padding:2px 6px;white-space:nowrap}.tr-heat td{width:48px;height:28px;text-align:center;border-radius:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.tr-heat td.none{background:var(--soft);color:var(--muted);font-weight:400}
+.tr-scale{display:flex;gap:2px;align-items:center;font-size:12px;color:var(--muted);margin:8px 0 0}.tr-scale i{display:inline-block;width:28px;height:12px;border-radius:3px}
+.tr-wrap{overflow-x:auto}
+
 .msg{font-weight:700;margin:8px 0 0}
 .msg.no{color:var(--warn)} .msg.ok{color:var(--good)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
@@ -76,6 +91,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
 
   <div class="box noprint" id="cohort"><h2>Every student, every topic <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading accuracy by topic from your stats sheet…</p></div>
   <div class="box noprint" id="specClass"><h2>🗺️ Class spec map <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading…</p></div>
+  <div class="box noprint" id="trendBox"><h2>📈 Trends <small style="font-weight:600;color:var(--muted)">(anonymous usage stats, last 12 weeks)</small></h2><p class="note">Loading…</p></div>
   <div class="box noprint" id="wrongBox"><h2>🤔 Most-picked wrong answers <small style="font-weight:600;color:var(--muted)">(anonymous usage stats)</small></h2><p class="note">Loading…</p></div>
   <div class="box noprint"><h2>📌 Topic of the week</h2><p class="note">Open your stats Google Sheet, go to the <b>Settings</b> tab and type a topic next to <b>y12</b> and/or <b>y13</b> (for example <i>Memory</i> or <i>Research methods</i>). Within a few hours it shows on every student's plan, and their "10 cards" task and Start button point at it. Clear the cell to turn it off.</p></div>
 
@@ -204,6 +220,43 @@ function renderWrong(){ const box=document.getElementById("wrongBox"), nm=k=>KEY
   box.querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{ wrongT=b.dataset.wt; renderWrong(); });
   const c=document.getElementById("wrongCopy"); if(c) c.onclick=async()=>{ const t=document.getElementById("wrongTxt"); try{ await navigator.clipboard.writeText(t.value); document.getElementById("wrongMsg").textContent="Copied ✓"; }catch(e){ t.select(); document.getElementById("wrongMsg").textContent="Selected: press Ctrl+C to copy."; } }; }
 loadWrong();
+/* 📈 Trends: weekly totals by year group, and % right per topic per week (from ?trends=1) */
+let TRENDS=null, trendY="all";
+async function loadTrends(){ const box=document.getElementById("trendBox"); if(!box) return;
+  try{ const t=await fetch(ANALYTICS_URL+"?trends=1").then(r=>r.text()); let j; try{ j=JSON.parse(t); }catch(e){ throw "old"; } if(!j||!j.weeks) throw "old"; TRENDS=j; renderTrends(); }
+  catch(e){ box.querySelector(".note").textContent=e==="old"?"Nothing yet. Update the Apps Script to the latest version (Deploy → Manage deployments → New version): see ANALYTICS-SETUP.md.":"Couldn't load the stats sheet just now (are you offline?)."; } }
+const trWk=w=>new Date(w+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+function trChart(title, weeks, series, fmt, max){
+  const W=320,H=150,L=34,R=34,T=10,B=22, x=i=>L+(weeks.length<2?0:i*(W-L-R)/(weeks.length-1));
+  const top=max||Math.max(1,...series.flatMap(s=>s.v.filter(v=>v!=null))), nice=max||(()=>{ const p=Math.pow(10,Math.floor(Math.log10(top))); return Math.ceil(top/p)*p; })(), y=v=>T+(H-T-B)*(1-v/nice);
+  const grid=[0,.5,1].map(f=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(nice*f)}" y2="${y(nice*f)}"/><text class="ax" x="${L-4}" y="${y(nice*f)+4}" text-anchor="end">${fmt(nice*f)}</text>`).join("");
+  const xl=weeks.map((w,i)=>i%Math.ceil(weeks.length/4)===0||i===weeks.length-1?`<text class="ax" x="${x(i)}" y="${H-6}" text-anchor="middle">${trWk(w)}</text>`:"").join("");
+  const lines=series.map(s=>{ const pts=s.v.map((v,i)=>v==null?null:[x(i),y(v),v,i]).filter(Boolean); if(!pts.length) return "";
+    const d=pts.map((p,k)=>(k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" "), last=pts[pts.length-1];
+    return `<path d="${d}" fill="none" stroke="var(${s.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map(p=>`<g><title>${s.n}, week of ${trWk(weeks[p[3]])}: ${fmt(p[2])}</title><circle class="hit" cx="${p[0]}" cy="${p[1]}" r="11"/><circle class="dot" cx="${p[0]}" cy="${p[1]}" r="4" fill="var(${s.c})" stroke="var(--card)" stroke-width="2"/></g>`).join("")+(series.length>1?`<text class="lab" x="${last[0]+8}" y="@@${s.short}@@">${s.short}</text>`:"")+`<!--end ${s.short} ${last[1]}-->`; }).join("");
+  const ends=[...lines.matchAll(/<!--end (\S+) ([\d.]+)-->/g)].map(m=>[m[1],+m[2]]).sort((a,b)=>a[1]-b[1]);
+  for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<13){ const mid=(ends[i][1]+ends[i-1][1])/2; ends[i-1][1]=mid-6.5; ends[i][1]=mid+6.5; }
+  const lines2=ends.reduce((acc,[n,yy])=>acc.replace(`y="@@${n}@@"`,`y="${(yy+4).toFixed(1)}"`),lines);
+  return `<div class="tr-chart"><h3>${title}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${grid}${xl}${lines2}</svg></div>`; }
+function renderTrends(){ const box=document.getElementById("trendBox"), j=TRENDS, weeks=Object.keys(j.weeks).sort().slice(-12);
+  const ys=trendY==="all"?["y12","y13"]:[trendY], NM={y12:"Year 12",y13:"Year 13"}, C={y12:"--s12",y13:"--s13"};
+  const ser=(f)=>ys.map(y=>({n:NM[y],short:y==="y12"?"Y12":"Y13",c:C[y],v:weeks.map(w=>{ const a=(j.weeks[w]||{})[y]; return f(a); })}));
+  const seg=`<div class="tr-seg" role="group" aria-label="Year group">${[["all","Both years"],["y12","Year 12"],["y13","Year 13"]].map(([k,n])=>`<button type="button" data-try="${k}" aria-pressed="${trendY===k}">${n}</button>`).join("")}</div>`;
+  if(!weeks.length){ box.innerHTML=`<h2>📈 Trends</h2>${seg}<p class="note">No weekly data yet. It builds up as students use the site.</p>`; wireTr(); return; }
+  const charts=`<div class="tr-charts">${trChart("Questions answered",weeks,ser(a=>a?a[0]:0),v=>Math.round(v).toLocaleString())}${trChart("Student-days active",weeks,ser(a=>a?a[2]:0),v=>Math.round(v).toLocaleString())}${trChart("% right",weeks,ser(a=>a&&a[0]>=20?Math.round(a[1]/a[0]*100):null),v=>Math.round(v)+"%",100)}</div>
+    ${ys.length>1?`<div class="tr-key">${ys.map(y=>`<span><i style="background:var(${C[y]})"></i>${NM[y]}</span>`).join("")}</div>`:""}
+    <details style="margin-top:8px"><summary class="note">Show the numbers as a table</summary><div class="tr-wrap"><table class="tr-heat" style="border-spacing:0 2px"><tr><th>Week of</th>${ys.map(y=>`<th>${NM[y]}: answered</th><th>% right</th><th>student-days</th><th>minutes</th>`).join("")}</tr>${weeks.map(w=>`<tr><th>${trWk(w)}</th>${ys.map(y=>{ const a=(j.weeks[w]||{})[y]||[0,0,0,0]; return `<td>${a[0].toLocaleString()}</td><td>${a[0]?Math.round(a[1]/a[0]*100)+"%":"–"}</td><td>${a[2]}</td><td>${a[3].toLocaleString()}</td>`; }).join("")}</tr>`).join("")}</table></div></details>`;
+  const hw=weeks.slice(-8), keyOf=n=>Object.keys(KEY_NAME).find(k=>KEY_NAME[k]===n)||n;
+  const STEPS=[[50,"--h1","#18203A"],[60,"--h2","#18203A"],[70,"--h3","#18203A"],[80,"--h4","#18203A"],[90,"--h5","#fff"],[101,"--h6","#fff"]];
+  const cell=(t,w)=>{ let r=0,a=0; ys.forEach(y=>{ const v=((j.topics[y+"|"+t]||{})[w])||[0,0]; r+=v[0]; a+=v[1]; }); if(a<10) return `<td class="none" title="${a?a+" answers (too few to show)":"No answers"}">–</td>`; const pc=Math.round(r/a*100), s=STEPS.find(x=>pc<x[0]); return `<td style="background:var(${s[1]});color:${s[2]}" title="${pc}% right, ${a.toLocaleString()} answers">${pc}%</td>`; };
+  const rows=TOPICS.map(([n])=>[n,keyOf(n)]).filter(([,k])=>hw.some(w=>ys.some(y=>((j.topics[y+"|"+k]||{})[w]||[0,0])[1]>0)));
+  const heat=`<h3 style="font-size:15px;margin:16px 0 0">% right by topic, week by week</h3><p class="note" style="margin:2px 0 0">Darker = more answers right. Topics that stay pale are the ones to reteach. A dash means fewer than 10 answers that week.</p>
+    <div class="tr-wrap"><table class="tr-heat"><tr><th>Topic</th>${hw.map(w=>`<th>${trWk(w)}</th>`).join("")}</tr>${rows.map(([n,k])=>`<tr><th>${n}</th>${hw.map(w=>cell(k,w)).join("")}</tr>`).join("")}</table></div>
+    <div class="tr-scale"><span>Under 50%</span>${STEPS.map(x=>`<i style="background:var(${x[1]})"></i>`).join("")}<span>90%+</span></div>`;
+  box.innerHTML=`<h2>📈 Trends <small style="font-weight:600;color:var(--muted)">(anonymous usage stats, last 12 weeks)</small></h2>${seg}${charts}${rows.length?heat:""}`; wireTr(); }
+function wireTr(){ document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{ trendY=b.dataset.try; renderTrends(); }); }
+loadTrends();
+
 async function loadCardText(){ if(CARD_TEXT) return; try{ const h=await (await fetch("data.js?v=6ebb083dd4")).text(); const m=h.match(/const DATA = (\[.*?\]);?\n/s); CARD_TEXT={}; JSON.parse(m[1]).forEach(d=>CARD_TEXT[d.id]=d); render(); }catch(e){ CARD_TEXT={}; } }
 function flagList(){ const agg={}; rows.forEach(r=>(r.flags||[]).forEach(([id,why])=>{ const a=agg[id]=agg[id]||{id,n:0,why:{},who:[]}; a.n++; a.why[why]=(a.why[why]||0)+1; a.who.push(r.name); }));
   return Object.values(agg).sort((x,y)=>y.n-x.n||x.id-y.id); }
