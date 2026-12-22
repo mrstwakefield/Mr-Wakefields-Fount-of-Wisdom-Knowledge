@@ -16,7 +16,7 @@ const fail=(what,msg)=>{ fails.push(`${what}: ${msg}`); console.log(`  ✗ ${wha
 /* 1. emoji newer than Emoji 5.0 */
 const NEW_EMOJI=[[0x267E,0x267E],[0x1F6D5,0x1F6D7],[0x1F6F9,0x1F6FC],[0x1F7E0,0x1F7EB],[0x1F90C,0x1F90F],[0x1F93F,0x1F93F],[0x1F94D,0x1F94F],[0x1F96C,0x1F97F],[0x1F998,0x1F9BF],[0x1F9C1,0x1F9CF],[0x1F9E7,0x1F9FF],[0x1FA70,0x1FAFF]];
 console.log("Emoji check");
-for(const f of ["index.html","app.css","app.js","data.js","teacher.html"]){ const lines=fs.readFileSync(path.join(ROOT,f),"utf8").split("\n");
+for(const f of ["index.html","app.css","app.js","data.js","teacher.html","guide.html"]){ const lines=fs.readFileSync(path.join(ROOT,f),"utf8").split("\n");
   lines.forEach((ln,i)=>{ if(ln.includes("emoji-ok")) return; for(const ch of ln){ const c=ch.codePointAt(0); if(c<0x2600) continue; if(NEW_EMOJI.some(([a,b])=>c>=a&&c<=b)) fail(`${f}:${i+1}`,`emoji ${ch} (U+${c.toString(16).toUpperCase()}) is newer than Emoji 5.0`); } }); }
 
 /* 1a. Version fingerprints: app.css, app.js and data.js must be loaded with ?v= matching their contents
