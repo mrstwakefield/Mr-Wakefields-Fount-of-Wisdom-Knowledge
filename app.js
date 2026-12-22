@@ -1387,8 +1387,8 @@ function wardAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A) return svg; const
   let behind="";
   if(fit && !NO_FIT.includes(pt) && !["neck","chest","jumper","body"].includes(sp)){ if(fit[0]==="w_cape"){ behind=wardCape(pt,X,Y,sc,A,false); out+=wardCape(pt,X,Y,sc,A,true); } else out+=wardFit(fit[0],pt,X,Y,sc,A); }
   if(hat && !["head","santahat","antlers","ears","pumpkin"].includes(sp) && !(typeof crownToday==="function"&&crownToday())) out+=wardHat(hat[0],X(A.h[0]),Y(A.h[1]+4),sc);
-  if(behind) svg=svg.replace(/(<g class="pet-body">)/, behind+"$1");
-  return out ? svg.replace(/<\/svg>\s*$/, out+"</svg>") : svg; }
+  if(behind) svg=svg.replace(/(<g class="pet-body">)/, `<g class="pet-body pet-ward">${behind}</g>$1`);
+  return out ? svg.replace(/<\/svg>\s*$/, `<g class="pet-body pet-ward">${out}</g></svg>`) : svg; }
 function wardHTML(){ const nofit=NO_FIT.includes(petType());
   const row=slot=>WARDROBE.filter(w=>w[3]===slot).map(w=>{ const own=wardOwn(w[0]), on=(slot==="hat"?G.wHat:G.wFit)===w[0]; return own?`<button class="petbtn" data-ward="${w[0]}" aria-pressed="${on}">${w[1]} ${esc(w[2])}</button>`:`<button class="petbtn buy" data-wbuy="${w[0]}" ${(G.coins||0)<w[4]?"disabled":""}>${w[1]} ${esc(w[2])} <span class="price">${w[4]} ${sbi()}</span></button>`; }).join("");
   return `<h4 class="ph">Wardrobe <span class="muted" style="font-weight:600">· you have ${G.coins||0} Squeaks Bucks</span></h4>
