@@ -7,6 +7,7 @@
    2. The site loads, and every tab, theme, arcade game and den item can be shown without a JavaScript error.
    3. The teacher page loads without errors.
    4. Every game is played for real: right and wrong answers, revision cards, boss knockout, end screens.
+   4b. Every game is opened from the menu and given random taps and key presses, with no errors or "undefined" on screen.
    5. Each study's facts (year, sample size, key figures) agree everywhere on the site.
    6. The standard accessibility checker (axe) finds no problems on any tab, in light or dark theme. */
 const fs=require("fs"), path=require("path"), {chromium}=require("playwright");
@@ -94,6 +95,26 @@ console.log("Content check");
   await play("play Connections", ()=>{ goTab("arcade"); arc.phase="mini"; startConnections(); if(mg.phase!=="connections") return; const gi=mg.tiles[0].gi; mg.tiles.forEach((t,i)=>{ if(t.gi===gi && mg.sel.size<4) mg.sel.add(i); }); connSubmit(); renderArcade(); connEnd(false); arc.phase="menu"; renderArcade(); });
   await play("play Maslow's Climb", ()=>{ goTab("arcade"); sqStart("maslow"); for(let k=0;k<8 && !mg.sq.done;k++){ SQ_RENDER.maslow.pick(k%4===3?(mg.sq.q.correct+1)%mg.sq.q.opts.length:mg.sq.q.correct); SQ_RENDER.maslow.next(); } mlEnd(); sqBack(); arc.phase="menu"; renderArcade(); });
   await play("gap-fill letter tiles", ()=>{ gapMode=true; goTab("cards"); newDeck(); const gi=document.querySelector("#gapIn"); if(!gi) return; gi.value="ab"; gi.dispatchEvent(new Event("input")); const h=document.querySelector("#gapHint"); if(h) h.click(); if(!document.querySelector(".gtiles .gt")) throw new Error("no letter tiles"); gapMode=false; });
+
+  /* 4b. Monkey test: open every game the way a tap does, then press random buttons and keys for a while.
+     Catches games that crash on an unusual order of taps, and text like "undefined" or "NaN" on screen. */
+  console.log("Every game, random taps");
+  { let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+    const list=await G2.p.evaluate(()=>Object.keys(MODES).filter(k=>!["proj","parent","buddy","squeaks","boss"].includes(k)).concat(["boss"]));
+    for(const g of list){ const n=G2.errs.length;
+      try{ await G2.p.evaluate(g=>{ goTab("arcade"); arc.phase="menu"; renderArcade(); if(g==="boss"){ arc.bossTopic="Memory"; startArc("boss"); } else if(typeof SQ_INIT!=="undefined"&&SQ_INIT[g]){ arc.sqFrom="sqmenu"; sqStart(g); } else launchMode(g); },g); }catch(e){ fail("random taps: "+g,"launch: "+e.message.split("\n")[0]); continue; }
+      for(let k=0;k<22;k++){
+        if(rnd()<0.25){ const keys=["1","2","3","4","Enter"," ","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","a","e","s"]; await G2.p.keyboard.press(keys[Math.floor(rnd()*keys.length)]).catch(()=>{}); }
+        else await G2.p.evaluate(r=>{ const els=[...document.querySelectorAll("#p-arcade button, #p-arcade [role=button], #p-arcade label")].filter(e=>e.offsetParent&&!e.disabled&&!/quit|back|menu|leave/i.test((e.id||"")+" "+e.textContent.slice(0,30))); if(els.length) els[Math.floor(r*els.length)].click(); },rnd()).catch(e=>fail("random taps: "+g,e.message.split("\n")[0]));
+        await G2.p.waitForTimeout(rnd()<0.12?500:40);
+      }
+      await G2.p.waitForTimeout(250);
+      const junk=await G2.p.evaluate(()=>(document.querySelector("#p-arcade").innerText.match(/\bundefined\b|\bNaN\b|\[object Object\]/g)||[]).join(","));
+      if(junk) fail("random taps: "+g,"shows "+junk);
+      if(G2.errs.length>n) fail("random taps: "+g,[...new Set(G2.errs.slice(n))].join(" | "));
+      await G2.p.evaluate(()=>{ try{ if(mg&&mg.sq) mg.sq.done=true; sqBack(); }catch(e){} document.querySelectorAll(".rev-ov").forEach(o=>o.remove()); arc.phase="menu"; renderArcade(); }).catch(()=>{});
+    }
+  }
 
   /* 5. Study facts agree everywhere: the same study must have the same year, sample size and key figures
      in every card, study file, timeline, essay plan and game (wrong answer options are skipped). */

@@ -323,7 +323,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .share{font-family:ui-monospace,Menlo,monospace;background:var(--soft);border-radius:12px;padding:12px;white-space:pre-wrap;display:inline-block;text-align:left;margin:4px 0 14px;font-size:15px;overflow-wrap:anywhere;max-width:100%}
 
 /* spaced repetition, themes, boss, backup */
-.duen{display:inline-block;min-width:1.4em;font-size:12px;font-weight:800;background:var(--warn);color:#fff;border-radius:99px;padding:0 6px;margin-left:2px}
+.duen{display:inline-block;min-width:1.4em;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--warn) 55%,#000);color:#fff;border-radius:99px;padding:0 6px;margin-left:2px}
 .duen:empty{display:none}
 .seg button[aria-pressed="true"] .duen{background:var(--paper);color:var(--ink)}
 .duebtn[hidden]{display:none}
@@ -3078,3 +3078,4 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .echeck{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
 .echeck ul{list-style:none;margin:6px 0 0;padding:0}.echeck li{margin:5px 0;padding-left:1.6em;text-indent:-1.6em;font-size:15px}
 .ec-spot{font-size:13px}
+.gl-src{font-size:14px;margin:4px 0 10px}.gl-aqa{font-size:11px;font-weight:700;background:var(--good-bg);color:var(--good-ink);border-radius:6px;padding:1px 5px;vertical-align:middle}

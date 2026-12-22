@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Wakefield's Fount of Knowledge and Wisdom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="data.js?v=f8020bdd9a" as="script">
+<link rel="preload" href="data.js?v=6ebb083dd4" as="script">
 <meta name="theme-color" content="#18203A">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <script>/* Older Windows can't draw newer emoji (they show as squares). On Windows only, load a colour emoji font that is used just for the emoji the computer is missing. */
 try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); } }catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=19a7f040d0">
+<link rel="stylesheet" href="app.css?v=a40482fbe1">
 </head>
 <body>
 <div class="wrap">
@@ -151,7 +151,7 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
   window.addEventListener("error",function(e){ if(e.target && e.target!==window) return; report(e.message, e.filename, e.lineno, true); });
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
-<script src="data.js?v=f8020bdd9a"></script>
-<script src="app.js?v=893130bb5f"></script>
+<script src="data.js?v=6ebb083dd4"></script>
+<script src="app.js?v=c9283659e8"></script>
 </body>
 </html>

@@ -35,6 +35,10 @@ if(!DEMO) try{ const okS=x=>{ try{ const o=JSON.parse(x); return !!(o && o.p && 
   else if(bak && okS(bak.s)){ if(raw) try{ localStorage.setItem(KEY+"-broken", raw.slice(0,2e6)); }catch(e){} localStorage.setItem(KEY, bak.s); bakRestored=bak.d; } }catch(e){}
 let store = {p:{}, sel:TOPICS.map(t=>t.key), all:TOPICS.map(t=>t.key)};
 try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s && s.p){ store.p = s.p; if(Array.isArray(s.sel)){ const seen=new Set(Array.isArray(s.all)?s.all:s.sel.concat(["Social Influence","Memory","Attachment","Psychopathology","Approaches","Biopsychology","RM","Issues and Debates part I"])); store.sel = [...new Set(s.sel.map(k=>k.startsWith("Issues and Debates")?"Issues and Debates part I":k))].filter(k=>TMAP[k]).concat(TOPICS.map(t=>t.key).filter(k=>!seen.has(k))); } } }catch(e){}
+/* 📋 copy text: the normal way, then the older way if the browser blocks it (some school devices do). Resolves true only if it worked. */
+function copyText(t){ t=String(t); const old=()=>{ try{ const a=document.createElement("textarea"); a.value=t; a.setAttribute("readonly",""); a.style.cssText="position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(a); a.select(); const ok=document.execCommand("copy"); a.remove(); return !!ok; }catch(e){ return false; } };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(()=>true,()=>old()); }catch(e){} return Promise.resolve(old()); }
+function copyFail(){ toast("📋","Couldn't copy","This device blocked copying. Select the text and copy it yourself."); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 try{ const s0=JSON.parse(localStorage.getItem(KEY)||"null"); if(s0) ["sr","theme","gapMode","srMig","a11y","reportName","trophyTab","cardStyle","seenNew","lbOn","toured","year","anOff","misSrc","misMode","rf","rfNo"].forEach(k=>{ if(s0[k]!==undefined) store[k]=s0[k]; }); }catch(e){}
 const status = id => store.p[id] || "";
@@ -957,19 +961,27 @@ function hl(text,q){ const e=esc(text); if(!q) return e; const re=new RegExp("("
 /* 📖 Glossary A–Z: every key term in the open topics, grouped by topic, alphabetical, printable */
 let brMode="q";
 const GLOSS_SKIP=/^(strengths?|weakness(es)?|limitations?|problems?|advantages?|disadvantages?|evaluation|criticisms?|issues?|examples?|types?|features?|ao\d)\b/i;
-function glossary(){ const seen={}, out=[];
+/* the glossary is AQA's official subject vocabulary; extra terms from the flashcards can be shown too */
+function glossary(more){ const out=(typeof AQA_VOCAB!=="undefined"?AQA_VOCAB:[]).filter(([,t])=>topicOpen(t)).map(([term,t,def])=>({t,term,def,aqa:1}));
+  if(!more) return out.sort((a,b)=>a.term.localeCompare(b.term,"en",{sensitivity:"base"}));
+  const have=new Set(out.map(x=>x.t+"|"+x.term.toLowerCase().replace(/ \(.*\)$/,"").replace(/s$/,"")));
+  cardTerms().forEach(x=>{ if(!have.has(x.t+"|"+x.term.toLowerCase().replace(/-/g," ").replace(/s$/,""))) out.push(x); });
+  return out.sort((a,b)=>a.term.localeCompare(b.term,"en",{sensitivity:"base"})); }
+function cardTerms(){ const seen={}, out=[];
   gaps().forEach(g=>{ if(!topicOpen(g.t) || GLOSS_SKIP.test(g.term) || /^(name for this topic|table used for)$/i.test(g.term) || g.term.split(/\s+/).length>6) return; const d=BY_ID[g.id]; if(!d) return;
     const term=g.term.replace(/\?+$/,"").replace(/^(.{3,}?)\s+(responsible for|useful for|used for|for|mean|means)$/i,"$1").trim(), k=g.t+"|"+term.toLowerCase().replace(/-/g," ").replace(/s$/,""), def=d.a.replace(/\s+/g," ").trim();
     if(!seen[k]){ seen[k]={t:g.t, term, def, id:g.id}; out.push(seen[k]); } else if(def.length<seen[k].def.length) seen[k].def=def; });
   return out.sort((a,b)=>a.term.localeCompare(b.term,"en",{sensitivity:"base"})); }
 function renderGlossary(){
-  const q=$("#search").value.trim().toLowerCase(), all=glossary(), items=all.filter(x=>!q||x.term.toLowerCase().includes(q)||x.def.toLowerCase().includes(q));
+  const q=$("#search").value.trim().toLowerCase(), all=glossary(!!store.glossMore), items=all.filter(x=>!q||x.term.toLowerCase().includes(q)||x.def.toLowerCase().includes(q));
   $("#browseCount").textContent=items.length+" key term"+(items.length===1?"":"s"); $("#moreWrap").innerHTML="";
   const tops=TOPICS.filter(t=>items.some(x=>x.t===t.key));
   $("#list").innerHTML=items.length?`<div class="gl-tools"><div class="gl-jump">${tops.map(t=>`<a href="#gl-${t.key.replace(/\W/g,"")}" style="--c:${t.c}">${esc(t.name)}</a>`).join("")}</div><button class="btn ghost" id="glPrint">🖨️ Print glossary</button></div>
-    ${tops.map(t=>`<section class="gl-topic" id="gl-${t.key.replace(/\W/g,"")}" style="--c:${t.c}"><h3>${esc(t.name)} <small>${items.filter(x=>x.t===t.key).length} terms</small></h3><dl class="gl-list">${items.filter(x=>x.t===t.key).map(x=>`<div class="gl-row"><dt>${hl(x.term,q)}</dt><dd>${hl(x.def,q)}</dd></div>`).join("")}</dl></section>`).join("")}`
+    <p class="muted gl-src">Definitions from AQA's official <b>subject specific vocabulary</b> for the 2025 specification, lightly shortened. <label class="chk2" style="display:inline-flex"><input type="checkbox" id="glMore" ${store.glossMore?"checked":""}> Also show extra terms from the flashcards</label></p>
+    ${tops.map(t=>`<section class="gl-topic" id="gl-${t.key.replace(/\W/g,"")}" style="--c:${t.c}"><h3>${esc(t.name)} <small>${items.filter(x=>x.t===t.key).length} terms</small></h3><dl class="gl-list">${items.filter(x=>x.t===t.key).map(x=>`<div class="gl-row"><dt>${hl(x.term,q)}${x.aqa&&store.glossMore?` <span class="gl-aqa">AQA</span>`:""}</dt><dd>${hl(x.def,q)}</dd></div>`).join("")}</dl></section>`).join("")}`
     :`<div class="empty"><h3>No matching terms</h3><p>Try a different word, or pick more topics above.</p></div>`;
   const pb=$("#glPrint"); if(pb) pb.onclick=()=>glossPrint(items, tops);
+  const gm=$("#glMore"); if(gm) gm.onchange=()=>{ store.glossMore=gm.checked; save(); renderGlossary(); };
 }
 function glossPrint(items, tops){ const o=document.createElement("div"); o.className="cert-ov mis-ov";
   o.innerHTML=`<div class="cert-tools noprint"><button class="btn" id="glP">🖨️ Print / save as PDF</button><button class="btn ghost" id="glC">Close</button></div>
@@ -2148,6 +2160,8 @@ function bestLabel(k){
     : k==="boss" ? `${Object.keys(G.st.bosses).filter(x=>BOSSES[x]).length} of ${TOPICS.length} bosses beaten`
     : (G.daily[today()]&&G.daily[today()].done ? `Done today: ${G.daily[today()].score}/10 ✓` : "Ready to play");
 }
+/* what a tap on an Arcade menu tile does (also used by the automatic play-tester) */
+function launchMode(md){ if(md==="buddy") return openBuddy(); if(md==="valmatch") return startVal(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="label") startLabel(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); }
 function renderArcade(){
   const area=$("#arcArea");
   if(arc.phase==="menu"){
@@ -2180,7 +2194,7 @@ function renderArcade(){
     area.querySelectorAll(".mgroup[data-g]").forEach(d=>d.addEventListener("toggle",()=>{ store.arcOpen=store.arcOpen||{}; store.arcOpen[d.dataset.g]=d.open; save(); }));
     const yc=$("#yearChange"); if(yc) yc.onclick=()=>showYearPicker(true);
     $("#gotdBan").onclick=()=>{ const g=gotd(); if(g==="match") startMatch(); else if(g==="order") startOrder(); else if(g==="sort") startSort(); else if(g==="timeline") startTimeline(); else if(g==="connections") startConnections(); else if(g==="paragraph") startParagraph(); else startArc(g); };
-    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ const md=b.dataset.mode; if(md==="buddy") return openBuddy(); if(md==="valmatch") return startVal(); if(md==="squeaks"){ arc.phase="sqmenu"; arc.sqFrom="sqmenu"; renderArcade(); } else if(md==="maze") startMaze(); else if(md==="boss"){ arc.phase="bossmenu"; renderArcade(); } else if(md==="match") startMatch(); else if(md==="order") startOrder(); else if(md==="sort") startSort(); else if(md==="timeline") startTimeline(); else if(md==="label") startLabel(); else if(md==="psychle") startPsychle(); else if(md==="deep") startDeep(); else if(md==="escape") startEscape(); else if(md==="sleigh") startSleigh(); else if(md==="dragon"||md==="rangoli"||md==="splash") startFm(md); else if(md==="connections") startConnections(); else if(md==="paragraph") startParagraph(); else if(md==="skeleton") startSkeleton(); else if(md==="casefile") startCase(); else if(md==="tennis") startTennis(); else if(md==="proj") openProjector(); else if(md==="parent") openParent(); else if(md==="maslow"||md==="gauntlet"){ arc.sqFrom="menu"; sqStart(md); } else startArc(md); });
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>launchMode(b.dataset.mode));
     return;
   }
   if(arc.phase==="sqmenu") return renderSqMenu(area);
@@ -2250,7 +2264,7 @@ function renderArcade(){
   const kg=$("#keepGo"); if(kg) kg.onclick=()=>{ try{ track("Keep going",smartNext().label.slice(0,30)); }catch(e){} smartNext().run(); $(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
   const bdn=$("#bdNew"); if(bdn) bdn.onclick=()=>openBuddy();
   const bp=$("#bossPick"); if(bp) bp.onclick=()=>{ arc.phase="bossmenu"; renderArcade(); };
-  const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText((k==="buddy"?bdShare():k==="weekly"?weeklyShare():shareText())).then(()=>{ c.textContent="Copied ✓"; track("Result shared","Copied"); }).catch(()=>{}); };
+  const c=$("#copyShare"); if(c) c.onclick=()=>{ copyText((k==="buddy"?bdShare():k==="weekly"?weeklyShare():shareText())).then(ok=>{ if(!ok) return copyFail(); c.textContent="Copied ✓"; track("Result shared","Copied"); }).catch(()=>{}); };
   const crr=$("#crackerRes"); if(crr) crr.onclick=()=>{ pullCracker(); crr.remove(); };
   const bxr=$("#boxRes"); if(bxr) bxr.onclick=()=>{ openBox(); bxr.remove(); };
   const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:(k==="buddy"?bdShare():k==="weekly"?weeklyShare():shareText())}).then(()=>track("Result shared",k==="weekly"?"Weekly 10":"Daily 10")).catch(()=>{}); };
@@ -2281,7 +2295,7 @@ function openBuddy(pre){ const o=document.createElement("div"); o.className="ove
   $("#bdMk").onclick=()=>{ const c=bdMake($("#bdT").value), txt=`🤝 Psychology study buddy challenge: ${bdTopicName(c)}, 10 questions. Can you beat me?\nCode: ${c}\n${SITE_URL}#buddy=${c}`; track("Buddy challenge","made");
     $("#bdOut").innerHTML=`<div class="bd-new"><span class="muted">Your code</span><b class="bd-code">${c}</b><div class="bd-row">${navigator.share?'<button class="btn ghost" id="bdSh">📤 Send</button>':""}<button class="btn ghost" id="bdCp">Copy</button><button class="btn" id="bdP">Play it now</button></div></div>`;
     const sh=$("#bdSh"); if(sh) sh.onclick=()=>navigator.share({text:txt}).catch(()=>{});
-    $("#bdCp").onclick=e=>{ try{ navigator.clipboard.writeText(txt); e.target.textContent="Copied ✓"; }catch(x){} }; $("#bdP").onclick=()=>go(c); };
+    $("#bdCp").onclick=e=>{ copyText(txt).then(ok=>{ if(!ok) return copyFail(); e.target.textContent="Copied ✓"; }); }; $("#bdP").onclick=()=>go(c); };
   o.querySelectorAll("[data-bdc]").forEach(b=>b.onclick=()=>go(b.dataset.bdc));
   $("#bdClose").onclick=close; setTimeout(()=>{ const i=$("#bdIn"); if(i&&!pre) i.focus(); },50); }
 function buddyLink(){ const m=/^#buddy=([A-Za-z0-9-]+)/.exec(location.hash); if(!m || DEMO) return; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
@@ -3000,7 +3014,7 @@ function essayCheck(e,text){ text=String(text||""); const words=wordCount(text),
   ok(devel>=(big?3:2), `Developing points: you explain why your points matter (${devel} "this means / therefore" links).`, `Developing points: explain each point fully. After the evidence, add "This means…" or "Therefore…" and link back to the question.`);
   const cites=(text.match(/\b[A-Z][a-z]+(?: (?:and|&) [A-Z][a-z]+| et al\.?)?,? \(?(?:19|20)\d\d\)?/g)||[]).length, names=(text.match(/(?<![.!?]\s|^|\n)\b[A-Z][a-z]{2,}\b/g)||[]).filter(n=>/^[A-Z][a-z]+$/.test(n)&&!/^(The|This|These|They|There|However|Therefore|Overall|One|Another|Also|Firstly|Secondly|Finally|In|On|It|If|As|For|But|And|When|What|Which|A|An|Some|Most|Many|Research|Psychologists|Participants|Level|Further|Furthermore|Moreover|Although|While|Whereas|Because|So|Thus|Hence|Additionally|Similarly|Lastly|To|Of|By|With|From|At|After|Before|During|Then|Both|All|No|Not|Such|Even|Each|We|I|He|She|His|Her|Their|Our|Its)$/.test(n)).length;
   ok(cites>=1||names>=2, `Research: you name studies or researchers to back up your points.`, `Research: name studies to support or challenge points, e.g. "Asch (1951) found…". Evidence turns a claim into evaluation.`);
-  const terms=glossary().filter(g=>g.t===e.t||g.t==="Approaches").map(g=>g.term.toLowerCase()).filter(t=>t.length>=5&&new RegExp("(^|[^a-z])"+t.replace(/[^a-z0-9 ]/g,".")+"(?![a-z])","i").test(text));
+  const terms=glossary(true).filter(g=>g.t===e.t||g.t==="Approaches"||g.t==="RM"||g.t==="Issues and Debates part I").flatMap(g=>g.term.toLowerCase().split(/ \(|\)/).map(x=>x.trim()).filter(Boolean)).filter(t=>t.length>=5&&new RegExp("(^|[^a-z])"+t.replace(/[^a-z0-9 ]/g,".")+"(?![a-z])","i").test(text));
   const nt=new Set(terms).size;
   ok(nt>=(big?4:2), `Specialist terms: you used ${nt} key terms${nt?` (${[...new Set(terms)].slice(0,5).map(esc).join(", ")}${nt>5?"…":""})`:""}.`, `Specialist terms: only ${nt} key term${nt===1?"":"s"} spotted. Use the proper psychology words: they're in the 📖 Glossary.`);
   if(e.sc){ const scw=[...new Set(ecWords(e.sc).filter(w=>w.length>=4&&!EC_STOP.has(w)))], names=(e.sc.match(/\b[A-Z][a-z]{2,}\b/g)||[]).filter(n=>!/^(The|This|They|She|He|Her|His|When|After|Before|During|In|On|At|A|An|One|Some)$/.test(n));
@@ -3421,7 +3435,7 @@ function showReport(){ const T=repTerm(); if(!T) return; const s=repStats(T), C=
     $("#repName").oninput=e=>{ store.reportName=e.target.value; save(); $("#repNameOut").textContent=e.target.value||"\u00a0"; };
     $("#repPrint").onclick=()=>window.print(); $("#repClose").onclick=()=>o.remove();
     const sh=$("#repShare"); if(sh) sh.onclick=()=>navigator.share({text:repText(s,T)}).then(()=>track("Report card shared","")).catch(()=>{});
-    $("#repCopy").onclick=e=>{ try{ navigator.clipboard.writeText(repText(s,T)); e.target.textContent="Copied ✓"; }catch(x){} }; };
+    $("#repCopy").onclick=e=>{ copyText(repText(s,T)).then(ok=>{ if(!ok) return copyFail(); e.target.textContent="Copied ✓"; }); }; };
   document.body.appendChild(o); render(); confetti(120); track("Report card",""); if(!G.repSeen||G.repSeen!==T.y){ G.repSeen=T.y; save(); } }
 /* 👪 weekly summary for parents and carers: the last 7 days in plain English, to share or copy. Built only from this device; nothing is sent anywhere */
 function wkStats(){ const t=today(), days=Array.from({length:7},(_,i)=>dayAdd(t,i-6)), act=days.filter(k=>(G.hist||{})[k]>0), qs=days.reduce((a,k)=>a+((G.hist||{})[k]||0),0);
@@ -3446,7 +3460,7 @@ function showWeek(){ const w=wkStats(), o=document.createElement("div"); o.class
     <pre class="wk-txt">${esc(txt)}</pre><div class="card-actions">${navigator.share?'<button class="btn" id="wkShare">📤 Share</button>':""}<button class="btn ${navigator.share?"ghost":""}" id="wkCopy">📋 Copy</button><button class="btn ghost" id="wkClose">Close</button></div></div>`;
     $("#wkName").onchange=e=>{ store.reportName=e.target.value.trim(); save(); render(); };
     const sh=$("#wkShare"); if(sh) sh.onclick=()=>navigator.share({text:wkText(w)}).then(()=>track("Week summary shared","")).catch(()=>{});
-    $("#wkCopy").onclick=e=>{ try{ navigator.clipboard.writeText(wkText(w)); e.target.textContent="Copied ✓"; track("Week summary copied",""); }catch(x){} };
+    $("#wkCopy").onclick=e=>{ copyText(wkText(w)).then(ok=>{ if(!ok) return copyFail(); e.target.textContent="Copied ✓"; track("Week summary copied",""); }); };
     $("#wkClose").onclick=close; };
   o.onclick=e=>{ if(e.target===o) close(); }; document.addEventListener("keydown",k,true); document.body.appendChild(o); render(); track("Week summary",""); }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-week]")) showWeek(); });
@@ -5630,7 +5644,7 @@ function showYIR(){ const s=yirStats(), o=document.createElement("div"); o.class
     <div class="chal-btns">${navigator.share?'<button class="btn" id="yirShare">📤 Share</button>':""}<button class="btn ghost" id="yirCopy">Copy</button><button class="btn ghost" id="yirClose">Close</button></div></div>`;
   document.body.appendChild(o); confetti(160);
   const sh=o.querySelector("#yirShare"); if(sh) sh.onclick=()=>navigator.share({text:yirShare()}).then(()=>track("Year in review shared","")).catch(()=>{});
-  o.querySelector("#yirCopy").onclick=e=>{ try{ navigator.clipboard.writeText(yirShare()); e.target.textContent="Copied ✓"; }catch(x){} };
+  o.querySelector("#yirCopy").onclick=e=>{ copyText(yirShare()).then(ok=>{ if(!ok) return copyFail(); e.target.textContent="Copied ✓"; }); };
   o.querySelector("#yirClose").onclick=()=>o.remove(); track("Year in review",""); }
 function showTargets(){ const o=document.createElement("div"), G2=["A*","A","B","C","D","E"], t=G.targets||{mock:"B",may:"A"}; o.className="overlay";
   const sel=(id,v)=>`<select id="${id}" class="tg-sel">${G2.map(g=>`<option ${g===v?"selected":""}>${g}</option>`).join("")}</select>`;
@@ -6799,7 +6813,7 @@ function renderPsychleOrConn(area){
       <div class="psy-board">${rows.join("")}</div>
       ${ps.done?`<div class="psy-end"><h3>${ps.won?"🎉 Got it in "+ps.g.length+"!":"The word was "+W}</h3><p><b>${W}</b>: ${esc(mg.psw[2])}</p><p class="muted">+${mg.psXP||0} XP. A new word tomorrow.</p><div class="share">${esc(psyShare())}</div><br><button class="btn ghost" id="psyCopy">Copy result</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`:`<div class="psy-kb">${kb}</div>`}`;
     area.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>psyKey(b.dataset.k));
-    const cp=$("#psyCopy"); if(cp) cp.onclick=()=>{ try{ navigator.clipboard.writeText(psyShare()); toast("📋","Copied",""); }catch(e){} };
+    const cp=$("#psyCopy"); if(cp) cp.onclick=()=>{ copyText(psyShare()).then(ok=>{ if(!ok) return copyFail(); toast("📋","Copied",""); }); };
     const am=$("#arcMenu"); if(am) am.onclick=()=>{ arc.phase="menu"; renderArcade(); };
     return true; }
   if(mg.phase==="connections"||mg.phase==="conndone"){
@@ -7043,7 +7057,7 @@ function showWrapped(){ const T=repTerm(); if(!wrOK(T)) return; const w=wrStats(
     o.querySelectorAll(".wr-num").forEach(count);
     o.querySelector(".wr-x").onclick=close;
     const pv=o.querySelector(".wr-nav.prev"), nx=o.querySelector(".wr-nav.next"); if(pv) pv.onclick=()=>{ if(i>0){ i--; render(); } }; if(nx) nx.onclick=()=>{ i++; sfx("tick"); render(); if(i===S.length-1){ confetti(180); sfx("lvl"); } };
-    const cp=o.querySelector("#wrCopy"); if(cp) cp.onclick=()=>{ try{ navigator.clipboard.writeText(wrShare(T,w)); toast("📋","Copied","Paste it to your friends."); }catch(e){} };
+    const cp=o.querySelector("#wrCopy"); if(cp) cp.onclick=()=>{ copyText(wrShare(T,w)).then(ok=>{ if(!ok) return copyFail(); toast("📋","Copied","Paste it to your friends."); }); };
     const rp=o.querySelector("#wrRep"); if(rp) rp.onclick=()=>{ close(); showReport(); }; };
   const kd=e=>{ if(e.key==="Escape"){ e.preventDefault(); close(); } else if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); if(i<S.length-1){ i++; render(); if(i===S.length-1) confetti(180); } } else if(e.key==="ArrowLeft"){ e.preventDefault(); if(i>0){ i--; render(); } } };
   document.addEventListener("keydown",kd,true); document.body.appendChild(o); render(); }
@@ -7074,7 +7088,7 @@ function renderCase(area){ const c=G.cf[cfKey()], cs=cfCases(), done=c.a.every(x
   area.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.cf.split(":").map(Number); if(c.a[i]!=null) return; const ok=j===cs[i].correct; c.a[i]=j; answer({ok, el:b, mode:"quiz"});
     if(c.a.every(x=>x!=null)){ G.st.cfDays=(G.st.cfDays||0)+1; if(cfScore(c)===3){ G.st.cfPerfect=(G.st.cfPerfect||0)+1; confetti(150); sfx("lvl"); } addXP(10,false); try{ track("Game finished","Case File"); }catch(x){} checkBadges(); }
     save(); renderArcade(); });
-  const cp=$("#cfCopy"); if(cp) cp.onclick=()=>{ try{ navigator.clipboard.writeText(cfShare()); toast("📋","Copied",""); }catch(e){} };
+  const cp=$("#cfCopy"); if(cp) cp.onclick=()=>{ copyText(cfShare()).then(ok=>{ if(!ok) return copyFail(); toast("📋","Copied",""); }); };
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; }
 
 /* ===== 🏷️ Label the Diagram: original drawings of spec diagrams (600×360 viewBox) ===== */
@@ -7766,7 +7780,7 @@ function renderParent(){
       <p id="pmMsg" class="savemsg"></p></div>`;
     $("#pmAgain").onclick=()=>{ pm.phase="setup"; renderParent(); };
     $("#pmDone").onclick=closeParent;
-    $("#pmCopy").onclick=async()=>{ const t=parentSummary(), m=$("#pmMsg"); try{ await navigator.clipboard.writeText(t); m.className="savemsg ok"; m.textContent="Copied ✓ You could paste it into a message to their teacher."; }catch(e){ m.className="savemsg ok"; m.textContent=t; } };
+    $("#pmCopy").onclick=async()=>{ const t=parentSummary(), m=$("#pmMsg"); try{ if(!(await copyText(t))) throw new Error("copy"); m.className="savemsg ok"; m.textContent="Copied ✓ You could paste it into a message to their teacher."; }catch(e){ m.className="savemsg ok"; m.textContent=t; } };
   }
   $("#pmClose").onclick=()=>{ if(pm.phase!=="q"||confirm("Stop the quiz?")) closeParent(); };
 }
@@ -7863,7 +7877,7 @@ async function shareProgressLink(){
   const msg=$("#saveMsg"); if(DEMO){ msg.className="savemsg no"; msg.textContent="Demo mode: progress can't be moved."; return; }
   const code=await makeSaveCode(), url=location.origin+location.pathname+"#restore="+code;
   if(navigator.share){ try{ await navigator.share({title:"My Fount of Knowledge progress", text:"Open this on my other device to carry on where I left off.", url}); markBackedUp(); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
-  try{ await navigator.clipboard.writeText(url); markBackedUp(); msg.className="savemsg ok"; msg.textContent="Link copied ✓ Send it to yourself (e.g. by email) and open it on your other device."; }
+  try{ if(!(await copyText(url))) throw new Error("copy"); markBackedUp(); msg.className="savemsg ok"; msg.textContent="Link copied ✓ Send it to yourself (e.g. by email) and open it on your other device."; }
   catch(e){ const ta=$("#loadCode"); ta.value=url; ta.select(); markBackedUp(); msg.className="savemsg ok"; msg.textContent="Your link is in the box below. Copy it and send it to yourself."; }
 }
 function wireBackup(){
@@ -7876,7 +7890,7 @@ function wireBackup(){
   $("#qrSend").onclick=showSendQR; $("#qrScan").onclick=startScanQR; $("#shareLink").onclick=shareProgressLink;
   $("#copySave").onclick=async()=>{
     const code=await makeSaveCode();
-    try{ await navigator.clipboard.writeText(code); markBackedUp(); msg.className="savemsg ok"; msg.textContent=`Copied ✓ (${code.length.toLocaleString()} characters). Paste it somewhere safe, like an email to yourself.`; }
+    try{ if(!(await copyText(code))) throw new Error("copy"); markBackedUp(); msg.className="savemsg ok"; msg.textContent=`Copied ✓ (${code.length.toLocaleString()} characters). Paste it somewhere safe, like an email to yourself.`; }
     catch(e){ const ta=$("#loadCode"); ta.value=code; ta.select(); markBackedUp(); msg.className="savemsg ok"; msg.textContent="Your code is in the box below. Copy it (Ctrl+C or long-press → Copy) and keep it safe."; }
   };
   $("#dlSave").onclick=async()=>{
@@ -8037,7 +8051,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
   document.querySelectorAll("#a11yBox [data-size]").forEach(b=>b.onclick=()=>{ store.a11y.size=+b.dataset.size; applyA11y(); save(); renderTrophies(); });
   $("#repName").oninput=e=>{ store.reportName=e.target.value; save(); };
   $("#repCopy").onclick=async()=>{ const code=await makeReport(), m=$("#repMsg"); save(); checkBadges();
-    try{ await navigator.clipboard.writeText(code); m.className="savemsg ok"; m.textContent=`Copied ✓ Paste it to your teacher. (${code})`; }
+    try{ if(!(await copyText(code))) throw new Error("copy"); m.className="savemsg ok"; m.textContent=`Copied ✓ Paste it to your teacher. (${code})`; }
     catch(e){ m.className="savemsg ok"; m.textContent="Copy this code and send it to your teacher: "+code; } };
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>showCert(b.dataset.cert));
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(+b.dataset.scroll,true));
@@ -8360,7 +8374,7 @@ function showTour(steps, onDone){
     const b=$("#tourBack"); if(b) b.onclick=()=>{ i--; draw(); };
     const sk=$("#tourSkip"); if(sk) sk.onclick=close;
     $("#tourNext").focus(); };
-  const kd=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==="ArrowRight"){ e.stopPropagation(); $("#tourNext").click(); } else if(e.key==="ArrowLeft" && i>0){ e.stopPropagation(); i--; draw(); } else if(e.key!=="Tab"&&e.key!=="Enter"&&e.key!==" ") e.stopPropagation(); };
+  const kd=e=>{ if(!o.isConnected){ document.removeEventListener("keydown",kd,true); return; } if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==="ArrowRight"){ e.stopPropagation(); const nx=o.querySelector("#tourNext"); if(nx) nx.click(); } else if(e.key==="ArrowLeft" && i>0){ e.stopPropagation(); i--; draw(); } else if(e.key!=="Tab"&&e.key!=="Enter"&&e.key!==" ") e.stopPropagation(); };
   document.addEventListener("keydown",kd,true);
   o.onclick=e=>{ if(e.target===o) close(); };
   document.body.appendChild(o); draw();
