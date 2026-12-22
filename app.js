@@ -1106,7 +1106,7 @@ function mastery(key){
   return {s, acc, n, known, need};
 }
 const starStr=s=>"★".repeat(s)+"☆".repeat(3-s);
-function recAcc2(id, ok, d){ noteMistake(id,ok); if(ok){ const h=new Date().getHours(); if(h>=4 && h<8) G.st.early=(G.st.early||0)+1; } const pl=G.plan; if(pl && pl.d===today() && d.t===pl.weak) pl.weakN++; const a=G.acc, y=cardType(d);
+function recAcc2(id, ok, d){ noteMistake(id,ok); try{ tcTrack(id,ok); }catch(e){} if(ok){ const h=new Date().getHours(); if(h>=4 && h<8) G.st.early=(G.st.early||0)+1; } const pl=G.plan; if(pl && pl.d===today() && d.t===pl.weak) pl.weakN++; const a=G.acc, y=cardType(d);
   (a.t[d.t]=a.t[d.t]||[0,0])[1]++; if(ok) a.t[d.t][0]++;
   (a.y[y]=a.y[y]||[0,0])[1]++; if(ok) a.y[y][0]++; }
 function noteLearn(id, ok){ if(!ok){ G.lc[id]=(G.lc[id]||0)+1; G.st.learnMarks=(G.st.learnMarks||0)+1; } else if((G.lc[id]||0)>=3){ G.sec.finally=1; delete G.lc[id]; } else delete G.lc[id]; }
@@ -1249,6 +1249,143 @@ function fxLoop(){
   if(parts.length) requestAnimationFrame(fxLoop); else { fxRun=false; ctx.clearRect(0,0,innerWidth,innerHeight); }
 }
 
+
+/* ===================== December 2026 extras: countdown, bonus boxes, bingo, wardrobe, trading cards ===================== */
+const seedRnd=seed=>{ let h=2166136261; for(const c of String(seed)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%1e6)/1e6; }; };
+const seedShuffle=(arr,seed)=>{ const r=seedRnd(seed), a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ⏳ the last 30 days before Paper 1: a line a day from Mr W (Year 13 only) */
+const COUNT_LINES=[
+ "30 days to go. That's 30 chances to get a little bit better. Start today.",
+ "Pick your weakest topic and do 10 cards on it. Just 10.",
+ "Little and often beats a big cram. The spacing effect is on your side.",
+ "Write out the multi-store model from memory. Then check it.",
+ "Practise one 16-marker plan today: AO1 in 3 points, AO3 in 3 points.",
+ "Testing yourself works better than re-reading. That's why this site exists!",
+ "Sleep is when memories consolidate. Revising at 2am is a bad deal.",
+ "Do a Daily 10 and look closely at the one you got wrong.",
+ "Learn one study properly today: aim, procedure, findings, one criticism.",
+ "Research methods is in every paper. Give Stats Lab a go.",
+ "Three weeks to go. You know far more than you did in September.",
+ "Do a timed 8-marker. Ten minutes. No notes. Then mark it with the checklist.",
+ "Teach a topic to someone at home. If you can explain it, you know it.",
+ "Revisit your mistakes bank. Every fix is a mark you won't drop.",
+ "Evaluation is where the marks are. Point, evidence, explain, link.",
+ "Two weeks to go. Keep the routine going: you've got this.",
+ "Check the command words: outline, explain, evaluate, discuss.",
+ "Do a mini mock paper. Practise the timing as well as the content.",
+ "Breathe. Some nerves help you focus. Too many? Talk to someone.",
+ "Read the question twice. Underline the command word. Answer that.",
+ "Ten days. Pick three topics to tidy up and do just those today.",
+ "Go back to the 'Apply it' questions. Scenario marks are easy to drop.",
+ "A short walk before revising really does help. Fresh air, then cards.",
+ "One week to go. Stay calm, keep your routine and look after yourself.",
+ "Practise drawing and labelling the diagrams you need. Neatly!",
+ "Light revision tonight: flashcards, not new learning.",
+ "Pack your bag tonight: black pens, a calculator, water.",
+ "Nearly there. Quick 10 to stay sharp, then an early night.",
+ "Tomorrow's the day. You're ready. Get a good night's sleep.",
+ "Paper 1 tomorrow. Light review only, then rest. Proud of you all."];
+function countLine(){ if(store.year==="12") return ""; const d=daysUntil(EXAMS[0][1]); if(d<1||d>30) return ""; return `<p class="plan-nudge count-line">⏳ <b>${d} day${d>1?"s":""} to Paper 1.</b> ${esc(COUNT_LINES[30-d])} <span class="muted">– Mr W</span></p>`; }
+
+/* 🎁 a bonus mystery box for every 100 right answers (counted from when this arrived, so nobody gets 30 at once) */
+function box100(){ G.st=G.st||{}; if(G.box100==null) G.box100=Math.floor((G.st.right||0)/100); return Math.max(0,Math.floor((G.st.right||0)/100)-G.box100); }
+function openBox100(){ if(box100()<1) return; G.box100++; const keep=G.box; G.box=null; const dd=G.daily[today()]; const fake=!(dd&&dd.done); if(fake){ G.daily[today()]=Object.assign({},dd||{},{done:true,n:10,_b:1}); }
+  try{ openBox(); }finally{ if(fake){ if(dd) G.daily[today()]=dd; else delete G.daily[today()]; } G.box=keep; save(); } }
+
+/* 🎯 weekly revision bingo: 8 small challenges around a free centre square */
+const BINGO_POOL=[
+ ["cards","✍️","Answer 50 questions",c=>c.cards-c.b.cards>=50],
+ ["right","✅","Get 40 right",c=>c.right-c.b.right>=40],
+ ["topic","📌","Get 10 right in {T}",c=>c.topic-c.b.topic>=10],
+ ["combo","🔥","Get 10 right in a row",c=>!!c.f.combo],
+ ["daily","📰","Finish a Daily 10",c=>c.daily>0],
+ ["blitz","⚡","Play a round of Blitz",c=>c.g("blitz")>0],
+ ["sq","🐀","Play a Squeaks Arcade game",c=>["catch","dash","whack","snack","launch","heist","hide","postbag","cafe","prof","sleep","maze","gauntlet","maslow"].some(k=>c.g(k)>0)],
+ ["days","📅","Revise on 3 different days",c=>c.days>=3],
+ ["known","🧠","Mark 15 more cards as known",c=>c.known-c.b.known>=15],
+ ["fixed","🛠️","Fix 3 mistakes",c=>c.fixed-c.b.fixed>=3],
+ ["essay","📝","Use 🔍 Check my writing on an essay",c=>!!c.f.essay],
+ ["psychle","🔠","Play Psychle",c=>c.g("psychle")>0],
+ ["boss","👹","Fight a topic boss",c=>c.g("boss")>0],
+ ["show","🃏","Play a Study Showdown",c=>c.g("showdown")>0]];
+function bingoSnap(){ const T=bingoData().topic; return {cards:G.st.cards||0, right:G.st.right||0, known:knownTotal(), fixed:G.st.mistakesFixed||0, topic:((G.acc.t||{})[T]||[0])[0]||0, gp:Object.assign({},G.gplays||{})}; }
+function bingoData(){ const wk=wkStart(); if(!G.bingo || G.bingo.wk!==wk){ const open=TOPICS.filter(t=>t.key!=="Exam skills" && topicOpen(t.key)).map(t=>t.key), T=seedShuffle(open.length?open:["Memory"],"bt"+wk)[0];
+    G.bingo={wk, topic:T, picks:seedShuffle(BINGO_POOL.map(x=>x[0]),"bp"+wk).slice(0,8), done:{}, f:{}, paid:{}}; G.bingo.b=bingoSnap(); save(); } return G.bingo; }
+function bingoCur(){ const B=bingoData(), wk=B.wk, gp=G.gplays||{};
+  return {b:B.b, f:B.f, cards:G.st.cards||0, right:G.st.right||0, known:knownTotal(), fixed:G.st.mistakesFixed||0, topic:((G.acc.t||{})[B.topic]||[0])[0]||0,
+    daily:Object.entries(G.daily||{}).filter(([d,v])=>d>=wk&&v&&v.done&&!v._b).length, days:Object.keys(G.hist||{}).filter(d=>d>=wk&&G.hist[d]>0).length, g:k=>(gp[k]||0)-((B.b.gp||{})[k]||0)}; }
+const BINGO_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function bingoCells(){ const B=bingoData(), p=B.picks.slice(); p.splice(4,0,"free"); return p; }
+function bingoCheck(quiet){ let B; try{ B=bingoData(); }catch(e){ return; } const c=bingoCur(); let news=[];
+  B.picks.forEach(k=>{ if(B.done[k]) return; const ch=BINGO_POOL.find(x=>x[0]===k); try{ if(ch && ch[3](c)){ B.done[k]=1; news.push(ch); } }catch(e){} });
+  if(!news.length) return; const cells=bingoCells(), on=i=>cells[i]==="free"||B.done[cells[i]];
+  let lines=0; BINGO_LINES.forEach((L,i)=>{ if(L.every(on) && !B.paid[i]){ B.paid[i]=1; lines++; } });
+  const full=cells.every((_,i)=>on(i)) && !B.paid.full; if(full){ B.paid.full=1; G.st.bingos=(G.st.bingos||0)+1; }
+  G.coins=(G.coins||0)+lines*20+(full?100:0); save();
+  if(quiet) return;
+  const ch=news[0]; setTimeout(()=>{ if(full){ toast("🎯","BINGO! Full card!","+100 Squeaks Bucks and the Bingo badge. A new card arrives on Monday."); confetti(260); sfx("lvl"); }
+    else if(lines){ toast("🎯",`Bingo line! +${lines*20} Squeaks Bucks`,`${ch[1]} ${ch[2].replace("{T}",(TMAP[B.topic]||{}).name||B.topic)} done.`); confetti(120); sfx("badge"); }
+    else toast(ch[1],"Bingo square done!",ch[2].replace("{T}",(TMAP[B.topic]||{}).name||B.topic)); },600); }
+function bingoHTML(){ const B=bingoData(), cells=bingoCells(), tn=(TMAP[B.topic]||{}).name||B.topic, n=B.picks.filter(k=>B.done[k]).length;
+  return `<div class="box bingo-box"><h3>🎯 Revision bingo <small>${n}/8 this week · new card every Monday</small></h3>
+  <p class="muted" style="margin:0 0 10px">Complete a line for 20 Squeaks Bucks. Fill the whole card for 100 and the Bingo badge.</p>
+  <div class="bingo" role="list">${cells.map(k=>{ if(k==="free") return `<div class="bg-cell free on" role="listitem"><span>⭐</span><b>Free square</b></div>`; const ch=BINGO_POOL.find(x=>x[0]===k), on=!!B.done[k]; return `<div class="bg-cell ${on?"on":""}" role="listitem"><span>${on?"✅":ch[1]}</span><b>${esc(ch[2].replace("{T}",tn))}</b>${on?'<i class="sr-only">done</i>':""}</div>`; }).join("")}</div></div>`; }
+function bingoLine(){ try{ const B=bingoData(), n=B.picks.filter(k=>B.done[k]).length; if(n>=8) return ""; return `<p class="plan-nudge">🎯 <b>Revision bingo:</b> ${n}/8 squares this week. <button class="linkbtn" onclick="goTab('planner')">See the card</button></p>`; }catch(e){ return ""; } }
+
+/* 👒 Squeaks' wardrobe: a drawn hat and a fitted outfit, bought with Squeaks Bucks and worn as well as an accessory */
+const WARDROBE=[
+ ["w_tophat","🎩","Top hat","hat",60],["w_cap","🧢","Baseball cap","hat",40],["w_sunhat","👒","Garden hat","hat",60],["w_grad","🎓","Mortarboard","hat",120],["w_beanie","❄️","Bobble hat","hat",50],["w_party","🎉","Party hat","hat",80],
+ ["w_tie","👔","Shirt and tie","outfit",50],["w_scarf","🧣","Striped scarf","outfit",40],["w_vest","🎽","Running vest","outfit",40],["w_hoodie","🧥","Hoodie","outfit",70],["w_waist","🤵","Waistcoat and bow tie","outfit",120],["w_gold","🥇","Gold medal","outfit",200]];
+const wardOwn=id=>!!(G.ward||{})[id] || DEMO;
+function wardHat(id,cx,cy,sc){ const L=v=>v.toFixed(1), u=v=>L(v*sc);
+  if(id==="w_tophat") return `<g><rect x="${L(cx-9*sc)}" y="${L(cy-24*sc)}" width="${u(18)}" height="${u(22)}" rx="${u(1.5)}" fill="#1E1E24"/><rect x="${L(cx-9*sc)}" y="${L(cy-8*sc)}" width="${u(18)}" height="${u(4)}" fill="#C62828"/><ellipse cx="${L(cx)}" cy="${L(cy-2*sc)}" rx="${u(16)}" ry="${u(3.6)}" fill="#1E1E24"/><rect x="${L(cx-7*sc)}" y="${L(cy-23*sc)}" width="${u(3)}" height="${u(14)}" rx="${u(1.5)}" fill="#fff" opacity=".18"/></g>`;
+  if(id==="w_cap") return `<g><path d="M${L(cx-13*sc)} ${L(cy)} a${u(13)} ${u(12)} 0 0 1 ${u(26)} 0z" fill="#1565C0"/><path d="M${L(cx+4*sc)} ${L(cy-1*sc)} q${u(14)} ${u(-1)} ${u(20)} ${u(4)} q${u(-8)} ${u(3)} ${u(-20)} ${u(1)}z" fill="#0D47A1"/><path d="M${L(cx)} ${L(cy-12*sc)} v${u(12)}" stroke="#0D47A1" stroke-width="${u(1)}"/><circle cx="${L(cx)}" cy="${L(cy-12*sc)}" r="${u(2)}" fill="#0D47A1"/><text x="${L(cx-6*sc)}" y="${L(cy-3*sc)}" font-size="${u(8)}" font-weight="900" fill="#fff" font-family="var(--display),sans-serif">W</text></g>`;
+  if(id==="w_sunhat") return `<g><ellipse cx="${L(cx)}" cy="${L(cy-1*sc)}" rx="${u(24)}" ry="${u(6)}" fill="#E8C77E"/><path d="M${L(cx-11*sc)} ${L(cy-2*sc)} q${u(1)} ${u(-15)} ${u(11)} ${u(-15)} q${u(10)} 0 ${u(11)} ${u(15)}z" fill="#F2D898"/><path d="M${L(cx-11*sc)} ${L(cy-4*sc)} q${u(11)} ${u(3)} ${u(22)} 0 v${u(-3)} q${u(-11)} ${u(3)} ${u(-22)} 0z" fill="#E91E63"/><circle cx="${L(cx+10*sc)}" cy="${L(cy-6*sc)}" r="${u(3.2)}" fill="#FFEB3B"/>${[0,72,144,216,288].map(a=>`<circle cx="${L(cx+10*sc+Math.cos(a*Math.PI/180)*3.4*sc)}" cy="${L(cy-6*sc+Math.sin(a*Math.PI/180)*3.4*sc)}" r="${u(2.2)}" fill="#fff"/>`).join("")}<circle cx="${L(cx+10*sc)}" cy="${L(cy-6*sc)}" r="${u(1.8)}" fill="#FBC02D"/></g>`;
+  if(id==="w_grad") return `<g><path d="M${L(cx-9*sc)} ${L(cy-6*sc)} v${u(6)} q${u(9)} ${u(4)} ${u(18)} 0 v${u(-6)}z" fill="#212121"/><path d="M${L(cx)} ${L(cy-16*sc)} l${u(20)} ${u(7)} l${u(-20)} ${u(7)} l${u(-20)} ${u(-7)}z" fill="#2B2B2B" stroke="#111" stroke-width="${u(.8)}"/><circle cx="${L(cx)}" cy="${L(cy-9*sc)}" r="${u(1.6)}" fill="#F2C14E"/><path d="M${L(cx)} ${L(cy-9*sc)} q${u(10)} ${u(1)} ${u(14)} ${u(6)} v${u(7)}" stroke="#F2C14E" stroke-width="${u(1.4)}" fill="none"/><rect x="${L(cx+12.6*sc)}" y="${L(cy+3*sc)}" width="${u(3)}" height="${u(5)}" rx="${u(1)}" fill="#F2C14E"/></g>`;
+  if(id==="w_beanie") return `<g><path d="M${L(cx-13*sc)} ${L(cy)} q0 ${u(-17)} ${u(13)} ${u(-17)} q${u(13)} 0 ${u(13)} ${u(17)}z" fill="#7B1FA2"/>${[-8,-3,2,7].map(x=>`<path d="M${L(cx+x*sc)} ${L(cy-2*sc)} q${u(1)} ${u(-6)} 0 ${u(-12)}" stroke="#6A1B9A" stroke-width="${u(1.2)}" fill="none"/>`).join("")}<rect x="${L(cx-14*sc)}" y="${L(cy-4*sc)}" width="${u(28)}" height="${u(6)}" rx="${u(3)}" fill="#E1BEE7"/><circle cx="${L(cx)}" cy="${L(cy-18*sc)}" r="${u(4.5)}" fill="#F3E5F5"/></g>`;
+  if(id==="w_party") return `<g transform="rotate(10 ${L(cx)} ${L(cy)})"><path d="M${L(cx-9*sc)} ${L(cy)} L${L(cx)} ${L(cy-24*sc)} L${L(cx+9*sc)} ${L(cy)}z" fill="#29B6F6"/><path d="M${L(cx-6*sc)} ${L(cy-8*sc)} L${L(cx+6.5*sc)} ${L(cy-5*sc)} M${L(cx-3*sc)} ${L(cy-16*sc)} L${L(cx+3.5*sc)} ${L(cy-14*sc)}" stroke="#FFEB3B" stroke-width="${u(2.4)}"/>${[[-4,-4,"#E91E63"],[3,-11,"#E91E63"],[-1,-19,"#E91E63"]].map(([x,y,c])=>`<circle cx="${L(cx+x*sc)}" cy="${L(cy+y*sc)}" r="${u(1.3)}" fill="${c}"/>`).join("")}<circle cx="${L(cx)}" cy="${L(cy-25*sc)}" r="${u(3.4)}" fill="#FF7043"/></g>`;
+  return ""; }
+function wardBodyShape(cx,cy,rx,ry){ const L=v=>v.toFixed(1); return `M${L(cx-rx*0.8)} ${L(cy-ry)} Q${L(cx)} ${L(cy-ry*1.18)} ${L(cx+rx*0.8)} ${L(cy-ry)} Q${L(cx+rx*1.05)} ${L(cy-ry*0.2)} ${L(cx+rx*0.95)} ${L(cy+ry)} L${L(cx-rx*0.95)} ${L(cy+ry)} Q${L(cx-rx*1.05)} ${L(cy-ry*0.2)} ${L(cx-rx*0.8)} ${L(cy-ry)}Z`; }
+function wardFit(id,pt,X,Y,sc,A){ const L=v=>v.toFixed(1), u=v=>L(v*sc), B=PET_BODY[pt], nx=X(A.c[0]), ny=Y(A.c[1]);
+  const body=(fill,inner)=>{ if(!B) return `<rect x="${L(nx-22*sc)}" y="${L(ny)}" width="${u(44)}" height="${u(26)}" rx="${u(7)}" fill="${fill}"/>`; const cx=X(B[0]), cy=Y(B[1]), rx=B[2]*sc, ry=B[3]*sc, sh=wardBodyShape(cx,cy,rx,ry), cid="wc"+Math.random().toString(36).slice(2,8);
+    return `<g><clipPath id="${cid}"><path d="${sh}"/></clipPath><path d="${sh}" fill="${fill}"/><g clip-path="url(#${cid})">${inner(cx,cy,rx,ry)}</g><path d="${sh}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="${u(1)}"/></g>`; };
+  if(id==="w_tie") return body("#F5F7FA",(cx,cy,rx,ry)=>`<path d="M${L(cx)} ${L(cy-ry*1.1)} v${L(ry*2.2)}" stroke="#D5DAE2" stroke-width="${u(1)}"/>${[-.3,0,.3,.6].map(k=>`<circle cx="${L(cx+2.5*sc)}" cy="${L(cy+ry*k)}" r="${u(1)}" fill="#B0B7C3"/>`).join("")}`)
+    +`<path d="M${L(nx-9*sc)} ${L(ny-2*sc)} l${u(9)} ${u(6)} l${u(-6)} ${u(4)}z M${L(nx+9*sc)} ${L(ny-2*sc)} l${u(-9)} ${u(6)} l${u(6)} ${u(4)}z" fill="#fff" stroke="#C9CED6" stroke-width="${u(.8)}"/><path d="M${L(nx-3*sc)} ${L(ny+3*sc)} h${u(6)} l${u(-1)} ${u(4)} h${u(-4)}z" fill="#1A237E"/><path d="M${L(nx-2*sc)} ${L(ny+7*sc)} h${u(4)} l${u(2.5)} ${u(17)} l${u(-4.5)} ${u(4)} l${u(-4.5)} ${u(-4)}z" fill="#283593"/><path d="M${L(nx-3.5*sc)} ${L(ny+12*sc)} l${u(7)} ${u(-3)} M${L(nx-4*sc)} ${L(ny+18*sc)} l${u(8)} ${u(-3)}" stroke="#E53935" stroke-width="${u(1.4)}"/>`;
+  if(id==="w_scarf") return `<g>${[0,1,2,3,4,5].map(i=>`<rect x="${L(nx-18*sc+i*6*sc)}" y="${L(ny-3*sc)}" width="${u(6)}" height="${u(8)}" fill="${i%2?"#FFF":"#D32F2F"}"/>`).join("")}<rect x="${L(nx-18*sc)}" y="${L(ny-3*sc)}" width="${u(36)}" height="${u(8)}" rx="${u(4)}" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="${u(.8)}"/>${[0,1,2,3].map(i=>`<rect x="${L(nx+6*sc)}" y="${L(ny+4*sc+i*5*sc)}" width="${u(8)}" height="${u(5)}" fill="${i%2?"#FFF":"#D32F2F"}" transform="rotate(-8 ${L(nx+10*sc)} ${L(ny+4*sc)})"/>`).join("")}<path d="M${L(nx+6*sc)} ${L(ny+24*sc)} v${u(3)} M${L(nx+9*sc)} ${L(ny+24*sc)} v${u(3)} M${L(nx+12*sc)} ${L(ny+24*sc)} v${u(3)}" stroke="#D32F2F" stroke-width="${u(1.2)}" transform="rotate(-8 ${L(nx+10*sc)} ${L(ny+4*sc)})"/></g>`;
+  if(id==="w_vest") return body("#00ACC1",(cx,cy,rx,ry)=>`<rect x="${L(cx-rx*1.2)}" y="${L(cy-ry*0.15)}" width="${L(rx*2.4)}" height="${L(ry*0.22)}" fill="#FFEB3B"/><rect x="${L(cx-7*sc)}" y="${L(cy-ry*0.05)}" width="${u(14)}" height="${u(11)}" rx="${u(1.5)}" fill="#fff" stroke="#333" stroke-width="${u(.6)}"/><text x="${L(cx)}" y="${L(cy-ry*0.05+8.6*sc)}" text-anchor="middle" font-size="${u(8)}" font-weight="900" font-family="var(--display),sans-serif" fill="#111">1</text>`);
+  if(id==="w_hoodie") return body("#78909C",(cx,cy,rx,ry)=>`<path d="M${L(cx-rx*0.55)} ${L(cy+ry*0.15)} h${L(rx*1.1)} l${L(rx*0.12)} ${L(ry*0.6)} h${L(-rx*1.34)}z" fill="#607D8B"/><path d="M${L(cx-3*sc)} ${L(cy-ry*0.9)} v${L(ry*0.7)} M${L(cx+3*sc)} ${L(cy-ry*0.9)} v${L(ry*0.6)}" stroke="#ECEFF1" stroke-width="${u(1.2)}" stroke-linecap="round"/>`)
+    +(A.f[2]?"":`<path d="M${L(nx-16*sc)} ${L(ny+1*sc)} q${u(16)} ${u(-12)} ${u(32)} 0" stroke="#607D8B" stroke-width="${u(5)}" fill="none" stroke-linecap="round"/>`);
+  if(id==="w_waist") return body("#F5F7FA",(cx,cy,rx,ry)=>`<path d="M${L(cx-rx*1.2)} ${L(cy-ry*1.2)} L${L(cx-3*sc)} ${L(cy-ry*0.2)} L${L(cx-3*sc)} ${L(cy+ry*1.2)} H${L(cx-rx*1.2)}z M${L(cx+rx*1.2)} ${L(cy-ry*1.2)} L${L(cx+3*sc)} ${L(cy-ry*0.2)} L${L(cx+3*sc)} ${L(cy+ry*1.2)} H${L(cx+rx*1.2)}z" fill="#37474F"/>${[0,.35,.7].map(k=>`<circle cx="${L(cx-5.5*sc)}" cy="${L(cy+ry*k)}" r="${u(1.3)}" fill="#F2C14E"/>`).join("")}`)
+    +`<path d="M${L(nx)} ${L(ny+2*sc)} l${u(-8)} ${u(-5)} v${u(10)}z M${L(nx)} ${L(ny+2*sc)} l${u(8)} ${u(-5)} v${u(10)}z" fill="#C62828"/><circle cx="${L(nx)}" cy="${L(ny+2*sc)}" r="${u(2.2)}" fill="#8E1B1B"/>`;
+  if(id==="w_gold") return `<g><path d="M${L(nx-9*sc)} ${L(ny-3*sc)} L${L(nx-2*sc)} ${L(ny+12*sc)} M${L(nx+9*sc)} ${L(ny-3*sc)} L${L(nx+2*sc)} ${L(ny+12*sc)}" stroke="#1E88E5" stroke-width="${u(4)}" stroke-linecap="round"/><circle cx="${L(nx)}" cy="${L(ny+17*sc)}" r="${u(7)}" fill="#F2C14E" stroke="#B8860B" stroke-width="${u(1.4)}"/><circle cx="${L(nx)}" cy="${L(ny+17*sc)}" r="${u(4.4)}" fill="none" stroke="#FFF1A8" stroke-width="${u(1)}"/><text x="${L(nx)}" y="${L(ny+19.8*sc)}" text-anchor="middle" font-size="${u(7.5)}" font-weight="900" font-family="var(--display),sans-serif" fill="#8D6E0F">1</text></g>`;
+  return ""; }
+function wardAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A) return svg; const a=accOn(), sp=a?(ACC_SPOT[a[0]]||""):"", sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc; let out="";
+  const hat=WARDROBE.find(w=>w[0]===G.wHat && wardOwn(w[0])), fit=WARDROBE.find(w=>w[0]===G.wFit && wardOwn(w[0]));
+  if(fit && !["neck","chest","jumper","body"].includes(sp)) out+=wardFit(fit[0],pt,X,Y,sc,A);
+  if(hat && !["head","santahat","antlers","ears","pumpkin"].includes(sp) && !(typeof crownToday==="function"&&crownToday())) out+=wardHat(hat[0],X(A.h[0]),Y(A.h[1]+4),sc);
+  return out ? svg.replace(/<\/svg>\s*$/, out+"</svg>") : svg; }
+function wardHTML(){ const row=slot=>WARDROBE.filter(w=>w[3]===slot).map(w=>{ const own=wardOwn(w[0]), on=(slot==="hat"?G.wHat:G.wFit)===w[0]; return own?`<button class="petbtn" data-ward="${w[0]}" aria-pressed="${on}">${w[1]} ${esc(w[2])}</button>`:`<button class="petbtn" data-wbuy="${w[0]}" ${(G.coins||0)<w[4]?"disabled":""}>${w[1]} ${esc(w[2])}: ${w[4]} Squeaks Bucks</button>`; }).join("");
+  return `<div class="pet-pick ward" role="group" aria-label="Wardrobe"><span class="muted">👒 Wardrobe (you have ${G.coins||0} Squeaks Bucks)</span></div>
+  <div class="pet-pick" role="group" aria-label="Hats"><span class="muted">Hat:</span><button class="petbtn" data-ward="" data-slot="hat" aria-pressed="${!G.wHat}">None</button>${row("hat")}</div>
+  <div class="pet-pick" role="group" aria-label="Outfits"><span class="muted">Outfit:</span><button class="petbtn" data-ward="" data-slot="outfit" aria-pressed="${!G.wFit}">None</button>${row("outfit")}</div>`; }
+function wardWire(){ document.querySelectorAll("[data-wbuy]").forEach(b=>b.onclick=()=>{ const w=WARDROBE.find(x=>x[0]===b.dataset.wbuy); if(!w||(G.coins||0)<w[4]) return; G.coins-=w[4]; G.ward=G.ward||{}; G.ward[w[0]]=1; if(w[3]==="hat") G.wHat=w[0]; else G.wFit=w[0]; save(); track("Wardrobe buy",w[2]); sfx("gold"); confetti(80); toast(w[1],`${w[2]} bought!`,`${petName()} is wearing it now.`); renderTrophies(); petHud(); });
+  document.querySelectorAll("[data-ward]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ward, w=WARDROBE.find(x=>x[0]===id), slot=w?w[3]:b.dataset.slot; if(slot==="hat") G.wHat=id; else G.wFit=id; save(); renderTrophies(); petHud(); }); }
+
+/* 🃏 psychologist trading cards: get 3 questions right about a study's researcher to collect their card */
+const TC_N=3;
+const tcName=st=>st.who.replace(/\s*\(.*$/,"").split(/ and | et al/)[0].trim();
+let TC_IDX=null;
+function tcIndex(){ if(TC_IDX) return TC_IDX; TC_IDX={}; STUDIES.forEach((st,i)=>{ const nm=tcName(st); if(nm.length<3) return; const re=new RegExp("\\b"+nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"); DATA.forEach(d=>{ if(re.test(d.q)) (TC_IDX[d.id]=TC_IDX[d.id]||[]).push(i); }); }); return TC_IDX; }
+const tcHave=st=>!!(G.tc||{})[st.who] && (G.tc[st.who]>=TC_N) || DEMO;
+function tcGive(st,why){ G.tc=G.tc||{}; if((G.tc[st.who]||0)>=TC_N) return false; G.tc[st.who]=TC_N; save(); setTimeout(()=>{ toast("🃏",`New trading card: ${st.who}!`,why||"Find it in Badges → Trading cards."); sfx("badge"); },500); return true; }
+function tcTrack(id,ok){ if(!ok) return; const L=tcIndex()[id]; if(!L) return; G.tc=G.tc||{}; L.forEach(i=>{ const st=STUDIES[i], n=(G.tc[st.who]||0)+1; if(n>TC_N) return; G.tc[st.who]=n; if(n===TC_N) setTimeout(()=>{ toast("🃏",`New trading card: ${st.who}!`,"3 right on their study. Find it in Badges → Trading cards."); sfx("badge"); },500); }); }
+function tcCard(st,big){ const t=TMAP[st.t]||{name:st.t,c:"#888"}; return `<div class="tcard ${big?"big":""}" style="--c:${t.c}"><div class="tc-top">${esc(t.name)}</div><b class="tc-who">${esc(st.who)}</b>${st.m?`<span class="tc-m">${esc(st.m)}</span>`:""}<p class="tc-p">👥 ${esc(st.p)}</p><p class="tc-f">${esc(st.f)}</p></div>`; }
+function tcHTML(){ const open=STUDIES.filter(st=>topicOpen(st.t)), got=open.filter(tcHave);
+  return `<div class="box" id="tcBox"><h3>🃏 Psychologist trading cards <small>${got.length}/${open.length} collected</small></h3>
+  <p class="muted" style="margin:0 0 10px">Get ${TC_N} questions right about a study to collect its card. Study of the week and Study Showdown can win you cards too.</p>
+  <div class="tcards">${open.map(st=>tcHave(st)?tcCard(st):`<div class="tcard locked" style="--c:${(TMAP[st.t]||{}).c||"#888"}"><div class="tc-top">${esc((TMAP[st.t]||{}).name||st.t)}</div><b class="tc-who">?</b><p class="tc-p">${(G.tc||{})[st.who]?`${G.tc[st.who]}/${TC_N} right so far`:"Not found yet"}</p></div>`).join("")}</div></div>`; }
+
 /* ---- floaters, toasts, modal ---- */
 function floater(text, el, cls=""){
   if(reduced()) return;
@@ -1333,7 +1470,7 @@ function answer({ok, el, mode, gold, boost, self}){
   const t=today();
   anAnswer(mode, ok); G.st.cards++; if(G.st.cards===15) setTimeout(()=>{ saveProtect(); whereShow(); },1800); if(ok){ G.st.right++; const pt=petType(); if(pt!=="rat"){ G.pg=G.pg||{}; G.pg[pt]=(G.pg[pt]||0)+1; } } if(!self){ boboTrack(ok); hansTrack(ok); }   // the parent quiz is marked by a person, so it doesn't count towards in-a-row challenges
   if(ok){ combo++; if(combo>G.st.combo) G.st.combo=combo; if(!G.comboDay||G.comboDay[0]!==today()) G.comboDay=[today(),0]; if(combo>G.comboDay[1]) G.comboDay[1]=combo; } else { if(combo===7) G.sec.miller=1; combo=0; }
-  try{ themeHit(ok); }catch(e){} try{ eggMaybe(); }catch(e){} try{ if(ok) buddyCheer(); }catch(e){}
+  try{ themeHit(ok); }catch(e){} try{ eggMaybe(); }catch(e){} try{ if(combo>=10) bingoData().f.combo=1; bingoCheck(); if(ok && (G.st.right||0)%100===0 && box100()>0) setTimeout(()=>toast("🎁",`${G.st.right.toLocaleString()} right answers!`,"A bonus mystery box is waiting on your Today plan."),900); }catch(e){} try{ if(ok) buddyCheer(); }catch(e){}
   const base = mode==="quiz" ? (ok?15:4) : mode==="arcade" ? (ok?6:1) : (ok?10:3);
   let mult = ok ? comboMult() : 1;
   if(gold && ok){ mult*=5; G.st.gold++; }
@@ -1421,6 +1558,8 @@ const BADGES = [
   ["perfect","💯","Flawless","Full marks in a quiz",()=>G.st.perfect>=1],
   ["blitz20","⏱️","Speed demon","20 right in one Blitz",()=>G.st.blitzR>=20],
   ["surv25","❤️","Survivor","Reach 25 in Survival",()=>G.st.surv>=25],
+  ["bingo","🎯","Bingo!","Fill a whole revision bingo card",()=>(G.st.bingos||0)>=1],
+  ["tc20","🃏","Card Collector","Collect 20 psychologist trading cards",()=>STUDIES.filter(tcHave).length>=20],
   ["daily","📰","Daily driver","Finish a Daily 10",()=>Object.keys(G.daily).some(k=>G.daily[k].done && (G.daily[k].n==null || G.daily[k].n>=5))],
   ["daily10","🎯","Daily perfection","Score 10/10 on a Daily 10",()=>Object.values(G.daily).some(v=>v.done&&v.score===10)],
   ["l5","⭐","Rising star","Reach level 5",()=>lvlFor(G.xp)>=5],
@@ -3025,7 +3164,7 @@ function renderWriting(){
   const ts=$("#wrTts"); if(ts) ts.onclick=()=>speak((e.sc?"Scenario. "+e.sc+" ":"")+e.q);
   const rv=$("#wrReveal"); if(rv) rv.onclick=()=>{ wr.revealed=true; renderWriting(); $("#wrMark").scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
   const sk=$("#wrSkip"); if(sk) sk.onclick=()=>{ pickEssay(); renderWriting(); };
-  const ck=$("#wrChk"); if(ck) ck.onclick=()=>{ $("#wrCheck").innerHTML=essayCheck(e,ta.value).replace(/ \(marked 🔎 below\)/,""); track("Essay check used"); };
+  const ck=$("#wrChk"); if(ck) ck.onclick=()=>{ $("#wrCheck").innerHTML=essayCheck(e,ta.value).replace(/ \(marked 🔎 below\)/,""); track("Essay check used"); try{ bingoData().f.essay=1; bingoCheck(); }catch(e){} };
   if(wr.revealed) wireMarking(e);
 }
 function tickTimer(){ const c=$("#wrClock"); if(!wr.timerEnd||!c) return; const left=Math.max(0,wr.timerEnd-Date.now()); c.textContent=fmtTime(left); if(left<=0){ stopTimer(); toast("⏱","Time's up","Finish your sentence, then mark it."); sfx("tick"); renderWriting(); } }
@@ -3687,7 +3826,8 @@ const pSmile=(m,x,y,w)=>petMoodFlags(m).happy?`<path d="M${x-w} ${y} q${w} ${w*.
 const pBlush=(x1,x2,y)=>`<ellipse cx="${x1}" cy="${y}" rx="4.5" ry="2.8" fill="#F28B8B" opacity=".7"/><ellipse cx="${x2}" cy="${y}" rx="4.5" ry="2.8" fill="#F28B8B" opacity=".7"/>`;
 const PET_BODY={rat:[60,87,25,19], dog:[60,87,24,19], cat:[60,88,24,19], monkey:[60,87,22,19], dolphin:[86,80,24,11], squid:[80,58,20,16], basa:[80,80,28,12], piggy:[86,78,36,20], bobo:[80,84,26,18], goose:[70,80,22,17], pigeon:[78,80,26,16], peacock:[64,80,18,18], hans:[97,76,32,16], unicorn:[92,72,26,13], slug:[92,92,28,9], sheep:[90,77,27,15]};
 const ACC_SPOT=Object.fromEntries(Object.entries(ACC_POS).map(([k,v])=>[k, v[0]==="eyes"?"face":v[0]==="head"&&k!=="phones"?"head":k==="phones"?"ears":v[0]]));
-const accAdd=(svg, stage, pt)=>{ svg=crownAdd(svg,stage,pt); const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg; const P=ACC_POS[a[0]]||["chest",0,0,16,0];
+const accAdd=(svg, stage, pt)=>{ try{ svg=wardAdd(svg,stage,pt); }catch(e){} return accAdd0(svg,stage,pt); };
+const accAdd0=(svg, stage, pt)=>{ svg=crownAdd(svg,stage,pt); const a=accOn(), A=PET_ANCHOR[pt]; if(!a || !A) return svg; const P=ACC_POS[a[0]]||["chest",0,0,16,0];
   const sc=.62+stage*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc, em=a[1], side=!!A.f[2];
   const [nx,ny]=A.c, [hx,hy]=A.h, [fx,fy]=A.f;   // the name-tag point is the pet's neck
   const at={head:[hx,hy], eyes:[fx,fy], neck:[nx,ny], chest:[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-22,100], side:[nx+50,104], float:[hx+38,hy+6]};
@@ -4030,6 +4170,7 @@ function petBoxHTML(){
       <div class="pet-pick" role="group" aria-label="Is your pet a boy or a girl?"><span class="muted">${esc(petName())} is a:</span>${Object.entries(PET_PRON).map(([k,v])=>`<button class="petbtn" data-pron="${k}" aria-pressed="${petPron()===k}">${v[1]}</button>`).join("")}</div>
       ${P.fact?`<p class="muted" style="margin:6px 0 0;font-size:14px">🔬 ${esc(P.fact)}</p>`:""}
       ${(()=>{ const own=ACCS.filter(accOwned), lock=ACCS.filter(x=>!accOwned(x)); return `<div class="pet-pick acc-pick" role="group" aria-label="Pet accessory"><span class="muted">Accessory:</span><button class="petbtn" data-acc="" aria-pressed="${!accOn()}">None</button>${own.map(a=>`<button class="petbtn" data-acc="${a[0]}" aria-pressed="${(accOn()||[])[0]===a[0]}" title="${esc(a[2])}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>
+      ${wardHTML()}
       ${lock.length?`<details class="acc-more"><summary>🔒 ${lock.length} more accessor${lock.length===1?"y":"ies"} to unlock</summary><ul>${lock.map(a=>`<li>${a[1]} <b>${esc(a[2])}</b>: ${esc(a[3])}</li>`).join("")}</ul></details>`:""}`; })()}
       <div class="pet-pick" role="group" aria-label="Choose your pet"><span class="muted">Pet:</span>
         ${Object.entries(PETS).map(([k,p])=>{ const ok=petOpen(k); return `<button class="petbtn" data-pet="${k}" aria-pressed="${cur===k}" ${ok?"":"disabled"}>${p.emo} ${esc(p.label)}${ok?"":` 🔒 ${p.bonus?"bonus":p.lvl}`}</button>`; }).join("")}</div>
@@ -4100,6 +4241,7 @@ function wirePet(){
   const pa=$("#petArt"); if(pa) pa.onclick=petDance;
   wireDen(); wireTT();
   document.querySelectorAll("[data-pron]").forEach(b=>b.onclick=()=>{ G.petPron=G.petPron||{}; G.petPron[petType()]=b.dataset.pron; save(); renderTrophies(); petHud(); });
+  try{ wardWire(); }catch(e){}
   document.querySelectorAll("[data-acc]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petAcc=c.dataset.acc; save(); track("Pet accessory",c.dataset.acc||"none"); renderTrophies(); petHud(); });
   document.querySelectorAll("[data-pet]").forEach(c=>c.onclick=()=>{ if(c.disabled) return; G.petType=c.dataset.pet; save(); track("Pet picked",(PETS[G.petType]||{}).def||G.petType); renderTrophies(); petHud(); });
   const b=$("#petRename"); if(b) b.onclick=()=>{
@@ -4200,7 +4342,7 @@ function renderPlan(){
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
     <div class="plan-tasks">${tasks.map(x=>`<button class="ptask ${x.done?"done":""}" data-plan="${x.id}" ${x.done?"disabled":""}><span>${x.done?"✅":x.icon}</span>${esc(x.label)}</button>`).join("")}
     <button class="ptask focusbtn" id="focusBtn">${focusS.end?`🧘 Focus: <span id="focusLeft">${fmtTime(focusS.end-Date.now())}</span> · stop`:"🧘 25-minute focus session"}</button></div>
-    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),(paceOn()?hsLine():paceLine()),mockLine()]:season()==="mocks"?[mockLine(),(paceOn()?hsLine():paceLine())]:[(paceOn()?hsLine():paceLine()),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),tipLine()]))}</div>`;
+    ${boxReady()?`<button class="ptask boxbtn" id="boxBtn">🎁 Open today's mystery box</button>`:""}${box100()>0?`<button class="ptask boxbtn" id="box100Btn">🎁 Open your bonus box (every 100 right)${box100()>1?` ×${box100()}`:""}</button>`:""}${crackerReady()?`<button class="ptask boxbtn" id="crackerBtn">🎉 Pull today's Christmas cracker</button>`:""}${giftBtns()}${planNotes([countLine(),bootLine(),valLine()].concat(season()==="exams"?[finalLine(),examNudge(),(paceOn()?hsLine():paceLine()),mockLine()]:season()==="mocks"?[mockLine(),(paceOn()?hsLine():paceLine())]:[(paceOn()?hsLine():paceLine()),mockLine()]).concat([towLine(),holLine(),repLine(),eotLine(),ttPlanLine(),targetLine(),classLine(),resLine(),starLine(),examNudge(),psychmasLine(),festLine(),bingoLine(),tipLine()]))}</div>`;
   const fz=$("#festZone"); if(fz){ fz.innerHTML=season()?"":adventHTML()+festHTML(); fz.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>advOpen(+b.dataset.adv)); wireFest(fz); }
   petCheck();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
@@ -4212,6 +4354,7 @@ function renderPlan(){
   });
   $("#focusBtn").onclick=()=>focusS.end?stopFocus(false):startFocus();
   const bx=$("#boxBtn"); if(bx) bx.onclick=()=>{ openBox(); renderPlan(); };
+  const b1=$("#box100Btn"); if(b1) b1.onclick=()=>{ openBox100(); renderPlan(); };
   const cb2=$("#crackerBtn"); if(cb2) cb2.onclick=()=>pullCracker();
   wireFest(el);
   const tg2=el.querySelector("#towGo"); if(tg2) tg2.onclick=()=>{ const k=towTopic(); if(!k) return; store.sel=[k]; save(); renderChips(); goTab("cards"); setFilter("all"); go(); };
@@ -8039,7 +8182,7 @@ ${sqSafe(()=>pcHolNow()||Object.keys(G.pcs||{}).length?`<section data-sec="squea
 <section data-sec="squeaks" class="ts-den">${denHTML()}</section>
 ${sqSafe(()=>`<section data-sec="squeaks" class="ts-diary">${diaryHTML()}</section>`)}
 <section data-sec="planner" class="ts-rem">${sqSafe(remHTML)}</section>
-<section data-sec="planner" class="ts-tt">${ttHTML()}</section><section data-sec="planner">${srForecastHTML()}</section>
+<section data-sec="planner" class="ts-tt">${ttHTML()}</section><section data-sec="planner">${srForecastHTML()}</section><section data-sec="planner">${sqSafe(bingoHTML)}</section>
 <section data-sec="planner" class="ts-cal">${streakCalHTML()}</section>
 <section data-sec="progress" class="ts-wk"><div class="box rep-box"><b>👪 My week, for home</b><span>A short summary of your last 7 days (days revised, topics, what's going well) to send to a parent or carer.</span><button class="btn ghost" data-week type="button">See my week</button></div></section>
 ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box"><b>📜 End-of-term report</b><span>Your ${esc(repTerm().name.toLowerCase())}: grades, best topic and comments from ${esc(petName())}.</span><button class="btn" data-report type="button">Open my report</button>${sqSafe(()=>wrOK(repTerm()))?`<button class="btn wr-btn" data-wrapped type="button">🎁 Fount Wrapped</button>`:""}</div></section>`:""}
@@ -8086,6 +8229,7 @@ ${repTerm()?`<section data-sec="progress" class="ts-rep"><div class="box rep-box
       return `<h4 class="skin-h">Unlocked <small>${okL.length}</small></h4><div class="skins">${okL.map(card).join("")}</div>${lockL.length?`<details class="skin-more"><summary class="skin-h">🔒 Still to unlock <small>${lockL.length}</small></summary><div class="skins">${lockL.map(card).join("")}</div></details>`:""}`; })()}</div>
     </section>
 <section data-sec="badges" class="ts-certs">
+    ${sqSafe(tcHTML)}
     <div class="box" id="certBox"><h3>🏅 Certificates <small>Print them or save as a PDF</small></h3><div class="scrolls">${CERTS.map(c=>c.ok()?`<button class="scr got" data-cert="${c.id}"><span>🏅</span><b>${esc(c.title)}</b><small>${esc(c.sub())}</small></button>`:`<div class="scr"><span>🔒</span><b>${esc(c.title)}</b><small>${c.id==="bosses"?"Beat every topic boss":"Reach "+esc(c.title.toLowerCase())}</small></div>`).join("")}</div></div>
     </section>
 <section data-sec="leaderboard" class="ts-lb"><div class="box" id="lbBox">${lbHTML()}</div></section>
