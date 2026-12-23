@@ -156,7 +156,7 @@ function renderPace(){ const el=$("#pace"); if(!el) return; const t=today(), p=p
   const what=p.y12?"questions on your taught topics":"questions";
   let body;
   if(!p.unknown) body=`<span class="pace-big" aria-hidden="true">🏆</span><div><b>You know all ${N.toLocaleString()} ${what}!</b><small>Keep them fresh with the Daily 10 and your reviews.</small></div>`;
-  else { const need=Math.max(1,Math.ceil((N-k0)/p.days)), hit=done>=need, wait=p.days>1?Math.ceil((N-k)/(p.days-1)):N-k;
+  else { const need=Math.max(1,Math.ceil((N-k0)/p.days)), hit=done>=need, wait=p.days>1?Math.ceil((N-k)/(p.days-1)):N-k; window._paceNum={done,need};
     const gap=[[1,"until tomorrow"],[2,"2 days"],[3,"3 days"],[7,"a week"],[14,"2 weeks"],[21,"3 weeks"],[28,"4 weeks"],[42,"6 weeks"]].find(([n])=>p.days-n>=1 && Math.ceil((N-k0)/(p.days-n))>need);
     const later=gap?`⏳ Put it off ${gap[1]} and it goes up to ${Math.ceil((N-k0)/(p.days-gap[0]))} a day.`:"⏳ Every day you wait adds to the days that are left.";
     if(hit && G.pace.hit!==t){ G.pace.hit=t; G.paceHits=G.paceHits||{}; G.paceHits[t]=1; Object.keys(G.paceHits).forEach(d=>{ if(dayNum(t)-dayNum(d)>400) delete G.paceHits[d]; }); save();
@@ -665,7 +665,7 @@ function goTab(name){
   if(name==="trophies") name=TROPHY_TABS.includes(trophyTab)?trophyTab:"progress";
   if(tab==="arcade" && name!=="arcade" && arc.phase==="play") arcFinish();
   if(name!==tab) resetCombo();
-  tab=name; if(name==="squeaks") setTimeout(()=>starterMark("pet"),0);
+  tab=name; document.body.dataset.tab=name; if(name==="squeaks") setTimeout(()=>starterMark("pet"),0);
   document.querySelectorAll("[role=tab][data-tab]").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===tab));
   const panel=inTrophies()?"trophies":tab;
   document.querySelectorAll(".panel").forEach(p=>p.hidden = p.id!=="p-"+panel);
@@ -1410,7 +1410,8 @@ function tcCard(st,big){ const t=TMAP[st.t]||{name:st.t,c:"#888"}; return `<div 
 function tcHTML(){ const open=STUDIES.filter(st=>topicOpen(st.t)), got=open.filter(tcHave);
   return `<div class="box" id="tcBox"><h3>🃏 Psychologist trading cards <small>${got.length}/${open.length} collected</small></h3>
   <p class="muted" style="margin:0 0 10px">Get ${TC_N} questions right about a study to collect its card. Study of the week and Study Showdown can win you cards too.</p>
-  <div class="tcards">${open.map(st=>tcHave(st)?tcCard(st):`<div class="tcard locked" style="--c:${(TMAP[st.t]||{}).c||"#888"}"><div class="tc-top">${esc((TMAP[st.t]||{}).name||st.t)}</div><b class="tc-who">?</b><p class="tc-p">${(G.tc||{})[st.who]?`${G.tc[st.who]}/${TC_N} right so far`:"Not found yet"}</p></div>`).join("")}</div></div>`; }
+  ${got.length?`<div class="tcards">${got.map(tcCard).join("")}</div>`:""}
+  ${got.length<open.length?`<details class="tc-more"><summary>${got.length?`Show the ${open.length-got.length} cards still to find`:`Show all ${open.length} cards to find`}</summary><div class="tcards">${open.filter(st=>!tcHave(st)).sort((x,y)=>((G.tc||{})[y.who]||0)-((G.tc||{})[x.who]||0)).map(st=>`<div class="tcard locked" style="--c:${(TMAP[st.t]||{}).c||"#888"}"><div class="tc-top">${esc((TMAP[st.t]||{}).name||st.t)}</div><b class="tc-who">?</b><p class="tc-p">${(G.tc||{})[st.who]?`${G.tc[st.who]}/${TC_N} right so far`:"Not found yet"}</p></div>`).join("")}</div></details>`:""}</div>`; }
 
 /* ===== Batch B games: 🃏 Study Showdown, 🔠 Weekly Crossword, ⚖️ Study on Trial, 🗞️ Psych in the News, 🖼️ Diagram Jigsaw, 📁 Study of the Week ===== */
 const ngTop=(title,right)=>`<div class="arc-top"><span class="big">${title}</span><span class="spacer"></span>${right||""}</div>`;
@@ -4794,11 +4795,17 @@ function renderStarter(el){
     else { goTab("squeaks"); go("#p-trophies"); } });
   $("#starterSkip").onclick=()=>{ G.starterDone=1; save(); renderPlan(); renderEvents(); };
 }
+/* 📋 the Today fold on the Flashcards tab: remembers whether it's open */
+function todaySum(n){ const s=$("#todaySum"); if(!s) return; let t=`${n===3?"✅ plan done":`${n} of 3 plan tasks done`}`; const pn=window._paceNum, pe=$("#pace"); if(pn&&pe&&!pe.hidden) t+=` · ${Math.min(pn.done,pn.need)}/${pn.need} new questions learned`; if(boxReady&&boxReady()) t+=" · 🎁 box ready"; s.textContent=t; }
+(function(){ const tb=document.getElementById("todayBox"); if(!tb) return; try{ if(localStorage.getItem("fount-today-open")==="1") tb.open=true; }catch(e){} tb.addEventListener("toggle",()=>{ try{ localStorage.setItem("fount-today-open",tb.open?"1":"0"); }catch(e){} }); })();
+document.body.dataset.tab=tab;
 function renderPlan(){
   const el=$("#plan"); if(!el) return;
   const sz=$("#startZone"); if(sz) sz.innerHTML="";
-  if(starterOn()){ if(sz) sz.innerHTML=hwCard(); return renderStarter(el); }
+  const tb=$("#todayBox");
+  if(starterOn()){ if(tb) tb.open=true; if(sz) sz.innerHTML=hwCard(); return renderStarter(el); }
   const tasks=planTasks(), n=tasks.filter(x=>x.done).length, pl=G.plan;
+  todaySum(n);
   renderPace();
   if(n===3 && !pl.done){ pl.done=true; G.st.plans=(G.st.plans||0)+1; save(); setTimeout(()=>{ toast("📋","Today's plan complete! +40 XP","See you tomorrow."); confetti(140); sfx("badge"); addXP(40,false); checkBadges(); },300); }
   const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label;

@@ -16,7 +16,7 @@
 <script>/* Older Windows can't draw newer emoji (they show as squares). On Windows only, load a colour emoji font that is used just for the emoji the computer is missing. */
 try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); } }catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=5c12a2b808">
+<link rel="stylesheet" href="app.css?v=73739cd9c3">
 </head>
 <body>
 <div class="wrap">
@@ -46,10 +46,13 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
     <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
   <div id="startZone"></div>
-  <div id="evBanner"></div>
-  <div id="festZone"></div>
-  <div class="pace" id="pace" hidden></div>
-  <div id="plan"></div>
+  <details class="today-box" id="todayBox">
+    <summary class="today-sum"><span class="today-t">📋 Today</span><span class="today-s" id="todaySum">your plan, new questions and more</span><span class="today-o" aria-hidden="true"></span></summary>
+    <div id="evBanner"></div>
+    <div id="festZone"></div>
+    <div class="pace" id="pace" hidden></div>
+    <div id="plan"></div>
+  </details>
 
   <div class="tabs" role="tablist" aria-label="Revision mode">
     <button role="tab" aria-selected="true" data-tab="cards" id="tab-cards" aria-controls="p-cards">Flashcards</button>
@@ -95,8 +98,8 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
       <button class="btn ghost" data-readfirst type="button" style="padding:8px 14px">📖 Read first</button>
       <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">🔀 Shuffle</button>
     </div>
-    <div id="weakNudge"></div>
     <div id="cardArea"></div>
+    <div id="weakNudge"></div>
   </section>
 
   <!-- QUIZ -->
@@ -152,6 +155,6 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
 <script src="data.js?v=c1b203ac15"></script>
-<script src="app.js?v=38f8532276"></script>
+<script src="app.js?v=8b4584b3ba"></script>
 </body>
 </html>

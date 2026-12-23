@@ -3481,3 +3481,29 @@ html.attop .tbg{animation:tbgIn .5s ease-out}
 .mu-plaque{background:#1C1917;color:#FDE68A;border-radius:4px;padding:3px 10px;font-size:13px;text-align:center;display:flex;flex-direction:column}.mu-plaque em{font-style:normal;font-weight:800;color:#fff}
 .mu-h{margin:14px 0 6px}.mu-next{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .mu-n{border:2px dashed var(--c);border-radius:99px;padding:4px 12px;font-weight:700;background:var(--card)}
+/* tidy: the Today stack only on the Flashcards tab, folded into one bar; one-line title */
+body[data-tab]:not([data-tab="cards"]) #startZone,body[data-tab]:not([data-tab="cards"]) #todayBox{display:none}
+.today-box{margin:10px 0 12px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.today-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px}
+.today-sum::-webkit-details-marker{display:none}
+.today-sum:hover{background:var(--soft)}
+.today-t{font:800 16px var(--display),sans-serif}.today-s{color:var(--muted);font-size:14px;flex:1;min-width:160px}
+.today-o::after{content:"Show ▾";font-weight:800;font-size:14px;text-decoration:underline}
+.today-box[open] .today-o::after{content:"Hide ▴"}
+.today-box[open]{padding:0 10px 10px}.today-box[open] .today-sum{margin:0 -10px 6px}
+.today-box #plan>*:last-child,.today-box #pace{margin-bottom:0}
+h1{font-size:clamp(28px,4.2vw,44px)}
+h1 span{margin-top:6px}
+#weakNudge:not(:empty){margin-top:12px}
+#p-cards .bar-row{gap:6px;row-gap:8px}
+#p-cards .bar-row .btn{padding:6px 11px!important;font-size:14px}
+#p-cards .seg button{padding:6px 10px;font-size:14px}
+.tc-more{margin-top:10px}.tc-more>summary{cursor:pointer;font-weight:800;padding:6px 0;text-decoration:underline}
+body[data-tab="squeaks"] #petStrip{display:none!important}
+h1{font-size:clamp(26px,3.3vw,36px)}
+.hw-card{padding:10px 14px;margin-bottom:10px;gap:12px}.hw-card svg{width:30px;height:38px}
+.hw-card p{font-size:14px;line-height:1.45;margin:2px 0 6px}
+.hw-card .btn{padding:7px 14px;font-size:14px}
+#p-cards .bar-row .spacer{display:none}
+#p-cards .bar-row .btn{padding:6px 9px!important}
+#p-cards .seg button{padding:6px 8px;font-size:13.5px}
