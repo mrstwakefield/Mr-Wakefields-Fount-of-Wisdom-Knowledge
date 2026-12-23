@@ -16,12 +16,12 @@
 <script>/* Older Windows can't draw newer emoji (they show as squares). On Windows only, load a colour emoji font that is used just for the emoji the computer is missing. */
 try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); } }catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=73739cd9c3">
+<link rel="stylesheet" href="app.css?v=96877beb8e">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="hubrow"><a class="hublink" href="https://arodker.github.io/history-revision/">← Hub</a><button class="calmbtn" id="calmBtn" type="button" aria-pressed="false">🌿 Calm mode</button></div>
+    <div class="hubrow"><a class="hublink" href="https://arodker.github.io/history-revision/">← Hub</a><button class="calmbtn" id="calmBtn" type="button" aria-pressed="false">🌿 Calm mode</button><button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button></div>
     <button class="pressbtn" id="pressBtn" type="button">🔘 Press here</button>
     <h1><em class="h1t">Mr Wakefield's Fount of Knowledge and Wisdom</em><span>A-level psychology revision, <b id="totalQ"></b> questions</span></h1>
     <div class="meter" aria-live="polite">
@@ -43,7 +43,6 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
     <div class="hud-stat hudfx" id="hudFx" aria-hidden="true"></div>
     <div class="hud-stat hudwheel" id="hudWheel" hidden title="Your pet's exercise wheel"></div>
     <div class="combo" id="combo" aria-live="polite"></div>
-    <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
   <div id="startZone"></div>
   <details class="today-box" id="todayBox">
@@ -93,10 +92,10 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
         <button aria-pressed="false" data-filter="notknown">Not known yet</button>
         <button aria-pressed="false" data-filter="learning">Still learning</button>
       </div><button class="linkbtn misprint" data-missheet type="button">🖨️ Print my mistakes</button>
-      <button class="btn ghost gapbtn" id="styleBtn" style="padding:8px 14px">🔘 Multiple choice</button><button class="btn ghost gapbtn" id="gapBtn" aria-pressed="false" style="padding:8px 14px">✏️ Gap fill</button>
+      <div class="card-tools"><button class="btn ghost gapbtn" id="styleBtn" style="padding:8px 14px">🔘 Multiple choice</button><button class="btn ghost gapbtn" id="gapBtn" aria-pressed="false" style="padding:8px 14px">✏️ Gap fill</button>
       <span class="spacer"></span>
       <button class="btn ghost" data-readfirst type="button" style="padding:8px 14px">📖 Read first</button>
-      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">🔀 Shuffle</button>
+      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">🔀 Shuffle</button></div>
     </div>
     <div id="cardArea"></div>
     <div id="weakNudge"></div>
@@ -155,6 +154,6 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
 <script src="data.js?v=c1b203ac15"></script>
-<script src="app.js?v=8b4584b3ba"></script>
+<script src="app.js?v=884fb28752"></script>
 </body>
 </html>

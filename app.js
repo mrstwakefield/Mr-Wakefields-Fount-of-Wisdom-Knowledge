@@ -2087,7 +2087,7 @@ function renderHud(){
   const live = G.last===t || (G.last && dayNum(t)-dayNum(G.last)===1) ? G.streak : 0;
   $("#hudLvlNum").textContent=n;
   $("#hudLvlRing").setAttribute("stroke-dashoffset", (2*Math.PI*20*(1-frac)).toFixed(1));
-  $("#rankName").textContent=rankFor(n);
+  { const rn=$("#rankName"), r=rankFor(n); rn.textContent=r; rn.title=r; rn.dataset.len=r.length>24?"xl":r.length>16?"l":""; fitRank(); }
   $("#xpText").textContent=`${G.xp-s} / ${e-s} XP`;
   $("#xpFill").style.width=(frac*100)+"%";
   $("#hudStreakN").textContent=live;
@@ -4799,6 +4799,9 @@ function renderStarter(el){
 function todaySum(n){ const s=$("#todaySum"); if(!s) return; let t=`${n===3?"✅ plan done":`${n} of 3 plan tasks done`}`; const pn=window._paceNum, pe=$("#pace"); if(pn&&pe&&!pe.hidden) t+=` · ${Math.min(pn.done,pn.need)}/${pn.need} new questions learned`; if(boxReady&&boxReady()) t+=" · 🎁 box ready"; s.textContent=t; }
 (function(){ const tb=document.getElementById("todayBox"); if(!tb) return; try{ if(localStorage.getItem("fount-today-open")==="1") tb.open=true; }catch(e){} tb.addEventListener("toggle",()=>{ try{ localStorage.setItem("fount-today-open",tb.open?"1":"0"); }catch(e){} }); })();
 document.body.dataset.tab=tab;
+/* long level names shrink to fit on one line */
+function fitRank(){ const rn=document.getElementById("rankName"); if(!rn) return; rn.style.fontSize=""; let f=parseFloat(getComputedStyle(rn).fontSize)||16, k=0; while(rn.clientWidth && rn.scrollWidth>rn.clientWidth && f>10.5 && k++<20){ f-=.5; rn.style.fontSize=f+"px"; } }
+{ let rt; addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(fitRank,150); }); }
 function renderPlan(){
   const el=$("#plan"); if(!el) return;
   const sz=$("#startZone"); if(sz) sz.innerHTML="";
@@ -4808,7 +4811,7 @@ function renderPlan(){
   todaySum(n);
   renderPace();
   if(n===3 && !pl.done){ pl.done=true; G.st.plans=(G.st.plans||0)+1; save(); setTimeout(()=>{ toast("📋","Today's plan complete! +40 XP","See you tomorrow."); confetti(140); sfx("badge"); addXP(40,false); checkBadges(); },300); }
-  const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label;
+  const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label && !(la.k==="tab"&&la.tab==="cards");
   const startRow=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>`;
   if(sz) sz.innerHTML=hwCard()+startRow;
   el.innerHTML=`${sz?"":hwCard()+startRow}
