@@ -775,7 +775,9 @@ function autoMark(typed, a, q){
 }
 function markHTML(r){ return `<div class="automark ${r.ok?"ok":"no"}"><b>${r.ok?"✅ Got it":"📚 Needs work"}</b> <span>${r.hit.length} of ${r.hit.length+r.miss.length} key terms${r.ok?"":` (you needed ${r.need})`}</span>
   ${r.hit.length+r.miss.length?`<div class="kterms">${r.hit.map(k=>`<i class="hit">✓ ${esc(k)}</i>`).join("")}${r.miss.map(k=>`<i>${esc(k)}</i>`).join("")}</div>`:""}</div>`; }
-function syncGapBtn(){ const b=$("#gapBtn"); if(b){ b.setAttribute("aria-pressed",gapMode); b.textContent=gapMode?"✏️ Gap fill: on":"✏️ Gap fill"; } }
+/* the flashcard bar: when the tools wrap under the filters, line them up neatly */
+(function(){ const bar=document.querySelector("#p-cards .bar-row"); if(!bar||typeof ResizeObserver==="undefined") return; const chk=()=>{ const t=bar.querySelector(".card-tools"), sg=bar.querySelector(".seg"); if(!t||!sg) return; bar.classList.remove("wrapped"); bar.classList.toggle("wrapped", t.offsetTop>sg.offsetTop+4); }; new ResizeObserver(chk).observe(bar); window._barChk=chk; })();
+function syncGapBtn(){ const b=$("#gapBtn"); if(b){ b.setAttribute("aria-pressed",gapMode); b.textContent=gapMode?"✏️ Gap fill: on":"✏️ Gap fill"; } if(window._barChk) _barChk(); }
 $("#gapBtn").onclick=()=>{ gapMode=!gapMode; store.gapMode=gapMode; save(); syncGapBtn(); newDeck(); };
 $("#styleBtn").onclick=()=>{ cardStyle=cardStyle==="mc"?"type":"mc"; store.cardStyle=cardStyle; save(); syncStyleBtn(); cardMC=null; cardTyped=""; cardDone=false; flipped=false; renderCard(); };
 syncStyleBtn();

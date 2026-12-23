@@ -3523,3 +3523,14 @@ h1{font-size:clamp(26px,3.3vw,36px)}
 @media (min-width:900px){ .hud>.hud-stat{font-size:17px;gap:5px;padding:6px 7px} .hud .lab{font-size:10.5px} }
 .xprow b[data-len="l"]{font-size:14px}.xprow b[data-len="xl"]{font-size:12px}
 @media (min-width:561px){ .xprow{flex-direction:column;gap:1px;margin-bottom:5px} .xprow span{font-size:12px;color:var(--muted)} }
+/* flashcard filters and tools as one bar */
+#p-cards .bar-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:0;row-gap:2px}
+#p-cards .bar-row .seg{border:0;border-radius:9px;flex-wrap:wrap}
+#p-cards .bar-row .seg button{border-radius:8px}
+#p-cards .card-tools{gap:2px;margin-left:auto;padding-left:4px;border-left:1px solid var(--line)}
+#p-cards .card-tools .btn{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;padding:6px 10px!important;font-size:14px;font-weight:700;border-radius:8px;min-height:0}
+#p-cards .card-tools .btn:hover{background:var(--soft)!important}
+#p-cards .card-tools .btn[aria-pressed="true"]{background:var(--soft)!important;box-shadow:inset 0 0 0 2px var(--ink)!important}
+@media (max-width:560px){ #p-cards .card-tools{margin-left:0;padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:2px;width:100%} }
+#p-cards .bar-row.wrapped .card-tools{margin-left:0;padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:2px;flex-basis:100%}
+@media (max-width:560px){ #p-cards .card-tools{display:grid;grid-template-columns:1fr 1fr} #p-cards .card-tools .btn{text-align:left} }
