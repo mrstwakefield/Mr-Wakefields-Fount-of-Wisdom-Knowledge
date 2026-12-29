@@ -3534,3 +3534,26 @@ h1{font-size:clamp(26px,3.3vw,36px)}
 @media (max-width:560px){ #p-cards .card-tools{margin-left:0;padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:2px;width:100%} }
 #p-cards .bar-row.wrapped .card-tools{margin-left:0;padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:2px;flex-basis:100%}
 @media (max-width:560px){ #p-cards .card-tools{display:grid;grid-template-columns:1fr 1fr} #p-cards .card-tools .btn{text-align:left} }
+
+/* 🎉 New Year's Eve (31 Dec to 7 Jan): midnight blue and gold, falling confetti, the new year glowing, a clock about to strike twelve */
+:root[data-skin="newyear"]{--paper:#0B1026;--card:#151B3A;--ink:#F7F3E6;--muted:#C8C6DA;--line:#2C3463;--soft:#1D2550;--good:#E8C766;--good-bg:#3A3215;--warn:#FF8A80;--warn-bg:#4A1E1E;color-scheme:dark}
+:root[data-skin="newyear"] body{background-image:radial-gradient(circle,rgba(232,199,102,.5) 0 1.1px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 1.6px);background-size:150px 170px,95px 115px}
+:root[data-skin="newyear"] .top h1::before{content:"🎉 "}
+:root[data-skin="newyear"] .h1t{color:#F6E3A6;text-shadow:0 0 14px rgba(232,199,102,.45)}
+:root[data-skin="newyear"] .btn{background:#C9A43E;border-color:#C9A43E;color:#0B1026}
+:root[data-skin="newyear"] .btn.ghost{background:transparent;color:#F6E3A6}
+:root[data-skin="newyear"] .startbtn{background:linear-gradient(135deg,#B8902F,#E8C766);border-color:#F6E3A6;color:#0B1026}
+:root[data-skin="newyear"] .xpbar i{background:linear-gradient(90deg,#B8902F,#F6E3A6,#E8C766,#F4F1E8,#B8902F);background-size:200% 100%;animation:fountShine 3.5s linear infinite}
+:root[data-skin="newyear"] #tfx-newyear{display:block}
+#tfx-newyear .nyr{right:3%;top:8%;font:800 clamp(80px,16vw,210px)/1 system-ui,sans-serif;letter-spacing:-.04em;color:transparent;background:linear-gradient(100deg,#8A6A1F 20%,#F6E3A6 45%,#8A6A1F 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;opacity:.22;animation:nyShine 6s linear infinite}
+#tfx-newyear .nyclk{left:3%;bottom:5%;width:86px;height:86px;border-radius:50%;border:3px solid rgba(232,199,102,.55);opacity:.5}
+#tfx-newyear .nyclk i{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:2px;background:#E8C766}
+#tfx-newyear .nyclk .h{width:4px;height:24px;margin-left:-2px;transform:rotate(-2deg)}
+#tfx-newyear .nyclk .m{width:3px;height:34px;margin-left:-1.5px;transform:rotate(-6deg)}
+#tfx-newyear .nyclk .s{width:1.5px;height:36px;margin-left:-.75px;background:#F2A7C3;animation:nyTick 60s steps(60) infinite}
+#tfx-newyear .cf{top:-20px;width:7px;height:12px;border-radius:2px;opacity:.75;animation:nyFall 8s linear infinite}
+#tfx-newyear .cf:nth-child(3n){width:9px;height:9px;border-radius:50%}
+@keyframes nyFall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes nyShine{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes nyTick{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#tfx-newyear *{animation:none!important}#tfx-newyear .cf{display:none}}

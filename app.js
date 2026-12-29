@@ -310,6 +310,7 @@ const SKINS=[
   {id:"earlybird", name:"Early Bird", lvl:999, hidden:true, tease:()=>true, unlock:()=>!!(G.thx||{}).earlybird||DEMO, lockMsg:()=>`🔒 Get 10 right before 8am (${Math.min(10,G.st.early||0)}/10)`, sw:["#FFD6A5","#B84A0E"], desc:"Dawn orange for revising before school. The early bird catches the marks 🌅"},
   {id:"romeo", name:"Romeo", lvl:999, hidden:true, unlock:()=>!!G.romeo||DEMO, sw:["#FFF5EA","#CF7535"], desc:"Very, very secret: Mr W's Brussels griffon has chosen you 🐾"},
   {id:"bonfire", name:"Bonfire Night", lvl:999, hidden:true, unlock:()=>festNow(festById("bonfire"))||DEMO, sw:["#14122B","#FF7A1A"], desc:"Remember, remember the fifth of November! Fireworks over the Fount 🎆"},
+  {id:"newyear", name:"New Year's Eve", lvl:999, hidden:true, unlock:()=>nyWindow()||DEMO, sw:["#0B1026","#E8C766"], desc:"Happy New Year! Gold confetti and a midnight clock 🎉"},
   {id:"xmas", name:"Christmas Lights", lvl:999, hidden:true, unlock:()=>festNow(festById("christmas"))||DEMO, sw:["#0F3B25","#E53935"], desc:"Merry Christmas! Twinkling lights and snow 🎄"},
   {id:"eot", name:"School's Out for Christmas", lvl:999, hidden:true, unlock:()=>!!G.eotWon||DEMO, tease:()=>!!eotNow(), lockMsg:()=>{ const t=eotNow(); return t?`🔒 End-of-term challenge: revise on ${EOT_N} different days before term ends on ${eotEndTxt(t)} (${eotDays(t)}/${EOT_N} so far)`:"🔒 Comes back in the last two weeks of the Christmas term"; }, sw:["#1F6F4A","#F4C542"], desc:"Won in the end-of-term challenge: you made it to Christmas! 🎒🎄"},
   {id:"santa", name:"Santa on Skis", lvl:999, hidden:true, unlock:()=>!!G.santaWon||DEMO, tease:()=>new Date().getMonth()===11, lockMsg:()=>`🔒 Advent challenge: revise on ${ADVENT_N} days between 1 and 24 December (${adventDays()}/${ADVENT_N} so far)`, sw:["#B71C1C","#F4F8FB"], desc:"Won in the Advent challenge: ho ho ho, revise as you go 🎅⛷️"},
@@ -456,6 +457,7 @@ const THEME_OV={
   xmas:()=>`<div class="a snow"></div><div class="a wire"></div>${Array.from({length:96},(_,i)=>`<span class="a bulb" style="left:${i*40+16}px;background:${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};box-shadow:0 0 10px ${["#FF5252","#FFD740","#69F0AE","#40C4FF","#FF80AB"][i%5]};animation-delay:${(i%5)*0.4}s"></span>`).join("")}`,
   romeo:()=>[[6,8,0],[30,58,1],[58,18,2],[82,64,3],[44,84,4]].map(([l,t,i])=>`<span class="a rf2" style="left:${l}%;top:${t}%;animation-delay:${(-i*4.3).toFixed(1)}s,${(-i*2.1).toFixed(1)}s;animation-duration:${22+i%3*5}s,${14+i%2*6}s">${romeoFace(56+i%2*20)}</span>`).join("")
     +[[18,30,"🐾"],[70,10,"❤️"],[88,40,"🐾"],[12,72,"❤️"],[52,44,"🐾"]].map(([l,t,e],i)=>`<span class="a rp" style="left:${l}%;top:${t}%;animation-delay:${(-i*1.7).toFixed(1)}s">${e}</span>`).join(""),
+  newyear:()=>`<div class="a nyr">${nyShowYear()}</div><div class="a nyclk"><i class="h"></i><i class="m"></i><i class="s"></i></div>`+Array.from({length:22},(_,i)=>`<span class="a cf" style="left:${(i*4.6+2).toFixed(1)}%;background:${["#E8C766","#F4F1E8","#F2A7C3","#C9B26B","#9EC5F2"][i%5]};animation-delay:${(-i*0.83).toFixed(2)}s;animation-duration:${(7+i%4*1.6).toFixed(1)}s"></span>`).join(""),
   bonfire:()=>[[12,18,"#FF5252"],[34,10,"#FFD740"],[58,22,"#69F0AE"],[80,12,"#40C4FF"],[22,36,"#FF80AB"],[70,34,"#FFAB40"]].map(([l,t,c],i)=>`<span class="a fw" style="left:${l}%;top:${t}%;--c:${c};animation-delay:${(i*0.9).toFixed(1)}s"></span>`).join("")+`<span class="a rk" style="left:28%"></span><span class="a rk" style="left:66%;animation-delay:-1.7s"></span><div class="a glow"></div>`,
   halloween:()=>`${[6,20,34,50,64,78,92].map((l,i)=>`<span class="a pk2" style="left:${l}%;animation-delay:${(-i*2.3).toFixed(1)}s;animation-duration:${14+i%3*3}s"><i style="animation-delay:${(i*0.4).toFixed(1)}s">🎃</i></span>`).join("")}<span class="a bat">🦇</span><span class="a bat" style="top:40%;animation-delay:-7s;animation-duration:18s">🦇</span>`,
   chalk:()=>`<div class="a du"></div>`,
@@ -6899,7 +6901,7 @@ const DEN_FEST_VIEW={bonfire:["night","🎆"], holi:["","🌈"], christmas:["","
 /* festival decorations added to every den automatically: something hanging, something on the windowsill, things on the floor */
 const DEN_FEST_DECO={
   christmas:{hang:"lights", sill:"🕯️", floor:["🎄","🎁"], extra:"sparkle"},
-  newyear:{hang:"🎈", sill:"🥂", floor:["🎉"]},
+  newyear:{hang:"🎈", sill:"🕛", floor:["🎉"]},
   hanukkah:{hang:["#1E5FAF","#FFFFFF"], sill:"🕎", floor:["🎁","🍩"]},
   diwali:{hang:"🌼", sill:"🕯️", floor:["🕯️","🕯️"]},
   ramadan:{hang:"🏮", sill:"🌙", floor:[]},
@@ -7969,6 +7971,7 @@ const DECADE_FX={
   tens:()=>fxFly(pickR(["👍","❤️","😂","💯","🔥"],Math.random),"ffx-like",`left:${rnd(70,92)}%`,1600)
 };
 const TOPIC_FX={
+  newyear:{hit:()=>fxFly("✨","ffx-heart",`left:${rnd(12,88)}%;top:${rnd(20,70)}%`,1000),c:["#E8C766","#F4F1E8","#F2A7C3","#C9B26B"],say:["Happy New Year from Professor Squeaks! 🎉","New year, new neural pathways 🧠","Little and often beats cramming: spaced practice all year","A resolution works best as a plan: when, where and how","Three, two, one… revise! 🕛"],five:n=>topSay(`🎉 ${n} in a row: what a start to ${nyShowYear()}!`)},
   popper:{hit:()=>fxFly("","ffx-rainbow",`top:${rnd(20,60)}%`),c:["#F48FB1","#FFD54F","#81C784","#64B5F6","#B39DDB"],say:["One black swan is all it takes 🦄","Falsifiable? Popper approves.","All swans are white… until they aren't","Bold conjecture, strict test 🌈"]},
   rockpool:{hit:()=>{ for(let i=0;i<7;i++) fxFly("","ffx-bub",`left:${rnd(5,95)}%;width:${rnd(10,26)|0}px;height:auto;aspect-ratio:1;animation-delay:${i*.07}s`,1800); },c:["#1E7F6E","#7FD1C0","#C7BFAE","#FFFFFF"],say:["Synapse strengthened 🐌","Kandel won a Nobel Prize for this slug","Learning changes the synapse. Ask Aplysia.","Slow and steady wins the memory race"]},
   asch:{hit:()=>fxFly("","ffx-line",`top:${rnd(15,80)}%`,900),c:["#111111","#FFFFFF","#888888"],say:["Line X matches line B. Obviously.","No confederates here 📏","Independent behaviour: 100%","Stand your ground"],five:n=>topSay(`📏 ${n} in a row: you didn't conform once`,"asch-say")},
