@@ -3567,3 +3567,9 @@ h1{font-size:clamp(26px,3.3vw,36px)}
 .pp-stamp{display:grid;justify-items:center;gap:1px;padding:8px 6px;border:2.5px dashed var(--c);border-radius:14px;color:var(--c);background:rgba(255,255,255,.55);text-align:center;line-height:1.2}
 .pp-stamp b{font-size:14px;text-transform:uppercase;letter-spacing:.04em}.pp-stamp small{font-size:11px;font-weight:700}.pp-e{font-size:24px}
 .pp-empty{--c:#B8AE98;color:#7D7461;font-size:28px;font-weight:800;place-items:center;min-height:86px}
+
+/* 👃 nose boop: a quick scrunch */
+.pet-art.booped .pet-z{display:none}
+.pet-art.boop-go svg{animation:boopSquish .45s ease-out}
+@keyframes boopSquish{0%{transform:none}30%{transform:scale(1.08,.88)}60%{transform:scale(.96,1.05)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.pet-art.boop-go svg{animation:none}}

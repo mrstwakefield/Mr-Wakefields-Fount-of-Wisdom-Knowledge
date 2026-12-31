@@ -1996,6 +1996,7 @@ const BADGES = [
   ["spw1","📆","Spaced out","Revise on 4 days in one week (10+ questions a day)",()=>spwCount()>=1],
   ["spw4","🗓️","Distributed practice","Have 4 spaced weeks (4+ revision days each)",()=>spwCount()>=4],
   ["spw10","🧠","Little and often","Have 10 spaced weeks (4+ revision days each)",()=>spwCount()>=10],
+  ["boop","👃","Boop champion","Boop your pet's nose 10 times in one day",()=>!!G.boopChamp],
   ["resolution","🎆","Resolution kept","Keep a New Year revision resolution through January",()=>!!(G.res&&G.res.done)],
   ["psychmas","🎄","Psychmas legend","Complete all 12 Days of Psychmas",()=>!!(G.pmas&&Object.keys(G.pmas.done||{}).length>=12)],
   ["escape1","🔐","Escape artist","Escape any escape room",()=>Object.keys(G.esc||{}).length>=1],
@@ -4645,7 +4646,7 @@ function petBoxHTML(){
   const sec=(k,title,sub,body)=>`<details class="pet-sec" data-psec="${k}" ${o[k]?"open":""}><summary>${title} ${sub?`<small class="muted">${sub}</small>`:""}</summary><div class="pet-sec-b">${body}</div></details>`;
   return `<div class="box pet-box pet-box2">
    <div class="pet-head">
-    <div class="pet-artcol"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,nightMood(mood),220)}</button><span class="muted pet-tap">👆 Tap to make ${pr} dance</span></div>
+    <div class="pet-artcol"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,nightMood(mood),220)}</button><span class="muted pet-tap">👆 Tap to make ${pr} dance, or <button class="linkbtn" id="petBoop" type="button">boop ${pr==="them"?"their":pr==="her"?"her":"his"} nose</button> 👃 <span id="boopN">${boopCount()}/10 today</span></span></div>
     <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${cur==="rat"?"":`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
       <p class="muted" style="margin:2px 0 6px;font-size:14px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
@@ -4720,8 +4721,25 @@ function petDance(){ const a=$("#petArt"); if(!a) return;
     a.appendChild(s); setTimeout(()=>s.remove(),1600); }
   clearTimeout(petDance.t); petDance.t=setTimeout(()=>a.classList.remove("dance","dance2","dance3","dance-soft"),2100);
 }
+/* 👃 boop the nose: tap the nose and the pet scrunches up and giggles. 10 boops in a day = Boop champion */
+const boopCount=()=>(G.boop&&G.boop.d===today())?G.boop.n:0;
+function petNoseHit(a,e){ const svg=a.querySelector("svg"), A=PET_ANCHOR[petType()]; if(!svg||!A||!e||!e.clientX||!svg.getScreenCTM) return false;
+  const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse()), sc=.62+petStage()*.076;
+  const nx=A.f[2]?A.f[0]-11:A.f[0], ny=A.f[2]?A.f[1]+6:A.f[1]+13, X=80+(nx-80)*sc, Y=118+(ny-118)*sc;
+  return Math.hypot(q.x-X,q.y-Y) < 15*sc; }
+function petBoop(){ const a=$("#petArt"); if(!a) return; const pick=l=>l[Math.floor(Math.random()*l.length)];
+  const d=today(); G.boop=(G.boop&&G.boop.d===d)?G.boop:{d,n:0}; G.boop.n++; const n=G.boop.n;
+  clearTimeout(petBoop.t); const sv=a.querySelector("svg"); if(sv){ if(!a._orig) a._orig=sv.outerHTML; sv.outerHTML=petSVG(petStage(),"sleepy",220); } a.classList.add("booped");
+  if(document.documentElement.dataset.calm!=="1"){ a.classList.remove("boop-go"); void a.offsetWidth; a.classList.add("boop-go"); }
+  petSay(a, pick(["Hehe!","Eek! That tickles!","Boop! 😆","Hee hee hee!","My nose! 😆","Again! Again!"]));
+  [988,1175,1319,1175].forEach((f,i)=>tone(f,.07,"triangle",i*.07));
+  petBoop.t=setTimeout(()=>{ const sv2=a.querySelector("svg"); if(sv2&&a._orig) sv2.outerHTML=a._orig; a._orig=null; a.classList.remove("booped","boop-go"); },750);
+  const bn=$("#boopN"); if(bn) bn.textContent=`${Math.min(n,10)}/10 today`;
+  if(n===10 && !G.boopChamp){ G.boopChamp=1; setTimeout(()=>confetti(140),300); }
+  save(); if(n===10) checkBadges(); }
 function wirePet(){
-  const pa=$("#petArt"); if(pa) pa.onclick=petDance;
+  const pa=$("#petArt"); if(pa) pa.onclick=e=>{ if(petNoseHit(pa,e)) petBoop(); else petDance(); };
+  const pb=$("#petBoop"); if(pb) pb.onclick=petBoop;
   wireDen(); wireTT();
   document.querySelectorAll("[data-psec]").forEach(d=>d.ontoggle=()=>{ window._petOpen=window._petOpen||{}; window._petOpen[d.dataset.psec]=d.open; });
   { const dg=$("#petDenGo"); if(dg) dg.onclick=()=>{ const d=document.querySelector(".den-box"); if(d) d.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); };
