@@ -1346,7 +1346,16 @@ const NO_FIT=["dolphin","squid","basa","slug"];   // no body for an outfit to si
 const PET_FIT={rat:[86,102,24,16,68,86,19], monkey:[84,104,21,15,70,82,20], dog:[86,104,24,14,68,82,21], cat:[87,106,23,13,68,82,19], pigeon:[88,101,24,12,64,76,12], goose:[89,102,24,12,70,70,10], peacock:[87,101,20,12,67,73,10],
  bobo:[80,98,20,15,80,72,20], hans:[92,88,21,10,60,70,15],  piggy:[90,86,23,13,62,86,16], unicorn:[91,84,21,11,64,68,13], sheep:[88,86,24,14,61,74,13]};
 const wardOwn=id=>!!(G.ward||{})[id] || DEMO;
+/* 🌙 night time (10pm to 5am): a nightcap and sleepy eyes. 🌸☀️🍂❄️ seasonal extras fill an empty hat or outfit slot */
+const nightNow=()=>{ const h=new Date().getHours(); return h>=22||h<5; };
+const nightMood=m=>nightNow()&&m!=="asleep"?"sleepy":m;
+const seasonNow=()=>{ const m=new Date().getMonth(); return m>=2&&m<=4?"spring":m>=5&&m<=7?"summer":m>=8&&m<=10?"autumn":"winter"; };
+const SEASON_WEAR={spring:"🌸 a flower crown",summer:"😎 sunglasses",autumn:"🍂 an autumn bobble hat",winter:"🧣 a cosy scarf"};
+function wardSunnies(fx,fy,sc,side){ const L=v=>v.toFixed(1), u=v=>L(v*sc), lens=x=>`<ellipse cx="${L(x)}" cy="${L(fy)}" rx="${u(8)}" ry="${u(6.2)}" fill="#1E1E24" stroke="#111" stroke-width="${u(1.2)}"/><path d="M${L(x-4.5*sc)} ${L(fy-2.5*sc)} q${u(2.5)} ${u(-2)} ${u(5)} ${u(-1.2)}" stroke="#fff" stroke-width="${u(1.3)}" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  return `<g>${side ? lens(fx)+`<path d="M${L(fx+8*sc)} ${L(fy-1*sc)} h${u(12)}" stroke="#111" stroke-width="${u(1.6)}"/>` : lens(fx-10*sc)+lens(fx+10*sc)+`<path d="M${L(fx-2*sc)} ${L(fy-1.5*sc)} q${u(2)} ${u(-2)} ${u(4)} 0" stroke="#111" stroke-width="${u(1.6)}" fill="none"/>`}</g>`; }
 function wardHat(id,cx,cy,sc){ const L=v=>v.toFixed(1), u=v=>L(v*sc);
+  if(id==="s_night") return `<g><path d="M${L(cx-13*sc)} ${L(cy)} Q${L(cx-11*sc)} ${L(cy-20*sc)} ${L(cx+3*sc)} ${L(cy-21*sc)} Q${L(cx+17*sc)} ${L(cy-21*sc)} ${L(cx+23*sc)} ${L(cy-6*sc)} Q${L(cx+14*sc)} ${L(cy-13*sc)} ${L(cx+8*sc)} ${L(cy-11*sc)} Q${L(cx+13*sc)} ${L(cy-5*sc)} ${L(cx+13*sc)} ${L(cy)}z" fill="#3F51B5"/>${[[-5,-12],[3,-16],[9,-9]].map(([x,y])=>`<circle cx="${L(cx+x*sc)}" cy="${L(cy+y*sc)}" r="${u(1.3)}" fill="#FFE082"/>`).join("")}<rect x="${L(cx-14*sc)}" y="${L(cy-4*sc)}" width="${u(28)}" height="${u(5)}" rx="${u(2.5)}" fill="#E8EAF6"/><circle cx="${L(cx+23*sc)}" cy="${L(cy-5*sc)}" r="${u(4)}" fill="#E8EAF6"/></g>`;
+  if(id==="s_flowers") return `<g><path d="M${L(cx-14*sc)} ${L(cy-1*sc)} q${u(14)} ${u(-7)} ${u(28)} 0" stroke="#7CB342" stroke-width="${u(2.2)}" fill="none"/>${[[-13,-1,"#F48FB1"],[-7,-4,"#FFF176"],[0,-5,"#CE93D8"],[7,-4,"#FFAB91"],[13,-1,"#90CAF9"]].map(([x,y,c])=>{ const fx=cx+x*sc, fy=cy+y*sc; return [0,72,144,216,288].map(a=>`<circle cx="${L(fx+Math.cos(a*Math.PI/180)*2.4*sc)}" cy="${L(fy+Math.sin(a*Math.PI/180)*2.4*sc)}" r="${u(2)}" fill="${c}"/>`).join("")+`<circle cx="${L(fx)}" cy="${L(fy)}" r="${u(1.4)}" fill="#FFB300"/>`; }).join("")}</g>`;
   if(id==="w_tophat") return `<g><rect x="${L(cx-9*sc)}" y="${L(cy-24*sc)}" width="${u(18)}" height="${u(22)}" rx="${u(1.5)}" fill="#1E1E24"/><rect x="${L(cx-9*sc)}" y="${L(cy-8*sc)}" width="${u(18)}" height="${u(4)}" fill="#C62828"/><ellipse cx="${L(cx)}" cy="${L(cy-2*sc)}" rx="${u(16)}" ry="${u(3.6)}" fill="#1E1E24"/><rect x="${L(cx-7*sc)}" y="${L(cy-23*sc)}" width="${u(3)}" height="${u(14)}" rx="${u(1.5)}" fill="#fff" opacity=".18"/></g>`;
   if(id==="w_cap") return `<g><path d="M${L(cx-13*sc)} ${L(cy)} a${u(13)} ${u(12)} 0 0 1 ${u(26)} 0z" fill="#1565C0"/><path d="M${L(cx+4*sc)} ${L(cy-1*sc)} q${u(14)} ${u(-1)} ${u(20)} ${u(4)} q${u(-8)} ${u(3)} ${u(-20)} ${u(1)}z" fill="#0D47A1"/><path d="M${L(cx)} ${L(cy-12*sc)} v${u(12)}" stroke="#0D47A1" stroke-width="${u(1)}"/><circle cx="${L(cx)}" cy="${L(cy-12*sc)}" r="${u(2)}" fill="#0D47A1"/><text x="${L(cx-6*sc)}" y="${L(cy-3*sc)}" font-size="${u(8)}" font-weight="900" fill="#fff" font-family="var(--display),sans-serif">W</text></g>`;
   if(id==="w_sunhat") return `<g><ellipse cx="${L(cx)}" cy="${L(cy-1*sc)}" rx="${u(24)}" ry="${u(6)}" fill="#E8C77E"/><path d="M${L(cx-11*sc)} ${L(cy-2*sc)} q${u(1)} ${u(-15)} ${u(11)} ${u(-15)} q${u(10)} 0 ${u(11)} ${u(15)}z" fill="#F2D898"/><path d="M${L(cx-11*sc)} ${L(cy-4*sc)} q${u(11)} ${u(3)} ${u(22)} 0 v${u(-3)} q${u(-11)} ${u(3)} ${u(-22)} 0z" fill="#E91E63"/><circle cx="${L(cx+10*sc)}" cy="${L(cy-6*sc)}" r="${u(3.2)}" fill="#FFEB3B"/>${[0,72,144,216,288].map(a=>`<circle cx="${L(cx+10*sc+Math.cos(a*Math.PI/180)*3.4*sc)}" cy="${L(cy-6*sc+Math.sin(a*Math.PI/180)*3.4*sc)}" r="${u(2.2)}" fill="#fff"/>`).join("")}<circle cx="${L(cx+10*sc)}" cy="${L(cy-6*sc)}" r="${u(1.8)}" fill="#FBC02D"/></g>`;
@@ -1390,7 +1399,12 @@ function wardAdd(svg,stage,pt){ const A=PET_ANCHOR[pt]; if(!A) return svg; const
   const hat=WARDROBE.find(w=>w[0]===G.wHat && wardOwn(w[0])), fit=WARDROBE.find(w=>w[0]===G.wFit && wardOwn(w[0]));
   let behind="";
   if(fit && !NO_FIT.includes(pt) && !["neck","chest","jumper","body"].includes(sp)){ if(fit[0]==="w_cape"){ behind=wardCape(pt,X,Y,sc,A,false); out+=wardCape(pt,X,Y,sc,A,true); } else out+=wardFit(fit[0],pt,X,Y,sc,A); }
-  if(hat && !["head","santahat","antlers","ears","pumpkin"].includes(sp) && !(typeof crownToday==="function"&&crownToday())) out+=wardHat(hat[0],X(A.h[0]),Y(A.h[1]+4),sc);
+  const headFree=!["head","santahat","antlers","ears","pumpkin"].includes(sp) && !(typeof crownToday==="function"&&crownToday()), seas=G.seasonOff?"":seasonNow();
+  if(headFree && nightNow()) out+=wardHat("s_night",X(A.h[0]),Y(A.h[1]+4),sc);
+  else if(hat && headFree) out+=wardHat(hat[0],X(A.h[0]),Y(A.h[1]+4),sc);
+  else if(headFree && (seas==="spring"||seas==="autumn")) out+=seas==="spring" ? wardHat("s_flowers",X(A.h[0]),Y(A.h[1]+4),sc) : wardHat("w_beanie",X(A.h[0]),Y(A.h[1]+4),sc).replace(/#7B1FA2/g,"#E67E22").replace(/#6A1B9A/g,"#C0601A").replace(/#CE93D8/g,"#FFE0B2").replace(/#E1BEE7/g,"#FFE0B2");
+  if(seas==="summer" && sp!=="face" && sp!=="ny") out+=wardSunnies(X(A.f[0]),Y(A.f[1]),sc,!!A.f[2]);
+  if(seas==="winter" && !fit && !["neck","chest","jumper","body"].includes(sp)) out+=wardFit("w_scarf",pt,X,Y,sc,A);
   if(behind) svg=svg.replace(/(<g class="pet-body">)/, `<g class="pet-body pet-ward">${behind}</g>$1`);
   return out ? svg.replace(/<\/svg>\s*$/, `<g class="pet-body pet-ward">${out}</g></svg>`) : svg; }
 function wardHTML(){ const nofit=NO_FIT.includes(petType());
@@ -1398,8 +1412,10 @@ function wardHTML(){ const nofit=NO_FIT.includes(petType());
   return `<h4 class="ph">Wardrobe <span class="muted" style="font-weight:600">· you have ${G.coins||0} Squeaks Bucks</span></h4>
   <div class="pet-pick" role="group" aria-label="Hats"><span class="muted">Hat:</span><button class="petbtn" data-ward="" data-slot="hat" aria-pressed="${!G.wHat}">None</button>${row("hat")}</div>
   <div class="pet-pick" role="group" aria-label="Outfits"><span class="muted">Outfit:</span><button class="petbtn" data-ward="" data-slot="outfit" aria-pressed="${!G.wFit}">None</button>${row("outfit")}</div>
+  <p class="muted" style="font-size:13px;margin:6px 0 0">${G.seasonOff?"Seasonal extras are off.":`Dressed for the season: ${esc(petName())} wears ${SEASON_WEAR[seasonNow()]} when nothing else is in that spot.`} <button class="linkbtn" id="seasonTog">${G.seasonOff?"Turn on":"Turn off"}</button> · After 10pm it's nightcap time 🌙</p>
   ${nofit?`<p class="muted" style="font-size:13px;margin:6px 0 0">Outfits don't fit a ${esc(PT().noun)}, so they're kept in the wardrobe for your other pets. Hats still work!</p>`:""}`; }
-function wardWire(){ document.querySelectorAll("[data-wbuy]").forEach(b=>b.onclick=()=>{ const w=WARDROBE.find(x=>x[0]===b.dataset.wbuy); if(!w||(G.coins||0)<w[4]) return; G.coins-=w[4]; G.ward=G.ward||{}; G.ward[w[0]]=1; if(w[3]==="hat") G.wHat=w[0]; else G.wFit=w[0]; save(); track("Wardrobe buy",w[2]); sfx("gold"); confetti(80); toast(w[1],`${w[2]} bought!`,`${petName()} is wearing it now.`); renderTrophies(); petHud(); });
+function wardWire(){ const st=document.getElementById("seasonTog"); if(st) st.onclick=()=>{ G.seasonOff=!G.seasonOff; save(); renderTrophies(); petHud(); };
+  document.querySelectorAll("[data-wbuy]").forEach(b=>b.onclick=()=>{ const w=WARDROBE.find(x=>x[0]===b.dataset.wbuy); if(!w||(G.coins||0)<w[4]) return; G.coins-=w[4]; G.ward=G.ward||{}; G.ward[w[0]]=1; if(w[3]==="hat") G.wHat=w[0]; else G.wFit=w[0]; save(); track("Wardrobe buy",w[2]); sfx("gold"); confetti(80); toast(w[1],`${w[2]} bought!`,`${petName()} is wearing it now.`); renderTrophies(); petHud(); });
   document.querySelectorAll("[data-ward]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ward, w=WARDROBE.find(x=>x[0]===id), slot=w?w[3]:b.dataset.slot; if(slot==="hat") G.wHat=id; else G.wFit=id; save(); renderTrophies(); petHud(); }); }
 
 /* 🃏 psychologist trading cards: get 3 questions right about a study's researcher to collect their card */
@@ -4606,7 +4622,7 @@ const PET_ART={
 /* each pet can be a boy, a girl or just "they" (students choose in Progress) */
 const PET_PRON={he:["him","♂️ Boy"], she:["her","♀️ Girl"], they:["them","⚪ Neither"]};
 const petPron=()=>{ const p=(G.petPron||{})[petType()]; return PET_PRON[p]?p:"he"; };
-function petLine(m){ const o=PET_PRON[petPron()][0]; return m==="new" ? `Meet <b>${esc(petName())}</b>, your new ${PT().noun}! Answer questions to help ${o} grow.` : `<b>${esc(petName())}</b> ${esc(PET_MSG[m].replace(/\{o\}/g,o))}`; }
+function petLine(m){ const o=PET_PRON[petPron()][0]; if(nightNow() && m!=="new") return `<b>${esc(petName())}</b> is in ${({he:"his",she:"her",they:"their"})[petPron()]||"their"} nightcap 😴 Sleep helps your brain store what you learned today. Night night!`; return m==="new" ? `Meet <b>${esc(petName())}</b>, your new ${PT().noun}! Answer questions to help ${o} grow.` : `<b>${esc(petName())}</b> ${esc(PET_MSG[m].replace(/\{o\}/g,o))}`; }
 const petCheese=()=>Math.min(3,Math.floor(((G.hist||{})[today()]||0)/10));
 function petGoals(){ return [["bobo","🎈","Bounce back",`After a wrong answer, get the next ${BOBO_N} right in a row.`,G.bbBest||0,BOBO_N],
   ["dolphin","🐬","500 right answers","Get 500 answers right in total.",G.st.right||0,500],["squid","🦑","1,000 right answers","Get 1,000 answers right in total.",G.st.right||0,1000],
@@ -4629,7 +4645,7 @@ function petBoxHTML(){
   const sec=(k,title,sub,body)=>`<details class="pet-sec" data-psec="${k}" ${o[k]?"open":""}><summary>${title} ${sub?`<small class="muted">${sub}</small>`:""}</summary><div class="pet-sec-b">${body}</div></details>`;
   return `<div class="box pet-box pet-box2">
    <div class="pet-head">
-    <div class="pet-artcol"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,mood,220)}</button><span class="muted pet-tap">👆 Tap to make ${pr} dance</span></div>
+    <div class="pet-artcol"><button class="pet-art" id="petArt" type="button" aria-label="Make ${esc(petName())} dance">${petSVG(st,nightMood(mood),220)}</button><span class="muted pet-tap">👆 Tap to make ${pr} dance</span></div>
     <div class="pet-info"><h3 style="margin:0">${P.emo} <span>${esc(petName())}</span> ${cur==="rat"?"":`<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>`}</h3>
       <p class="muted" style="margin:2px 0 6px;font-size:14px">${esc(stageName(st))}${next?` · ${needN.toLocaleString()} more right answers (or level ${needL}) to become a ${esc(stageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>`:""}
@@ -4724,7 +4740,7 @@ function wirePet(){
 function petHud(){ const b=$("#petStrip"); if(!b) return; const m=petMood(), st=petStage(), cheese=petCheese();
   b.hidden=false; b.className="petstrip "+m;
   const T=PT().treat;
-  b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${cheese} of 3 ${PT().treatName.toLowerCase()} today">${T.repeat(cheese)}${`<i>${T}</i>`.repeat(3-cheese)}</span>`;
+  b.innerHTML=`<span class="ps-art">${petSVG(st,nightMood(m),120)}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${cheese} of 3 ${PT().treatName.toLowerCase()} today">${T.repeat(cheese)}${`<i>${T}</i>`.repeat(3-cheese)}</span>`;
   b.setAttribute("aria-label",`${petName()} the ${PT().noun}: ${PET_MSG[m]} Open progress`); }
 function petCheck(){
   if(G.petName && !cleanName(G.petName)) delete G.petName;
@@ -7759,6 +7775,22 @@ const PC_PROP=[
  "<g transform=\"translate(42 122) scale(1.3)\"><path d=\"M-12 0 V-16\" stroke=\"#3E8E41\" stroke-width=\"2\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(0 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(45 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(90 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(135 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(180 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(225 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(270 -12 -16)\"/><ellipse cx=\"-12\" cy=\"-21\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(315 -12 -16)\"/><circle cx=\"-12\" cy=\"-16\" r=\"3\" fill=\"#3E2723\"/><path d=\"M0 0 V-24\" stroke=\"#3E8E41\" stroke-width=\"2\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(0 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(45 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(90 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(135 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(180 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(225 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(270 0 -24)\"/><ellipse cx=\"0\" cy=\"-29\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(315 0 -24)\"/><circle cx=\"0\" cy=\"-24\" r=\"3\" fill=\"#3E2723\"/><path d=\"M12 0 V-14\" stroke=\"#3E8E41\" stroke-width=\"2\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(0 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(45 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(90 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(135 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(180 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(225 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(270 12 -14)\"/><ellipse cx=\"12\" cy=\"-19\" rx=\"2\" ry=\"5\" fill=\"#F4B400\" transform=\"rotate(315 12 -14)\"/><circle cx=\"12\" cy=\"-14\" r=\"3\" fill=\"#3E2723\"/></g>"];
 function pcScene(i, pet){ const [a,b]=PC_SKY[i%PC_SKY.length], id="pcs"+i+(pet?"p":"m");
   return `<div class="pc-scene"><svg viewBox="0 0 200 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="130" fill="url(#${id})"/>${PC_ART[i]||""}${PC_PROP[i]||""}</svg>${pet?`<div class="pc-petpic">${petSVG(petStage(),"happy",160)}</div>`:""}</div>`; }
+/* 🛂 Squeaks' passport: a stamp for every country the postcards come from */
+const PC_USA=/USA|California|Connecticut|Wisconsin|Colorado|Illinois|Minnesota|Virginia|Maryland|Vermont|New York/;
+const pcCountry=i=>{ const c=PC_PLACES[i][0].split(", ").pop(); return PC_USA.test(c)?"USA":c==="Kent"?"England":c; };
+const PC_STAMP_C=["#B03026","#1A5FB4","#1A7A43","#7D3C98","#A84300","#0E6E5C","#7A6000","#2C3E50"];
+function showPassport(){ const all=[...new Set(PC_PLACES.map((p,i)=>pcCountry(i)))], first={}, n={};
+  Object.keys(G.pcs||{}).sort().forEach(d=>{ const i=G.pcs[d].p, c=pcCountry(i); if(!first[c]) first[c]=[d,i]; });
+  new Set(Object.values(G.pcs||{}).map(x=>x.p)).forEach(i=>{ const c=pcCountry(i); n[c]=(n[c]||0)+1; });
+  const got=all.filter(c=>first[c]), o=document.createElement("div"); o.className="overlay";
+  const stamp=(c,k)=>{ const [d,i]=first[c], col=PC_STAMP_C[k%PC_STAMP_C.length], tot=PC_PLACES.filter((p,j)=>pcCountry(j)===c).length;
+    return `<div class="pp-stamp" style="--c:${col};transform:rotate(${((k*37)%13)-6}deg)"><span class="pp-e">${PC_PLACES[i][1]}</span><b>${esc(c)}</b><small>${esc(fmtShort(d))}</small><small>${n[c]||0}/${tot} place${tot===1?"":"s"}</small></div>`; };
+  o.innerHTML=`<div class="levelup passport" role="dialog" aria-modal="true" aria-label="${esc(poss(petName()))} passport">
+    <div class="pp-id"><div class="pp-photo">${petSVG(petStage(),"happy",90)}</div><div><div class="pp-k">PASSPORT · PASSEPORT</div><b class="pp-name">${esc(petName())}</b><div class="pp-k">Occupation: travelling psychologist</div><div class="pp-k">${got.length} of ${all.length} countries visited</div></div></div>
+    <div class="pp-page">${got.map((c,k)=>stamp(c,k)).join("")}${all.filter(c=>!first[c]).map(()=>`<div class="pp-stamp pp-empty" aria-label="Not visited yet">?</div>`).join("")}</div>
+    <p class="muted" style="font-size:13px;margin:8px 0">A new stamp for each country ${esc(petName())} sends a postcard from in the holidays.</p>
+    <div class="chal-btns"><button class="btn" id="ppX">Close</button></div></div>`;
+  document.body.appendChild(o); o.querySelector("#ppX").onclick=()=>o.remove(); o.querySelector("#ppX").focus(); track("Passport",""); }
 function pcPlace(d){ const n=PC_PLACES.length; return ((dayNum(d)%n)+n)%n; }
 function pcQs(d){ const rng=rngFrom("pc-"+d+(store.year||"")); let pool=DATA.filter(c=>mcOK(c)&&topicOpen(c.t)&&c.t!=="Exam skills"&&store.p[c.id]);
   if(pool.length<6) pool=DATA.filter(c=>mcOK(c)&&topicOpen(c.t)&&c.t!=="Exam skills");
@@ -7771,9 +7803,10 @@ function pcHTML(){ const st=pcHolNow()?pcState():null, nm=petName(), got=new Set
       <div class="pc-back"><p class="pc-msg">${esc(pl[2])}</p><p class="pc-msg">Before I forget, three quick questions from our revision:</p>
       ${qs.map((q,i)=>`<div class="pc-q"><b>${i+1}. ${esc(q.q)}</b><div class="pc-opts">${q.opts.map((o,j)=>{ const a=st.a[i]; const cls=a==null?"":j===q.correct?"right":j===a?"wrong":"dim"; return `<button class="opt ${cls}" data-pc="${i}:${j}" ${a!=null?"disabled":""}>${esc(o)}</button>`; }).join("")}</div>${st.a[i]!=null&&st.a[i]!==q.correct?`<p class="pc-ex">${esc(q.explain)}</p>`:""}</div>`).join("")}
       <p class="pc-sign">${done?`${st.a.filter((a,i)=>a===qs[i].correct).length}/3! Back in the sun now. Another postcard tomorrow. `:""}Love, ${esc(nm)} x</p></div></div>`; }
-  return `<div class="box pc-box"><h3>✉️ Postcards from ${esc(nm)} <small>${got.size} of ${PC_PLACES.length} places collected</small></h3>
+  return `<div class="box pc-box"><h3>✉️ Postcards from ${esc(nm)} <small>${got.size} of ${PC_PLACES.length} places collected</small> <button class="btn small ghost" id="pcPass" type="button">🛂 Passport</button></h3>
     ${st?`<p class="muted" style="margin:0 0 10px">It's the holidays, so ${esc(nm)} has gone travelling to famous places in psychology. A new postcard arrives every day.</p>${card}`:`<p class="muted" style="margin:0 0 10px">${esc(nm)} is back from holiday. More postcards next holiday!</p>`}
     <div class="pc-album">${PC_PLACES.map((pl,i)=>got.has(i)?`<span class="pc-mini got" title="${esc(pl[0])}">${pcScene(i,false)}<small>${esc(pl[0].split(",")[0])}</small></span>`:`<span class="pc-mini" title="Not collected yet">❔</span>`).join("")}</div></div>`; }
+document.addEventListener("click",e=>{ if(e.target.closest("#pcPass")) showPassport(); });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-pc]"); if(!b) return; const [i,j]=b.dataset.pc.split(":").map(Number), st=pcState(); if(!st||st.a[i]!=null) return;
   const q=pcQs(today())[i], ok=j===q.correct; st.a[i]=j; try{ noteMistake(q.id,ok); }catch(x){} answer({ok, el:b, mode:"quiz"});
   if(st.a.every(x=>x!=null)){ G.st.pcDone=(G.st.pcDone||0)+1; confetti(80); } checkBadges(); save(); renderTrophies(); });
