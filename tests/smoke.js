@@ -34,7 +34,7 @@ console.log("Content check");
 { const DATA=JSON.parse(fs.readFileSync(path.join(ROOT,"data.js"),"utf8").match(/const DATA = (\[.*?\]);?\n/s)[1]);
   const norm=q=>String(q).replace(/\s*\((SI|memory|attachment)\)\??\s*$/i,"").toLowerCase().replace(/[^a-z0-9()]+/g," ").trim(), seen={};
   DATA.forEach(d=>{ const k=d.t+"|"+norm(d.q); if(seen[k]) fail(`data.js card ${d.id}`,`same question as card ${seen[k]}: "${String(d.q).slice(0,60)}"`); else seen[k]=d.id; });
-  const OFF=/Zimbardo|Stanford prison|Lombroso|\bWundt|introspection|recidivism|circadian|ultradian|infradian|intersexual|intrasexual|interactional synchrony|Schaffer'?s stages|top-down|bottom-up/i;
+  const OFF=/Zimbardo|Stanford prison|Lombroso|\bWundt|introspection|recidivism|circadian|ultradian|infradian|intersexual|intrasexual|interactional synchrony|Schaffer|top-down|bottom-up/i;
   DATA.forEach(d=>[d.q,d.a,d.y,d.m].forEach(x=>{ if(x&&OFF.test(x)) fail(`data.js card ${d.id}`,`off-spec topic "${String(x).match(OFF)[0]}"`); })); }
 
 (async()=>{
