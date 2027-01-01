@@ -16,7 +16,7 @@
 <script>/* Older Windows can't draw newer emoji (they show as squares). On Windows only, load a colour emoji font that is used just for the emoji the computer is missing. */
 try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); } }catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=48bc4371c3">
+<link rel="stylesheet" href="app.css?v=c195ff2e3d">
 </head>
 <body>
 <div class="wrap">
@@ -154,6 +154,6 @@ try{ if(/Windows/.test(navigator.userAgent)){ var l=document.createElement("link
   window.addEventListener("unhandledrejection",function(e){ var r=e.reason; report((r&&r.message)||String(r), (r&&r.stack)||"", 0, false); });
 })();</script>
 <script src="data.js?v=1541908c12"></script>
-<script src="app.js?v=14e0238923"></script>
+<script src="app.js?v=c377d94b45"></script>
 </body>
 </html>

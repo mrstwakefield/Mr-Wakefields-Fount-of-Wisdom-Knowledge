@@ -3597,13 +3597,135 @@ function pickEssay(){
   if(wr.cur && pool.length>1) pool=pool.filter(e=>e.id!==wr.cur.id);
   wr.cur=pool[Math.floor(Math.random()*pool.length)]||null; wr.revealed=false; wr.result=null; stopTimer();
 }
-function stopTimer(){ clearInterval(wr.timer); wr.timer=null; wr.timerEnd=0; }
+function stopTimer(){ clearInterval(wr.timer); wr.timer=null; wr.timerEnd=0; wr.paceSeg=null; }
+/* ===== 🧠 Recall practice: Blurt it + Teach Squeaks. Both check what the student wrote against a key-term group (CONN_SETS:
+   a topic, a label and 6 key ideas). Matching is forgiving (word starts, most of the words), and students can tick anything
+   they wrote a different way. Free recall and explaining to someone else are two of the best-evidenced revision methods. ===== */
+const RC_STOP=new Set("the a an of to and or in on for with by is are be as at from that this its their it not".split(" "));
+const rcNorm=s=>" "+String(s||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";
+function rcHit(text,item){ const T=rcNorm(text), w=rcNorm(item).trim().split(" ").filter(x=>x&&!RC_STOP.has(x)); if(!w.length) return false;
+  const stem=x=>x.length>6?x.slice(0,x.length-3):x.length>4?x.slice(0,x.length-1):x;
+  return w.filter(x=>T.includes(" "+stem(x))).length >= Math.max(1,Math.ceil(w.length*.6)); }
+const rcGroups=()=>{ const open=CONN_SETS.filter(g=>topicOpen(g.t)); return open.length?open:CONN_SETS; };
+function rcPick(){ const all=rcGroups(), sel=all.filter(g=>store.sel.includes(g.t)); const L=sel.length?sel:all; return L[Math.floor(Math.random()*L.length)]; }
+function rcSelect(id,cur){ const by={}; rcGroups().forEach(g=>(by[g.t]=by[g.t]||[]).push(g));
+  return `<label class="muted rc-pick">Topic <select id="${id}">${Object.keys(by).map(t=>`<optgroup label="${esc(TMAP[t]?TMAP[t].name:t)}">${by[t].map(g=>`<option value="${esc(g.label)}" ${cur&&cur.label===g.label?"selected":""}>${esc(g.label)}</option>`).join("")}</optgroup>`).join("")}</select></label>`; }
+const rcFind=l=>CONN_SETS.find(g=>g.label===l);
+const rcWords=t=>t.trim()?t.trim().split(/\s+/).length:0;
+/* the key ideas they missed become one of their own flashcards */
+function rcCard(g,missed){ G.mine=Array.isArray(G.mine)?G.mine:[]; if(G.mine.length>=300){ toast("✏️","That's the limit","You can have up to 300 of your own cards."); return false; }
+  const q=`${g.label}: what are the key ideas?`; if(G.mine.some(c=>c.q===q)){ toast("✏️","You've already got that card","Find it in Browse under My cards."); return false; }
+  G.mineN=(G.mineN||0)+1; G.mine.push({id:"u"+G.mineN, t:g.t, q, a:g.items.join(" · ")+(missed.length?` (the ones to learn: ${missed.join(", ")})`:"")});
+  if(!store.sel.includes(g.t)) store.sel.push(g.t); save(); try{ mineSync(); }catch(e){} toast("🃏","Card made","It's in your flashcards now, and it'll come back for review."); return true; }
+function rcXP(hits,words,el){ if(words<15) return "Write at least 15 words to earn XP.";
+  if(writingXPLeft("recall")<=0) return "That's plenty of recall practice for today. It earns XP again tomorrow.";
+  useWritingXP("recall"); const xp=(10+hits*5)*WRITING_BOOST; addXP(xp,el); G.st.recall=(G.st.recall||0)+1; save(); checkBadges(); return `+${xp} XP`; }
+function rcList(g,ticks,auto){ return `<ul class="rc-list">${g.items.map((it,i)=>`<li><label class="${ticks[i]?"hit":""}"><input type="checkbox" data-rct="${i}" ${ticks[i]?"checked":""}> <span>${esc(it)}</span>${ticks[i]&&!auto[i]?' <small class="muted">(you ticked this)</small>':""}</label></li>`).join("")}</ul>`; }
+
+const bl={g:null,end:0,timer:null,text:"",done:false,ticks:[],auto:[],xpMsg:"",carded:false};
+function blTick(){ const c=$("#blClock"); if(!bl.end) return; const left=Math.max(0,bl.end-Date.now()); if(c) c.textContent=fmtTime(left); if(left<=0) blFinish(); }
+function blFinish(){ clearInterval(bl.timer); bl.timer=null; bl.end=0; const ta=$("#blText"); if(ta) bl.text=ta.value; bl.done=true;
+  bl.auto=bl.g.items.map(it=>rcHit(bl.text,it)); bl.ticks=bl.auto.slice(); bl.xpMsg=rcXP(bl.auto.filter(Boolean).length, rcWords(bl.text), $("#blArea")); track("Blurt done"); renderWriting(); }
+function renderBlurt(area,seg){ let body="";
+  if(!bl.g || (!bl.end && !bl.done)){ const g=bl.g||rcPick(); bl.g=g;
+    body=`<div class="rc-card"><h3>🧠 Blurt it</h3><p>Pick a topic. The screen clears and you get <b>3 minutes</b> to type everything you can remember about it: terms, studies, evaluation, anything. No peeking! Then see which key ideas you remembered and which you missed.</p>
+      <div class="rc-row">${rcSelect("blG",g)}<button class="btn" id="blGo">Start 3 minutes</button></div>
+      <p class="muted" style="font-size:14px">Why it works: pulling things out of your memory (free recall) makes them stick far better than rereading.</p></div>`;
+  } else if(bl.end){ body=`<div class="rc-card rc-live" id="blArea"><div class="rc-row"><h3>${esc(bl.g.label)}</h3><span class="rc-clock" aria-live="off">⏱ <span id="blClock">3:00</span></span></div>
+      <label for="blText" class="muted">Type everything you can remember. Spelling doesn't matter.</label><textarea id="blText" class="essaytext rc-text" placeholder="Go!">${esc(bl.text)}</textarea>
+      <div class="card-actions"><button class="btn" id="blDone">I'm done</button></div></div>`;
+  } else { const g=bl.g, n=bl.ticks.filter(Boolean).length, missed=g.items.filter((x,i)=>!bl.ticks[i]);
+    body=`<div class="rc-card" id="blArea"><h3>${esc(g.label)}: ${n} of ${g.items.length} key ideas</h3>
+      <p>${n===g.items.length?"Every key idea. Brilliant recall! 🎉":n>=4?"Great recall. Learn the ones you missed and you've nailed it.":n>=2?"A good start. The missed ones are what to learn next.":"These are the ones to learn. Blurt it again tomorrow and watch it go up."} <span class="muted">${esc(bl.xpMsg)}</span></p>
+      ${rcList(g,bl.ticks,bl.auto)}<p class="muted" style="font-size:14px">Wrote one in a different way? Tick it.</p>
+      <details class="rc-mine"><summary>What you wrote</summary><p>${esc(bl.text)||"<i>Nothing this time</i>"}</p></details>
+      <div class="card-actions">${missed.length&&!bl.carded?`<button class="btn" id="blCard">🃏 Make a card of what I missed</button>`:""}<button class="btn ghost" id="blAgain">Try this one again</button><button class="btn ghost" id="blNew">Blurt a different topic</button></div></div>`; }
+  area.innerHTML=seg+body; wireWrSeg(area);
+  const sel=$("#blG"); if(sel) sel.onchange=()=>{ bl.g=rcFind(sel.value); };
+  const go=$("#blGo"); if(go) go.onclick=()=>{ bl.text=""; bl.done=false; bl.carded=false; bl.end=Date.now()+180000; renderWriting(); const ta=$("#blText"); if(ta) ta.focus(); bl.timer=setInterval(blTick,500); blTick(); };
+  const ta=$("#blText"); if(ta){ ta.oninput=()=>{ bl.text=ta.value; }; if(bl.end && !bl.timer){ bl.timer=setInterval(blTick,500); } }
+  const dn=$("#blDone"); if(dn) dn.onclick=blFinish;
+  area.querySelectorAll("[data-rct]").forEach(c=>c.onchange=()=>{ if(area.querySelector("#blArea")&&bl.done){ bl.ticks[+c.dataset.rct]=c.checked; renderWriting(); } });
+  const cd=$("#blCard"); if(cd) cd.onclick=()=>{ if(rcCard(bl.g,bl.g.items.filter((x,i)=>!bl.ticks[i]))){ bl.carded=true; renderWriting(); } };
+  const ag=$("#blAgain"); if(ag) ag.onclick=()=>{ bl.done=false; bl.text=""; renderWriting(); };
+  const nw=$("#blNew"); if(nw) nw.onclick=()=>{ bl.done=false; bl.text=""; bl.g=rcPick(); renderWriting(); };
+}
+
+/* 🐀 Teach Squeaks: explain a topic to your pet, answer one follow-up, then tick off the key ideas you covered */
+const TS_FOLLOW=["Ooh! But why does that happen?","Can you give me an example from real life?","Is there a study that shows that?","Is there a criticism of that?","How would that help someone in an exam answer?"];
+const ts={g:null,step:0,a1:"",a2:"",fq:"",ticks:[],auto:[],xpMsg:"",carded:false};
+function tsPet(say){ return `<div class="ts-pet"><div class="ts-art">${petSVG(petStage(),nightMood(petMood()),110)}</div><div class="ts-say" role="status">${say}</div></div>`; }
+function renderTeach(area,seg){ if(!ts.g) ts.g=rcPick(); const g=ts.g, nm=esc(petName()); let body="";
+  if(ts.step===0) body=`<div class="rc-card"><div class="rc-row">${rcSelect("tsG",g)}</div>
+      ${tsPet(`I keep hearing about <b>${esc(g.label.toLowerCase())}</b> (${esc(TMAP[g.t]?TMAP[g.t].name:g.t)}). Can you explain it to me? Keep it simple, I'm new to this! 🤔`)}
+      <label for="tsA1" class="muted">Explain it in your own words, as if ${nm} knows nothing about it.</label><textarea id="tsA1" class="essaytext rc-text" placeholder="So basically…">${esc(ts.a1)}</textarea>
+      <div class="card-actions"><button class="btn" id="tsNext">Explain it to ${nm}</button><button class="btn ghost" id="tsOther">A different topic</button></div>
+      <p class="muted" style="font-size:14px">Why it works: explaining something to someone else shows you exactly where the gaps are.</p></div>`;
+  else if(ts.step===1) body=`<div class="rc-card">${tsPet(`Thank you! ${esc(ts.fq)}`)}
+      <label for="tsA2" class="muted">Answer ${esc(poss(petName()))} question.</label><textarea id="tsA2" class="essaytext rc-text" placeholder="Well…">${esc(ts.a2)}</textarea>
+      <div class="card-actions"><button class="btn" id="tsNext">Answer</button><button class="btn ghost" id="tsBack">Back</button></div></div>`;
+  else { const n=ts.ticks.filter(Boolean).length, missed=g.items.filter((x,i)=>!ts.ticks[i]);
+    const say=n>=5?"Wow, I really get it now! You'd be a brilliant teacher. 🤩":n>=3?`Ooh, that makes sense! I'm still a bit confused about ${esc(missed.slice(0,2).join(" and ").toLowerCase())}.`:`Hmm, I'm still a bit lost 😕 Could you teach me about ${esc(missed.slice(0,2).join(" and ").toLowerCase())} next time?`;
+    body=`<div class="rc-card" id="tsArea">${tsPet(say)}<h3>${esc(g.label)}: you covered ${n} of ${g.items.length} key ideas</h3><p class="muted">${esc(ts.xpMsg)}</p>
+      ${rcList(g,ts.ticks,ts.auto)}<p class="muted" style="font-size:14px">Explained one in a different way? Tick it.</p>
+      <div class="card-actions">${missed.length&&!ts.carded?`<button class="btn" id="tsCard">🃏 Make a card of what I missed</button>`:""}<button class="btn ghost" id="tsAgain">Teach ${nm} something else</button></div></div>`; }
+  area.innerHTML=seg+body; wireWrSeg(area);
+  const sel=$("#tsG"); if(sel) sel.onchange=()=>{ ts.g=rcFind(sel.value); renderWriting(); };
+  const a1=$("#tsA1"); if(a1) a1.oninput=()=>{ ts.a1=a1.value; };
+  const a2=$("#tsA2"); if(a2) a2.oninput=()=>{ ts.a2=a2.value; };
+  const nx=$("#tsNext"); if(nx) nx.onclick=()=>{
+    if(ts.step===0){ if(rcWords(ts.a1)<5){ toast("🐀",`${petName()} needs a bit more`,"Write a sentence or two first."); return; } ts.fq=TS_FOLLOW[Math.floor(Math.random()*TS_FOLLOW.length)]; ts.step=1; tone(660,.1,"triangle"); }
+    else { const all=ts.a1+" "+ts.a2; ts.auto=g.items.map(it=>rcHit(all,it)); ts.ticks=ts.auto.slice(); ts.step=2; ts.xpMsg=rcXP(ts.auto.filter(Boolean).length, rcWords(all), area); track("Teach Squeaks done"); }
+    renderWriting(); };
+  const bk=$("#tsBack"); if(bk) bk.onclick=()=>{ ts.step=0; renderWriting(); };
+  const ot=$("#tsOther"); if(ot) ot.onclick=()=>{ ts.g=rcPick(); ts.a1=""; renderWriting(); };
+  area.querySelectorAll("[data-rct]").forEach(c=>c.onchange=()=>{ if(ts.step===2){ ts.ticks[+c.dataset.rct]=c.checked; renderWriting(); } });
+  const cd=$("#tsCard"); if(cd) cd.onclick=()=>{ if(rcCard(g,g.items.filter((x,i)=>!ts.ticks[i]))){ ts.carded=true; renderWriting(); } };
+  const ag=$("#tsAgain"); if(ag) ag.onclick=()=>{ Object.assign(ts,{g:rcPick(),step:0,a1:"",a2:"",carded:false}); renderWriting(); };
+}
+
+/* ✏️ Write an AO3 point: write your own Point, Evidence, Explain, Link paragraph. The help fades as you practise:
+   full help (starters + hints) for the first 3, starters only for the next 3, then on your own. Then compare with a model. */
+const ld={p:null,v:["","","",""],shown:false,ticks:[],xpMsg:""};
+const LD_STEPS=[["Point","Make your point"],["Evidence","Back it up with research"],["Explain","Explain what that shows"],["Link","Link back to the theory"]];
+function ldStarters(title){ const lf=title.charAt(0).toLowerCase()+title.slice(1);
+  const p=/^(Support|Evidence) for/.test(title)?title+" comes from…":/^A (limitation|strength)/.test(title)?title+" is that…":"A limitation is "+lf+"…";
+  return [p,"For example, research by … found that…","This means that… / This suggests that…","Therefore, this strengthens / weakens … because…"]; }
+const ldLevel=()=>{ const n=G.ladderN||0; return n<3?1:n<6?2:3; };
+function renderLadder(area,seg){
+  if(!ld.p){ const all=PARAGRAPHS.filter(x=>topicOpen(x.t)), L=all.filter(x=>store.sel.includes(x.t)); const pool=(L.length?L:all.length?all:PARAGRAPHS); ld.p=pool[Math.floor(Math.random()*pool.length)]; ld.v=["","","",""]; ld.shown=false; }
+  const p=ld.p, lv=ldLevel(), st=ldStarters(p.title), t=TMAP[p.t];
+  const lvTxt=["","Full help: sentence starters and hints","Starters only: the hints have gone","On your own: one box, no starters"][lv];
+  const boxes=lv<3?LD_STEPS.map((s,i)=>`<div class="ld-step"><label for="ldB${i}"><b>${i+1}. ${s[0]}</b> <span class="muted">${s[1]}</span></label>
+      <textarea id="ldB${i}" data-ld="${i}" class="ld-box" rows="2" placeholder="${esc(st[i])}">${esc(ld.v[i])}</textarea>${lv===1&&!ld.shown?`<button class="linkbtn" data-ldh="${i}" type="button">💡 Hint</button><span class="muted ld-hint" id="ldH${i}"></span>`:""}</div>`).join("")
+    :`<label for="ldB0" class="muted">Write one full paragraph: point, evidence, explain, link.</label><textarea id="ldB0" data-ld="0" class="essaytext ld-one">${esc(ld.v[0])}</textarea>`;
+  const words=rcWords(ld.v.join(" "));
+  const model=ld.shown?`<div class="ld-model"><h3>A model paragraph</h3>${p.steps.map((x,i)=>`<p><b>${LD_STEPS[i]?LD_STEPS[i][0]:""}</b> ${esc(x)}</p>`).join("")}
+      <h3>Check yours</h3><ul class="rc-list">${["I made one clear point that answers the question","I backed it up with a named study or evidence","I explained what the evidence shows, not just what happened","I linked back to the theory (it strengthens or weakens it)"].map((x,i)=>`<li><label class="${ld.ticks[i]?"hit":""}"><input type="checkbox" data-ldt="${i}" ${ld.ticks[i]?"checked":""}> <span>${esc(x)}</span></label></li>`).join("")}</ul>
+      <p class="muted">${esc(ld.xpMsg)}</p><div class="card-actions"><button class="btn" id="ldNew">Write another</button></div></div>`:"";
+  area.innerHTML=`${seg}<div class="rc-card" style="--c:${t?t.c:"#555"}"><p class="ld-tag"><b style="color:var(--c)">${esc(t?t.name:p.t)}</b> <span class="muted">· Evaluation · Level ${lv} of 3: ${lvTxt}</span></p>
+    <h3>${esc(p.title)}</h3><p class="muted" style="font-size:14px">Turn this into one strong evaluation paragraph. ${lv<3?`The help fades as you practise (${G.ladderN||0} written so far).`:"No help now. You've got this!"}</p>
+    ${boxes}${ld.shown?"":`<div class="card-actions"><button class="btn" id="ldShow">Compare with a model</button><button class="btn ghost" id="ldSkip">A different one</button><span class="muted" id="ldWords">${words} words</span></div>`}${model}</div>`;
+  wireWrSeg(area);
+  area.querySelectorAll("[data-ld]").forEach(b=>b.oninput=()=>{ ld.v[+b.dataset.ld]=b.value; const w=$("#ldWords"); if(w) w.textContent=rcWords(ld.v.join(" "))+" words"; });
+  area.querySelectorAll("[data-ldh]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.ldh, h=$("#ldH"+i), m=(p.steps[i]||"").split(/\s+/); if(h) h.textContent=" "+m.slice(0,6).join(" ")+"…"; b.remove(); });
+  const sh=$("#ldShow"); if(sh) sh.onclick=()=>{ const w=rcWords(ld.v.join(" ")); if(w<10){ toast("✏️","Have a go first","Write your paragraph, then compare it with the model."); return; }
+    ld.shown=true; ld.ticks=[]; if(w>=30){ G.ladderN=(G.ladderN||0)+1; ld.xpMsg=rcXP(4,w,area); } else ld.xpMsg="Write at least 30 words to earn XP and move up a level."; track("AO3 point written"); renderWriting(); };
+  area.querySelectorAll("[data-ldt]").forEach(c=>c.onchange=()=>{ ld.ticks[+c.dataset.ldt]=c.checked; renderWriting(); });
+  const sk=$("#ldSkip"); if(sk) sk.onclick=()=>{ ld.p=null; renderWriting(); };
+  const nw=$("#ldNew"); if(nw) nw.onclick=()=>{ ld.p=null; renderWriting(); };
+}
+function wireWrSeg(area){ area.querySelectorAll("[data-wm]").forEach(b=>b.onclick=()=>{ wr.mode=b.dataset.wm; stopTimer(); if(wr.mode!=="blurt" && bl.end){ clearInterval(bl.timer); bl.timer=null; } renderWriting(); }); }
+
 function renderWriting(){
   const area=$("#wrArea");
-  const seg=`<div class="wrhead"><div class="seg wrseg" role="group" aria-label="Writing practice"><button aria-pressed="${wr.mode==="essay"}" data-wm="essay">16 & 8-mark essays</button><button aria-pressed="${wr.mode==="plan"}" data-wm="plan">📋 Plan builder</button><button aria-pressed="${wr.mode==="design"}" data-wm="design">Design a study (12)</button><button aria-pressed="${wr.mode==="mock"}" data-wm="mock">📝 Mini mock</button></div><div class="sticky" role="note"><b>Double XP!</b>All long writing earns 2× XP ✍️</div></div>`;
+  const seg=`<div class="wrhead"><div class="seg wrseg" role="group" aria-label="Writing practice"><button aria-pressed="${wr.mode==="essay"}" data-wm="essay">16 & 8-mark essays</button><button aria-pressed="${wr.mode==="plan"}" data-wm="plan">📋 Plan builder</button><button aria-pressed="${wr.mode==="design"}" data-wm="design">Design a study (12)</button><button aria-pressed="${wr.mode==="mock"}" data-wm="mock">📝 Mini mock</button><button aria-pressed="${wr.mode==="blurt"}" data-wm="blurt">🧠 Blurt it</button><button aria-pressed="${wr.mode==="teach"}" data-wm="teach">🐀 Teach Squeaks</button><button aria-pressed="${wr.mode==="ladder"}" data-wm="ladder">✏️ Write an AO3 point</button></div><div class="sticky" role="note"><b>Double XP!</b>All long writing earns 2× XP ✍️</div></div>`;
   if(wr.mode==="design") return renderDesign(area,seg);
   if(wr.mode==="mock") return renderMock(area,seg);
   if(wr.mode==="plan") return renderPB(area,seg);
+  if(wr.mode==="blurt") return renderBlurt(area,seg);
+  if(wr.mode==="teach") return renderTeach(area,seg);
+  if(wr.mode==="ladder") return renderLadder(area,seg);
   const topics=[...new Set(ESSAY_BANK.map(e=>e.t))];
   let body="";
   if(!wr.cur){
@@ -3616,6 +3738,7 @@ function renderWriting(){
       <div class="q">${esc(e.q)}</div>
       ${e.sc?`<div class="stem"><b>Scenario</b> ${esc(e.sc)}</div>`:""}
       <div class="essaybar"><button class="btn ghost" id="wrTimer">${wr.timerEnd?"⏱ <span id='wrClock'></span> · Stop":"⏱ Start "+mins+"-minute timer"}</button>${canSpeak?`<button class="btn ghost" id="wrTts">🔈 Read aloud</button>`:""}<span class="muted" id="wrWords">${words} words</span></div>
+      ${paceBar(e)}
       <label for="wrText" class="muted" style="display:block;margin:4px 0 6px;font-size:15px">Your answer (or a plan). It's saved on this device as you type.</label>
       <textarea id="wrText" class="essaytext" placeholder="Start with accurate AO1, then develop your evaluation points…">${esc(draft)}</textarea>
       ${wr.revealed?essayMarking(e):`<div id="wrCheck" aria-live="polite"></div><div class="card-actions"><button class="btn" id="wrReveal">I'm done: show the plan and mark it</button><button class="btn ghost" id="wrChk">🔍 Check my writing</button><button class="btn ghost" id="wrSkip">Different question</button></div>`}
@@ -3640,7 +3763,18 @@ function renderWriting(){
   const ck=$("#wrChk"); if(ck) ck.onclick=()=>{ $("#wrCheck").innerHTML=essayCheck(e,ta.value).replace(/ \(marked 🔎 below\)/,""); track("Essay check used"); try{ bingoData().f.essay=1; bingoCheck(); }catch(e){} };
   if(wr.revealed) wireMarking(e);
 }
-function tickTimer(){ const c=$("#wrClock"); if(!wr.timerEnd||!c) return; const left=Math.max(0,wr.timerEnd-Date.now()); c.textContent=fmtTime(left); if(left<=0){ stopTimer(); toast("⏱","Time's up","Finish your sentence, then mark it."); sfx("tick"); renderWriting(); } }
+/* ⏱ pace bar: the essay's minutes split by how many marks each AO is worth (about 1¼ minutes a mark), with a "you are here" marker while the timer runs */
+function paceSegs(e){ const sp=aoSplit(e), mins=e.m===16?20:10, tot=sp[0]+sp[1]+sp[2], names=["AO1 describe","AO2 apply","AO3 evaluate"], cols=["#2563EB","#0F766E","#B45309"];
+  return sp.map((m,i)=>({n:names[i],c:cols[i],m,min:mins*m/tot})).filter(x=>x.m>0); }
+function paceBar(e){ const sg=paceSegs(e), mins=e.m===16?20:10;
+  return `<div class="pace" aria-label="Pacing guide"><div class="pace-bar">${sg.map(x=>`<span style="flex:${x.m};--pc:${x.c}"><b>${x.n.slice(0,3)}</b><em>${x.n.slice(4)}</em> ~${Math.round(x.min*2)/2} min</span>`).join("")}<i id="paceAt" ${wr.timerEnd?"":"hidden"}></i></div>
+    <p class="muted pace-now" id="paceNow">${wr.timerEnd?"":`Pacing guide: about 1¼ minutes a mark, so ${mins} minutes for ${e.m} marks. Start the timer to see where you should be.`}</p></div>`; }
+function paceTick(){ const e=wr.cur, at=$("#paceAt"), nw=$("#paceNow"); if(!e||!at||!wr.timerEnd) return; const mins=e.m===16?20:10, done=Math.min(1,1-(wr.timerEnd-Date.now())/(mins*60000));
+  at.hidden=false; at.style.left=(done*100)+"%"; let acc=0, cur=null; for(const x of paceSegs(e)){ acc+=x.min/mins; if(done<=acc+1e-9){ cur=x; break; } } cur=cur||paceSegs(e).slice(-1)[0];
+  if(nw) nw.textContent=`You should be on: ${cur.n}${cur.n.startsWith("AO3")&&done>.88?" (and your conclusion)":""}`;
+  if(wr.paceSeg && wr.paceSeg!==cur.n && wr.paceFor===e.id){ toast("⏱",`Time to move on: ${cur.n}`,cur.n.startsWith("AO3")?"Start your evaluation now, or you'll run short.":"Bring in the scenario now."); }
+  wr.paceSeg=cur.n; wr.paceFor=e.id; }
+function tickTimer(){ const c=$("#wrClock"); if(!wr.timerEnd||!c) return; const left=Math.max(0,wr.timerEnd-Date.now()); c.textContent=fmtTime(left); paceTick(); if(left<=0){ stopTimer(); toast("⏱","Time's up","Finish your sentence, then mark it."); sfx("tick"); renderWriting(); } }
 /* ✅ Self-assessment: skill checks for extended writing, and a suggested level from everything ticked. A guide to help students mark honestly, not an official mark scheme */
 function essaySkills(e){ const big=e.m>=16; return ["I used specialist terms accurately","My answer is in clear paragraphs, in a sensible order","I answered the actual question (e.g. evaluated, not just described)",
   ...(e.sc?["I used details from the scenario, not just its topic"]:[]), big?"I made at least 3 developed evaluation points":"I made at least 2 developed evaluation points",
