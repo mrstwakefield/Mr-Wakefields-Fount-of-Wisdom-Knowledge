@@ -795,8 +795,10 @@ function newDeck(){
   if(filter==="notknown") p=p.filter(d=>status(d.id)!=="k");
   if(filter==="learning") p=p.filter(d=>status(d.id)==="l");
   deck=(filter==="weak"?p:shuffle(p)).sort((a,b)=>filter==="due"?(store.sr[a.id].due<store.sr[b.id].due?-1:store.sr[a.id].due>store.sr[b.id].due?1:0):0).map(d=>d.id); pos=0; flipped=false; sessionRes={}; deckXP=0; deckBest=0; deckCombo=0;
+  if(filter==="due") deck=deck.slice(0,DUE_BATCH);   // due cards come in batches of 20 so a big backlog never feels overwhelming
   golds=new Set(deck.filter(()=>Math.random()<(activeEvents().some(e=>e.scope==="gold")?0.14:0.07))); renderCard();
 }
+const DUE_BATCH=20;
 function renderCard(){
   const area=$("#cardArea");
   if(!store.sel.length){ area.innerHTML=`<div class="empty"><h3>Pick a topic to start</h3><p>Tap one or more topics above and your flashcards will appear here.</p></div>`; return; }
@@ -809,7 +811,8 @@ function renderCard(){
     setTimeout(palCheck,600);
     area.innerHTML=`<div class="empty"><h3>Deck finished</h3><p>You marked ${k} as got it and ${l} as still learning.${l?" Go round again on the ones that didn't stick yet.":" Nice work."}</p>
       <p style="font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink)">+${deckXP} XP · best run ${deckBest} 🔥</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${l?'<button class="btn" id="againL">Go again: still learning</button>':''}${rfFrom&&rfFrom.sec<rfSecs(rfFrom.t).length-1?`<button class="btn${l?" ghost":""}" data-readfirst="${esc(rfFrom.t)}" data-rfs="${rfFrom.sec+1}">📖 Read the next section</button>`:""}<button class="btn ghost" id="againAll">Shuffle a new deck</button></div></div>`;
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${l?'<button class="btn" id="againL">Go again: still learning</button>':''}${rfFrom&&rfFrom.sec<rfSecs(rfFrom.t).length-1?`<button class="btn${l?" ghost":""}" data-readfirst="${esc(rfFrom.t)}" data-rfs="${rfFrom.sec+1}">📖 Read the next section</button>`:""}${filter==="due"&&dueCount()>0?`<button class="btn${l?" ghost":""}" id="dueNext">📅 Next ${Math.min(DUE_BATCH,dueCount())} due cards</button>`:""}<button class="btn ghost" id="againAll">Shuffle a new deck</button></div></div>`;
+    const dn=$("#dueNext"); if(dn) dn.onclick=newDeck;
     const a=$("#againL"); if(a) a.onclick=()=>{ deck=shuffle(Object.keys(sessionRes).filter(id=>sessionRes[id]==="l").map(Number)); pos=0; sessionRes={}; deckXP=0; deckBest=0; deckCombo=0; golds=new Set(deck.filter(()=>Math.random()<0.1)); flipped=false; renderCard(); };
     $("#againAll").onclick=newDeck; return;
   }
@@ -4850,7 +4853,8 @@ function renderPlan(){
   renderPace();
   if(n===3 && !pl.done){ pl.done=true; G.st.plans=(G.st.plans||0)+1; save(); setTimeout(()=>{ toast("📋","Today's plan complete! +40 XP","See you tomorrow."); confetti(140); sfx("badge"); addXP(40,false); checkBadges(); },300); }
   const nx=smartNext(), la=G.lastAct, showCont=la && Date.now()-la.t<14*864e5 && la.label!==nx.label && !(la.k==="tab"&&la.tab==="cards");
-  const startRow=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>`;
+  const ddone=!!(G.daily[today()]&&G.daily[today()].done), alt=(nx.icon==="📰"||ddone) ? {id:"blitz",t:"⚡ Quick Blitz",s:"60 seconds on your topics"} : {id:"daily",t:"📰 Daily 10",s:"Today's 10 questions"};
+  const startRow=`<div class="startrow"><button class="startbtn" id="startBtn">▶ Start revising<small>${nx.icon} ${esc(nx.label)}</small></button><button class="startbtn" id="startAlt" data-alt="${alt.id}">${alt.t}<small>${esc(alt.s)}</small></button>${showCont?`<button class="contbtn" id="contBtn">↩ Carry on<small>${esc(la.label)}</small></button>`:""}</div>`;
   if(sz) sz.innerHTML=hwCard()+startRow;
   el.innerHTML=`${sz?"":hwCard()+startRow}
   <div class="plan-card ${n===3?"complete":""}"><div class="plan-h"><b>📋 Today's plan</b><span>${n===3?"All done. Brilliant work! ✓":`${n} of 3 done · finish all three for +40 XP`}</span></div>
@@ -4880,6 +4884,7 @@ function renderPlan(){
   el.querySelectorAll("[data-ttplan]").forEach(b=>b.onclick=()=>{ const x=ttToday()[+b.dataset.ttplan]; if(x){ ttStart(x); go(); } });
   const go=()=>$(".tabs").scrollIntoView({behavior:reduced()?"auto":"smooth"});
   $("#startBtn").onclick=()=>{ smartNext().run(); go(); };
+  { const sa=$("#startAlt"); if(sa) sa.onclick=()=>{ goTab("arcade"); startArc(sa.dataset.alt); go(); }; }
   const cb=$("#contBtn"); if(cb) cb.onclick=()=>{ const a=G.lastAct; if(a.k==="arc"){ goTab("arcade"); startArc(a.mode); } else goTab(a.tab); go(); };
 }
 /* ---- ⚑ report a card: flags go into the progress report for the teacher ---- */
@@ -4935,7 +4940,7 @@ function luckCheck(){ if(!finalOn()) return; const tm=EXAMS.find(e=>e[1]===dayAd
 function smartNext(){
   const due=dueCount(true), dd=G.daily[today()], pl=ensurePlan();
   if((window.fountGap||0)>=7 && ((G.hist||{})[today()]||0)<5) return {icon:"👋", label:"Welcome back! A quick 5 to get going", run:()=>{ goTab("arcade"); startArc("comeback"); }};
-  if(due>0) return {icon:"📅", label:`${due} card${due===1?"":"s"} due today · about ${Math.max(1,Math.round(due/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }};
+  if(due>0){ const b=Math.min(due,DUE_BATCH); return {icon:"📅", label:`Review ${b} card${b===1?"":"s"} · about ${Math.max(1,Math.round(b/5))} min`, run:()=>{ if(dueCount()===0){ store.sel=TOPICS.map(t=>t.key); save(); renderChips(); } goTab("cards"); setFilter("due"); }}; }
   if(finalOn() && G.finalMix!==today()) return {icon:"🏁", label:"Today's mixed 20: every topic, final review", run:finalMixGo};
   if(finalOn() && G.finalMix===today() && G.shakyDay!==today() && shakyIds().length>=5) return {icon:"😬", label:"Your shakiest cards", run:()=>{ G.shakyDay=today(); save(); shakyGo(); }};
   const sz2=season(); if(sz2 && !(G.mocks||[]).some(m=>m[3]===today())){ const pk=Object.keys(PAPERS).find(k=>mockTopics(+k).includes(pl.weak)); if(pk) return {icon:"📝", label:`A timed ${TMAP[pl.weak].name} section · 30 min (${sz2==="mocks"?"mock practice":"exam practice"})`, run:()=>{ goTab("writing"); wr.mode="mock"; mkStart("section",+pk,pl.weak); }}; }

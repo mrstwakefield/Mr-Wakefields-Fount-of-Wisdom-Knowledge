@@ -3573,3 +3573,8 @@ h1{font-size:clamp(26px,3.3vw,36px)}
 .pet-art.boop-go svg{animation:boopSquish .45s ease-out}
 @keyframes boopSquish{0%{transform:none}30%{transform:scale(1.08,.88)}60%{transform:scale(.96,1.05)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.pet-art.boop-go svg{animation:none}}
+
+/* two half-size start buttons side by side */
+.startrow .startbtn{flex:1 1 220px;font-size:17px;padding:9px 14px;border-radius:12px;gap:1px}
+.startrow .startbtn small{font-size:13px}
+@media (max-width:560px){.startrow .startbtn{flex:1 1 140px;font-size:16px;padding:8px 11px}.startrow .startbtn small{font-size:12px}}
